@@ -1,0 +1,36 @@
+/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+	"compileOnSave": false,
+	"compilerOptions": {
+		"outDir": "./dist/out-tsc",
+		"strict": true,
+		"noImplicitOverride": true,
+		"noPropertyAccessFromIndexSignature": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"skipLibCheck": true,
+		"isolatedModules": true,
+		"esModuleInterop": true,
+		"resolveJsonModule": true,
+		"experimentalDecorators": true,
+		"moduleResolution": "bundler",
+		"importHelpers": true,
+		"target": "ES2022",
+		"module": "ES2022",
+		"paths": {
+			"@environment": ["./projects/dtnn/src/environments/environment.ts", "./src/environments/environment.ts"],
+			"@features/*": ["./projects/dtnn/src/app/features/*", "./src/app/features/*"],
+			"@core/*": ["./projects/dtnn/src/app/core/*", "./src/app/core/*"],
+			"@components/*": ["./projects/dtnn/src/app/components/*", "./src/app/components/*"],
+			"@layout/*": ["./projects/dtnn/src/app/layout/*", "./src/app/layout/*"],
+			"@utils/*": ["./projects/dtnn/src/app/utils/*", "./src/app/utils/*"]
+		}
+	},
+	"angularCompilerOptions": {
+		"enableI18nLegacyMessageIdFormat": false,
+		"strictInjectionParameters": true,
+		"strictInputAccessModifiers": true,
+		"strictTemplates": true
+	}
+}

@@ -1,0 +1,226 @@
+@use '../../../../quality/shared/styles/quality-dialog' as *;
+
+.preservation-doc-preview-dialog {
+  @include quality-dialog;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  &__body {
+    max-height: calc(100vh - 240px);
+    overflow-y: auto;
+    background: var(--p-content-background, #fff);
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid var(--p-content-border-color);
+    background: var(--p-content-background, #fff);
+  }
+}
+
+.doc-preview {
+  &__paper {
+    padding: 2.5rem 3rem;
+    background: var(--p-content-background, #ffffff);
+    color: var(--p-text-color, #111827);
+    font-family: 'Times New Roman', Times, serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  &__head-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+  }
+
+  &__head-left {
+    text-align: center;
+    font-size: 14px;
+    strong {
+      display: block;
+      font-size: 14px;
+    }
+  }
+
+  &__divider {
+    letter-spacing: 2px;
+  }
+
+  &__head-right {
+    text-align: center;
+  }
+
+  &__motto {
+    strong {
+      font-size: 14px;
+    }
+    div {
+      font-style: italic;
+      font-size: 14px;
+      text-decoration: underline;
+    }
+  }
+
+  &__form-no {
+    margin-top: 0.25rem;
+    font-size: 13px;
+    font-style: italic;
+  }
+
+  &__title-block {
+    text-align: center;
+    margin-bottom: 1.5rem;
+  }
+
+  &__doc-title {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+
+  &__doc-no {
+    font-style: italic;
+    font-size: 14px;
+    margin-top: 4px;
+  }
+
+  &__intro {
+    text-indent: 1.5rem;
+    margin-bottom: 1rem;
+    text-align: justify;
+  }
+
+  &__info-block {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    margin-bottom: 1.25rem;
+  }
+
+  &__info-line {
+    display: flex;
+    align-items: baseline;
+  }
+
+  &__info-label {
+    font-weight: bold;
+    min-width: 170px;
+  }
+
+  &__info-value {
+    flex: 1;
+    border-bottom: 1px dotted var(--p-content-border-color);
+    padding-left: 0.5rem;
+
+    &.filled {
+      border-bottom: none;
+    }
+  }
+
+  &__section-title {
+    font-weight: bold;
+    text-transform: uppercase;
+    margin-top: 1.25rem;
+    margin-bottom: 0.5rem;
+  }
+
+  &__para {
+    text-align: justify;
+    margin-bottom: 0.75rem;
+  }
+
+  &__criteria-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 1rem 0;
+
+    th,
+    td {
+      border: 1px solid var(--p-content-border-color);
+      padding: 6px 12px;
+      font-size: 14px;
+    }
+
+    th {
+      background-color: var(--p-surface-100);
+      font-weight: bold;
+      text-align: left;
+    }
+  }
+
+  &__conclusion {
+    .is-pass {
+      color: var(--p-green-600, #15803d);
+      font-weight: bold;
+    }
+    .is-fail {
+      color: var(--p-red-600, #b91c1c);
+      font-weight: bold;
+    }
+  }
+
+  &__sign-row {
+    display: grid;
+    gap: 1rem;
+    margin-top: 2rem;
+    margin-bottom: 2rem;
+    text-align: center;
+  }
+
+  &__sign-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  &__sign-role {
+    font-weight: bold;
+    text-transform: uppercase;
+    font-size: 13px;
+  }
+
+  &__sign-hint {
+    font-style: italic;
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+    margin-top: 2px;
+  }
+
+  &__sign-name {
+    margin-top: 3.5rem;
+    font-weight: bold;
+  }
+
+  &__footer-note {
+    font-size: 12px;
+    font-style: italic;
+    color: var(--p-text-muted-color);
+    border-top: 1px dashed var(--p-content-border-color);
+    padding-top: 0.5rem;
+    margin-top: 1.5rem;
+  }
+}
+
+// Media query in ấn
+@media print {
+  .doc-print-hide {
+    display: none !important;
+  }
+
+  .doc-print-area {
+    padding: 0 !important;
+    overflow: visible !important;
+  }
+}

@@ -1,0 +1,126 @@
+<main class="permission-page">
+  <header class="page-heading">
+    <div><h1>{{ 'warehousePermission.title' | translate }}</h1><p [innerHTML]="'warehousePermission.description' | translate"></p></div>
+  </header>
+  @if (!canManage()) { <div class="notice">{{ 'warehousePermission.readOnly' | translate }}</div> }
+  @if (treeError()) { <div class="error" role="alert">{{ treeError() | translate }} <cmm-button type="button" [text]="true" [label]="'common.retry' | translate" (onClick)="loadTree()" /></div> }
+  <div class="permission-layout" [attr.aria-busy]="busy()">
+    <section class="panel tree-panel" [attr.aria-label]="'warehousePermission.tree' | translate">
+      <h2><i class="pi pi-sitemap" aria-hidden="true"></i> {{ 'warehousePermission.tree' | translate }}</h2>
+      <cmm-tree [value]="coreTree()" selectionMode="single" [selection]="coreSelection()" [metaKeySelection]="true"
+        [loading]="loadingTree()" [ariaLabel]="'warehousePermission.tree' | translate" scrollHeight="calc(100vh - 250px)"
+        [emptyMessage]="'warehousePermission.emptyTree' | translate"
+        (onNodeSelect)="selectNode($event.node.data.node.id)"
+        (onNodeUnselect)="retainTreeSelection()"
+        (onNodeExpand)="toggleNode($event.node.data.node.id)" (onNodeCollapse)="toggleNode($event.node.data.node.id)">
+        <ng-template #node let-node>
+          <span class="tree-label" [class.inactive]="!node.data.usable" [title]="node.data.path">
+            <span class="name">{{ node.label }}</span>
+            @if (!node.data.usable) { <span class="muted">{{ 'warehousePermission.inactive' | translate }}</span> }
+            @if (node.data.node.assignedCount) { <span class="count" [title]="'warehousePermission.assignedCount' | translate: { count: node.data.node.assignedCount }">{{ node.data.node.assignedCount }}</span> }
+          </span>
+        </ng-template>
+      </cmm-tree>
+    </section>
+    <section class="panel assignments" [attr.aria-label]="'warehousePermission.assignedUsers' | translate">
+      <h2><i class="pi pi-shield" aria-hidden="true"></i> {{ (selected() ? 'warehousePermission.assignedUsers' : 'warehousePermission.permission') | translate }}</h2>
+      @if (selected(); as current) {
+        <div class="assignment-heading">
+          <div>
+            <div class="assignment-title">
+              <i class="level-icon" [class]="'pi ' + icons[current.node.whLevel]" aria-hidden="true"></i>
+              <h3>{{ current.node.name }}</h3>
+              <span class="cap-badge">{{ labels[current.node.whLevel] | translate }} · {{ current.node.code }}</span>
+            </div>
+            <div class="assignment-note">{{ current.path }}
+              @if (current.node.whLevel !== 'BUILDING') { <br><i class="pi pi-info-circle" aria-hidden="true"></i> {{ 'warehousePermission.inheritNote' | translate }} }
+            </div>
+          </div>
+        </div>
+        <div class="assignment-toolbar">
+          <cmm-button type="button" size="small" icon="pi pi-user-plus" [label]="'warehousePermission.addUsers' | translate" (onClick)="openPicker()"
+            [disabled]="!canManage() || !current.usable || busy() || loadingPanel() || !!panelError()" />
+        </div>
+        <div class="assignment-body">
+        @if (!current.usable) { <div class="notice">{{ 'warehousePermission.inactiveWarehouse' | translate }}</div> }
+        @if (loadingPanel()) { <output class="empty">{{ 'warehousePermission.loadingPermissions' | translate }}</output> }
+        @else if (panelError()) { <div class="error" role="alert">{{ panelError() | translate }} <cmm-button type="button" [text]="true" [label]="'common.retry' | translate" (onClick)="loadPanel()" /></div> }
+        @else if (!panel().direct.length) {
+          <p class="empty"><i class="pi pi-user-minus" aria-hidden="true"></i>{{ 'warehousePermission.emptyDirect' | translate }}<br>{{ 'warehousePermission.emptyDirectHint' | translate }}</p>
+        } @else {
+          <cdtnn-table class="assignment-table" [columns]="directColumns" [dataSources]="panel().direct" [attr.aria-label]="'warehousePermission.directTable' | translate"
+            [props]="{ paginator: false, isShowOrder: false, isShowCheckBox: false, isSortColumn: false, scrollable: false, dataKey: 'id', emptyMessage: ('warehousePermission.emptyDirect' | translate) }">
+            <ng-template #customItem let-row>
+              <tr [class.inactive]="row.status !== 1 || !row.user.active">
+                <td>{{ row.user.employeeCode || row.user.username }}</td>
+                <td>{{ row.user.fullName || row.user.username }}@if (!row.user.active) { <small class="warning">{{ 'warehousePermission.inactiveUser' | translate }}</small> }</td>
+                <td>{{ row.user.orgUnitName || '—' }}</td>
+                <td class="center"><cmm-checkbox #viewCheckbox [binary]="true" [value]="row.canView"
+                  (onChange)="changePermission(row, 'canView', $event.checked, viewCheckbox)"
+                  [disabled]="busy() || !canManage() || !current.usable || !row.user.active" [ariaLabel]="'warehousePermission.viewAria' | translate: { user: row.user.fullName || row.user.username }" /></td>
+                <td class="center"><cmm-checkbox #editCheckbox [binary]="true" [value]="row.canEdit"
+                  (onChange)="changePermission(row, 'canEdit', $event.checked, editCheckbox)"
+                  [disabled]="busy() || !canManage() || !current.usable || !row.user.active" [ariaLabel]="'warehousePermission.editAria' | translate: { user: row.user.fullName || row.user.username }" /></td>
+                <td><div class="status-toggle"><cmm-checkbox #statusCheckbox [binary]="true" [value]="row.status === 1"
+                  (onChange)="changePermission(row, 'status', $event.checked, statusCheckbox)"
+                  [disabled]="busy() || !canManage() || ((!current.usable || !row.user.active) && row.status !== 1)"
+                  [ariaLabel]="'warehousePermission.statusAria' | translate: { user: row.user.fullName || row.user.username }" /><span>{{ row.status === 1 ? ('warehousePermission.active' | translate) : ('warehousePermission.suspended' | translate) }}</span></div></td>
+                <td>{{ formatCreatedAt(row.createdAt) }}</td>
+                <td>{{ row.createdBy || '—' }}</td>
+                <td><cmm-button type="button" severity="danger" [text]="true" icon="pi pi-trash" (onClick)="removeTarget.set(row)"
+                  [disabled]="busy() || !canManage()" [ariaLabel]="'warehousePermission.removeAria' | translate: { user: row.user.fullName || row.user.username }" /></td>
+              </tr>
+            </ng-template>
+          </cdtnn-table>
+        }
+        </div>
+      } @else { <p class="empty">{{ 'warehousePermission.selectWarehouse' | translate }}</p> }
+    </section>
+  </div>
+</main>
+<cmm-toast key="warehouse-user-picker" position="bottom-right" styleClass="warehouse-picker-toast" [baseZIndex]="10000"
+  [style]="{ width: 'auto', maxWidth: 'calc(100vw - 40px)' }" [preventDuplicates]="true">
+  <ng-template #headless let-message><div class="picker-toast-message"><output>{{ message.summary }}</output></div></ng-template>
+</cmm-toast>
+<cmm-dialog styleClass="warehouse-user-picker" [visible]="pickerOpen()" (visibleChange)="!$event && closePicker()" [modal]="true" [closable]="!busy()" [closeOnEscape]="!busy()" [draggable]="false" [style]="{ width: '680px', maxWidth: '95vw' }"
+  [closeButtonProps]="{ severity: 'secondary', text: true, rounded: true }" [closeAriaLabel]="'common.close' | translate"
+  [header]="'warehousePermission.pickerTitle' | translate: { warehouse: selected()?.node?.name || '' }">
+  <ng-template #content>
+    <div class="picker">
+      <label class="sr-only" for="warehouse-user-search">{{ 'warehousePermission.searchPlaceholder' | translate }}</label>
+      <cmm-search-input inputId="warehouse-user-search" [clearAriaLabel]="'common.clearSelection' | translate" [maxlength]="255" [showClear]="true" [showSearchIcon]="false"
+        [ngModel]="pickerKeyword()" (ngModelChange)="searchUsers($event)" [disabled]="busy()" [placeholder]="'warehousePermission.searchPlaceholder' | translate" />
+      <fieldset class="picker-list" [attr.aria-label]="'warehousePermission.addUsers' | translate" [attr.aria-busy]="pickerLoading() || pickerLoadingMore()" (scroll)="onPickerScroll($event)">
+        @if (pickerLoading()) { <output class="empty" aria-live="polite">{{ 'warehousePermission.loadingUsers' | translate }}</output> }
+        @else {
+          @for (user of pickerUsers(); track user.userId) {
+            <div class="picker-item" [class.already-assigned]="assignedIds().has(user.userId)">
+              <cmm-checkbox #userCheckbox [binary]="true" [value]="pickerSelected().has(user.userId)" [inputId]="'warehouse-user-' + user.userId"
+                [ariaLabel]="'warehousePermission.selectUserAria' | translate: { user: user.fullName || user.username }"
+                (onChange)="selectUser(user, $event.checked); userCheckbox.writeValue(pickerSelected().has(user.userId))"
+                [disabled]="busy() || assignedIds().has(user.userId) || !user.active || (pickerSelected().size >= 100 && !pickerSelected().has(user.userId))" />
+              <label [for]="'warehouse-user-' + user.userId"><strong>{{ user.fullName || user.username }}</strong><span class="picker-user-details"> {{ user.employeeCode || user.username }} · {{ user.positionName || '—' }} · {{ user.orgUnitName || '—' }}</span>
+                @if (assignedIds().has(user.userId)) { <span class="picker-user-details"> · ({{ 'warehousePermission.assigned' | translate }})</span> }
+              </label>
+            </div>
+          } @empty { @if (!pickerError()) { <p class="empty">{{ 'warehousePermission.emptyUsers' | translate }}</p> } }
+        }
+        @if (pickerLoadingMore()) { <output class="empty" aria-live="polite">{{ 'warehousePermission.loadingUsers' | translate }}</output> }
+        @if (pickerError()) { <div class="error" role="alert">{{ pickerError() | translate }} <cmm-button type="button" [text]="true" [label]="'common.retry' | translate" (onClick)="retryUsers()" /></div> }
+      </fieldset>
+    </div>
+  </ng-template>
+  <ng-template #footer>
+    <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate" [disabled]="busy()" (onClick)="closePicker()" />
+    <cmm-button type="button" icon="pi pi-check" [disabled]="busy()" (onClick)="addUsers()" [label]="busy() ? ('warehousePermission.saving' | translate) : ('warehousePermission.addSelected' | translate)" />
+  </ng-template>
+</cmm-dialog>
+<cmm-dialog styleClass="warehouse-remove-dialog" [visible]="!!removeTarget()" (visibleChange)="!$event && !busy() && removeTarget.set(null)" [header]="'warehousePermission.removeTitle' | translate" [modal]="true" [closable]="!busy()" [closeOnEscape]="!busy()" [draggable]="false" [style]="{ width: '420px', maxWidth: '95vw' }">
+  <ng-template #content>
+    <p [innerHTML]="'warehousePermission.removeConfirm' | translate: { user: removeUserName() }"></p>
+  </ng-template>
+  <ng-template #footer>
+    <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate" [disabled]="busy()" (onClick)="removeTarget.set(null)" />
+    <cmm-button type="button" icon="pi pi-check" [disabled]="busy()" (onClick)="confirmRemove()" [label]="busy() ? ('warehousePermission.removing' | translate) : ('warehousePermission.removeAccept' | translate)" />
+  </ng-template>
+</cmm-dialog>

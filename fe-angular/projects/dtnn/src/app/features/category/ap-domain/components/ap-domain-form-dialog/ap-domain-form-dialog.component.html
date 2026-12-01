@@ -1,0 +1,93 @@
+<!-- Chế độ Xem: `cdtnn-dialog--view` (theme dtnn_v1) vẽ ô nhập thành chữ đọc — Figma Textinput Type=View -->
+<div class="ap-domain-form-dialog" [class.cdtnn-dialog--view]="isView">
+  <div class="ap-domain-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="ap-domain-form-dialog__body">
+    <div class="ap-domain-form-dialog__grid">
+      <div class="field">
+        <label for="ap-domain-type">
+          <span cmmText size="small">{{ 'apDomain.field.type' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="ap-domain-type" type="text" cmmInputText cmmValidation
+          [fieldName]="'apDomain.field.type' | translate" [fluid]="true" formControlName="type"
+          [maxlength]="maxLength.TYPE" [placeholder]="'apDomain.field.typePlaceholder' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="ap-domain-code">
+          <span cmmText size="small">{{ 'apDomain.field.code' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="ap-domain-code" type="text" cmmInputText cmmValidation
+          [fieldName]="'apDomain.field.code' | translate" [fluid]="true" formControlName="code"
+          [maxlength]="maxLength.CODE" [placeholder]="'apDomain.field.codePlaceholder' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="ap-domain-name">
+          <span cmmText size="small">{{ 'apDomain.field.name' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="ap-domain-name" type="text" cmmInputText cmmValidation
+          [fieldName]="'apDomain.field.name' | translate" [fluid]="true" formControlName="name"
+          [maxlength]="maxLength.NAME" [placeholder]="'apDomain.field.namePlaceholder' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="ap-domain-value">
+          <span cmmText size="small">{{ 'apDomain.field.value' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="ap-domain-value" type="text" cmmInputText cmmValidation
+          [fieldName]="'apDomain.field.value' | translate" [fluid]="true" formControlName="value"
+          [maxlength]="maxLength.VALUE" [placeholder]="'apDomain.field.valuePlaceholder' | translate" />
+      </div>
+
+      <!--
+        Mô tả — KHÔNG bắt buộc (`danh-muc-dung-chung.md` §Biểu mẫu chi tiết trường 5), nên không có
+        dấu `*` và không gắn `cmmValidation`. Chiếm trọn 2 cột vì là ô văn bản dài.
+
+        Ô **Trạng thái** đã bỏ khỏi form 2026-09-23: biểu mẫu chỉ có 5 trường, không có Trạng thái.
+        Thêm mới mặc định Hiệu lực, sửa giữ nguyên giá trị cũ; đổi trạng thái đi qua nút Xóa trên
+        lưới (xóa mềm). Control `status` vẫn còn trong form group để gửi lên API — xem component.
+      -->
+      <div class="field ap-domain-form-dialog__field--full">
+        <label for="ap-domain-description">
+          <span cmmText size="small">{{ 'apDomain.field.description' | translate }}</span>
+        </label>
+        <textarea
+          id="ap-domain-description"
+          cmmTextarea
+          [fluid]="true"
+          formControlName="description"
+          [maxlength]="maxLength.DESCRIPTION"
+          rows="4"
+          [placeholder]="'apDomain.field.descriptionPlaceholder' | translate"
+        ></textarea>
+      </div>
+    </div>
+
+    <!--
+      Thứ tự nút: độ nổi bật TĂNG dần từ trái sang phải (Rule §11.11) — Hủy = Secondary, Lưu = Primary.
+
+      Chế độ **Xem chỉ có nút Đóng** (chốt 2026-09-23). Trước đây có thêm Xóa + Sửa; bỏ hẳn để
+      popup Xem thuần chỉ-đọc. Sửa / Xóa vẫn làm được từ cột **Thao tác** của lưới.
+    -->
+    <div class="ap-domain-form-dialog__footer">
+      @if (isView) {
+      <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+        (onClick)="handleCancel()"></cmm-button>
+      } @else {
+      <!-- Figma Popup/Bot: Hủy bỏ = Button Type=Neutral Outlined -->
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

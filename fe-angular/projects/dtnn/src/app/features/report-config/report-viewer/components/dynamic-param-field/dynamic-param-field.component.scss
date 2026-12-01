@@ -1,0 +1,77 @@
+.dynamic-param {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+
+  label {
+    font-weight: 500;
+  }
+
+  // Checkbox: ô tích bên trái, nhãn bên phải cùng dòng (DOM vẫn nhãn trước, chỉ đảo vị trí hiển thị).
+  &--checkbox {
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.5rem;
+
+    label {
+      cursor: pointer;
+    }
+  }
+}
+
+:host ::ng-deep .dynamic-param {
+  .p-inputtext,
+  .p-select,
+  .p-multiselect,
+  .p-datepicker,
+  .p-datepicker-input,
+  .p-textarea,
+  textarea {
+    border-radius: var(--border-radius-md, 8px) !important;
+  }
+}
+
+// Dropdown dạng lưới — panel gắn vào body (ngoài :host) nên bám lớp `param-grid-panel` (gridPanelClass).
+::ng-deep .param-grid-panel {
+  display: flex;
+  flex-direction: column;
+
+  // PrimeNG vẽ template header TRÊN ô tìm kiếm ⇒ đẩy dòng tiêu đề xuống sát danh sách.
+  > .param-grid-head {
+    order: 1;
+    border-bottom: 1px solid var(--p-content-border-color, #e5e7eb);
+    // Mượn class option chỉ để lấy padding — không hover / click / chọn được.
+    pointer-events: none;
+
+    > * {
+      font-weight: 600;
+      cursor: default;
+    }
+
+    // Ô giữ chỗ icon tích / ô tích: chiếm đúng chỗ như dòng dữ liệu nhưng không vẽ gì.
+    .p-checkbox,
+    .p-select-option-blank-icon {
+      visibility: hidden;
+    }
+  }
+
+  > .p-select-list-container,
+  > .p-multiselect-list-container {
+    order: 2;
+  }
+
+  .param-grid-row {
+    display: flex;
+    flex: 1 1 auto;
+    gap: 0.75rem;
+    min-width: 0;
+
+    > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+}

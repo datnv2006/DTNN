@@ -1,0 +1,27 @@
+services:
+  app:
+    # Tận dụng luôn các biến môi trường có sẵn từ GitLab CI
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-log-service}:latest
+    container_name: ${IMAGE_NAME:-log-service}-api
+    restart: unless-stopped
+    ports:
+      - "8098:8098"
+    # DB_URL/DB_USERNAME/DB_PASSWORD, MONGODB_URI, KEYCLOAK_*, CEPH_RGW_*, REDIS_PASSWORD...
+    # nằm trong .env — file này KHÔNG commit, tạo thủ công trên host deploy.
+    # Danh mục biến bắt buộc: backend/.env.example
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      # Consumer Kafka/Rabbit + job nen CHI chay o day; chay local mac dinh tat (backend.yml).
+      - BACKGROUND_WORKERS_ENABLED=true
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      - dtnn-net
+
+networks:
+  # Tạo một lần trên host: docker network create dtnn-net
+  # external => api-gateway phân giải được tên container log-service-api để route sang
+  dtnn-net:
+    external: true
+    name: dtnn-net

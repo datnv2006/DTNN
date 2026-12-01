@@ -1,0 +1,125 @@
+<div class="preservation-incident-dialog">
+  <div class="preservation-incident-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'qualityPreservationBook.incident.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="preservation-incident-dialog__body">
+    <p cmmText size="small" class="preservation-incident-dialog__hint">{{ 'qualityPreservationBook.incident.hint' | translate }}</p>
+
+    <div class="preservation-incident-dialog__grid">
+    <!-- Khối đầu — CHỈ Sổ Vật tư - thiết bị (md 28/10, dòng 201, 205-207): Đối tượng có sự cố · Phụ kiện · Số lượng. -->
+    @if (showAccessoryBlock) {
+    <div class="field preservation-incident-dialog__field--full">
+      <span id="incident-target-label" cmmText size="small">{{ 'qualityPreservationBook.incident.target' | translate }}</span>
+      <div class="preservation-incident-dialog__radios" role="radiogroup" aria-labelledby="incident-target-label">
+        <cmm-radiobutton formControlName="incidentTarget" name="incidentTarget" optionValue="GOODS"
+          inputId="incident-target-goods" [label]="'qualityPreservationBook.incident.targetGoods' | translate"></cmm-radiobutton>
+        <cmm-radiobutton formControlName="incidentTarget" name="incidentTarget" optionValue="ACCESSORY"
+          inputId="incident-target-accessory" [label]="'qualityPreservationBook.incident.targetAccessory' | translate"></cmm-radiobutton>
+      </div>
+    </div>
+
+    @if (isAccessory()) {
+    <div class="field preservation-incident-dialog__field--full">
+      <label for="incidentAccessoryId">
+        <span cmmText size="small">{{ 'qualityPreservationBook.incident.accessory' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <cmm-select formControlName="incidentAccessoryId" [props]="{
+          inputId: 'incidentAccessoryId',
+          options: accessoryOptions(),
+          optionLabel: 'label',
+          optionValue: 'value',
+          showClear: true,
+          filter: true,
+          appendTo: 'body',
+          fluid: true,
+          placeholder: 'qualityPreservationBook.incident.accessoryPlaceholder' | translate
+        }"></cmm-select>
+      @if (noAccessory()) {
+      <small class="preservation-incident-dialog__hint">{{ 'qualityPreservationBook.incident.accessoryEmpty' | translate }}</small>
+      }
+    </div>
+    }
+
+    <div class="field preservation-incident-dialog__field--full">
+      <label for="incidentQty"><span cmmText size="small">{{ qtyLabelKey() | translate }}</span></label>
+      <input id="incidentQty" type="number" min="1" step="1" cmmInputText [fluid]="true" formControlName="incidentQty"
+        [placeholder]="'qualityPreservationBook.incident.qtyPlaceholder' | translate" />
+    </div>
+    }
+
+    <div class="field preservation-incident-dialog__field--full">
+      <span id="incident-scope-label" cmmText size="small">{{ 'qualityPreservationBook.incident.scope' | translate }}
+        <span class="text-red-500">*</span></span>
+      <div class="preservation-incident-dialog__radios" role="radiogroup" aria-labelledby="incident-scope-label">
+        <cmm-radiobutton formControlName="incidentScope" name="incidentScope" optionValue="IN_AUTHORITY"
+          inputId="incident-scope-in" [label]="'qualityPreservationBook.incident.scopeIn' | translate"></cmm-radiobutton>
+        <cmm-radiobutton formControlName="incidentScope" name="incidentScope" optionValue="OUT_AUTHORITY"
+          inputId="incident-scope-out" [label]="'qualityPreservationBook.incident.scopeOut' | translate"></cmm-radiobutton>
+      </div>
+    </div>
+
+    @if (outOfAuthority()) {
+    <div class="field preservation-incident-dialog__field--full">
+      <span id="incident-form-label" cmmText size="small">{{ 'qualityPreservationBook.incident.submitForm' | translate }}
+        <span class="text-red-500">*</span></span>
+      <div class="preservation-incident-dialog__radios" role="radiogroup" aria-labelledby="incident-form-label">
+        <cmm-radiobutton formControlName="incidentSubmitForm" name="incidentSubmitForm" optionValue="TO_TRINH"
+          inputId="incident-form-to-trinh" [label]="'qualityPreservationBook.incident.formToTrinh' | translate"></cmm-radiobutton>
+        <cmm-radiobutton formControlName="incidentSubmitForm" name="incidentSubmitForm" optionValue="CONG_VAN"
+          inputId="incident-form-cong-van" [label]="'qualityPreservationBook.incident.formCongVan' | translate"></cmm-radiobutton>
+      </div>
+    </div>
+    }
+
+    <div class="field preservation-incident-dialog__field--full">
+      <label for="incidentHandling">
+        <span cmmText size="small">{{ 'qualityPreservationBook.incident.handling' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <textarea id="incidentHandling" cmmTextarea cmmValidation formControlName="incidentHandling" [fluid]="true" [rows]="4"
+        [fieldName]="'qualityPreservationBook.incident.handling' | translate" [maxlength]="handlingMax"
+        placeholder="{{ 'qualityPreservationBook.incident.handlingPlaceholder' | translate }}"></textarea>
+    </div>
+
+    <div class="field preservation-incident-dialog__field--full">
+      <div class="preservation-incident-dialog__files-header">
+        <span cmmText size="small">{{ 'qualityPreservationBook.incident.files' | translate }}</span>
+        <!-- Input chọn file ẩn; bấm cmm-button "Thêm file" mở hộp chọn. -->
+        <label class="sr-only" for="incident-file-input">{{ 'qualityPreservationBook.incident.addFile' | translate }}</label>
+        <input #fileInput id="incident-file-input" type="file" hidden [accept]="fileAccept" (change)="handleFilePicked($event)" />
+        <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-paperclip"
+          [label]="'qualityPreservationBook.incident.addFile' | translate" [disabled]="saving()"
+          (onClick)="fileInput.click()"></cmm-button>
+      </div>
+      <cdtnn-table [columns]="fileColumns()" [dataSources]="files()" [currentPage]="0" [itemPerPage]="1000" [props]="{
+          paginator: false,
+          columnToggle: false,
+          rowTrackBy: trackFileRow,
+          emptyMessage: 'qualityPreservationBook.incident.noFile' | translate
+        }"></cdtnn-table>
+    </div>
+
+    </div>
+
+    <div class="preservation-incident-dialog__footer">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [disabled]="saving()"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" icon="pi pi-save" [label]="'qualityPreservationBook.incident.save' | translate"
+        [loading]="saving()"></cmm-button>
+    </div>
+  </form>
+</div>
+
+<ng-template #fileOrderCol let-rowData="rowData">{{ files().indexOf(rowData) + 1 }}</ng-template>
+
+<ng-template #fileNameCol let-rowData="rowData">{{ rowData.fileName }}</ng-template>
+
+<ng-template #fileActionCol let-rowData="rowData">
+  <cmm-button type="button" size="small" [text]="true" icon="pi pi-eye"
+    [ariaLabel]="'qualityPreservationBook.incident.viewFile' | translate" (onClick)="handleViewFile(rowData)"></cmm-button>
+  <cmm-button type="button" size="small" [text]="true" severity="danger" icon="pi pi-trash" [disabled]="saving()"
+    [ariaLabel]="'qualityPreservationBook.incident.removeFile' | translate" (onClick)="handleRemoveFile(rowData)"></cmm-button>
+</ng-template>

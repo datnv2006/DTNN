@@ -1,0 +1,8 @@
+// 4 file CSS thuần của bpmn-js + properties-panel, tách khỏi `styles.scss` để `@import` đứng đầu
+// file (CSS yêu cầu @import trước mọi rule). Sass vốn đã đẩy plain-CSS `@import` lên đầu output,
+// nên thứ tự CSS biên dịch ra KHÔNG đổi. Đừng đổi sang `@use` — đây là file `.css`.
+// PHẢI global: rule nhắm vào DOM do bpmn-js tạo (.djs-*, .bio-properties-panel-*).
+@import "bpmn-js/dist/assets/diagram-js.css";
+@import "bpmn-js/dist/assets/bpmn-js.css";
+@import "bpmn-js/dist/assets/bpmn-font/css/bpmn.css";
+@import "@bpmn-io/properties-panel/dist/assets/properties-panel.css";

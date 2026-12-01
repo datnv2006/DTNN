@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Luồng: Nhập hàng · Lương thực, muối · Đấu thầu.
+
+  File này là BẢN CHUYỂN 1-1 của cấu hình khai cứng ở FE
+  (front-end/apps/business/src/services/workflow-config/flows/lt-dau-thau.ts) sang BPMN.
+  Dùng làm dữ liệu cho FlowDefinitionAssemblerTest — test so cây dựng ra với đúng bảng bước
+  trong tài liệu BA, nên file này KHÔNG được sửa tuỳ tiện.
+
+  ⚠️ Đây là FIXTURE TEST, không phải quy trình chạy thật. Bản chạy thật do người dùng vẽ trên
+  màn Thiết kế quy trình rồi bấm Đồng bộ; nó sẽ có thêm DI (toạ độ hình vẽ) mà file này bỏ qua.
+
+  Nguồn nghiệp vụ: Document/business/docs/nhap-hang/0-thiet-ke-tong-quan.md §4
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://dtnn.fis.com.vn/workflow">
+
+  <!--
+    KHOÁ QUY TRÌNH có tiền tố phạm vi ("nhap.") — bắt buộc, không phải trang trí.
+    `ACT_RE_PROCDEF.KEY_` là duy nhất TOÀN CỤC, trong khi prototype đặt trùng tên giữa các phạm vi:
+    34 luồng nhưng chỉ 25 khoá phân biệt; riêng `lt-dau-thau` có ở cả nhập, xuất lẫn QLCL.
+    Bỏ tiền tố thì deploy luồng xuất sẽ lặng lẽ đẩy luồng nhập lên phiên bản mới.
+    Flowable KHÔNG có lệnh đổi tên khoá, nên sửa sau nghĩa là bỏ mọi hồ sơ đã chạy trên khoá cũ.
+
+    screenRef là KHOÁ REGISTRY (xem components/documents/document-registry.ts), không phải đường
+    dẫn file. Đổi chỗ đặt component thì sửa registry, BPMN đã deploy giữ nguyên.
+  -->
+  <process id="nhap.lt-dau-thau" name="Nhập lương thực, muối - Đấu thầu" isExecutable="true">
+    <extensionElements>
+      <flowable:properties>
+        <flowable:property name="direction" value="IMPORT"/>
+        <flowable:property name="goodsType" value="luong-thuc"/>
+        <flowable:property name="method" value="dau-thau"/>
+        <flowable:property name="runnerMode" value="dual"/>
+      </flowable:properties>
+    </extensionElements>
+
+    <startEvent id="start"/>
+
+    <!-- 1. Lập kế hoạch nhập hàng -->
+    <userTask id="lap-ke-hoach-nhap-hang" name="Lập kế hoạch nhập hàng">
+      <extensionElements>
+        <flowable:properties>
+          <flowable:property name="treeLabel" value="Kế hoạch nhập hàng"/>
+          <flowable:property name="screenRef" value="import-plan"/>
+          <flowable:property name="docTable" value="PLAN"/>
+          <flowable:property name="codeField" value="soKeHoach"/>
+          <flowable:property name="icon" value="clipboard-list"/>
+          <flowable:property name="columnSet" value="plan-import"/>
+        </flowable:properties>
+      </extensionElements>
+    </userTask>
+
+    <!-- 2. Lập lệnh nhập kho -->
+    <userTask id="lap-lenh-nhap-kho" name="Lập lệnh nhập kho">
+      <extensionElements>
+        <flowable:properties>
+          <flowable:property name="treeLabel" value="Lệnh nhập kho"/>
+          <flowable:property name="screenRef" value="stock-order"/>
+          <flowable:property name="docTable" value="STOCK_ORDER"/>
+          <flowable:property name="codeField" value="soLenh"/>
+          <flowable:property name="icon" value="file-text"/>
+          <flowable:property name="columnSet" value="stock-order-import"/>
+        </flowable:properties>
+      </extensionElements>
+    </userTask>
+
+    <!-- 3. Quản lý chất lượng hàng (nhóm 5 chứng từ) -->
+    <subProcess id="quan-ly-chat-luong" name="Quản lý chất lượng hàng">
+      <extensionElements>
+        <flowable:properties>
+          <flowable:property name="icon" value="shield-halved"/>
+        </flowable:properties>
+      </extensionElements>
+
+      <startEvent id="qcl-start"/>
+
+      <userTask id="bbnt-bao-quan-lan-dau" name="BBNT bảo quản lần đầu">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="warehouse-acceptance-minutes"/>
+            <flowable:property name="docTable" value="BUSINESS_MINUTES"/>
+            <flowable:property name="docType" value="WAREHOUSE_ACCEPTANCE"/>
+            <flowable:property name="codeField" value="soBBNT"/>
+            <flowable:property name="subTabId" value="bbnt"/>
+            <flowable:property name="columnSet" value="minutes-warehouse-acceptance"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <userTask id="hs-tl-lien-quan" name="Biên bản bàn giao hồ sơ">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="dossier-handover-minutes"/>
+            <flowable:property name="docTable" value="BUSINESS_MINUTES"/>
+            <flowable:property name="docType" value="DOSSIER_HANDOVER"/>
+            <flowable:property name="subTabId" value="ho-so"/>
+            <flowable:property name="columnSet" value="quality-default"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <userTask id="bb-lay-mau" name="Biên bản lấy mẫu">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="sampling-minutes"/>
+            <flowable:property name="docTable" value="BUSINESS_MINUTES"/>
+            <flowable:property name="docType" value="SAMPLING"/>
+            <flowable:property name="subTabId" value="bb-lay-mau"/>
+            <flowable:property name="columnSet" value="quality-default"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <userTask id="bb-ban-giao-mau" name="Biên bản bàn giao mẫu">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="sample-handover-minutes"/>
+            <flowable:property name="docTable" value="BUSINESS_MINUTES"/>
+            <flowable:property name="docType" value="SAMPLE_HANDOVER"/>
+            <flowable:property name="subTabId" value="bb-ban-giao-mau"/>
+            <flowable:property name="columnSet" value="quality-default"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <userTask id="phieu-ktcl" name="Phiếu kiểm tra chất lượng">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="quality-inspection"/>
+            <flowable:property name="docTable" value="QUALITY_INSPECTION"/>
+            <flowable:property name="docType" value="INSPECTION"/>
+            <flowable:property name="subTabId" value="phieu-ktcl"/>
+            <flowable:property name="columnSet" value="quality-default"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <endEvent id="qcl-end"/>
+
+      <sequenceFlow id="qcl-f1" sourceRef="qcl-start" targetRef="bbnt-bao-quan-lan-dau"/>
+      <sequenceFlow id="qcl-f2" sourceRef="bbnt-bao-quan-lan-dau" targetRef="hs-tl-lien-quan"/>
+      <sequenceFlow id="qcl-f3" sourceRef="hs-tl-lien-quan" targetRef="bb-lay-mau"/>
+      <sequenceFlow id="qcl-f4" sourceRef="bb-lay-mau" targetRef="bb-ban-giao-mau"/>
+      <sequenceFlow id="qcl-f5" sourceRef="bb-ban-giao-mau" targetRef="phieu-ktcl"/>
+      <sequenceFlow id="qcl-f6" sourceRef="phieu-ktcl" targetRef="qcl-end"/>
+    </subProcess>
+
+    <!--
+      4. Quản lý nhập hàng — nhóm LẶP theo số lần nhập.
+      multiInstance chỉ nói "nhóm này lặp"; CÁI GÌ quyết định số lần thì nằm ở property
+      repeatSource (runner đọc IMPORT_EXPORT_BATCH của kế hoạch đang mở).
+    -->
+    <subProcess id="quan-ly-nhap-hang" name="Quản lý nhập hàng">
+      <extensionElements>
+        <flowable:properties>
+          <flowable:property name="repeatSource" value="soLanNhap"/>
+          <flowable:property name="icon" value="boxes-stacked"/>
+        </flowable:properties>
+      </extensionElements>
+      <multiInstanceLoopCharacteristics isSequential="true"
+                                        flowable:collection="${soLanNhap}"
+                                        flowable:elementVariable="lanThu"/>
+
+      <startEvent id="qlnh-start"/>
+
+      <userTask id="lap-bang-ke-can-hang" name="Bảng kê cân hàng">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="tally-weigh"/>
+            <flowable:property name="docTable" value="TALLY_SHEET"/>
+            <flowable:property name="docType" value="WEIGH"/>
+            <flowable:property name="codeField" value="soBangKe"/>
+            <flowable:property name="subTabId" value="bang-ke"/>
+            <flowable:property name="columnSet" value="tally-weigh-import"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <userTask id="lap-phieu-nhap-kho" name="Phiếu nhập kho">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="stock-voucher"/>
+            <flowable:property name="docTable" value="STOCK_VOUCHER"/>
+            <flowable:property name="codeField" value="soPhieuNK"/>
+            <flowable:property name="subTabId" value="phieu"/>
+            <flowable:property name="columnSet" value="stock-voucher-import"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <endEvent id="qlnh-end"/>
+
+      <sequenceFlow id="qlnh-f1" sourceRef="qlnh-start" targetRef="lap-bang-ke-can-hang"/>
+      <sequenceFlow id="qlnh-f2" sourceRef="lap-bang-ke-can-hang" targetRef="lap-phieu-nhap-kho"/>
+      <sequenceFlow id="qlnh-f3" sourceRef="lap-phieu-nhap-kho" targetRef="qlnh-end"/>
+    </subProcess>
+
+    <!-- 5. Tổng kết nhập hàng -->
+    <subProcess id="tong-ket-nhap-hang" name="Tổng kết nhập hàng">
+      <startEvent id="tk-start"/>
+
+      <userTask id="lap-bien-ban-nhap-day-kho" name="Biên bản nhập đầy kho">
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="screenRef" value="full-storage-minutes"/>
+            <flowable:property name="docTable" value="BUSINESS_MINUTES"/>
+            <flowable:property name="docType" value="FULL_STORAGE"/>
+            <flowable:property name="codeField" value="soBBNhapDay"/>
+            <flowable:property name="subTabId" value="bien-ban-day-kho"/>
+            <flowable:property name="columnSet" value="minutes-full-storage"/>
+          </flowable:properties>
+        </extensionElements>
+      </userTask>
+
+      <endEvent id="tk-end"/>
+
+      <sequenceFlow id="tk-f1" sourceRef="tk-start" targetRef="lap-bien-ban-nhap-day-kho"/>
+      <sequenceFlow id="tk-f2" sourceRef="lap-bien-ban-nhap-day-kho" targetRef="tk-end"/>
+    </subProcess>
+
+    <endEvent id="end"/>
+
+    <sequenceFlow id="f1" sourceRef="start" targetRef="lap-ke-hoach-nhap-hang"/>
+    <sequenceFlow id="f2" sourceRef="lap-ke-hoach-nhap-hang" targetRef="lap-lenh-nhap-kho"/>
+    <sequenceFlow id="f3" sourceRef="lap-lenh-nhap-kho" targetRef="quan-ly-chat-luong"/>
+    <sequenceFlow id="f4" sourceRef="quan-ly-chat-luong" targetRef="quan-ly-nhap-hang"/>
+    <sequenceFlow id="f5" sourceRef="quan-ly-nhap-hang" targetRef="tong-ket-nhap-hang"/>
+    <sequenceFlow id="f6" sourceRef="tong-ket-nhap-hang" targetRef="end"/>
+  </process>
+</definitions>

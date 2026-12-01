@@ -1,0 +1,515 @@
+<div class="doc-type-form-dialog">
+
+  <!-- ============================================================
+       HEADER
+       ============================================================ -->
+  <div class="doc-type-form-dialog__header">
+
+    <h4
+      cmmHeading
+      class="m-0"
+    >
+      {{ title | translate }}
+    </h4>
+
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+
+  </div>
+
+
+  <!-- ============================================================
+       FORM
+       ============================================================ -->
+  <form
+    [formGroup]="form"
+    (ngSubmit)="handleSubmit()"
+    class="doc-type-form-dialog__body"
+  >
+
+    <!-- ==========================================================
+         MÃ + TÊN
+         ========================================================== -->
+    <div class="doc-type-form-dialog__grid">
+
+      <!-- --------------------------------------------------------
+           MÃ CHỨNG TỪ
+           -------------------------------------------------------- -->
+      <div class="field">
+
+  <label for="doc-type-code">
+
+    <span cmmText size="small">
+      {{ 'docType.form.code' | translate }}
+    </span>
+
+    @if (!isView()) {
+      <span
+        cmmText
+        size="small"
+        class="text-red-500"
+      >
+        *
+      </span>
+    }
+
+  </label>
+
+  <input
+    #codeInput
+    id="doc-type-code"
+    type="text"
+    cmmInputText
+    [fluid]="true"
+    formControlName="code"
+    [placeholder]="'docType.form.codePlaceholder' | translate"
+    [readonly]="isView()"
+    [class.doc-type-form-dialog__code--initial-focus]="initialMode === 'add'"
+    [class.doc-type-form-dialog__input-invalid]="
+      isCodeDuplicate ||
+      (
+        form.controls.code.hasError('required') &&
+        form.controls.code.touched ||
+        form.controls.code.hasError('maxlength') &&
+    form.controls.code.touched ||
+        form.controls.code.hasError('codeAccent') &&
+        (form.controls.code.dirty || form.controls.code.touched)
+      )
+    "
+  />
+
+  @if (
+    !isView() &&
+    form.controls.code.hasError('required') &&
+    form.controls.code.touched
+  ) {
+    <div
+      class="field-validation-error"
+      role="alert"
+    >
+     Vui lòng nhập: Mã chứng từ
+    </div>
+  }
+@if (
+  !isView() &&
+  form.controls.code.hasError('maxlength') &&
+  form.controls.code.dirty
+) {
+  <div
+    class="field-validation-error"
+    role="alert"
+  >
+    Mã chứng từ không được vượt quá 50 ký tự
+  </div>
+}
+@if (
+  !isView() &&
+  form.controls.code.hasError('codeAccent') &&
+  (form.controls.code.dirty || form.controls.code.touched)
+) {
+  <div
+    class="field-validation-error"
+    role="alert"
+  >
+    Mã không được chứa chữ có dấu. Vui lòng nhập mã không dấu, có thể nhập chữ cái, chữ số và ký tự đặc biệt.
+  </div>
+}
+</div>
+      <!-- --------------------------------------------------------
+           TÊN CHỨNG TỪ
+           -------------------------------------------------------- -->
+<div class="field">
+
+  <label for="doc-type-name">
+
+    <span cmmText size="small">
+      {{ 'docType.form.name' | translate }}
+    </span>
+
+    @if (!isView()) {
+      <span
+        cmmText
+        size="small"
+        class="text-red-500"
+      >
+        *
+      </span>
+    }
+
+  </label>
+
+  <input
+  #nameInput
+    id="doc-type-name"
+    type="text"
+    cmmInputText
+    [fluid]="true"
+    formControlName="name"
+    [placeholder]="'docType.form.namePlaceholder' | translate"
+    [readonly]="isView()"
+     [class.doc-type-form-dialog__name--initial-focus]=" initialMode === 'edit'
+  "
+    [class.doc-type-form-dialog__input-invalid]="
+      form.controls.name.hasError('required') &&
+      form.controls.name.touched ||
+      form.controls.name.hasError('maxlength') &&
+    form.controls.name.touched
+    "
+  />
+
+  @if (
+    !isView() &&
+    form.controls.name.hasError('required') &&
+    form.controls.name.touched
+  ) {
+    <div
+      class="field-validation-error"
+      role="alert"
+    >
+      Vui lòng nhập: Tên chứng từ
+    </div>
+  }
+@if (
+  !isView() &&
+  form.controls.name.hasError('maxlength') &&
+  form.controls.name.dirty
+) {
+  <div
+    class="field-validation-error"
+    role="alert"
+  >
+    Tên chứng từ không được vượt quá 100 ký tự
+  </div>
+}
+</div>
+
+    </div>
+
+
+    <!-- ==========================================================
+         NGUYÊN TẮC SINH SỐ
+         ========================================================== -->
+    <div
+      class="numbering-section"
+      formArrayName="numberingRules"
+    >
+
+      <!-- --------------------------------------------------------
+           TITLE
+           -------------------------------------------------------- -->
+      <div class="numbering-section__title">
+
+        <span cmmText size="small">
+          {{ 'docType.form.numberingRule' | translate }}
+        </span>
+
+        @if (!isView()) {
+          <span
+            cmmText
+            size="small"
+            class="text-red-500"
+          >
+            *
+          </span>
+        }
+
+      </div>
+
+
+      <!-- --------------------------------------------------------
+           HEADER
+           -------------------------------------------------------- -->
+      @if (numberingRules.length > 0) {
+
+        <div class="numbering-section__header">
+
+          <div class="numbering-section__component-title">
+            {{ 'docType.form.component' | translate }}
+          </div>
+
+          <div class="numbering-section__order-title">
+            {{ 'docType.form.order' | translate }}
+          </div>
+
+          <div class="numbering-section__action-title">
+          </div>
+
+        </div>
+
+      }
+
+
+      <!-- --------------------------------------------------------
+           NUMBERING ROWS
+           -------------------------------------------------------- -->
+      @for (
+        control of numberingRules.controls;
+        track $index;
+        let i = $index
+      ) {
+
+        <div
+          class="numbering-row"
+          [formGroupName]="i"
+        >
+
+          <!-- ----------------------------------------------------
+               THÀNH PHẦN
+               ---------------------------------------------------- -->
+          <div
+            class="numbering-row__component"
+            [class.numbering-field-invalid]="
+              isNumberingValueInvalid(i)
+            "
+          >
+
+           
+<cmm-select
+  [id]="'doc-type-numbering-rule-' + i"
+  formControlName="value"
+  [props]="{
+    options: numberingRuleOptions(),
+    optionLabel: 'label',
+    optionValue: 'value',
+    fluid: true,
+    filter: true,
+    placeholder: ('docType.form.selectPlaceholder' | translate)
+  }"
+></cmm-select>
+
+
+          </div>
+
+
+          <!-- ----------------------------------------------------
+               THỨ TỰ
+               ---------------------------------------------------- -->
+          <div
+            class="numbering-row__order"
+            [class.numbering-field-invalid]="
+              isNumberingOrderInvalid(i)
+            "
+          >
+
+            <input
+              [id]="'doc-type-numbering-order-' + i"
+              type="number"
+              cmmInputText
+              formControlName="order"
+               aria-label="Thứ tự thành phần sinh số"
+              readonly
+            />
+
+          </div>
+
+
+          <!-- ----------------------------------------------------
+               XÓA
+               ---------------------------------------------------- -->
+          <div class="numbering-row__action">
+
+            @if (!isView()) {
+
+              <cmm-button
+                type="button"
+                [text]="true"
+                icon="pi pi-trash"
+                severity="secondary"
+                [ariaLabel]="
+                  'docType.form.removeComponent' | translate
+                "
+                (onClick)="handleRemoveNumberingComponent(i)"
+              ></cmm-button>
+
+            }
+
+          </div>
+
+        </div>
+
+      }
+
+    </div>
+
+
+    <!-- --------------------------------------------------------
+         LOADING AP_DOMAIN
+         -------------------------------------------------------- -->
+    @if (
+      loadingNumberingOptions() &&
+      numberingExpanded()
+    ) {
+
+      <div class="numbering-section__loading">
+
+        {{ 'docType.form.loadingCatalog' | translate }}
+
+      </div>
+
+    }
+
+
+    <!-- --------------------------------------------------------
+         THÊM COMPONENT
+         -------------------------------------------------------- -->
+    @if (!isView()) {
+
+      <div class="numbering-section__add">
+
+        <cmm-button
+          type="button"
+          [text]="true"
+          icon="pi pi-plus"
+          [ariaLabel]="
+            'docType.form.addComponent' | translate
+          "
+          (onClick)="handleAddNumberingComponent()"
+        ></cmm-button>
+
+      </div>
+
+
+      <!-- ------------------------------------------------------
+           NUMBERING VALIDATION
+           ------------------------------------------------------ -->
+      @if (shouldShowNumberingRuleError) {
+
+        <div
+          class="numbering-validation-message"
+          role="alert"
+        >
+
+          <i
+            class="pi pi-exclamation-triangle"
+            aria-hidden="true"
+          ></i>
+
+          <span>
+            {{
+              'docType.validation.numberingRuleRequired'
+                | translate
+            }}
+          </span>
+
+        </div>
+
+      }
+
+    }
+
+    @if (
+  numberingRules.length > 0 &&
+  numberingRulePreview
+) {
+
+  <div class="numbering-rule-preview">
+    {{ numberingRulePreview }}
+  </div>
+
+}
+
+
+    <!-- ==========================================================
+         MÔ TẢ
+         ========================================================== -->
+    <div
+      class="field doc-type-form-dialog__description"
+    >
+
+      <label for="doc-type-description">
+
+        <span cmmText size="small">
+          {{ 'docType.form.description' | translate }}
+        </span>
+
+      </label>
+
+
+      <textarea
+  id="doc-type-description"
+  cmmInputText
+  cmmValidation
+  formControlName="description"
+  [placeholder]="
+    'docType.form.descriptionPlaceholder' | translate
+  "
+  [readonly]="isView()"
+  rows="3"
+  [class.doc-type-form-dialog__input-invalid]="
+    form.controls.description.hasError('maxlength') &&
+    form.controls.description.touched
+  "
+></textarea>
+
+@if (
+  !isView() &&
+  form.controls.description.hasError('maxlength') &&
+  form.controls.description.dirty
+) {
+  <div
+    class="field-validation-error"
+    role="alert"
+  >
+    Mô tả không được vượt quá 500 ký tự
+  </div>
+}
+
+    </div>
+
+
+    <!-- ==========================================================
+         FOOTER
+         ========================================================== -->
+    <div class="doc-type-form-dialog__footer">
+
+      <!-- ========================================================
+           VIEW MODE
+           ======================================================== -->
+      @if (isView()) {
+
+        <cmm-button
+          type="button"
+          [label]="'common.close' | translate"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+
+      }
+
+
+      <!-- ========================================================
+           ADD / EDIT / COPY MODE
+           ======================================================== -->
+      @if (!isView()) {
+
+        <!-- CLOSE -->
+        <cmm-button
+          type="button"
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+
+
+        <!-- SAVE -->
+        <cmm-button
+          type="submit"
+          [label]="'common.save' | translate"
+          icon="pi pi-save"
+          [loading]="submitting()"
+        ></cmm-button>
+
+      }
+
+    </div>
+
+  </form>
+
+</div>

@@ -1,0 +1,190 @@
+<!--
+  Khuôn MỘT card (header + lọc + bảng, kẻ ngăn giữa) — cùng khuôn màn danh sách của app dtnn/notify
+  (Figma `First page` 24/09). Mở SẴN lọc nâng cao — khoảng thời gian là điều kiện quan trọng nhất
+  (collection 417k doc). Màn TRA LOG: không có nút Thêm mới.
+-->
+<div class="log-list">
+  <section class="log-list__card">
+    <div class="log-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="log-list__title">{{ 'httpLog.title' | translate }}</h4>
+
+      <div class="log-list__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="log-list__quick">
+          <!-- Backend khớp CHỨA, không phân biệt hoa thường: gõ `plan` là ra `/api/plan/search`. -->
+          <cmm-search-input
+            class="log-list__quick-search"
+            formControlName="path"
+            [showClear]="true"
+            [placeholder]="'httpLog.filter.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'httpLog.filter.hideAdvanced' : 'httpLog.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvanced()"
+        ></cmm-button>
+      </div>
+    </div>
+
+    @if (advancedFilterVisible()) {
+      <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="log-list__filter">
+        <!-- Lưới 5 cột × 2 hàng (10 ô). `flex-wrap` làm 7 ô chen hàng đầu, 3 ô còn lại kéo dãn hết hàng
+             dưới. Khoảng thời gian đứng ĐẦU — điều kiện quan trọng nhất khi tra log. -->
+        <div class="log-list__filter-fields log-list__filter-fields--grid">
+          <div class="log-list__filter-field">
+            <label for="http-log-startedAtFrom"><span cmmText size="small">{{ 'httpLog.filter.from' | translate }}</span></label>
+            <cmm-calendar formControlName="startedAtFrom" [props]="fromProps" (onSelect)="clearDateRangeError()" (onInput)="clearDateRangeError()"></cmm-calendar>
+            @if (dateRangeError(); as err) {
+              <small class="text-red-500 text-xs">{{ err | translate }}</small>
+            }
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-startedAtTo"><span cmmText size="small">{{ 'httpLog.filter.to' | translate }}</span></label>
+            <cmm-calendar formControlName="startedAtTo" [props]="toProps" (onSelect)="clearDateRangeError()" (onInput)="clearDateRangeError()"></cmm-calendar>
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-appName"><span cmmText size="small">{{ 'httpLog.column.appName' | translate }}</span></label>
+            <input id="http-log-appName"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="appName"
+              [placeholder]="'httpLog.field.appNamePlaceholder' | translate"
+            />
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-origin"><span cmmText size="small">{{ 'httpLog.column.origin' | translate }}</span></label>
+            <cmm-select
+              formControlName="origin"
+              [props]="{ inputId: 'http-log-origin', options: originOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-method"><span cmmText size="small">{{ 'httpLog.column.method' | translate }}</span></label>
+            <cmm-select
+              formControlName="method"
+              [props]="{ inputId: 'http-log-method', options: methodOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-status"><span cmmText size="small">{{ 'httpLog.column.status' | translate }}</span></label>
+            <input id="http-log-status"
+              type="number"
+              cmmInputText
+              [fluid]="true"
+              formControlName="status"
+              [placeholder]="'httpLog.field.statusPlaceholder' | translate"
+            />
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-errorOnly"><span cmmText size="small">{{ 'httpLog.filter.errorOnly' | translate }}</span></label>
+            <!-- Chỉ có option "Có": lọc `false` mang nghĩa "chỉ lấy lượt KHÔNG lỗi", khác hẳn ý
+                 "không lọc theo lỗi". Bỏ chọn = không lọc. -->
+            <cmm-select
+              formControlName="errorOnly"
+              [props]="{ inputId: 'http-log-errorOnly', options: errorOnlyOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-minDurationMs"><span cmmText size="small">{{ 'httpLog.filter.minDuration' | translate }}</span></label>
+            <cmm-select
+              formControlName="minDurationMs"
+              [props]="{ inputId: 'http-log-minDurationMs', options: slowOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-host"><span cmmText size="small">{{ 'httpLog.column.host' | translate }}</span></label>
+            <input id="http-log-host" type="text" cmmInputText [fluid]="true" formControlName="host" />
+          </div>
+          <div class="log-list__filter-field">
+            <label for="http-log-requestId"><span cmmText size="small">{{ 'httpLog.column.requestId' | translate }}</span></label>
+            <input id="http-log-requestId"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="requestId"
+              [placeholder]="'httpLog.field.requestIdPlaceholder' | translate"
+            />
+          </div>
+        </div>
+
+        <!-- Figma: Đặt lại (outlined) TRƯỚC — Tìm kiếm (primary) SAU, căn phải -->
+        <div class="log-list__filter-actions">
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-replay"
+            [label]="'common.resetFilter' | translate"
+            (onClick)="handleReset()"
+          ></cmm-button>
+          <cmm-button type="submit" size="small" icon="pi pi-search" [label]="'common.search' | translate"></cmm-button>
+        </div>
+      </form>
+    }
+
+    <hr class="log-list__divider" />
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+      (onSort)="handleSortChange($event)"
+    >
+      <ng-template #originTemplate let-value>
+        <span cmmStatusBadge [status]="originMeta(value).status" [statusText]="originMeta(value).label | translate"></span>
+      </ng-template>
+      <!-- statusMeta().label là SỐ đã đổi sang chuỗi, không phải khoá i18n -> không qua pipe -->
+      <ng-template #statusTemplate let-value>
+        <span cmmStatusBadge [status]="statusMeta(value).status" [statusText]="statusMeta(value).label"></span>
+      </ng-template>
+      <ng-template #durationTemplate let-value>{{ value === null || value === undefined ? '—' : value + ' ms' }}</ng-template>
+      <ng-template #dateTemplate let-value>{{ displayDate(value) }}</ng-template>
+      <!-- Read-only: Xem chi tiết + Xem trọn vết theo requestId, cùng kiểu nút với `cdtnn-row-actions`
+           của các màn danh mục. KHÔNG có Sửa/Xoá — log là bản ghi đã xảy ra. -->
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="true"
+          [showEdit]="false"
+          [showDelete]="false"
+          [menuItems]="rowData.requestId ? traceItems : noItems"
+          [inlineKeys]="traceInlineKeys"
+          (view)="handleView(rowData)"
+          (menuAction)="handleMenuAction($event, rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <!-- `currentPage` của paginator là 1-based, store giữ 0-based. -->
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+</div>

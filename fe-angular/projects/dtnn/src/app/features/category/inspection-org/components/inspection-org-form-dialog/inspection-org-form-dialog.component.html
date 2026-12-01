@@ -1,0 +1,346 @@
+<!--
+  KHÔNG có file SCSS. Khung dialog (header / body / footer: lề, đường kẻ, căn nút phải, nút X, cuộn thân form) do theme
+  `dtnn_v1` của core dựng theo tên lớp `*-dialog__header|__body|__footer` — GIỮ NGUYÊN các tên lớp đó.
+  Chế độ Xem: `cdtnn-dialog--view` (theme) vẽ ô nhập thành chữ đọc; các control chỉ bị khóa (`form.disable()`).
+  Còn lại là component core + vài lớp Tailwind sẵn có của app cho phần core không có component: lưới 2 cột (grid),
+  xếp nhãn trên ô nhập (flex-col) và khoảng cách (gap).
+
+  Lưới 2 cột, xếp theo NHÓM Ý NGHĨA (KHÔNG hiển thị tiêu đề nhóm; tên nhóm dưới đây chỉ để định hướng khi đọc code), mọi hàng đều ghép cặp:
+    1. Thông tin chung      — MST | Tên · Tên viết tắt | Loại tổ chức · [Loại khác] · Người đại diện | CCCD · Ngày thành lập | Website
+    2. Địa chỉ & liên hệ    — Tỉnh | Phường/Xã · Địa chỉ chi tiết · SĐT | Email
+    3. Giấy phép hoạt động  — Số văn bản/GCN · Ngày hiệu lực | Ngày hết hiệu lực
+    4. Ghi chú và Tài liệu đính kèm
+-->
+<div [class.cdtnn-dialog--view]="isView">
+  <div class="inspection-org-form-dialog__header">
+    <h4 cmmHeading>{{ title }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="inspection-org-form-dialog__body">
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+
+      <!-- ── 1. THÔNG TIN CHUNG ── -->
+      <div class="flex flex-col gap-1">
+        <label for="io-taxCode">
+          <span cmmText size="small">{{ 'inspectionOrg.field.taxCode' | translate }}</span>
+          @if (!isView && !isEdit) { <span class="text-red-500">*</span> }
+        </label>
+        <!-- Thêm mới: tự đưa con trỏ vào ô đầu tiên -->
+        <input id="io-taxCode" type="text" cmmInputText cmmValidation [cmmAutoFocus]="!isView && !isEdit"
+          [fieldName]="'inspectionOrg.field.taxCode' | translate"
+          [fluid]="true" formControlName="taxCode" [maxlength]="maxLength.TAX_CODE"
+          [placeholder]="'inspectionOrg.placeholder.taxCode' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-name">
+          <span cmmText size="small">{{ 'inspectionOrg.field.name' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <input id="io-name" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.name' | translate"
+          [fluid]="true" formControlName="name" [maxlength]="maxLength.NAME"
+          [placeholder]="'inspectionOrg.placeholder.name' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-shortName"><span cmmText size="small">{{ 'inspectionOrg.field.shortName' | translate }}</span></label>
+        <input id="io-shortName" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.shortName' | translate"
+          [fluid]="true" formControlName="shortName" [maxlength]="maxLength.SHORT_NAME"
+          [placeholder]="'inspectionOrg.placeholder.shortName' | translate" />
+      </div>
+
+      <!-- Loại tổ chức: chọn nhiều (Xem: control bị khóa, theme vẽ thành chữ đọc) -->
+      <div class="flex flex-col gap-1">
+        <label for="io-orgTypes">
+          <span cmmText size="small">{{ 'inspectionOrg.field.orgType' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-multiselect
+          formControlName="orgTypes"
+          cmmValidation
+          [fieldName]="'inspectionOrg.field.orgType' | translate"
+          [props]="orgTypeSelectProps()"
+        ></cmm-multiselect>
+      </div>
+
+      <!-- Loại tổ chức (khác): chỉ hiện khi tick "Khác", chiếm cả hàng ngay dưới Loại tổ chức -->
+      @if (showOrgTypeOther()) {
+        <div class="flex flex-col gap-1 md:col-span-2">
+          <label for="io-orgTypeOther"><span cmmText size="small">{{ 'inspectionOrg.field.orgTypeOther' | translate }}</span></label>
+          <input id="io-orgTypeOther" type="text" cmmInputText cmmValidation
+            [fieldName]="'inspectionOrg.field.orgTypeOther' | translate"
+            [fluid]="true" formControlName="orgTypeOther" [maxlength]="maxLength.ORG_TYPE_OTHER"
+            [placeholder]="'inspectionOrg.placeholder.orgTypeOther' | translate" />
+        </div>
+      }
+
+      <div class="flex flex-col gap-1">
+        <label for="io-representative">
+          <span cmmText size="small">{{ 'inspectionOrg.field.representative' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <input id="io-representative" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.representative' | translate"
+          [fluid]="true" formControlName="representative" [maxlength]="maxLength.REPRESENTATIVE"
+          [placeholder]="'inspectionOrg.placeholder.representative' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-representativeIdNo">
+          <span cmmText size="small">{{ 'inspectionOrg.field.representativeIdNo' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <input id="io-representativeIdNo" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.representativeIdNo' | translate"
+          [fluid]="true" formControlName="representativeIdNo" [maxlength]="maxLength.REPRESENTATIVE_ID_NO"
+          [placeholder]="'inspectionOrg.placeholder.representativeIdNo' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-founded">
+          <span cmmText size="small">{{ 'inspectionOrg.field.foundedDate' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker
+          formControlName="foundedDate"
+          cmmValidation
+          [fieldName]="'inspectionOrg.field.foundedDate' | translate"
+          [props]="{ inputId: 'io-founded', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+        ></cmm-datepicker>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-website"><span cmmText size="small">{{ 'inspectionOrg.field.website' | translate }}</span></label>
+        <input id="io-website" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.website' | translate"
+          [fluid]="true" formControlName="website" [maxlength]="maxLength.WEBSITE"
+          [placeholder]="'inspectionOrg.placeholder.website' | translate" />
+      </div>
+
+      <!-- ── 2. ĐỊA CHỈ & LIÊN HỆ ── -->
+      <div class="flex flex-col gap-1">
+        <label for="io-province">
+          <span cmmText size="small">{{ 'inspectionOrg.field.province' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="province"
+          cmmValidation
+          [fieldName]="'inspectionOrg.field.province' | translate"
+          [props]="{
+            inputId: 'io-province',
+            options: provinceSelectOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            scrollHeight: '250px',
+            placeholder: 'inspectionOrg.placeholder.province' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- Phường/Xã: chọn trong danh mục `AP_DOMAIN VN_WARD`, chỉ liệt kê phường/xã của Tỉnh đã chọn -->
+      <div class="flex flex-col gap-1">
+        <label for="io-ward">
+          <span cmmText size="small">{{ 'inspectionOrg.field.ward' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="ward"
+          cmmValidation
+          [fieldName]="'inspectionOrg.field.ward' | translate"
+          [props]="{
+            inputId: 'io-ward',
+            options: wardSelectOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            scrollHeight: '250px',
+            placeholder: 'inspectionOrg.placeholder.ward' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="flex flex-col gap-1 md:col-span-2">
+        <label for="io-address">
+          <span cmmText size="small">{{ 'inspectionOrg.field.address' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <input id="io-address" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.address' | translate"
+          [fluid]="true" formControlName="address" [maxlength]="maxLength.ADDRESS"
+          [placeholder]="'inspectionOrg.placeholder.address' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-phone">
+          <span cmmText size="small">{{ 'inspectionOrg.field.phone' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <input id="io-phone" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.phone' | translate"
+          [customMessages]="phoneMessages"
+          [fluid]="true" formControlName="phone" [maxlength]="maxLength.PHONE"
+          [placeholder]="'inspectionOrg.placeholder.phone' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-email"><span cmmText size="small">{{ 'inspectionOrg.field.email' | translate }}</span></label>
+        <input id="io-email" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.email' | translate"
+          [customMessages]="emailMessages"
+          [fluid]="true" formControlName="email" [maxlength]="maxLength.EMAIL"
+          [placeholder]="'inspectionOrg.placeholder.email' | translate" />
+      </div>
+
+      <!-- ── 3. GIẤY PHÉP HOẠT ĐỘNG ── -->
+      <div class="flex flex-col gap-1 md:col-span-2">
+        <label for="io-registrationNo">
+          <span cmmText size="small">{{ 'inspectionOrg.field.registrationNo' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <input id="io-registrationNo" type="text" cmmInputText cmmValidation
+          [fieldName]="'inspectionOrg.field.registrationNo' | translate"
+          [fluid]="true" formControlName="registrationNo" [maxlength]="maxLength.REGISTRATION_NO"
+          [placeholder]="'inspectionOrg.placeholder.registrationNo' | translate" />
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-effective">
+          <span cmmText size="small">{{ 'inspectionOrg.field.registrationEffectiveDate' | translate }}</span>
+          @if (!isView) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker
+          formControlName="registrationEffectiveDate"
+          cmmValidation
+          [fieldName]="'inspectionOrg.field.registrationEffectiveDate' | translate"
+          [props]="{ inputId: 'io-effective', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+        ></cmm-datepicker>
+      </div>
+
+      <div class="flex flex-col gap-1">
+        <label for="io-expiry"><span cmmText size="small">{{ 'inspectionOrg.field.registrationExpiryDate' | translate }}</span></label>
+        <cmm-datepicker
+          formControlName="registrationExpiryDate"
+          cmmValidation
+          [fieldName]="'inspectionOrg.field.registrationExpiryDate' | translate"
+          [customMessages]="expiryMessages"
+          [props]="{ inputId: 'io-expiry', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+        ></cmm-datepicker>
+      </div>
+
+      <!-- ── 4. GHI CHÚ & TÀI LIỆU ── -->
+      <cmm-divider class="md:col-span-2" />
+
+      <div class="flex flex-col gap-1 md:col-span-2">
+        <label for="io-note"><span cmmText size="small">{{ 'inspectionOrg.field.note' | translate }}</span></label>
+        <textarea id="io-note" cmmTextarea cmmValidation
+          [fieldName]="'inspectionOrg.field.note' | translate"
+          [fluid]="true" formControlName="note" [maxlength]="maxLength.NOTE" rows="3"
+          [placeholder]="'inspectionOrg.placeholder.note' | translate"></textarea>
+      </div>
+
+      <!-- Tài liệu đính kèm: bảng `cdtnn-table` của core (Nội dung + Tên file, thêm/xóa dòng) -->
+      <div class="flex flex-col gap-2 md:col-span-2">
+        <span cmmText size="small">{{ 'inspectionOrg.field.attachments' | translate }}</span>
+
+        <cdtnn-table
+          [columns]="attachmentColumns"
+          [dataSources]="attachmentRows()"
+          [currentPage]="0"
+          [itemPerPage]="1000"
+          [props]="{
+            isShowOrder: true,
+            colOrderName: 'common.order',
+            paginator: false,
+            columnToggle: false,
+            emptyMessage: (isView ? 'inspectionOrg.field.noAttachments' : 'inspectionOrg.field.clickPlusToAddRow') | translate
+          }"
+        ></cdtnn-table>
+
+        @if (!isView) {
+          <div class="flex">
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-plus"
+              [label]="'inspectionOrg.form.addAttachmentRow' | translate"
+              [disabled]="attachments.length >= maxAttachments"
+              (onClick)="addAttachmentRow()"
+            ></cmm-button>
+          </div>
+          <span cmmText size="small">
+            {{ 'HINT' | cdtnnUploadText: { types: attachmentLabel, size: maxAttachmentSizeMb } }}
+            {{ 'HINT_COUNT' | cdtnnUploadText: { count: maxAttachments } }}
+          </span>
+        }
+      </div>
+    </div>
+
+    <div class="inspection-org-form-dialog__footer">
+      @if (isView) {
+        <!-- Popup Xem chỉ có nút Đóng -->
+        <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+          (onClick)="handleCancel()"></cmm-button>
+      } @else {
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+          (onClick)="handleCancel()"></cmm-button>
+        <!-- Lưu chỉ bật khi form đã thay đổi so với lúc mở -->
+        <cmm-button type="submit" [label]="'common.save' | translate"
+          [disabled]="!changed() || submitting()" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>
+
+<!--
+  Ô của bảng đính kèm. Đặt NGOÀI mọi @if để `@ViewChild(..., { static: true })` lấy được (cùng cách với form chỉ tiêu
+  sổ bảo quản). `rowData` của mỗi dòng chính là FormGroup của dòng đó.
+-->
+<ng-template #attContentCol let-row="rowData">
+  @if (isView) {
+    <span cmmText size="small">{{ row.get('content')?.value || '—' }}</span>
+  } @else {
+    <input type="text" cmmInputText [fluid]="true" [formControl]="$any(row.get('content'))"
+      [attr.aria-label]="'inspectionOrg.field.attachmentContent' | translate"
+      [placeholder]="'inspectionOrg.placeholder.attachmentContent' | translate" />
+  }
+</ng-template>
+
+<ng-template #attFileCol let-row="rowData">
+  @if (isView) {
+    @if (row.get('fileName')?.value) {
+      <cmm-button type="button" size="small" [link]="true" [label]="row.get('fileName').value"
+        (onClick)="downloadAttachment(indexOfRow(row))"></cmm-button>
+    } @else {
+      <span cmmText size="small">—</span>
+    }
+  } @else {
+    <div class="flex items-center gap-2">
+      <input type="text" cmmInputText [fluid]="true" readonly [formControl]="$any(row.get('fileName'))"
+        [attr.aria-label]="'inspectionOrg.field.attachmentFile' | translate"
+        [placeholder]="'inspectionOrg.placeholder.attachmentFile' | translate" />
+      <input #fileInputRef type="file" class="hidden" [accept]="attachmentAccept"
+        [attr.aria-label]="'inspectionOrg.field.attachmentFile' | translate"
+        (change)="onFileSelected($event, indexOfRow(row))" />
+      <cmm-button type="button" icon="pi pi-paperclip" severity="secondary" [outlined]="true"
+        (onClick)="fileInputRef.click()"></cmm-button>
+    </div>
+  }
+</ng-template>
+
+<ng-template #attActionCol let-row="rowData">
+  <cmm-button type="button" icon="pi pi-trash" [text]="true" severity="secondary"
+    (onClick)="removeAttachmentRow(indexOfRow(row))"></cmm-button>
+</ng-template>

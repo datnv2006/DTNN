@@ -1,0 +1,166 @@
+<div class="report-form-dialog">
+  <div class="report-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="report-form-dialog__body">
+    <div class="report-form-dialog__grid">
+      <div class="field">
+        <label for="api-code">
+          <span cmmText size="small">{{ 'reportApi.field.code' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="api-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [customMessages]="{ pattern: ('reportApi.field.codePattern' | translate) }"
+          [fieldName]="'reportApi.field.code' | translate"
+          [fluid]="true"
+          formControlName="code"
+          [maxlength]="maxLength.CODE"
+          (input)="handleCodeInput($event)"
+          [placeholder]="'reportApi.field.codePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="api-name">
+          <span cmmText size="small">{{ 'reportApi.field.name' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="api-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'reportApi.field.name' | translate"
+          [fluid]="true"
+          formControlName="name"
+          [maxlength]="maxLength.NAME"
+          [placeholder]="'reportApi.field.namePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="api-type">
+          <span cmmText size="small">{{ 'reportApi.field.type' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select
+          formControlName="type"
+          cmmValidation
+          [fieldName]="'reportApi.field.type' | translate"
+          [props]="{
+            inputId: 'api-type',
+            options: typeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'reportApi.field.typePlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="api-connection">
+          <span cmmText size="small">{{ 'reportApi.field.connection' | translate }}</span>
+          @if (requiresConnection(form.controls.type.value)) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <cmm-select
+          formControlName="reportConnectionId"
+          [props]="{
+            inputId: 'api-connection',
+            options: connectionOptions(),
+            loading: loadingConnections(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            disabled: !requiresConnection(form.controls.type.value),
+            fluid: true,
+            placeholder: 'reportApi.field.connectionPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <label for="api-contents">
+          <span cmmText size="small">{{ 'reportApi.field.contents' | translate }}</span>
+          @if (form.controls.type.value !== jsonType) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <textarea
+          id="api-contents"
+          cmmTextarea
+          rows="6"
+          class="w-full"
+          formControlName="contents"
+          [maxlength]="maxLength.CONTENTS"
+          [placeholder]="'reportApi.field.contentsPlaceholder' | translate"
+        ></textarea>
+        <span cmmText size="small">{{ 'reportApi.field.contentsHint' | translate }}</span>
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <span class="field-caption"><span cmmText size="small">{{ 'reportApi.field.paramPreview' | translate }}</span></span>
+        @if (paramPreview().length) {
+          <span cmmText size="small">{{ paramPreview().join(', ') }}</span>
+        } @else {
+          <span cmmText size="small">{{ 'reportApi.field.paramPreviewEmpty' | translate }}</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="api-status">
+          <span cmmText size="small">{{ 'common.status' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select
+          formControlName="status"
+          cmmValidation
+          [fieldName]="'common.status' | translate"
+          [props]="{
+            inputId: 'api-status',
+            options: statusOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'common.statusPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <label for="api-description">
+          <span cmmText size="small">{{ 'reportApi.field.description' | translate }}</span>
+        </label>
+        <textarea
+          id="api-description"
+          cmmTextarea
+          rows="2"
+          class="w-full"
+          formControlName="description"
+          [maxlength]="maxLength.DESCRIPTION"
+          [placeholder]="'reportApi.field.descriptionPlaceholder' | translate"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="report-form-dialog__footer">
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+    </div>
+  </form>
+</div>

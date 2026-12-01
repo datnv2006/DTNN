@@ -1,0 +1,205 @@
+<!-- Không tự thêm padding bao ngoài: khung shell đã lo lề -->
+<div class="goods-component-list">
+  <h4 cmmHeading class="goods-component-list__title">{{ 'goodsComponent.title' | translate }}</h4>
+
+  <div class="goods-component-list__layout">
+    <!-- CÂY HÀNG HÓA VẬT TƯ -->
+    <dtnn-goods-component-tree
+      [nodes]="facade.tree()"
+      [selected]="facade.selection()"
+      (pick)="handleNodePick($event)"
+    />
+
+    <!-- TAB + TÌM KIẾM + DANH SÁCH -->
+    <section class="goods-component-list__main">
+      <div class="goods-component-list__bar">
+        <cmm-tabs [value]="facade.activeType()" [scrollable]="false" (valueChange)="handleTabChange($event)">
+          <cmm-tablist>
+            @for (type of types; track type) {
+              <cmm-tab [value]="type">{{ 'goodsComponent.type.' + type | translate }}</cmm-tab>
+            }
+          </cmm-tablist>
+        </cmm-tabs>
+
+        <div class="goods-component-list__quick-container">
+          <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="goods-component-list__quick">
+            <cmm-search-input
+              formControlName="keyword"
+              [showClear]="true"
+              [maxlength]="maxLength.search"
+              [placeholder]="'goodsComponent.filter.quickPlaceholder' | translate"
+              [clearAriaLabel]="'common.reset' | translate"
+              [searchAriaLabel]="'common.search' | translate"
+              (onClear)="handleSearch()"
+              (onSearch)="handleSearch()"
+            />
+          </form>
+
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-filter"
+            [label]="(advancedFilterVisible() ? 'goodsComponent.filter.hideAdvanced' : 'goodsComponent.filter.showAdvanced') | translate"
+            (onClick)="toggleAdvancedFilter()"
+          ></cmm-button>
+        </div>
+      </div>
+
+      @if (advancedFilterVisible()) {
+        <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="goods-component-list__filter">
+          <div class="goods-component-list__filter-fields">
+            <div class="goods-component-list__filter-field">
+              <label for="filterUpdatedFrom"><span cmmText size="small">{{ 'goodsComponent.filter.updatedFrom' | translate }}</span></label>
+              <cmm-datepicker
+                formControlName="updatedFrom"
+                [props]="{
+                  inputId: 'filterUpdatedFrom',
+                  dateFormat: 'dd/mm/yy',
+                  showIcon: true,
+                  iconDisplay: 'input',
+                  showClear: true,
+                  styleClass: 'w-full',
+                  placeholder: 'goodsComponent.filter.datePlaceholder' | translate
+                }"
+              ></cmm-datepicker>
+            </div>
+
+            <div class="goods-component-list__filter-field">
+              <label for="filterUpdatedTo"><span cmmText size="small">{{ 'goodsComponent.filter.updatedTo' | translate }}</span></label>
+              <cmm-datepicker
+                formControlName="updatedTo"
+                [props]="{
+                  inputId: 'filterUpdatedTo',
+                  dateFormat: 'dd/mm/yy',
+                  showIcon: true,
+                  iconDisplay: 'input',
+                  showClear: true,
+                  styleClass: 'w-full',
+                  placeholder: 'goodsComponent.filter.datePlaceholder' | translate
+                }"
+              ></cmm-datepicker>
+            </div>
+
+            <div class="goods-component-list__filter-field">
+              <label for="filterStatus"><span cmmText size="small">{{ 'common.status' | translate }}</span></label>
+              <cmm-select
+                id="filterStatus"
+                formControlName="status"
+                [props]="{
+                  inputId: 'filterStatus',
+                  options: statusOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: false,
+                  fluid: true
+                }"
+              ></cmm-select>
+            </div>
+          </div>
+
+          <div class="goods-component-list__filter-actions">
+            <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-refresh"
+              [ariaLabel]="'common.reset' | translate"
+              (onClick)="handleReset()"
+            ></cmm-button>
+          </div>
+        </form>
+      }
+
+      <div class="goods-component-list__toolbar">
+        <!-- Dòng ngữ cảnh: chỉ hiện khi đã chọn nút trên cây -->
+        <div class="goods-component-list__context">
+          @if (facade.selection(); as selected) {
+            <span>
+              {{ 'goodsComponent.context.label' | translate }}
+              <strong>{{ selected.name }} ({{ selected.code }})</strong>
+              {{ 'goodsComponent.context.hint' | translate }}
+            </span>
+          }
+        </div>
+
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'common.importFile' | translate"
+          icon="pi pi-file-excel"
+          (onClick)="handleImport()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'common.addNew' | translate"
+          icon="pi pi-plus"
+          (onClick)="handleAdd()"
+        ></cmm-button>
+      </div>
+
+      <cdtnn-table
+        [columns]="columns"
+        [dataSources]="facade.list()"
+        [currentPage]="facade.currentPage()"
+        [itemPerPage]="facade.pageSize()"
+        [props]="{
+          colOrderName: 'common.order' | translate,
+          isShowOrder: true,
+          scrollable: true,
+          loading: facade.loading(),
+          paginator: false,
+          emptyMessage: 'EMPTY_RECORD' | translate
+        }"
+      >
+        <ng-template #codeColTemplate let-code let-rowData="rowData">
+          <a href="javascript:void(0)" class="goods-component-list__code-link" (click)="handleView(rowData)">
+            {{ code || rowData?.code }}
+          </a>
+        </ng-template>
+
+        <ng-template #statusColTemplate let-value>
+          <span
+            cmmStatusBadge
+            [status]="value === activeStatus ? 'active' : 'disabled'"
+            [statusText]="(value === activeStatus ? 'common.active' : 'common.inactive') | translate"
+          ></span>
+        </ng-template>
+
+        <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+
+        <ng-template #actionColTemplate let-value let-rowData="rowData">
+          <!-- Hết hiệu lực: chỉ còn Xem -->
+          <cdtnn-row-actions
+            [showView]="true"
+            [showEdit]="rowData.status === activeStatus"
+            [showDelete]="rowData.status === activeStatus"
+            (view)="handleView(rowData)"
+            (edit)="handleEdit(rowData)"
+            (remove)="handleDelete(rowData)"
+          >
+          </cdtnn-row-actions>
+        </ng-template>
+      </cdtnn-table>
+
+      <div class="mt-4">
+        <cdtnn-paginator
+          [props]="{
+            totalRecords: facade.totalRecords(),
+            recordPerPage: facade.pageSize(),
+            currentPage: facade.currentPage() + 1,
+            rowsPerPageOptions: pageSizeOptions
+          }"
+          (onPageChange)="handlePageChange($event)"
+        >
+        </cdtnn-paginator>
+      </div>
+    </section>
+  </div>
+</div>

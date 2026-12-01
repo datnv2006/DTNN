@@ -1,0 +1,4 @@
+<!-- Chỉ báo gọi API 2 mức (đọc: thanh progress · ghi: + overlay chặn) — đếm ở GlobalLoadingInterceptor. -->
+<cdtnn-request-loading [reading]="loading.isReading()" [writing]="loading.isWriting()" />
+<app-toast position="top-right" />
+<router-outlet></router-outlet>

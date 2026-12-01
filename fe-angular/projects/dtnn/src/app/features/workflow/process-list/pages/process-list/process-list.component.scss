@@ -1,0 +1,94 @@
+// Bố cục theo ap-domain-list (Figma khung `First page` 24/09): MỘT card chứa header + lọc + bảng,
+// kẻ ngăn giữa. Màu lấy từ biến theme, KHÔNG hardcode mã hex.
+.process-list {
+  // Figma: fill surface/default · viền 1px border/subtle · bo 12 · pad 20 · gap 12 (dọc)
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  // Đường kẻ giữa phần tìm kiếm và bảng danh sách
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  // Header: tiêu đề trái — ô tìm + Lọc nâng cao + Thêm mới phải.
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // Figma Heading/Medium/Bold: Inter 700 24/28 — size/weight đi qua input của cmmHeading (inline),
+  // line-height directive không set nên khai ở đây.
+  &__title {
+    color: var(--p-text-color);
+    line-height: 28px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__search-quick-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 760px;
+    justify-content: flex-end;
+  }
+
+  // Icon, nút × đều nằm trong `cmm-search-input` của core — màn chỉ lo bề rộng.
+  &__quick {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  &__quick-search {
+    display: block;
+    width: 100%;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set những gì core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  // Cột ngày/trạng thái khai `noEllipsis` ⇒ mất `white-space: nowrap` của `.cdtnn-cell--ellipsis`,
+  // bù ở đây. `::ng-deep` vì <th>/<td> do core dựng; bám class riêng, không bám `.p-datatable-*`.
+  ::ng-deep .wf-col-nowrap {
+    white-space: nowrap;
+  }
+}

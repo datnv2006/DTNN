@@ -1,0 +1,19 @@
+<div class="diary-tree-select">
+  <cmm-treeselect
+    [options]="treeNodes()"
+    [value]="selectedNode()"
+    [selectionMode]="'single'"
+    [filter]="true"
+    filterMode="lenient"
+    [filterPlaceholder]="'qualityPreservationDiary.filter.searchLocationPlaceholder' | translate"
+    [emptyMessage]="'qualityPreservationDiary.filter.noLocationFound' | translate"
+    [placeholder]="(placeholderKey | translate)"
+    [inputId]="inputId"
+    [showClear]="true"
+    [fluid]="true"
+    appendTo="body"
+    scrollHeight="280px"
+    (onNodeSelect)="handleNodeSelect($event)"
+    (onClear)="handleClear()"
+  />
+</div>

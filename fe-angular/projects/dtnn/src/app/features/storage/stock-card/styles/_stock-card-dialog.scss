@@ -1,0 +1,93 @@
+// Khung dialog dùng chung cho màn Sổ theo dõi thẻ kho.
+//
+// Tách ra một partial vì các dialog của màn dùng chung bố cục (header - body cuộn - lưới 2 cột
+// - footer nút phải). Copy khối này vào từng file .scss thì đổi một khoảng cách phải sửa nhiều chỗ.
+// Dùng: `@use '<đường dẫn>/styles/stock-card-dialog' as *;` rồi `@include stock-card-dialog;`
+// bên trong selector gốc của component.
+
+// Thân TRANG chi tiết (prototype: #viewForm / #viewDetail). Dùng lại lưới + lưới con của dialog,
+// chỉ bỏ phần khung popup (header/footer cố định, giới hạn chiều cao cuộn).
+@mixin stock-card-form-page {
+  // Selector gốc của host (vd `.stock-card-list`) — dùng với @at-root để không để `&` trần ở cấp trên cùng.
+  $root: &;
+
+  @at-root #{$root}__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+
+      label {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+    }
+  }
+
+  @at-root #{$root}__field--full {
+    grid-column: 1 / -1;
+  }
+
+  // Tiêu đề từng khối trong trang (THÔNG TIN CHUNG, THÀNH PHẦN ĐOÀN…).
+  @at-root #{$root}__section {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--p-text-color);
+    margin: 1.25rem 0 0.75rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  @at-root #{$root}__section:first-of-type {
+    margin-top: 0;
+  }
+
+  .text-right {
+    text-align: right;
+  }
+}
+
+// KHUNG dialog (header / body / footer) do theme `dtnn_v1` của core lo theo Figma `Popup / Top · Body · Bot`,
+// bắt theo quy ước tên `*-dialog__header|__body|__footer` — mixin KHÔNG khai lại padding/margin/viền khung
+// (CSS component ngoài @layer sẽ đè mất khung core). Chỉ giữ giới hạn cuộn của body + phần nội dung.
+@mixin stock-card-dialog {
+  // Selector gốc của host (vd `.stock-card-list`) — dùng với @at-root để không để `&` trần ở cấp trên cùng.
+  $root: &;
+
+  @at-root #{$root}__body {
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+  }
+
+  @at-root #{$root}__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+
+      label {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+      }
+    }
+  }
+
+  @at-root #{$root}__field--full {
+    grid-column: 1 / -1;
+  }
+}

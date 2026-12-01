@@ -1,0 +1,74 @@
+.send-log-detail {
+  // Dialog rộng 1100px nhưng nội dung có thể dài — giới hạn chiều cao và cho cuộn bên trong,
+  // không để dialog cao hơn viewport (lúc đó nút Đóng nằm ngoài màn hình).
+  max-height: 75vh;
+  overflow-y: auto;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 1.75rem;
+  }
+
+  &__label {
+    min-width: 9rem;
+    color: #6b7280;
+    flex-shrink: 0;
+  }
+
+  &__mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    // Id dài (UUID) không được đẩy giãn cả hàng.
+    word-break: break-all;
+  }
+
+  &__reason {
+    margin: 0;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: #b91c1c;
+    // Lỗi FreeMarker có sẵn dấu xuống dòng và FTL stack trace -> giữ nguyên định dạng.
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 12rem;
+    overflow-y: auto;
+  }
+
+  &__tab {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+    border-bottom: 2px solid transparent;
+    background: none;
+    cursor: pointer;
+
+    &:hover {
+      color: #111827;
+    }
+
+    &--active {
+      color: #1d4ed8;
+      border-bottom-color: #1d4ed8;
+      font-weight: 600;
+    }
+  }
+
+  &__content {
+    margin: 0;
+    padding: 0.75rem;
+    background: #f9fafb;
+    border: 1px solid #E2E8F0;
+    border-radius: 0.25rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    // Nội dung đã render có thể là HTML một dòng rất dài -> phải wrap, không cuộn ngang.
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    max-height: 22rem;
+    overflow-y: auto;
+  }
+}

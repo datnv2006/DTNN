@@ -1,0 +1,126 @@
+<!-- Không tự thêm padding bao ngoài: khung shell đã lo lề (đồng bộ theo ap-domain-list 24/09) -->
+<div>
+  <!-- MỘT card (nền content-background, viền content-border-color, bo 12, pad 20, gap 12) chứa cả
+       tiêu đề + lọc + bảng; đường kẻ ngăn phần tìm kiếm với bảng — khuôn giống ap-domain-list. -->
+  <div class="flex flex-col gap-3 rounded-xl border border-[var(--p-content-border-color)] bg-[var(--p-content-background)] p-5">
+    <h1 class="m-0 text-[24px] font-bold leading-[28px] text-[var(--p-text-color)]">
+      {{ "permissionConfig.rule.title" | translate }}
+    </h1>
+
+    <form
+      [formGroup]="filterForm"
+      (ngSubmit)="handleSearch()"
+      class="flex flex-wrap items-end gap-3"
+    >
+      <div class="min-w-[260px] flex-1">
+        <label for="rule-list-keyword" class="mb-1 block"
+          ><span cmmText size="small">{{
+            "permissionConfig.rule.field.keyword" | translate
+          }}</span></label
+        >
+        <cmm-search-input
+          inputId="rule-list-keyword"
+          formControlName="keyword"
+          [showClear]="true"
+          [showSearchIcon]="false"
+          inputClass="w-full"
+          [placeholder]="'permissionConfig.rule.field.keywordPlaceholder' | translate"
+          [clearAriaLabel]="'common.reset' | translate"
+        />
+      </div>
+      <div class="min-w-[200px]">
+        <span class="mb-1 block"
+          ><span cmmText size="small">{{
+            "common.status" | translate
+          }}</span></span
+        >
+        <cmm-select
+          formControlName="status"
+          [props]="{
+            options: statusOptionsTranslated(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            showClear: true,
+            placeholder: 'common.statusPlaceholder' | translate,
+          }"
+        ></cmm-select>
+      </div>
+      <!-- Làm mới (outlined) TRƯỚC — Tìm kiếm (primary) SAU -->
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-replay"
+        [disabled]="facade.loading()"
+        [label]="'common.resetFilter' | translate"
+        (onClick)="handleReset()"
+      ></cmm-button>
+      <cmm-button
+        type="submit"
+        size="small"
+        icon="pi pi-search"
+        [loading]="facade.loading()"
+        [label]="'common.search' | translate"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        icon="pi pi-plus"
+        [disabled]="facade.loading()"
+        [label]="'common.addNew' | translate"
+        (onClick)="handleAdd()"
+      ></cmm-button>
+    </form>
+
+    <hr class="border-t border-[var(--p-content-border-color)]" />
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate,
+      }"
+    >
+      <ng-template #statusColTemplate let-value let-rowData="rowData">
+        <cmm-toggleswitch
+          [value]="value === statusActive"
+          [props]="{
+            trueValue: true,
+            falseValue: false,
+            disabled: facade.loading(),
+          }"
+          (valueChange)="handleToggleStatus(rowData)"
+        ></cmm-toggleswitch>
+      </ng-template>
+
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cdtnn-row-actions
+          [editDisabled]="facade.loading()"
+          [deleteDisabled]="facade.loading()"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions,
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,51 @@
+<div class="confirm-exit-dialog">
+
+  <!-- ICON -->
+  <div class="confirm-exit-dialog__icon-wrapper">
+    <i
+      class="pi pi-exclamation-triangle confirm-exit-dialog__icon"
+      aria-hidden="true"
+    ></i>
+  </div>
+
+  <!-- HEADER -->
+  <div class="confirm-exit-dialog__header">
+    <h4
+      cmmHeading
+      class="m-0"
+    >
+      Xác nhận thoát
+    </h4>
+  </div>
+
+  <!-- BODY -->
+  <div class="confirm-exit-dialog__body">
+    <span cmmText>
+      Có thay đổi chưa lưu. Bạn có chắc muốn thoát?
+    </span>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="confirm-exit-dialog__footer">
+
+    <cmm-button
+      type="button"
+      label="Quay lại"
+      severity="secondary"
+      (onClick)="handleCancel()"
+    >
+      <i class="pi pi-arrow-left"></i>
+    </cmm-button>
+
+    <cmm-button
+      type="button"
+      label="Thoát"
+      severity="danger"
+      (onClick)="handleConfirm()"
+    >
+      <i class="pi pi-check"></i>
+    </cmm-button>
+
+  </div>
+
+</div>

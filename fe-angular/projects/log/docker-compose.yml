@@ -1,0 +1,23 @@
+services:
+  web:
+    # Biến sẵn có từ GitLab CI (xem .gitlab-ci.yml). Default để `docker compose up` chạy tay được.
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-log-fe}:latest
+    container_name: ${IMAGE_NAME:-log-fe}-web
+    restart: unless-stopped
+    ports:
+      # 8101 — đã dò trên 10.15.24.72 (2026-09-08, `ss -ltn`): 8097/8098/8100/8101 đều trống.
+      # 8095 là của dtnn-fe, 8096 report-service, nên KHÔNG dùng lại.
+      # Biến riêng LOG_FE_PORT (không dùng DTNN_FE_PORT): 2 app cùng host, dùng chung biến là đè cổng nhau.
+      # Đổi port: sửa TẠI ĐÂY, không cần rebuild image (nginx trong container luôn nghe 80).
+      - "${LOG_FE_PORT:-8101}:80"
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    networks:
+      - dtnn-net
+
+networks:
+  # Tạo một lần trên host: docker network create dtnn-net
+  # external => nginx trong container này phân giải được tên `api-gateway-api` để proxy API.
+  dtnn-net:
+    external: true
+    name: dtnn-net

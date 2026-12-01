@@ -1,0 +1,38 @@
+<div class="goods-tree__toolbar">
+  <div class="goods-tree__filters">
+    <label for="goods-tree-ministry">{{ 'goods.field.ministry' | translate }}</label>
+    <cmm-select [(ngModel)]="selectedMinistry" (ngModelChange)="applyFilter()" [props]="{ inputId: 'goods-tree-ministry', options: ministryOptions, optionLabel: 'label', optionValue: 'value', filter: true, scrollHeight: '25rem', fluid: true }"></cmm-select>
+  </div>
+  <div class="goods-tree__search-row">
+    <label class="sr-only" for="goods-tree-search">{{ 'goods.search.placeholder' | translate }}</label>
+    <input id="goods-tree-search" type="search" cmmInputText [fluid]="true" [(ngModel)]="keyword" (ngModelChange)="applyFilter()" [placeholder]="'goods.search.placeholder' | translate" />
+    <cmm-button type="button" [label]="'goods.action.add' | translate" icon="pi pi-plus" severity="primary" (onClick)="add()"></cmm-button>
+  </div>
+  <div class="goods-tree__actions">
+    <cmm-button type="button" [label]="'goods.action.import' | translate" icon="pi pi-file-import" severity="secondary" [outlined]="true" [fluid]="true" (onClick)="importRequested.emit()"></cmm-button>
+    <cmm-button type="button" [label]="'goods.action.export' | translate" icon="pi pi-file-export" severity="secondary" [outlined]="true" [fluid]="true" (onClick)="exportRequested.emit()"></cmm-button>
+  </div>
+  <label class="goods-tree__inactive">
+    <cmm-checkbox [ngModel]="showInactive" (ngModelChange)="updateShowInactive($event)"
+      [binary]="true" [ariaLabel]="'goods.state.showInactive' | translate"></cmm-checkbox>
+    <span>{{ 'goods.state.showInactive' | translate }}</span>
+  </label>
+</div>
+<div class="goods-tree__list">
+  <cmm-tree
+    [value]="coreTree"
+    [selection]="coreSelection"
+    selectionMode="single"
+    [metaKeySelection]="false"
+    [ariaLabel]="'goods.title' | translate"
+    [emptyMessage]="'goods.state.emptyTree' | translate"
+    styleClass="goods-tree__core"
+    (onNodeSelect)="handleTreeNodeSelect($event)"
+    (onNodeExpand)="handleTreeNodeExpand($event)"
+    (onNodeCollapse)="handleTreeNodeCollapse($event)"
+  >
+    <ng-template #node let-node>
+      <span class="goods-tree__name">{{ node.label }}</span>
+    </ng-template>
+  </cmm-tree>
+</div>

@@ -1,0 +1,78 @@
+<!-- Khung header / body / footer do theme core vẽ theo quy ước tên `*-dialog__header|__body|__footer`
+     (CommonDialogService mở với `showHeader: false` nên dialog phải tự có header + nút ×). -->
+<div class="http-log-detail-dialog">
+  <div class="http-log-detail-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'httpLog.detail.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="close()"></cmm-button>
+  </div>
+
+  <div class="http-log-detail-dialog__body flex flex-col gap-4">
+    <!-- Thông tin lượt gọi -->
+    <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+      <div class="md:col-span-2">
+        <span cmmText size="small" class="text-gray-500">{{ 'httpLog.detail.url' | translate }}: </span>
+        <span cmmText size="small" class="break-all font-semibold">{{ detail?.method }} {{ fullUrl() }}</span>
+      </div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.origin' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ originLabel(detail?.origin) | translate }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.status' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.status) }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.appName' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.appName) }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.durationMs' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.durationMs) }} ms</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.username' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.username) }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.detail.remoteAddr' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.remoteAddr) }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.detail.hostName' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.hostName) }} ({{ display(detail?.hostIp) }})</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.detail.targetService' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ display(detail?.targetService) }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.startedAt' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ displayDate(detail?.startedAt) }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'httpLog.detail.endedAt' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ displayDate(detail?.endedAt) }}</span></div>
+      <div class="md:col-span-2">
+        <span cmmText size="small" class="text-gray-500">{{ 'httpLog.column.requestId' | translate }}: </span>
+        <span cmmText size="small" class="break-all font-semibold">{{ display(detail?.requestId) }}</span>
+      </div>
+    </div>
+
+    <!-- Lỗi (nếu có): hiện TÁCH RIÊNG, không lẫn vào body — đây là thứ người đọc log tìm trước -->
+    <div *ngIf="detail?.error" class="rounded border border-red-200 bg-red-50 p-3">
+      <span cmmText size="small" class="font-semibold text-red-600">{{ 'httpLog.detail.error' | translate }}</span>
+      <pre class="m-0 mt-1 whitespace-pre-wrap break-all font-mono text-xs text-red-700">{{ detail?.error }}</pre>
+    </div>
+
+    <!-- 4 khối nội dung theo tab. Dùng cmm-button của lib để tab đổi theo UI/UX chung. -->
+    <div class="flex flex-wrap gap-2 border-b border-[#E2E8F0] pb-2">
+      <cmm-button
+        *ngFor="let t of tabs"
+        type="button"
+        size="small"
+        [severity]="activeTab() === t.key ? 'primary' : 'secondary'"
+        [text]="activeTab() !== t.key"
+        [label]="t.labelKey | translate"
+        (onClick)="setTab(t.key)"
+      ></cmm-button>
+    </div>
+
+    <!--
+      Render bằng CHỮ THUẦN trong <pre>, KHÔNG innerHTML: body là dữ liệu ngoài, bơm vào DOM là
+      mở đường XSS ngay trong màn quản trị.
+      overflow ở ĐÂY, không để body trang cuộn ngang (Rule §11).
+    -->
+    <div class="max-h-[420px] overflow-auto rounded border border-[#E2E8F0] bg-gray-50 p-3">
+      <pre class="m-0 whitespace-pre-wrap break-all font-mono text-xs">{{ tabContent() }}</pre>
+      <div *ngIf="!tabContent()" class="py-6 text-center text-gray-500">
+        <span cmmText size="small">{{ 'httpLog.detail.emptyContent' | translate }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="http-log-detail-dialog__footer">
+    <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+      (onClick)="close()"></cmm-button>
+  </div>
+</div>

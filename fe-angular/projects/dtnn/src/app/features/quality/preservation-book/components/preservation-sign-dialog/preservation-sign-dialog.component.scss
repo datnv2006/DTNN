@@ -1,0 +1,5 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+.preservation-sign-dialog {
+  @include quality-dialog;
+}

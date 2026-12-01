@@ -1,0 +1,112 @@
+<div class="report-form-dialog">
+  <div class="report-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="report-form-dialog__body">
+    <div class="report-form-dialog__grid">
+      <div class="field">
+        <label for="group-code">
+          <span cmmText size="small">{{ 'reportGroup.field.code' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="group-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [customMessages]="{ pattern: ('reportGroup.field.codePattern' | translate) }"
+          [fieldName]="'reportGroup.field.code' | translate"
+          [fluid]="true"
+          formControlName="code"
+          [maxlength]="maxLength.CODE"
+          (input)="handleCodeInput($event)"
+          [placeholder]="'reportGroup.field.codePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="group-name">
+          <span cmmText size="small">{{ 'reportGroup.field.name' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="group-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'reportGroup.field.name' | translate"
+          [fluid]="true"
+          formControlName="name"
+          [maxlength]="maxLength.NAME"
+          [placeholder]="'reportGroup.field.namePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="group-parent"><span cmmText size="small">{{ 'reportGroup.field.parent' | translate }}</span></label>
+        <cmm-select
+          formControlName="parentId"
+          [props]="{
+            inputId: 'group-parent',
+            options: parentOptions(),
+            loading: loadingParents(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'reportGroup.field.parentPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="group-status">
+          <span cmmText size="small">{{ 'common.status' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select
+          formControlName="status"
+          cmmValidation
+          [fieldName]="'common.status' | translate"
+          [props]="{
+            inputId: 'group-status',
+            options: statusOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'common.statusPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <label for="group-description">
+          <span cmmText size="small">{{ 'reportGroup.field.description' | translate }}</span>
+        </label>
+        <textarea
+          id="group-description"
+          cmmTextarea
+          rows="3"
+          class="w-full"
+          formControlName="description"
+          [maxlength]="maxLength.DESCRIPTION"
+          [placeholder]="'reportGroup.field.descriptionPlaceholder' | translate"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="report-form-dialog__footer">
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+    </div>
+  </form>
+</div>

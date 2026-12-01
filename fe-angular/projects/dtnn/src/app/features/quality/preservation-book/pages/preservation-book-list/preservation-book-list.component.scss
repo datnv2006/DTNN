@@ -1,0 +1,129 @@
+@use '../../../shared/styles/quality-list' as *;
+@use '../../../shared/styles/quality-pills' as *;
+
+.preservation-book-list {
+  @include quality-list;
+
+  // Tiêu đề trang màu chủ đạo của theme như prototype QLCL (mixin dùng chung để màu chữ thường — không sửa mixin vì
+  // màn khác cũng dùng). `text-primary` của Tailwind không đè được kiểu của mixin nên đặt ngay tại đây.
+  &__title {
+    color: var(--p-primary-color);
+  }
+
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Thanh chọn cụm "Loại hàng" (cmm-selectbutton) cùng nhãn bên trái.
+  &__clusters {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem; // cách tiêu đề trang như prototype
+
+    @include quality-pill-selectbutton;
+  }
+
+  &__clusters-label {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--p-text-muted-color);
+    margin-right: 0.25rem;
+  }
+
+  // Khung tìm kiếm: ô tìm nhanh + Lọc nâng cao căn phải (prototype).
+  &__search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__quick {
+    flex: 0 1 340px;
+    min-width: 280px;
+  }
+
+  // Tiêu đề khung danh sách "DANH SÁCH SỔ THEO DÕI BẢO QUẢN" — chữ hoa màu chủ đạo như các màn QLCL khác.
+  &__list-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--p-primary-color);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__muted {
+    color: var(--p-text-muted-color);
+  }
+
+  // Tiêu đề panel nhật ký + badge "Trạng thái sổ" cùng một cụm bên trái; nút (Thêm chi tiết sổ / In / Đóng) căn phải.
+  &__detail-heading {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  // "Thời gian nhập hàng" = một trường chứa hai ô ngày (Từ ngày – Đến ngày) — rộng hơn ô thường để hai ô ngày không bị bóp.
+  &__filter-field--range {
+    flex: 2 1 380px;
+    min-width: 320px;
+  }
+
+  &__range {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    > cmm-datepicker {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+  }
+
+  &__range-sep {
+    color: var(--p-text-muted-color);
+  }
+
+  // Badge "Nội dung kiểm tra" theo nhóm chỉ tiêu — xuống dòng khi cột hẹp.
+  &__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+  }
+}
+
+// Ô "Xử lý sự cố" của bảng nhật ký: ô tick + dòng chữ nhỏ tóm tắt đối tượng (chỉ Sổ Vật tư - thiết bị).
+.preservation-book-list__incident-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.preservation-book-list__incident-summary {
+  color: var(--p-text-muted-color);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

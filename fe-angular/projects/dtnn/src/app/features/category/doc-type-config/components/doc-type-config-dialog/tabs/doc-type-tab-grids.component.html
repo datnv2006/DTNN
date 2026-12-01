@@ -1,0 +1,260 @@
+<div class="tab-note">{{ 'docType.grids.hint' | translate }}</div>
+
+@if (!isView()) {
+  <div class="tab-toolbar">
+    <cdtnn-config-select class="tab-picker" [value]="templateValue()" (valueChange)="templateValue.set($event || '')"
+      [options]="templateOptions()" [codeLabel]="true" [placeholder]="'docType.grids.pickTemplatePlaceholder' | translate"
+    ></cdtnn-config-select>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addGrid' | translate"
+      [disabled]="!templateValue()" (pressed)="addFromTemplate()"></cdtnn-action-icon-button>
+    <span class="spacer"></span>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addBlankGrid' | translate"
+      (pressed)="addGrid()"></cdtnn-action-icon-button>
+  </div>
+}
+
+@if (!draft().grids?.length) {
+  <div class="tab-hint">{{ 'docType.grids.empty' | translate }}</div>
+}
+
+@for (grid of draft().grids; track $index; let gridIndex = $index) {
+  <div class="tab-section">
+    <div class="tab-section-head">
+      <i class="pi pi-table"></i>
+      <span>{{ grid.name || ('docType.grids.newGrid' | translate) }}</span>
+      <span class="tab-chip">{{ grid.gridKey }}</span>
+      <span class="spacer"></span>
+      @if (!isView()) {
+        <!-- Thứ tự lưới = thứ tự lưu: nhiều lưới cùng vị trí trong một khối hiện theo thứ tự này -->
+        <cdtnn-reorder-controls [index]="gridIndex" [count]="draft().grids?.length || 0"
+          (moveUp)="move(gridIndex, -1)" (moveDown)="move(gridIndex, 1)"></cdtnn-reorder-controls>
+        <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+          (pressed)="remove(gridIndex)"></cdtnn-action-icon-button>
+      }
+    </div>
+
+    <div class="tab-section-grid">
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1201' + '-' + gridIndex" >{{ 'docType.column.gridKey' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ grid.gridKey || '—' }}</span>
+        } @else {
+          <input cmmInputText [fluid]="true" [value]="grid.gridKey" placeholder="CT_HANG"
+            (change)="update(gridIndex, { gridKey: $any($event.target).value.toUpperCase() })" [attr.aria-label]="'docType.column.gridKey' | translate" [id]="'doc-type-tab-grids-1201' + '-' + gridIndex" />
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1202' + '-' + gridIndex" >{{ 'docType.column.gridName' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ grid.name || '—' }}</span>
+        } @else {
+          <input cmmInputText [fluid]="true" [value]="grid.name"
+            (change)="update(gridIndex, { name: $any($event.target).value })" [attr.aria-label]="'docType.column.gridName' | translate" [id]="'doc-type-tab-grids-1202' + '-' + gridIndex" />
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1206' + '-' + gridIndex" >{{ 'docType.column.gridSection' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ optionLabel(sectionOptions(), grid.sectionCode || none) }}</span>
+        } @else {
+          <cdtnn-config-select [value]="grid.sectionCode || none" (valueChange)="onSectionChange(gridIndex, $event)"
+            [options]="sectionOptions()" [inputId]="'doc-type-tab-grids-1206' + '-' + gridIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1207' + '-' + gridIndex" >{{ 'docType.column.gridPosition' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ optionLabel(positionOptions(grid), positionValue(grid)) }}</span>
+        } @else {
+          <cdtnn-config-select [value]="positionValue(grid)" (valueChange)="onPositionChange(gridIndex, $event)"
+            [options]="positionOptions(grid)" [disabled]="!grid.sectionCode" [inputId]="'doc-type-tab-grids-1207' + '-' + gridIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1208' + '-' + gridIndex" >{{ 'docType.column.gridGroupBy' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ optionLabel(groupByOptions(grid), grid.groupByField || none) }}</span>
+        } @else {
+          <cdtnn-config-select [value]="grid.groupByField || none" (valueChange)="onGroupByChange(gridIndex, $event)"
+            [options]="groupByOptions(grid)" [inputId]="'doc-type-tab-grids-1208' + '-' + gridIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1209' + '-' + gridIndex" >{{ 'docType.column.gridVisibleWhen' | translate }}</label>
+        @if (isView()) {
+          <cdtnn-truncated-text class="tab-static-line" [text]="grid.visibleWhen || '—'" />
+        } @else {
+          <input cmmInputText [fluid]="true" [value]="grid.visibleWhen ?? ''" placeholder="CRITERIA_BASIS = 'CONTRACT'"
+            (change)="update(gridIndex, { visibleWhen: $any($event.target).value.trim() || null })"
+            [attr.aria-label]="'docType.column.gridVisibleWhen' | translate" [id]="'doc-type-tab-grids-1209' + '-' + gridIndex" />
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1203' + '-' + gridIndex" >{{ 'docType.column.gridSource' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ optionLabel(gridSourceOptions, grid.sourceKind) }}</span>
+        } @else {
+          <cdtnn-config-select [value]="grid.sourceKind" (valueChange)="onSourceChange(gridIndex, $event)"
+            [options]="gridSourceSelectOptions" [inputId]="'doc-type-tab-grids-1203' + '-' + gridIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1204' + '-' + gridIndex" >{{ 'docType.column.gridHasTotalRow' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ (!!grid.hasTotalRow ? 'common.yes' : 'common.no') | translate }}</span>
+        } @else {
+          <cmm-checkbox [value]="!!grid.hasTotalRow" [binary]="true"
+            (valueChange)="update(gridIndex, { hasTotalRow: $event ? 1 : 0 })" [inputId]="'doc-type-tab-grids-1204' + '-' + gridIndex" ></cmm-checkbox>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-grids-1205' + '-' + gridIndex" >{{ 'docType.column.gridAllowImportXls' | translate }}</label>
+        @if (isView()) {
+          <span class="tab-static-text">{{ (!!grid.allowImportXls ? 'common.yes' : 'common.no') | translate }}</span>
+        } @else {
+          <cmm-checkbox [value]="!!grid.allowImportXls" [binary]="true"
+            (valueChange)="update(gridIndex, { allowImportXls: $event ? 1 : 0 })" [inputId]="'doc-type-tab-grids-1205' + '-' + gridIndex" ></cmm-checkbox>
+        }
+      </div>
+      <fieldset class="tab-section-field tab-checkbox-group">
+        <legend>{{ 'docType.column.gridAllowAddDelRow' | translate }}</legend>
+        @if (isView()) {
+          <span class="tab-static-text">
+            {{ 'docType.grids.addRow' | translate }}: {{ (grid.allowAddRow !== 0 ? 'common.yes' : 'common.no') | translate }}
+            · {{ 'docType.grids.delRow' | translate }}: {{ (grid.allowDelRow !== 0 ? 'common.yes' : 'common.no') | translate }}
+          </span>
+        } @else {
+          <div style="display:flex;gap:0.5rem;align-items:center">
+            <cmm-checkbox [value]="grid.allowAddRow !== 0" [binary]="true"
+              [inputId]="'grid-add-row-' + gridIndex" (valueChange)="update(gridIndex, { allowAddRow: $event ? 1 : 0 })"></cmm-checkbox>
+            <label class="tab-hint" [for]="'grid-add-row-' + gridIndex">{{ 'docType.grids.addRow' | translate }}</label>
+            <cmm-checkbox [value]="grid.allowDelRow !== 0" [binary]="true"
+              [inputId]="'grid-del-row-' + gridIndex" (valueChange)="update(gridIndex, { allowDelRow: $event ? 1 : 0 })"></cmm-checkbox>
+            <label class="tab-hint" [for]="'grid-del-row-' + gridIndex">{{ 'docType.grids.delRow' | translate }}</label>
+          </div>
+        }
+      </fieldset>
+    </div>
+
+    @if (grid.sourceKind === 'API' || grid.sourceKind === 'SQL') {
+      <div class="tab-section-field" style="margin-bottom:0.75rem">
+        <label [for]="'doc-type-tab-grids-1207' + '-' + gridIndex" >{{ (grid.sourceKind === 'SQL' ? 'docType.column.gridSourceSql' : 'docType.column.gridSourceEndpoint') | translate }}</label>
+        @if (grid.sourceKind === 'SQL') {
+          @if (isView()) {
+            <pre class="tab-static-text" style="white-space:pre-wrap;margin:0">{{ grid.sourceRef || '—' }}</pre>
+          } @else {
+            <textarea cmmTextarea [fluid]="true" rows="3" [value]="grid.sourceRef ?? ''"
+              placeholder="SELECT ... FROM ... WHERE WAREHOUSE_ID = :warehouseId"
+              (change)="update(gridIndex, { sourceRef: $any($event.target).value || null })" [attr.aria-label]="'docType.column.gridSourceSql' | translate" [id]="'doc-type-tab-grids-1207' + '-' + gridIndex" ></textarea>
+          }
+        } @else {
+          @if (isView()) {
+            <cdtnn-truncated-text class="tab-static-line" [text]="grid.sourceRef || '—'" [codeLabel]="true" />
+          } @else {
+            <cdtnn-config-select [value]="grid.sourceRef || ''" (valueChange)="update(gridIndex, { sourceRef: $event || null })"
+              [options]="endpointOptions()" [codeLabel]="true" [showClear]="true"
+              [placeholder]="'docType.lookups.pickEndpoint' | translate" [inputId]="'doc-type-tab-grids-1207' + '-' + gridIndex" ></cdtnn-config-select>
+          }
+        }
+      </div>
+    }
+
+    @if (grid.sourceKind === 'API' || grid.sourceKind === 'STOCK' || grid.sourceKind === 'SQL') {
+      <div class="tab-toolbar">
+        <strong class="tab-hint">{{ 'docType.section.apiParams' | translate }}</strong>
+        <span class="spacer"></span>
+        @if (!isView()) {
+          <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addParam' | translate"
+            (pressed)="addParam(gridIndex)"></cdtnn-action-icon-button>
+        }
+      </div>
+      <div class="tab-table-wrapper" cdkScrollable>
+        <table class="tab-table" style="min-width: 640px">
+          <thead>
+            <tr>
+              <th>{{ 'docType.column.paramName' | translate }}</th>
+              <th>{{ 'docType.column.paramFrom' | translate }}</th>
+              <th>{{ 'docType.column.paramFixed' | translate }}</th>
+              <th class="col-actions" style="width:64px"></th>
+            </tr>
+          </thead>
+          <tbody>
+            @if (!grid.params?.length) {
+              <tr class="empty-row"><td colspan="4">{{ 'docType.fields.noParams' | translate }}</td></tr>
+            }
+            @for (p of grid.params; track $index; let paramIndex = $index) {
+              <tr>
+                <td>
+                  @if (isView()) {
+                    <span class="tab-static-text">{{ p.paramName || '—' }}</span>
+                  } @else {
+                    <input cmmInputText [fluid]="true" [value]="p.paramName" [placeholder]="paramNameHint(grid.sourceKind)" (change)="updateParam(gridIndex, paramIndex, { paramName: $any($event.target).value })" [attr.aria-label]="'docType.column.paramName' | translate" />
+                  }
+                </td>
+                <td>
+                  @if (isView()) {
+                    <cdtnn-truncated-text class="tab-static-line"
+                      [text]="p.fromFieldKey ? optionLabel(ownFieldOptions(), p.fromFieldKey) : ('docType.fields.constantValue' | translate)"
+                      [codeLabel]="true" />
+                  } @else {
+                    <cdtnn-config-select [value]="p.fromFieldKey || ''" (valueChange)="updateParam(gridIndex, paramIndex, { fromFieldKey: $event || null })"
+                      [options]="ownFieldOptions()" [codeLabel]="true" [showClear]="true"
+                      [placeholder]="'docType.fields.constantValue' | translate"
+                    ></cdtnn-config-select>
+                  }
+                </td>
+                <td>
+                  @if (!p.fromFieldKey) {
+                    @if (isView()) {
+                      <span class="tab-static-text">{{ p.fixedValue || '—' }}</span>
+                    } @else {
+                      <input cmmInputText [fluid]="true" [value]="p.fixedValue ?? ''" (change)="updateParam(gridIndex, paramIndex, { fixedValue: $any($event.target).value })" [attr.aria-label]="'docType.column.paramFixed' | translate" />
+                    }
+                  } @else {
+                    <span class="tab-hint">—</span>
+                  }
+                </td>
+                <td class="col-actions">
+                  @if (!isView()) {
+                    <div class="row-actions">
+                      <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                        (pressed)="removeParam(gridIndex, paramIndex)"></cdtnn-action-icon-button>
+                    </div>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    } @else {
+      <div class="tab-hint" style="margin-bottom:0.75rem">{{ 'docType.grids.manualHint' | translate }}</div>
+    }
+
+    <div class="tab-hint" style="margin-bottom:0.375rem">{{ 'docType.column.gridCols' | translate }}</div>
+    <div class="tab-cols">
+      @if (!grid.cols.length) {
+        <span class="tab-hint">{{ 'docType.grids.noCols' | translate }}</span>
+      }
+      @for (col of grid.cols; track $index; let colIndex = $index) {
+        <span class="tab-chip">
+          <cdtnn-truncated-text [text]="fieldLabel(col)" [codeLabel]="true" />
+          @if (!isView()) {
+            <button type="button" class="remove" [pTooltip]="'common.delete' | translate" tooltipPosition="top"
+              [attr.aria-label]="'common.delete' | translate" (click)="removeCol(gridIndex, colIndex)">&times;</button>
+          }
+        </span>
+      }
+    </div>
+    @if (!isView()) {
+      <div class="tab-toolbar">
+        <cdtnn-config-select class="tab-picker" [value]="colPicker()[gridIndex] || ''" (valueChange)="setColPicker(gridIndex, $event || '')"
+          [options]="colOptions(gridIndex)" [codeLabel]="true" [searchable]="true"
+          [placeholder]="'docType.grids.pickColPlaceholder' | translate"
+        ></cdtnn-config-select>
+        <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addColumn' | translate"
+          [disabled]="!colPicker()[gridIndex]" (pressed)="addCol(gridIndex)"></cdtnn-action-icon-button>
+      </div>
+    }
+  </div>
+}

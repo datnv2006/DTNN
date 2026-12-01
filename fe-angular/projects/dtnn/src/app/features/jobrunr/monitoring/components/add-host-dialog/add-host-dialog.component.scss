@@ -1,0 +1,21 @@
+.add-host-dialog {
+  // KHUNG dialog (header/body/footer + padding/viền/bo góc) do theme `dtnn_v1` của core lo theo
+  // tên lớp `add-host-dialog__header|__body|__footer` (xem `ap-domain-form-dialog`). File này chỉ
+  // giữ phần NỘI DUNG — không khai lại padding/border/màu khung, đè lên là mất khung core.
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    label {
+      font-weight: 500;
+    }
+  }
+}

@@ -1,0 +1,196 @@
+// Khuôn card giống ap-domain-list (Figma 24/09): nền surface, viền subtle, bo 12, pad 20.
+.stock-inventory {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    background: var(--p-content-background);
+    min-width: 0;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    margin: 0;
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &__quick {
+    width: 320px;
+  }
+
+  // Vùng C theo ap-domain-list: trường lọc ở trên, hàng nút riêng bên dưới căn phải. md §5.1 chỉ có MỘT trường
+  // (Tên hàng hóa) nên cho trải hết chiều ngang — lưới nhiều cột chỉ để trống 2/3 dòng.
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  // Nhãn dài bị cắt theo bề rộng ô (§5.4) — đường dẫn đầy đủ xem ở tooltip.
+  &__goods-label {
+    display: block;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  &__body {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  // Vùng D cố định bên trái, ghim theo màn hình khi cuộn (§2).
+  // Đường kẻ giữa phần tìm kiếm và thân màn (như ap-domain-list__divider).
+  &__divider {
+    margin: 0;
+    border: 0;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  // Vùng D: cột trái TRONG card, ngăn với bảng bằng đường kẻ dọc; ghim theo màn hình khi cuộn (md §2).
+  &__tree {
+    position: sticky;
+    top: 12px;
+    flex: 0 0 300px;
+    max-height: calc(100vh - 120px);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-right: 16px;
+    border-right: 1px solid var(--p-content-border-color);
+    overflow: auto;
+  }
+
+  // Vùng E (+ F bên dưới) — cột phải.
+  &__pane {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__tree-title {
+    margin: 0;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__content {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__serial-link {
+    color: var(--p-primary-color);
+    text-decoration: underline;
+  }
+
+  // Vùng F: cùng card, ngăn với vùng E bằng đường kẻ ngang.
+  &__serial {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__serial-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__serial-title {
+    margin: 0;
+    font-weight: 600;
+  }
+}
+
+:host ::ng-deep .si-col-nowrap {
+  white-space: nowrap;
+}
+
+// Nhánh kho đang chọn: nền xanh nhạt + in đậm (§6.3).
+:host ::ng-deep .stock-inventory__tree-inner {
+  padding: 0;
+
+  .p-tree-node-content.p-tree-node-selected {
+    background: var(--p-blue-50);
+    color: inherit;
+    font-weight: 600;
+  }
+}
+
+// Màn hẹp: cây kho lên trên bảng.
+// Header panel ô cây hàng hóa: panel gắn vào <body> nên KHÔNG lồng dưới .stock-inventory; template khai ở màn này
+// nên phần tử vẫn mang thuộc tính scope của component — không cần ::ng-deep.
+.stock-inventory__goods-panel-actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+@media (max-width: 1024px) {
+  .stock-inventory__body {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .stock-inventory__tree {
+    position: static;
+    flex-basis: auto;
+    max-height: 360px;
+    padding: 0 0 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+}

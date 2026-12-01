@@ -1,0 +1,8 @@
+/*
+ * Phần `@use` đầu tiên của styles.scss, tách riêng để `@import` của file css (bpmn-js) trong
+ * styles.scss đứng ĐẦU file (css:S8778) mà thứ tự cascade ra CSS vẫn y nguyên:
+ * bootstrap → variables → css bpmn-js. `@use` phải đứng trước mọi rule trong file chứa nó,
+ * nên không thể để chung file với `@import` mà vẫn đứng đầu.
+ */
+@use "./bootstrap";
+@use "./shared/variables";

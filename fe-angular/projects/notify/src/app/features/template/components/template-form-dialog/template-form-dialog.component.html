@@ -1,0 +1,344 @@
+<div class="ntf-template-dialog">
+  <div class="ntf-template-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="ntf-template-dialog__body">
+    <div class="ntf-template-dialog__cols">
+      <!-- ===== CỘT SOẠN ===== -->
+      <div class="ntf-template-dialog__compose">
+        <div class="ntf-template-dialog__grid">
+          <div class="field">
+            <label for="ntf-org-unit">
+              <span cmmText size="small">{{ 'notifyTemplate.field.orgUnitCode' | translate }}</span>
+              @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+            </label>
+            <cmm-select
+              formControlName="orgUnitCode"
+              cmmValidation
+              [fieldName]="'notifyTemplate.field.orgUnitCode' | translate"
+              [props]="{
+                inputId: 'ntf-org-unit',
+                options: orgUnits,
+                optionLabel: 'name',
+                optionValue: 'code',
+                filter: true,
+                fluid: true,
+                placeholder: 'notifyTemplate.field.orgUnitCodePlaceholder' | translate
+              }"
+            ></cmm-select>
+          </div>
+
+          <div class="field">
+            <label for="ntf-module">
+              <span cmmText size="small">{{ 'notifyTemplate.field.moduleCode' | translate }}</span>
+              @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+            </label>
+            <cmm-select
+              formControlName="moduleCode"
+              cmmValidation
+              [fieldName]="'notifyTemplate.field.moduleCode' | translate"
+              [props]="{
+                inputId: 'ntf-module',
+                options: modules,
+                optionLabel: 'name',
+                optionValue: 'code',
+                filter: true,
+                fluid: true,
+                placeholder: 'notifyTemplate.field.moduleCodePlaceholder' | translate
+              }"
+            ></cmm-select>
+          </div>
+
+          <div class="field">
+            <label for="ntf-channel">
+              <span cmmText size="small">{{ 'notifyTemplate.field.channelCode' | translate }}</span>
+              @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+            </label>
+            <cmm-select
+              formControlName="channelCode"
+              cmmValidation
+              [fieldName]="'notifyTemplate.field.channelCode' | translate"
+              [props]="{
+                inputId: 'ntf-channel',
+                options: channels,
+                optionLabel: 'name',
+                optionValue: 'code',
+                fluid: true,
+                placeholder: 'notifyTemplate.field.channelCodePlaceholder' | translate
+              }"
+            ></cmm-select>
+          </div>
+
+          <div class="field">
+            <label for="ntf-event">
+              <span cmmText size="small">{{ 'notifyTemplate.field.eventCode' | translate }}</span>
+              @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+            </label>
+            <input
+              id="ntf-event"
+              type="text"
+              cmmInputText
+              cmmValidation
+              [fieldName]="'notifyTemplate.field.eventCode' | translate"
+              [fluid]="true"
+              formControlName="eventCode"
+              [maxlength]="maxLength.eventCode"
+              [placeholder]="'notifyTemplate.field.eventCodePlaceholder' | translate"
+            />
+          </div>
+
+          <!-- Chỉ kênh SMS mới có gateway để chọn (3 kênh kia chỉ có MỘT đường gửi) -->
+          @if (senderVisible()) {
+            <div class="field">
+              <label for="ntf-sender">
+                <span cmmText size="small">{{ 'notifyTemplate.field.senderCode' | translate }}</span>
+              </label>
+              <cmm-select
+                formControlName="senderCode"
+                [props]="{
+                  inputId: 'ntf-sender',
+                  options: smsEndpoints,
+                  optionLabel: 'name',
+                  optionValue: 'code',
+                  showClear: true,
+                  fluid: true,
+                  placeholder: 'notifyTemplate.field.senderCodePlaceholder' | translate
+                }"
+              ></cmm-select>
+            </div>
+          }
+
+          <div class="field">
+            <label for="ntf-content-type">
+              <span cmmText size="small">{{ 'notifyTemplate.field.contentType' | translate }}</span>
+            </label>
+            <cmm-select
+              formControlName="contentType"
+              [props]="{
+                inputId: 'ntf-content-type',
+                options: contentTypeOptions,
+                optionLabel: 'label',
+                optionValue: 'value',
+                fluid: true
+              }"
+            ></cmm-select>
+          </div>
+
+          <div class="field">
+            <label for="ntf-retry">
+              <span cmmText size="small">{{ 'notifyTemplate.field.retryNumber' | translate }}</span>
+            </label>
+            <input
+              id="ntf-retry"
+              type="number"
+              min="0"
+              max="10"
+              cmmInputText
+              [fluid]="true"
+              formControlName="retryNumber"
+            />
+          </div>
+
+          <div class="field">
+            <label for="ntf-retry-interval">
+              <span cmmText size="small">{{ 'notifyTemplate.field.retryIntervalSec' | translate }}</span>
+            </label>
+            <input
+              id="ntf-retry-interval"
+              type="number"
+              min="10"
+              max="86400"
+              cmmInputText
+              [fluid]="true"
+              formControlName="retryIntervalSec"
+            />
+          </div>
+
+          <div class="field">
+            <label for="ntf-status">
+              <span cmmText size="small">{{ 'common.status' | translate }}</span>
+              @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+            </label>
+            <cmm-select
+              formControlName="status"
+              [props]="{
+                inputId: 'ntf-status',
+                options: statusOptions,
+                optionLabel: 'label',
+                optionValue: 'value',
+                fluid: true,
+                placeholder: 'common.statusPlaceholder' | translate
+              }"
+            ></cmm-select>
+          </div>
+        </div>
+
+        <!-- Kênh SMS không có tiêu đề — backend ném lỗi nếu gửi lên, nên ẩn hẳn ô này -->
+        @if (!isSms()) {
+          <div class="field">
+            <label for="ntf-title">
+              <span cmmText size="small">{{ 'notifyTemplate.field.titleTemplate' | translate }}</span>
+            </label>
+            <input
+              id="ntf-title"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="titleTemplate"
+              [maxlength]="maxLength.titleTemplate"
+              [placeholder]="'notifyTemplate.field.titleTemplatePlaceholder' | translate"
+            />
+          </div>
+        }
+
+        <div class="field">
+          <label for="ntf-body">
+            <span cmmText size="small">{{ 'notifyTemplate.field.bodyTemplate' | translate }}</span>
+            @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+          </label>
+          <textarea
+            id="ntf-body"
+            cmmTextarea
+            cmmValidation
+            [fieldName]="'notifyTemplate.field.bodyTemplate' | translate"
+            [fluid]="true"
+            rows="10"
+            class="ntf-template-dialog__code"
+            formControlName="bodyTemplate"
+            [placeholder]="'notifyTemplate.field.bodyTemplatePlaceholder' | translate"
+          ></textarea>
+          <span cmmText size="small" class="text-gray-500">{{ 'notifyTemplate.form.syntaxHint' | translate }}</span>
+        </div>
+
+        @if (linkVisible()) {
+        <div class="field">
+          <label for="ntf-link">
+            <span cmmText size="small">{{ 'notifyTemplate.field.linkTemplate' | translate }}</span>
+          </label>
+          <input
+            id="ntf-link"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="linkTemplate"
+            [maxlength]="maxLength.linkTemplate"
+            [placeholder]="linkPlaceholder()"
+          />
+          @if (form.controls.linkTemplate.errors?.['linkInvalid'] && form.controls.linkTemplate.dirty) {
+            <span cmmText size="small" class="text-red-500">
+              {{
+                (form.controls.linkTemplate.errors?.['linkInvalid'] === 'mobile'
+                  ? 'notifyTemplate.form.linkInvalidMobile'
+                  : 'notifyTemplate.form.linkInvalidWeb'
+                ) | translate
+              }}
+            </span>
+          } @else {
+            <span cmmText size="small" class="text-gray-500">{{ 'notifyTemplate.form.linkHint' | translate }}</span>
+          }
+        </div>
+        }
+
+        <div class="field">
+          <label for="ntf-vars">
+            <span cmmText size="small">{{ 'notifyTemplate.field.sampleVariables' | translate }}</span>
+          </label>
+          <textarea
+            id="ntf-vars"
+            cmmTextarea
+            [fluid]="true"
+            rows="5"
+            class="ntf-template-dialog__code"
+            formControlName="sampleVariables"
+            [placeholder]="'notifyTemplate.field.sampleVariablesPlaceholder' | translate"
+          ></textarea>
+          <!-- JSON gõ sai chỉ báo tại chỗ, KHÔNG chặn Lưu: cột DB nhận chuỗi tự do -->
+          @if (variablesError()) {
+            <span cmmText size="small" class="text-red-500">
+              {{ 'notifyTemplate.form.variablesInvalid' | translate }}
+            </span>
+          }
+        </div>
+      </div>
+
+      <!-- ===== CỘT XEM TRƯỚC ===== -->
+      <div class="ntf-template-dialog__preview">
+        <h4 cmmHeading class="m-0 mb-2">{{ 'notifyTemplate.form.previewTitle' | translate }}</h4>
+
+        @if (preview()?.error) {
+          <!-- Sai cú pháp FreeMarker: backend CỐ Ý trả 200 kèm `error` chứ không ném lỗi HTTP -->
+          <div class="ntf-template-dialog__preview-error">
+            <span cmmText size="small">{{ 'notifyTemplate.form.previewError' | translate }}</span>
+            <pre class="ntf-template-dialog__code m-0">{{ preview()?.error }}</pre>
+          </div>
+        } @else {
+          @if (!isSms() && preview()?.title) {
+            <div class="ntf-template-dialog__preview-subject">
+              <span cmmText size="small" class="text-gray-500">
+                {{ 'notifyTemplate.field.titleTemplate' | translate }}
+              </span>
+              <div>{{ preview()?.title }}</div>
+            </div>
+          }
+          <!--
+            Nội dung render CỐ Ý hiện dưới dạng chữ thuần (không `innerHTML`): template do người
+            dùng gõ, bơm vào DOM là mở đường XSS ngay trong màn quản trị.
+          -->
+          <pre class="ntf-template-dialog__code ntf-template-dialog__preview-body">{{ preview()?.body }}</pre>
+          @if (preview()?.renderedLink || preview()?.linkError) {
+            <div class="ntf-template-dialog__preview-subject">
+              <span cmmText size="small" class="text-gray-500">
+                {{ 'notifyTemplate.field.linkTemplate' | translate }}
+              </span>
+              @if (preview()?.renderedLink) {
+                <div class="ntf-template-dialog__code">{{ preview()?.renderedLink }}</div>
+              }
+              <!-- Link sẽ bị bỏ khi gửi: báo tại chỗ, KHÔNG che phần title/body ở trên -->
+              @if (preview()?.linkError) {
+                <div class="ntf-template-dialog__preview-error">
+                  <span cmmText size="small">{{ preview()?.linkError }}</span>
+                </div>
+              }
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <!-- Thứ tự nút: độ nổi bật TĂNG dần từ trái sang phải (Rule §11.11) -->
+    <div class="ntf-template-dialog__footer">
+      @if (isView()) {
+        <cmm-button
+          type="button"
+          [label]="'common.delete' | translate"
+          icon="pi pi-trash"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleRequestDelete()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          [label]="'common.close' | translate"
+          severity="secondary"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          [label]="'common.edit' | translate"
+          icon="pi pi-pencil"
+          (onClick)="handleSwitchToEdit()"
+        ></cmm-button>
+      } @else {
+        <cmm-button
+          type="button"
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

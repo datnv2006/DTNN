@@ -1,0 +1,13 @@
+@use '../../styles/stock-card-dialog' as *;
+
+.stock-card-reject-dialog {
+  @include stock-card-dialog;
+}
+
+// Khung chứng từ — theo prototype `.qlnk-kyso-doc`.
+.stock-card-reject-dialog__doc {
+  padding: 8px 10px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}

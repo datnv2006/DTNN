@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<fontFamilies>
+	<!-- Mẫu báo cáo chất lượng lương thực (CLGXK, CLTXK, HHG, HHT, GHH, THH) dùng Times New Roman như biểu mẫu Excel. -->
+	<fontFamily name="Times New Roman">
+		<normal>fonts/TrueType/times.ttf</normal>
+		<bold>fonts/TrueType/timesbd.ttf</bold>
+		<italic>fonts/TrueType/timesi.ttf</italic>
+		<boldItalic>fonts/TrueType/timesbi.ttf</boldItalic>
+		<pdfEncoding>Identity-H</pdfEncoding>
+		<pdfEmbedded>true</pdfEmbedded>
+		<exportFonts>
+			<export key="net.sf.jasperreports.html">'Times New Roman', Times, serif</export>
+		</exportFonts>
+	</fontFamily>
+</fontFamilies>

@@ -1,0 +1,74 @@
+<table class="ministry-attachment">
+  <thead>
+    <tr>
+      <th>{{ i18n() + '.attachment.content' | translate }}</th>
+      <th>{{ i18n() + '.attachment.fileName' | translate }}</th>
+      @if (!readonly()) {
+        <th class="ministry-attachment__col-action">
+          <cmm-button
+            type="button"
+            size="small"
+            [text]="true"
+            icon="pi pi-plus"
+            [ariaLabel]="i18n() + '.attachment.add' | translate"
+            (onClick)="add.emit()"
+          ></cmm-button>
+        </th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of rows().controls; track row; let i = $index) {
+      <tr [formGroup]="row">
+        <td>
+          <input
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="content"
+            [maxlength]="contentMax"
+            [readonly]="readonly()"
+            [attr.aria-label]="i18n() + '.attachment.content' | translate"
+          />
+        </td>
+        <td>
+          <div class="ministry-attachment__file">
+            @if (readonly() && row.controls.fileId.value !== null) {
+              <a href="javascript:void(0)" (click)="download.emit(i)">{{ row.controls.fileName.value }}</a>
+            } @else {
+              <input type="text" cmmInputText [fluid]="true" formControlName="fileName" [readonly]="true" />
+            }
+            @if (!readonly()) {
+              <input #picker type="file" class="ministry-attachment__picker" [accept]="accept" (change)="handlePicked(i, $event)" />
+              <cmm-button
+                type="button"
+                size="small"
+                [text]="true"
+                icon="pi pi-paperclip"
+                [loading]="uploadingRow() === row"
+                [ariaLabel]="i18n() + '.attachment.pick' | translate"
+                (onClick)="picker.click()"
+              ></cmm-button>
+            }
+          </div>
+        </td>
+        @if (!readonly()) {
+          <td class="ministry-attachment__col-action">
+            <cmm-button
+              type="button"
+              size="small"
+              [text]="true"
+              icon="pi pi-trash"
+              [ariaLabel]="i18n() + '.attachment.remove' | translate"
+              (onClick)="remove.emit(i)"
+            ></cmm-button>
+          </td>
+        }
+      </tr>
+    } @empty {
+      <tr>
+        <td [attr.colspan]="readonly() ? 2 : 3" class="ministry-attachment__empty">{{ 'EMPTY_RECORD' | translate }}</td>
+      </tr>
+    }
+  </tbody>
+</table>

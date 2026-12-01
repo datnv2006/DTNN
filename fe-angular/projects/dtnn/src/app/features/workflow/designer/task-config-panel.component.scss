@@ -1,0 +1,79 @@
+.task-config {
+  flex-shrink: 0;
+  // Trần 40%: panel không được ăn hết chiều cao canvas khi khai nhiều điều kiện.
+  max-height: 40%;
+  overflow: auto;
+  border-top: 1px solid var(--p-content-border-color, #E2E8F0);
+  background: var(--p-content-background, #fff);
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    font-size: 0.75rem;
+    background: var(--p-content-hover-background, #f1f5f9);
+  }
+
+  &__title {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  &__step {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--p-text-muted-color, #64748b);
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    padding: 0.625rem 0.75rem 0.75rem;
+  }
+
+  /*
+   * Xếp DỌC, mỗi điều kiện 1 dòng full-width: chip id dài (uuid / id chức danh 15 chữ số) nên chia
+   * cột ngang sẽ bị chật, đúng lý do bản gốc cũng xếp dọc.
+   */
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    label {
+      font-weight: 500;
+    }
+
+    &--due {
+      flex-direction: row;
+      gap: 0.5rem;
+    }
+  }
+
+  &__due-value {
+    display: flex;
+    flex: 2 1 0;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__due-unit {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--p-text-muted-color, #64748b);
+  }
+}

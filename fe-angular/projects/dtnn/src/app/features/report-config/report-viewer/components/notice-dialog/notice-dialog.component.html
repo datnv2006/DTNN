@@ -1,0 +1,20 @@
+<div class="notice-dialog" role="alertdialog" aria-labelledby="reportViewerNoticeTitle"
+  aria-describedby="reportViewerNoticeMessage">
+  <div class="notice-dialog__close">
+    <cmm-button type="button" [text]="true" icon="pi pi-times" severity="secondary"
+      [ariaLabel]="'common.close' | translate" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <span class="notice-dialog__icon" aria-hidden="true">
+    <i class="pi pi-exclamation-triangle"></i>
+  </span>
+
+  <h4 cmmHeading id="reportViewerNoticeTitle" class="notice-dialog__title">
+    {{ 'reportViewer.notice.title' | translate }}
+  </h4>
+  <p cmmParagraph id="reportViewerNoticeMessage" class="notice-dialog__message">{{ message | translate }}</p>
+
+  <div class="notice-dialog__actions">
+    <cmm-button #closeButton type="button" [label]="'common.close' | translate" (onClick)="handleClose()"></cmm-button>
+  </div>
+</div>

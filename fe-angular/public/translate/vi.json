@@ -1,0 +1,130 @@
+{
+  
+  "LOGIN.STATUS.FAILED": "Login thất bại. Vui lòng thử lại.",
+  "LOGIN.STATUS.SUCCESS": "Đăng nhập thành công.",
+  "login": {
+    "title": "CDTNN",
+    "subtitle": "OPERATION DATA PLATFORM",
+    "subtitle2": "Vui lòng nhập thông tin để đăng nhập",
+    "username": "Tài khoản",
+    "usernamePlaceholder": "Nhập tên hoặc email đăng nhập",
+    "password": "Mật khẩu",
+    "passwordPlaceholder": "Nhập mật khẩu",
+    "remember": "Ghi nhớ đăng nhập",
+    "button": "Đăng nhập",
+    "forgot": "Quên mật khẩu?",
+    "language": "Tiếng Việt",
+    "languageFlag": "/icons/flag-vn.jpg",
+    "formErrors": {
+      "username": {
+        "required": "Tên đăng nhập là bắt buộc",
+        "pattern": "Chỉ cho phép chữ, số, dấu chấm, gạch dưới, gạch ngang",
+        "maxlength": "Tối đa 255 ký tự"
+      },
+      "password": {
+        "required": "Mật khẩu là bắt buộc"
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Hệ thống Quản lý Thông tin & Tài liệu Khai thác bay",
+    "applications": "Ứng dụng"
+  },
+  "USER_CHANGEPWD": {
+    "HEADER": {
+      "TITLE": "Đổi mật khẩu",
+      "SUBTITLE": "Bạn sẽ bị đăng xuất khỏi hệ thống ngay sau khi mật khẩu của bạn được cập nhật"
+    },
+    "OLD_PASSWORD": "Mật khẩu hiện tại",
+    "ENTER_OLD_PASSWORD": "Nhập mật khẩu hiện tại",
+    "NEW_PASSWORD": "Mật khẩu mới",
+    "ENTER_NEW_PASSWORD": "Nhập mật khẩu mới",
+    "CONFIRM_PASSWORD": "Xác nhận mật khẩu",
+    "ENTER_CONFIRM_PASSWORD": "Xác nhận mật khẩu mới",
+    "RESET_PASSWORD": "Đặt lại mật khẩu",
+    "REQUIRED": " là bắt buộc",
+    "PASSWORD_VALIDATION": "Mật khẩu không hợp lệ. Vui lòng kiểm tra lại !",
+    "PASSWORD_COMPLEXITY": "Mật khẩu phải bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+    "CONFIRM_PASSWORD_MISMATCH": "Xác nhận mật khẩu không khớp với mật khẩu mới",
+    "CONFIRM_PASS": "Mật khẩu mới phải đáp ứng các tiêu chí sau:",
+    "MIN_MAX_LENGTH": "Tối thiểu 8 ký tự, Tối đa 30 ký tự.",
+    "PASS_VALIDATION": "Có ít nhất 1 chữ cái in hoa, chữ thường, chữ số.",
+    "PASS_COMPLEXITY": "Có ít nhất 1 ký tự đặc biệt (Ký tự khác 0-9, a-z, A-Z, dấu chấm, dấu gạch dưới).",
+    "NO_USERNAME": "Không trùng với tên đăng nhập.",
+    "NO_OLD_PASSWORD": "Không giống hoàn toàn với mật khẩu cũ."
+  },
+  "EMPTY_RECORD": "Không có dữ liệu",
+  "PAGINATION.TOTAL": "Tất cả danh sách",
+  "PAGINATOR.SHOWING": "Hiển thị",
+  "PAGINATION.OPTION_RECORDS": "{{amount}} bản ghi",
+  "PAGINATOR.OUTOF": "trong số",
+
+    "VALIDATION.required": "{{0}} là bắt buộc",
+    "VALIDATION.maxlength": "Mật khẩu không hợp lệ. Vui lòng kiểm tra lại ! ",
+    "VALIDATION.minlength": "Tối thiểu 8 ký tự, Tối đa 30 ký tự.",
+    "VALIDATION.pattern": "Mật khẩu phải bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+    "VALIDATION.passwordMismatch": "Mật khẩu nhập lại chưa khớp",
+    "VALIDATION.sameAsOldPassword": "Mật khẩu mới không được giống mật khẩu cũ",
+    "VALIDATION.containsUsername": "Mật khẩu không được chứa tên đăng nhập",
+    "VALIDATION.passwordComplexity": "Mật khẩu phải bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+    "VALIDATION.passwordValidation": "Mật khẩu không hợp lệ. Vui lòng kiểm tra lại !",
+  
+
+    "USERPW_CHANGE.SUCCESS_MESSAGE": "Đặt lại mật khẩu thành công. Vui lòng đăng nhập lại",
+    "USERPW_CHANGE.ERROR_MESSAGE": "Đổi mật khẩu thất bại. Vui lòng thử lại.",
+
+  "COMMON.SUCCESS": "Thành công",
+  "COMMON.ERROR": "Lỗi",
+
+  "PERSONAL_INFORMATION": "Thông tin cá nhân",
+  "BUTTON_COMMON.CANCEL": "Hủy bỏ",
+  "BUTTON_COMMON.SAVE": "Lưu lại",
+  "BUTTON_COMMON.ACTIVE": "Đang hoạt động",
+  "BUTTON_COMMON.DELETE": "Xóa",
+
+  "ADD_NEW_COUNTRY.TITLE_ADD": "Thêm mới quốc gia",
+  "ADD_NEW_COUNTRY.TITLE_EDIT": "Sửa quốc gia",
+  "ADD_NEW_COUNTRY.DETAILS": "Thông tin chi tiết",
+  "ADD_NEW_COUNTRY.ACTIVE": "Đang hoạt động",
+  "ADD_NEW_COUNTRY.COUNTRY_CODE": "Mã quốc gia",
+  "ADD_NEW_COUNTRY.ENTER_COUNTRY_CODE": "Nhập mã quốc gia",
+  "ADD_NEW_COUNTRY.COUNTRY_NAME": "Tên quốc gia",
+  "ADD_NEW_COUNTRY.ENTER_COUNTRY_NAME": "Nhập tên quốc gia",
+  "ADD_NEW_COUNTRY.COUNTRY_ABBREVIATION": "Viết viết tắt",
+  "ADD_NEW_COUNTRY.ENTER_COUNTRY_ABBREVIATION": "Nhập tên viết tắt",
+
+  "COUNTRY.TITLE": "Danh sách quốc gia",
+  
+  "DIALOG_DELETE.TITLE": "Xóa quốc gia",
+  "DIALOG_DELETE.CONFIRM_MESSAGE": "Bạn có chắc chắn muốn xóa Quốc gia",
+  "DIALOG_DELETE.REASON_LABEL": "Lý do",
+  "DIALOG_DELETE.REASON_PLACEHOLDER": "Vui lòng nhập lý do...",
+
+  "USER_CHANGEPWD.HEADER.SUBTITLE": "Bạn sẽ bị đăng xuất khỏi hệ thống ngay sau khi mật khẩu của bạn được cập nhật",
+
+  "CREATE_EDIT_FIR.TITLE_ADD": "Thêm mới FIR",
+  "CREATE_EDIT_FIR.TITLE_EDIT": "Sửa FIR",
+  "CREATE_EDIT_FIR.TITLE_DETAIL": "Thông tin chi tiết",
+  "CREATE_EDIT_FIR.FIR_CODE": "Mã FIR",
+  "CREATE_EDIT_FIR.ENTER_FIR_CODE": "Nhập mã FIR",
+  "CREATE_EDIT_FIR.FIR_NAME": "Tên FIR",
+  "CREATE_EDIT_FIR.ENTER_FIR_NAME": "Nhập tên FIR",
+  "CREATE_EDIT_FIR.COUNTRY": "Quốc gia",
+  "CREATE_EDIT_FIR.SELECT_COUNTRY": "Chọn quốc gia",
+  "CREATE_EDIT_FIR.ACC_CENTER": "Trung tâm ACC",
+  "CREATE_EDIT_FIR.ENTER_ACC_CENTER": "Nhập trung tâm ACC",
+  "CREATE_EDIT_FIR.IACAO": "Loại vùng",
+  "CREATE_EDIT_FIR.SELECT_IACAO": "Chọn loại vùng",
+  "CREATE_EDIT_FIR.NOTE": "Ghi chú",
+  "CREATE_EDIT_FIR.ENTER_NOTE": "Nhập ghi chú",
+
+  "DELETE_FIR.TITLE": "Xóa FIR",
+  "DELETE_FIR.CONFIRM_MESSAGE": "Bạn có chắc chắn muốn xóa FIR",
+  "DELETE_FIR.REASON_LABEL": "Lý do",
+  "DELETE_FIR.REASON_PLACEHOLDER": "Vui lòng nhập lý do...",
+   
+  "DETAILS_VIEW.EDIT": "Sửa thông tin",
+  "DETAILS_VIEW.DELETE": "Xóa",
+  "DETAILS_VIEW.TITLE": "Thông tin chi tiết",
+  "DETAILS_VIEW.STATUS": "Trạng thái"
+}

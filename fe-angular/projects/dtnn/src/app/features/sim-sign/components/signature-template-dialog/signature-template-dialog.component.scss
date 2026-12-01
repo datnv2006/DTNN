@@ -1,0 +1,39 @@
+@use '../../../quality/shared/styles/quality-dialog' as *;
+
+.sim-tpl-dialog {
+  @include quality-dialog;
+
+  &__row {
+    cursor: pointer;
+
+    &:hover {
+      background: var(--p-content-hover-background, rgba(0, 0, 0, 0.03));
+    }
+
+    &--current {
+      outline: 2px solid var(--p-primary-color);
+      outline-offset: -2px;
+    }
+  }
+
+  &__tag {
+    margin-left: 0.5rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    font-size: 12px;
+    background: var(--p-primary-color);
+    color: #fff;
+  }
+
+  &__thumb {
+    max-width: 120px;
+    max-height: 48px;
+    object-fit: contain;
+  }
+
+  &__actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: center;
+  }
+}

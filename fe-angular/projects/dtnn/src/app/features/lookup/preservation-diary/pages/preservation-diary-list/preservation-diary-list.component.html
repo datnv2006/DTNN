@@ -1,0 +1,347 @@
+<div class="preservation-diary p-4">
+  <section class="preservation-diary__card">
+    <!-- Header: Tiêu đề + Tìm kiếm nhanh + Nút Lọc nâng cao -->
+    <div class="preservation-diary__header">
+      <h4 cmmHeading class="preservation-diary__title">
+        {{ 'qualityPreservationDiary.title' | translate }}
+      </h4>
+
+      <div class="preservation-diary__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="preservation-diary__quick">
+          <cmm-search-input
+            formControlName="keyword"
+            [showClear]="true"
+            [placeholder]="'qualityPreservationDiary.filter.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedFilterVisible()
+            ? 'qualityPreservationDiary.filter.hideAdvanced'
+            : 'qualityPreservationDiary.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"
+        ></cmm-button>
+      </div>
+    </div>
+
+    <!-- Khối Lọc nâng cao -->
+    @if (advancedFilterVisible()) {
+      <form [formGroup]="filterForm" (ngSubmit)="handleAdvancedSearch()" class="preservation-diary__filter">
+        <div class="preservation-diary__filter-fields">
+          <!-- 1. Loại hàng -->
+          <div class="preservation-diary__filter-field">
+            <label for="preservation-diary-filter-goods-category"><span cmmText size="small">{{ 'qualityPreservationDiary.filter.goodsCategory' | translate }}</span></label>
+            <cmm-select
+              formControlName="goodsCategoryId"
+              (onChange)="handleGoodsCategoryChange($event.value)"
+              [props]="{
+                inputId: 'preservation-diary-filter-goods-category',
+                options: goodsCategoryOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: allPlaceholder
+              }"
+            ></cmm-select>
+          </div>
+
+          <!-- 2. Tên hàng hóa (Cascade) -->
+          <div class="preservation-diary__filter-field">
+            <label for="preservation-diary-filter-goods-name"><span cmmText size="small">{{ 'qualityPreservationDiary.filter.goodsName' | translate }}</span></label>
+            <cmm-select
+              formControlName="goodsName"
+              [props]="{
+                inputId: 'preservation-diary-filter-goods-name',
+                options: goodsNameOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                fluid: true,
+                placeholder: allPlaceholder
+              }"
+            ></cmm-select>
+          </div>
+
+          <!-- 3. Loại kiểm tra (INSPECTION_KIND_LT / INSPECTION_KIND_VT) -->
+          <div class="preservation-diary__filter-field">
+            <label for="preservation-diary-filter-inspection-kind"><span cmmText size="small">{{ 'qualityPreservationDiary.filter.inspectionKind' | translate }}</span></label>
+            <cmm-select
+              formControlName="inspectionKind"
+              [props]="{
+                inputId: 'preservation-diary-filter-inspection-kind',
+                options: inspectionKindOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: allPlaceholder
+              }"
+            ></cmm-select>
+          </div>
+
+          <!-- 4. Loại biên bản/phiếu (17 loại) -->
+          <div class="preservation-diary__filter-field">
+            <label for="preservation-diary-filter-doc-type"><span cmmText size="small">{{ 'qualityPreservationDiary.filter.docType' | translate }}</span></label>
+            <cmm-select
+              formControlName="docType"
+              [props]="{
+                inputId: 'preservation-diary-filter-doc-type',
+                options: docTypeOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                fluid: true,
+                placeholder: allPlaceholder
+              }"
+            ></cmm-select>
+          </div>
+
+          <!-- 5. Ngày nhập hàng (Từ ngày - Đến ngày) -->
+          <div class="preservation-diary__filter-field">
+            <label for="preservation-diary-filter-import-date-from">
+              <span cmmText size="small">{{ 'qualityPreservationDiary.filter.importDateRange' | translate }} ({{ 'qualityPreservationDiary.filter.importDateFrom' | translate | lowercase }})</span>
+            </label>
+            <cmm-datepicker
+              formControlName="fromDate"
+              [props]="{ inputId: 'preservation-diary-filter-import-date-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+            ></cmm-datepicker>
+          </div>
+
+          <div class="preservation-diary__filter-field">
+            <label for="preservation-diary-filter-import-date-to">
+              <span cmmText size="small">{{ 'qualityPreservationDiary.filter.importDateRange' | translate }} ({{ 'qualityPreservationDiary.filter.importDateTo' | translate | lowercase }})</span>
+            </label>
+            <cmm-datepicker
+              formControlName="toDate"
+              [props]="{ inputId: 'preservation-diary-filter-import-date-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+            ></cmm-datepicker>
+          </div>
+        </div>
+
+        <div class="preservation-diary__filter-actions">
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-refresh"
+            [label]="'qualityPreservationDiary.filter.refresh' | translate"
+            (onClick)="handleReset()"
+          ></cmm-button>
+          <cmm-button
+            type="submit"
+            size="small"
+            icon="pi pi-search"
+            [label]="'qualityPreservationDiary.filter.search' | translate"
+          ></cmm-button>
+        </div>
+      </form>
+    }
+
+    <!-- Đường kẻ ngăn giữa tìm kiếm/lọc và thân màn hình -->
+    <hr class="preservation-diary__divider" />
+
+    <div class="preservation-diary__body">
+      <!-- Cột trái: CÂY DANH MỤC KHO cố định bên trái (như Tra cứu hàng tồn kho) -->
+      <aside class="preservation-diary__tree">
+        <h5 cmmHeading fontSize="14px" weight="bold" class="preservation-diary__tree-title">
+          {{ 'qualityPreservationDiary.sidebar.warehouseTree' | translate }}
+        </h5>
+        <cmm-tree
+          [value]="warehouseTreeNodes()"
+          selectionMode="single"
+          [selection]="selectedTreeNode()"
+          [metaKeySelection]="true"
+          [filter]="true"
+          filterMode="lenient"
+          [filterPlaceholder]="'qualityPreservationDiary.filter.searchLocationPlaceholder' | translate"
+          [emptyMessage]="'qualityPreservationDiary.filter.noLocationFound' | translate"
+          styleClass="preservation-diary__tree-inner"
+          (onNodeSelect)="handleTreeNodeSelect($event)"
+          (onNodeUnselect)="handleTreeNodeUnselect($event)"
+        ></cmm-tree>
+      </aside>
+
+      <!-- Cột phải: DANH SÁCH LÔ HÀNG + LỊCH SỬ BIÊN BẢN/PHIẾU -->
+      <div class="preservation-diary__content">
+        <!-- Khối 2: Bảng cấp 1 — DANH SÁCH LÔ HÀNG LƯU KHO -->
+        <section class="preservation-diary__block">
+          <div class="preservation-diary__table-header">
+            <h5 cmmHeading fontSize="16px" weight="bold" class="preservation-diary__table-title">
+              {{ 'qualityPreservationDiary.lotTable.title' | translate }}
+            </h5>
+            <div class="preservation-diary__table-actions">
+              <cmm-button
+                type="button"
+                size="small"
+                severity="secondary"
+                [outlined]="true"
+                icon="pi pi-file-pdf"
+                [label]="'qualityPreservationDiary.lotTable.exportPdf' | translate"
+                (onClick)="handleExportPdf()"
+              ></cmm-button>
+              <cmm-button
+                type="button"
+                size="small"
+                severity="secondary"
+                [outlined]="true"
+                icon="pi pi-file-export"
+                [label]="'qualityPreservationDiary.lotTable.exportList' | translate"
+                (onClick)="handleExport()"
+              ></cmm-button>
+            </div>
+          </div>
+
+          <!-- Bảng danh sách lô hàng -->
+          <cdtnn-table
+            [columns]="columns"
+            [dataSources]="facade.list()"
+            (onClickRecord)="handleRowClick($event)"
+            [currentPage]="facade.currentPage()"
+            [itemPerPage]="facade.pageSize()"
+            [props]="{
+              isShowOrder: true,
+              isShowCheckBox: false,
+              isClickRecord: true,
+              rowHighlightCondition: highlightSelected,
+              rowHighlightStyle: { 'background-color': 'var(--p-blue-50)' },
+              dataKey: 'id',
+              scrollable: true,
+              rowHover: true,
+              loading: facade.loading(),
+              paginator: false,
+              emptyMessage: 'qualityPreservationDiary.lotTable.empty' | translate
+            }"
+          ></cdtnn-table>
+
+          <!-- Phân trang -->
+          <div class="mt-4">
+            <cdtnn-paginator
+              [props]="{
+                totalRecords: facade.totalRecords(),
+                recordPerPage: facade.pageSize(),
+                rowsPerPageOptions: pageSizeOptions
+              }"
+              (onPageChange)="handlePageChange($event)"
+            ></cdtnn-paginator>
+          </div>
+        </section>
+
+        <!-- Khối 3: Bảng cấp 2 — LỊCH SỬ BIÊN BẢN/PHIẾU -->
+        <section class="preservation-diary__block preservation-diary__history-section">
+          <div class="preservation-diary__table-header">
+            <h5 cmmHeading fontSize="16px" weight="bold" class="preservation-diary__table-title">
+              {{ 'qualityPreservationDiary.historyTable.title' | translate }}
+            </h5>
+          </div>
+
+          @if (!facade.selectedLot()) {
+            <cmm-message
+              severity="info"
+              variant="outlined"
+              icon="pi pi-info-circle"
+              [text]="'qualityPreservationDiary.historyTable.guide' | translate"
+              styleClass="w-full"
+            ></cmm-message>
+          } @else if (facade.historyLoading()) {
+            <cmm-message
+              severity="secondary"
+              variant="outlined"
+              icon="pi pi-spin pi-spinner"
+              [text]="'common.loading' | translate"
+              styleClass="w-full"
+            ></cmm-message>
+          } @else {
+            <cdtnn-table
+              [columns]="historyColumns"
+              [dataSources]="facade.historyList()"
+              [props]="{
+                isShowOrder: false,
+                isShowCheckBox: false,
+                isClickRecord: false,
+                scrollable: true,
+                paginator: false,
+                emptyMessage: 'qualityPreservationDiary.historyTable.empty' | translate
+              }"
+            >
+              <ng-template #customItem let-doc let-i="index">
+                <tr [class.is-stage-start]="isFirstOfGroup(facade.historyList(), i)">
+                  <td class="text-center" style="width: 60px">{{ i + 1 }}</td>
+                  <td class="stage-cell" style="width: 180px">
+                    @if (isFirstOfGroup(facade.historyList(), i)) {
+                      <span class="stage-badge">{{ doc.inspectionKind }}</span>
+                    }
+                  </td>
+                  <td class="font-medium" style="width: 220px">{{ doc.docType || '—' }}</td>
+                  <td style="width: 180px">{{ doc.docNo || '—' }}</td>
+                  <td class="text-center" style="width: 120px">{{ formatDisplayDate(doc.docDate) }}</td>
+                  <td style="width: 160px">{{ doc.creator || '—' }}</td>
+                  <td class="text-center" style="width: 120px">
+                    @if (doc.approvalStatus) {
+                      <span
+                        cmmStatusBadge
+                        [status]="statusBadgeType(doc.approvalStatus)"
+                        [statusText]="statusLabel(doc.approvalStatus)"
+                      ></span>
+                    } @else {
+                      <span>—</span>
+                    }
+                  </td>
+                  <td class="text-center" style="width: 110px">
+                    <cmm-button
+                      type="button"
+                      [text]="true"
+                      size="small"
+                      icon="pi pi-eye"
+                      [label]="'qualityPreservationDiary.historyTable.viewDoc' | translate"
+                      (onClick)="handleViewDoc(doc)"
+                    ></cmm-button>
+                  </td>
+                </tr>
+              </ng-template>
+            </cdtnn-table>
+          }
+        </section>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ===== Templates cho các cột của cdtnn-table ===== -->
+<ng-template #textColTemplate let-value>
+  <span>{{ value || '—' }}</span>
+</ng-template>
+
+<ng-template #qtyColTemplate let-rowData="rowData">
+  <span class="font-medium">{{ formatQuantity(rowData.qty, rowData.uom) }}</span>
+</ng-template>
+
+<ng-template #importDateColTemplate let-rowData="rowData">
+  <span>{{ formatDisplayDate(rowData.importDate) }}</span>
+</ng-template>
+
+<ng-template #docCountColTemplate let-rowData="rowData">
+  <span class="preservation-diary__doc-count-badge">{{ rowData.totalDocCount }}</span>
+</ng-template>
+
+<ng-template #actionColTemplate let-rowData="rowData">
+  <cmm-button
+    type="button"
+    [text]="true"
+    size="small"
+    icon="pi pi-book"
+    [label]="'qualityPreservationDiary.lotTable.viewBook' | translate"
+    (onClick)="handleViewBook($event, rowData)"
+  ></cmm-button>
+</ng-template>

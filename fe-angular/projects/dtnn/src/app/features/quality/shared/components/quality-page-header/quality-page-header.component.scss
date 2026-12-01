@@ -1,0 +1,52 @@
+.quality-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--p-content-border-color);
+
+  &__title-row {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  // Nút quay lại danh sách — tương ứng `.page-nav-back` của prototype.
+  &__back {
+    appearance: none;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    background: var(--p-content-background);
+    color: var(--p-text-muted-color);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: var(--p-primary-color);
+      border-color: var(--p-primary-color);
+    }
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--p-text-color);
+    margin: 0;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}

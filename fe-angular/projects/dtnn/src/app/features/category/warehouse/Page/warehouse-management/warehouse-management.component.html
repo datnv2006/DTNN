@@ -1,0 +1,311 @@
+<div class="warehouse-page">
+    <!-- Giữ nút quay lại của màn mẫu, breadcrumb vẫn dùng component Core. -->
+    <div class="warehouse-page__breadcrumb">
+        <cmm-button
+            type="button"
+            severity="secondary"
+            [text]="true"
+            [rounded]="true"
+            icon="pi pi-angle-double-left"
+            [ariaLabel]="'warehouse.action.back' | translate"
+            (onClick)="goBack()"
+        ></cmm-button>
+        <h4 cmmHeading class="m-0 warehouse-page__breadcrumb-title">
+            {{ 'warehouse.title' | translate }}
+        </h4>
+    </div>
+
+    <div class="warehouse-layout">
+        <!-- PANEL TRÁI: tìm kiếm, thao tác chung và cây phân cấp kho. -->
+        <aside class="warehouse-tree-panel">
+            <div class="warehouse-tree-panel__header">
+                <div class="warehouse-tree-toolbar">
+                    <label class="sr-only" for="warehouse-search">{{ 'warehouse.placeholder.search' | translate }}</label>
+                    <cmm-search-input
+                        class="warehouse-search"
+                        inputId="warehouse-search"
+                        [ngModel]="searchText()"
+                        [ngModelOptions]="{ standalone: true }"
+                        (ngModelChange)="searchText.set($event)"
+                        [showClear]="true"
+                        [placeholder]="'warehouse.placeholder.search' | translate"
+                        [clearAriaLabel]="'warehouse.action.clearSearch' | translate"
+                        [searchAriaLabel]="'common.search' | translate"
+                        (onClear)="clearSearch()"
+                        (onSearch)="handleSearch()"
+                        (keyup.enter)="handleSearch()"
+                    ></cmm-search-input>
+                    <cmm-button
+                        *cdtnnHasPermission="permissions.CREATE"
+                        class="warehouse-tree-toolbar__add"
+                        type="button"
+                        size="small"
+                        customSize="default"
+                        [fluid]="true"
+                        icon="pi pi-plus"
+                        [label]="'warehouse.action.add' | translate"
+                        [disabled]="saving()"
+                        (onClick)="handleCreate()"
+                    ></cmm-button>
+                </div>
+
+                <div class="warehouse-io-toolbar">
+                    <cmm-button
+                        *cdtnnHasPermission="permissions.IMPORT"
+                        type="button"
+                        size="small"
+                        customSize="small"
+                        customVariant="outlined"
+                        severity="secondary"
+                        [outlined]="true"
+                        [fluid]="true"
+                        icon="pi pi-file-import"
+                        [label]="'warehouse.action.importFile' | translate"
+                        [disabled]="saving()"
+                        (onClick)="handleImport()"
+                    ></cmm-button>
+                    <cmm-button
+                        *cdtnnHasPermission="permissions.EXPORT"
+                        type="button"
+                        size="small"
+                        customSize="small"
+                        customVariant="outlined"
+                        severity="secondary"
+                        [outlined]="true"
+                        [fluid]="true"
+                        icon="pi pi-file-export"
+                        [label]="'warehouse.action.exportList' | translate"
+                        [disabled]="saving()"
+                        (onClick)="handleExport()"
+                    ></cmm-button>
+                    <label class="sr-only" for="warehouse-import-file">{{ 'warehouse.action.chooseImportFile' | translate }}</label>
+                    <input id="warehouse-import-file" #importInput type="file" accept=".xlsx" hidden (change)="handleImportFile($event)" />
+                </div>
+
+                <label class="warehouse-show-inactive" for="warehouse-show-inactive">
+                    <cmm-checkbox
+                        [binary]="true"
+                        [ngModel]="showInactive()"
+                        (ngModelChange)="handleShowInactiveChange($event)"
+                        inputId="warehouse-show-inactive"
+                        [ariaLabel]="'warehouse.state.showInactive' | translate"
+                    ></cmm-checkbox>
+                    <span cmmText size="small">{{ 'warehouse.state.showInactive' | translate }}</span>
+                </label>
+            </div>
+
+            <div class="warehouse-tree-panel__body">
+                @if (loadingTree()) {
+                    <div class="warehouse-empty text-gray-500 p-4 text-center">{{ 'warehouse.state.loadingTree' | translate }}</div>
+                } @else if (treeNodes().length === 0) {
+                    <div class="warehouse-empty text-gray-500 p-4 text-center">{{ 'warehouse.state.emptyTree' | translate }}</div>
+                } @else {
+                    <cdtnn-warehouse-tree
+                        [nodes]="treeNodes()"
+                        [selectedNodeId]="selectedNode()?.id ?? null"
+                        (nodeSelected)="handleSelectNode($event)" />
+                }
+            </div>
+        </aside>
+
+        <!-- PANEL PHẢI: loading, form xem/thêm/sửa hoặc trạng thái chưa chọn node. -->
+        <main class="warehouse-detail-panel flex-1">
+            @if (loadingDetail()) {
+                <div class="warehouse-empty text-gray-500 p-8 text-center">{{ 'warehouse.state.loadingDetail' | translate }}</div>
+            } @else if (mode() === 'create' || selectedWarehouse()) {
+                <cdtnn-warehouse-form
+                    [mode]="mode()"
+                    [warehouse]="selectedWarehouse()"
+                    [parentNode]="selectedNode()"
+                    [saving]="saving()"
+                    (saveRequested)="handleSave($event)"
+                    (cancelRequested)="handleCancel()"
+                    (editRequested)="handleEdit()"
+                    (deleteRequested)="handleDelete()" />
+            } @else {
+                <div class="warehouse-empty text-gray-500 p-8 text-center">{{ 'warehouse.state.selectNode' | translate }}</div>
+            }
+        </main>
+    </div>
+</div>
+
+<ng-template #importIssueTypeColTemplate let-typeKey let-rowData="rowData">
+    <span class="inline-block px-2 py-0.5 rounded text-xs font-medium"
+        [class.bg-red-100]="rowData.severity === 'error'"
+        [class.text-red-800]="rowData.severity === 'error'"
+        [class.bg-amber-100]="rowData.severity === 'warning'"
+        [class.text-amber-800]="rowData.severity === 'warning'">
+        {{ typeKey | translate }}
+    </span>
+</ng-template>
+
+<!-- Dialog Chọn cấp và Tải file Import (dùng cmm-dialog của Core) -->
+<cmm-dialog
+    [(visible)]="importDialogOpen"
+    [modal]="true"
+    [closable]="!saving()"
+    [style]="{ width: '480px' }">
+    <ng-template #header>
+        <span cmmText size="large" class="font-semibold">{{ 'warehouse.importDialog.title' | translate }}</span>
+    </ng-template>
+
+    <ng-template #content>
+        <div class="flex flex-col gap-3 py-2">
+            <p cmmText size="small" class="text-gray-600 m-0">
+                {{ 'warehouse.importDialog.description' | translate }}
+            </p>
+
+            <div>
+                <label class="mb-1 block" for="warehouse-import-level">
+                    <span cmmText size="small">{{ 'warehouse.importDialog.level' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <cmm-select
+                    [ngModel]="importLevel"
+                    (ngModelChange)="importLevel = $event"
+                    [props]="{
+                        inputId: 'warehouse-import-level',
+                        options: importLevelOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        fluid: true,
+                        placeholder: 'warehouse.placeholder.selectLevel' | translate
+                    }"
+                ></cmm-select>
+            </div>
+
+            <div class="flex flex-col gap-2 mt-2">
+                <cmm-button
+                    *cdtnnHasPermission="permissions.IMPORT"
+                    type="button"
+                    severity="secondary"
+                    [outlined]="true"
+                    icon="pi pi-download"
+                    [label]="'warehouse.action.downloadTemplate' | translate"
+                    [disabled]="!importLevel || saving()"
+                    (onClick)="handleDownloadTemplate()"
+                ></cmm-button>
+                <cmm-button
+                    *cdtnnHasPermission="permissions.IMPORT"
+                    type="button"
+                    icon="pi pi-file-import"
+                    [label]="'warehouse.action.chooseImportFile' | translate"
+                    [disabled]="!importLevel || saving()"
+                    (onClick)="handleChooseImportFile()"
+                ></cmm-button>
+            </div>
+        </div>
+    </ng-template>
+</cmm-dialog>
+
+<!-- Dialog Kết quả Import Preview (dùng cmm-dialog của Core) -->
+@if (importPreview(); as preview) {
+    <cmm-dialog
+        [visible]="true"
+        [modal]="true"
+        [closable]="!saving()"
+        (onHide)="closeImportResult()"
+        [style]="{ width: '800px', maxHeight: '90vh' }">
+        <ng-template #header>
+            <div class="flex items-center gap-2">
+                <i class="pi pi-file-excel text-green-600 text-xl"></i>
+                <div>
+                    <h4 cmmHeading class="m-0 text-base font-semibold">{{ 'warehouse.importResult.title' | translate }}</h4>
+                    <span cmmText size="small" class="text-gray-500">{{ 'warehouse.importResult.description' | translate }}</span>
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template #content>
+            <div class="flex flex-col gap-4 py-2">
+                <!-- Thẻ tóm tắt kết quả -->
+                <div class="grid grid-cols-4 gap-3">
+                    <div class="bg-gray-50 p-3 rounded border border-gray-200 text-center">
+                        <span cmmText size="small" class="text-gray-500 block">{{ 'warehouse.importResult.totalRows' | translate }}</span>
+                        <strong class="text-lg text-gray-800">{{ preview.result.totalRows }}</strong>
+                    </div>
+                    <div class="bg-green-50 p-3 rounded border border-green-200 text-center">
+                        <span cmmText size="small" class="text-green-700 block">{{ 'warehouse.importResult.added' | translate }}</span>
+                        <strong class="text-lg text-green-700">{{ preview.result.added }}</strong>
+                    </div>
+                    <div class="bg-blue-50 p-3 rounded border border-blue-200 text-center">
+                        <span cmmText size="small" class="text-blue-700 block">{{ 'warehouse.importResult.updated' | translate }}</span>
+                        <strong class="text-lg text-blue-700">{{ preview.result.updated }}</strong>
+                    </div>
+                    <div class="bg-amber-50 p-3 rounded border border-amber-200 text-center">
+                        <span cmmText size="small" class="text-amber-700 block">{{ 'warehouse.importResult.skipped' | translate }}</span>
+                        <strong class="text-lg text-amber-700">{{ preview.result.skipped }}</strong>
+                    </div>
+                </div>
+
+                <!-- Danh sách lỗi / cảnh báo -->
+                <div>
+                    <h5 cmmHeading class="m-0 mb-2 text-sm font-semibold">
+                        {{ 'warehouse.importResult.issueDetails' | translate }} ({{ importIssues().length }})
+                    </h5>
+
+                    @if (importIssues().length > 0) {
+                        <div class="border border-gray-200 rounded overflow-auto max-h-60">
+                            <cdtnn-table
+                                [columns]="importIssueColumns"
+                                [dataSources]="importIssues()"
+                                [props]="{
+                                    isShowOrder: true,
+                                    colOrderName: 'warehouse.importResult.index',
+                                    paginator: false,
+                                    columnToggle: false,
+                                    emptyMessage: 'EMPTY_RECORD' | translate
+                                }">
+                            </cdtnn-table>
+                        </div>
+                    } @else {
+                        <div class="flex items-center gap-2 p-3 bg-green-50 text-green-700 rounded border border-green-200 text-sm">
+                            <i class="pi pi-check-circle"></i>
+                            <span>{{ 'warehouse.importResult.validFile' | translate }}</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template #footer>
+            <div class="flex items-center justify-between w-full">
+                <span cmmText size="small" class="text-gray-600">
+                    {{ (preview.result.added + preview.result.updated > 0
+                        ? 'warehouse.importResult.confirmApply'
+                        : 'warehouse.importResult.noValidRows') | translate }}
+                </span>
+                <div class="flex gap-2">
+                    @if (preview.result.fileContent) {
+                        <cmm-button
+                            *cdtnnHasPermission="permissions.IMPORT"
+                            type="button"
+                            severity="secondary"
+                            [outlined]="true"
+                            icon="pi pi-download"
+                            [label]="'warehouse.action.downloadLog' | translate"
+                            [disabled]="saving()"
+                            (onClick)="downloadImportLog()"
+                        ></cmm-button>
+                    }
+                    <cmm-button
+                        *cdtnnHasPermission="permissions.IMPORT"
+                        type="button"
+                        severity="secondary"
+                        icon="pi pi-arrow-left"
+                        [label]="'warehouse.action.back' | translate"
+                        [disabled]="saving()"
+                        (onClick)="closeImportResult()"
+                    ></cmm-button>
+                    <cmm-button
+                        type="button"
+                        icon="pi pi-check"
+                        [label]="'warehouse.action.confirmImport' | translate"
+                        [disabled]="saving() || preview.result.added + preview.result.updated === 0"
+                        (onClick)="confirmImportResult()"
+                    ></cmm-button>
+                </div>
+            </div>
+        </ng-template>
+    </cmm-dialog>
+}

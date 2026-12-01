@@ -1,0 +1,253 @@
+<!-- Chế độ Xem: `cdtnn-dialog--view` (theme dtnn_v1) vẽ ô nhập thành chữ đọc — Figma Textinput Type=View -->
+<div class="goods-category-form-dialog" [class.cdtnn-dialog--view]="isView">
+  <div class="goods-category-form-dialog__header">
+    <h4 cmmHeading class="m-0 text-xl font-bold text-gray-800">{{ title }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="goods-category-form-dialog__body">
+    <div class="goods-category-form-dialog__grid">
+      <!-- Cột 1: Mã loại hàng hóa — nhập tay khi Thêm mới/Nhân bản (md 21/10), khoá khi Sửa (khoá chính).
+           Hoa thị đỏ chỉ khi còn nhập được. -->
+      <div class="field">
+        <label for="goods-category-code">
+          <span cmmText size="small">{{ 'goodsCategory.field.categoryCode' | translate }}</span>
+          @if (isCodeEditable) {
+            <span class="text-red-500"> *</span>
+          }
+        </label>
+        <input
+          id="goods-category-code"
+          type="text"
+          cmmInputText
+          [cmmAutoFocus]="isCodeEditable"
+          cmmValidation
+          [fieldName]="'goodsCategory.field.categoryCode' | translate"
+          [customMessages]="categoryCodeCustomMessages"
+          [fluid]="true"
+          formControlName="categoryCode"
+          [maxlength]="maxLength.CATEGORY_CODE"
+          (input)="onCategoryCodeInput($event)"
+          [placeholder]="'goodsCategory.placeholder.categoryCode' | translate"
+        />
+      </div>
+
+      <!-- Cột 2: Tên loại hàng hóa (Có hoa thị đỏ khi Thêm mới và Sửa) -->
+      <div class="field">
+        <label for="goods-category-name">
+          <span cmmText size="small">{{ 'goodsCategory.field.goodsClassName' | translate }}</span>
+          @if (mode !== 'view') {
+            <span class="text-red-500"> *</span>
+          }
+        </label>
+        <input
+          id="goods-category-name"
+          type="text"
+          cmmInputText
+          [cmmAutoFocus]="!isView && !isCodeEditable"
+          cmmValidation
+          [fieldName]="'goodsCategory.field.goodsClassName' | translate"
+          [fluid]="true"
+          formControlName="goodsClassName"
+          [maxlength]="maxLength.GOODS_CLASS_NAME"
+          [placeholder]="'goodsCategory.placeholder.goodsClassName' | translate"
+        />
+      </div>
+
+      <!-- Cột 3: Bộ/ngành quản lý (Multiselect dropdown tick chọn nhiều theo BR1, BR3, AC4) -->
+      <div class="field goods-category-form-dialog__field--full">
+        <label for="goods-category-ministry">
+          <span cmmText size="small">{{ 'goodsCategory.field.ministryCode' | translate }}</span>
+          @if (mode !== 'view') {
+            <span class="text-red-500"> *</span>
+          }
+        </label>
+        @if (isView) {
+          <div class="goods-category-form-dialog__readonly-box">
+            {{ selectedMinistryLabels() }}
+          </div>
+        } @else {
+          <cmm-multiselect
+            formControlName="ministryCodes"
+            cmmValidation
+            [fieldName]="'goodsCategory.field.ministryCode' | translate"
+            [props]="ministrySelectProps()"
+          ></cmm-multiselect>
+        }
+      </div>
+
+      <!-- Mục đích: AP_DOMAIN TYPE=PURPOSE; chọn "Khác" thì hiện thêm ô nhập tự do bên dưới -->
+      <div class="field goods-category-form-dialog__field--full">
+        <label for="goods-category-purpose">
+          <span cmmText size="small">{{ 'goodsCategory.field.purpose' | translate }}</span>
+          @if (mode !== 'view') {
+            <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-select
+          formControlName="purpose"
+          cmmValidation
+          [fieldName]="'goodsCategory.field.purpose' | translate"
+          [props]="{
+            inputId: 'goods-category-purpose',
+            options: purposeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            fluid: true,
+            placeholder: 'goodsCategory.placeholder.purpose' | translate,
+            disabled: isView
+          }"
+        ></cmm-select>
+      </div>
+
+      @if (isPurposeOther()) {
+        <div class="field goods-category-form-dialog__field--full">
+          <label for="goods-category-purpose-other">
+            <span cmmText size="small">{{ 'goodsCategory.field.purposeOther' | translate }}</span>
+            @if (mode !== 'view') {
+              <span class="text-red-500"> *</span>
+            }
+          </label>
+          <input
+            id="goods-category-purpose-other"
+            type="text"
+            cmmInputText
+            cmmValidation
+            [fieldName]="'goodsCategory.field.purposeOther' | translate"
+            [fluid]="true"
+            formControlName="purposeOther"
+            [maxlength]="maxLength.PURPOSE_OTHER"
+            [placeholder]="'goodsCategory.placeholder.purposeOther' | translate"
+          />
+        </div>
+      }
+
+      <!-- Cột 4: Mô tả -->
+      <div class="field goods-category-form-dialog__field--full">
+        <label for="goods-category-description">
+          <span cmmText size="small">{{ 'goodsCategory.field.description' | translate }}</span>
+        </label>
+        <textarea
+          id="goods-category-description"
+          cmmTextarea
+          [fluid]="true"
+          formControlName="description"
+          [maxlength]="maxLength.DESCRIPTION"
+          rows="4"
+          [placeholder]="'goodsCategory.placeholder.description' | translate"
+        ></textarea>
+      </div>
+
+      <!-- Cột 5: Tài liệu đính kèm (Bảng doclist lưu qua DOCUMENT/DOCUMENT_FILE/MinIO) -->
+      <div class="field goods-category-form-dialog__field--full">
+        <span class="field-caption mb-2 block">
+          <span cmmText size="small">{{ 'goodsCategory.field.attachments' | translate }}</span>
+        </span>
+
+        <cdtnn-table
+          [columns]="attachmentColumns"
+          [dataSources]="attachmentRows()"
+          [currentPage]="0"
+          [itemPerPage]="1000"
+          [props]="{
+            isShowOrder: true,
+            colOrderName: 'common.order',
+            paginator: false,
+            columnToggle: false,
+            emptyMessage: (isView ? 'EMPTY_RECORD' : 'goodsCategory.field.clickPlusToAddRow') | translate
+          }"
+        ></cdtnn-table>
+
+        @if (!isView) {
+          <div class="mt-2">
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-plus"
+              [label]="'goodsCategory.form.addAttachmentRow' | translate"
+              [disabled]="attachments.length >= maxAttachments"
+              (onClick)="addAttachmentRow()"
+            ></cmm-button>
+          </div>
+          <!-- DTNN_2026_PM-293: ghi rõ loại tệp · dung lượng · số tệp (cùng câu chữ với cdtnn-file-upload của core). -->
+          <div class="goods-category-form-dialog__attach-hint">
+            {{ 'HINT' | cdtnnUploadText: { types: attachmentLabel, size: maxAttachmentSizeMb } }}
+            {{ 'HINT_COUNT' | cdtnnUploadText: { count: maxAttachments } }}
+          </div>
+        }
+      </div>
+    </div>
+
+    <!-- Footer buttons -->
+    <div class="goods-category-form-dialog__footer">
+      @if (mode === 'view') {
+        <cmm-button
+          type="button"
+          [label]="'common.close' | translate"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+      } @else {
+        <cmm-button
+          type="button"
+          [label]="'common.cancel' | translate"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+        <cmm-button
+          type="submit"
+          [label]="'common.save' | translate"
+          icon="pi pi-save"
+          [loading]="submitting()"
+        ></cmm-button>
+      }
+    </div>
+  </form>
+</div>
+
+<!--
+  Ô của bảng đính kèm. Đặt NGOÀI mọi @if để `@ViewChild(..., { static: true })` lấy được (khuôn inspection-org-form-dialog).
+  `rowData` của mỗi dòng chính là FormGroup của dòng đó.
+-->
+<ng-template #attContentCol let-row="rowData">
+  @if (isView) {
+    <span cmmText size="small">{{ row.get('content')?.value || '—' }}</span>
+  } @else {
+    <input type="text" cmmInputText [fluid]="true" [formControl]="$any(row.get('content'))"
+      [attr.aria-label]="'goodsCategory.field.attachmentContent' | translate"
+      [placeholder]="'goodsCategory.placeholder.attachmentContent' | translate" />
+  }
+</ng-template>
+
+<ng-template #attFileCol let-row="rowData">
+  @if (isView) {
+    @if (row.get('fileName')?.value) {
+      <cmm-button type="button" size="small" [link]="true" [label]="row.get('fileName').value"
+        (onClick)="downloadAttachment(indexOfRow(row))"></cmm-button>
+    } @else {
+      <span cmmText size="small">—</span>
+    }
+  } @else {
+    <div class="goods-category-form-dialog__file-cell">
+      <input type="text" cmmInputText readonly [formControl]="$any(row.get('fileName'))"
+        [attr.aria-label]="'goodsCategory.field.attachmentFile' | translate"
+        [placeholder]="'goodsCategory.placeholder.attachmentFile' | translate" />
+      <input #fileInputRef type="file" class="hidden" [accept]="attachmentAccept"
+        [attr.aria-label]="'goodsCategory.field.attachmentFile' | translate"
+        (change)="onFileSelected($event, indexOfRow(row))" />
+      <cmm-button type="button" icon="pi pi-paperclip" severity="secondary" [outlined]="true"
+        (onClick)="fileInputRef.click()"></cmm-button>
+    </div>
+  }
+</ng-template>
+
+<ng-template #attActionCol let-row="rowData">
+  <cmm-button type="button" icon="pi pi-trash" [text]="true" severity="secondary"
+    (onClick)="removeAttachmentRow(indexOfRow(row))"></cmm-button>
+</ng-template>

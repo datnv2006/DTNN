@@ -1,0 +1,44 @@
+# ---- Variables ----
+variables:
+  NOTIFY_MODULE_NAME: "notify-service"
+  NOTIFY_IMAGE: "$NOTIFY_MODULE_NAME"
+  NOTIFY_SERVICE: "$NOTIFY_MODULE_NAME"
+
+# Điều kiện chạy — build và deploy DÙNG CHUNG anchor này (xem api-gateway.gitlab-ci.yml để
+# biết vì sao không được tách). Ngoài thư mục module phải bắt cả code dùng chung: jar nhúng
+# code library/ + common/ lúc build, sửa chúng mà không rebuild thì container chạy code cũ
+# trong khi CI vẫn báo xanh.
+#
+# KHÔNG có `bpm-client/**/*`: notify-service không khai :bpm-client.
+.notify_service_rules: &notify_service_rules
+  - changes:
+      - notify-service/**/*
+      - common/**/*
+      - library/**/*
+      - build.gradle.kts
+      - settings.gradle.kts
+      - libs.versions.toml
+      - lombok.config
+      - gradle/**/*
+      - gradlew
+      - .gitlab-ci.yml
+
+# ---- Jobs ----
+build_notify_service:
+  extends: .build_template
+  rules: *notify_service_rules
+  variables:
+    MODULE_DIR: "$NOTIFY_MODULE_NAME"
+    GRADLE_PROJECT: "$NOTIFY_MODULE_NAME"
+    GRADLE_TASK: "build -x test"
+    IMAGE_NAME: "$NOTIFY_IMAGE"
+    SERVICE_NAME: "$NOTIFY_SERVICE"
+
+deploy_notify_service:
+  extends: .deploy_template
+  rules: *notify_service_rules
+  variables:
+    IMAGE_NAME: "$NOTIFY_IMAGE"
+    SERVICE_NAME: "$NOTIFY_SERVICE"
+    MODULE_DIR: "$NOTIFY_MODULE_NAME"
+  needs: ["build_notify_service"]

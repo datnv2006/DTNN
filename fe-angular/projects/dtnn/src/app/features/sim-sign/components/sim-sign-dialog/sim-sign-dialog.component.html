@@ -1,0 +1,82 @@
+<div class="sim-sign-dialog">
+  <div class="sim-sign-dialog__header flex flex-row justify-between items-center pb-4">
+    <h4 cmmHeading class="m-0">Ký số SIM</h4>
+    <div class="flex flex-row items-center gap-2">
+      <cmm-button type="button" [text]="true" icon="pi pi-chevron-left" ariaLabel="Trang trước"
+        [disabled]="page() <= 1" (onClick)="changePage(-1)"></cmm-button>
+      <span cmmText size="small">Trang {{ page() }} / {{ pageCount() }}</span>
+      <cmm-button type="button" [text]="true" icon="pi pi-chevron-right" ariaLabel="Trang sau"
+        [disabled]="page() >= pageCount()" (onClick)="changePage(1)"></cmm-button>
+    </div>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" [disabled]="flow.phase() === 'saving'"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="sim-sign-dialog__body">
+    @if (flow.docError() ?? pdfError(); as problem) {
+    <p cmmText size="small" class="text-red-500" role="alert">{{ problem }}</p>
+    } @else if (flow.pdfBytes(); as bytes) {
+    <dtnn-sim-sign-page-view [pdf]="bytes" [page]="page()" [suggested]="flow.doc()?.viTri ?? null"
+      [selected]="selected()" [(frame)]="frame" (pageCount)="pageCount.set($event)" (pageChange)="page.set($event)"
+      (loadFailed)="pdfError.set($event)"></dtnn-sim-sign-page-view>
+    } @else {
+    <p cmmText size="small" class="text-gray-500">Đang tải tài liệu…</p>
+    }
+  </div>
+
+  <div class="sim-sign-dialog__status" aria-live="polite">
+    @if (message(); as text) {
+    <span cmmText size="small" class="text-red-500" role="alert">{{ text }}</span>
+    } @else if (flow.phase() === 'saving') {
+    <span cmmText size="small">Đang lưu bản đã ký…</span>
+    } @else if (flow.phase() === 'submitting') {
+    <span cmmText size="small">Đang gửi yêu cầu ký…</span>
+    }
+  </div>
+
+  <div class="sim-sign-dialog__footer flex flex-row flex-wrap justify-between items-center gap-2">
+    <div class="flex flex-col gap-1">
+      @if (signerLine(); as line) {
+      <span cmmText size="small">{{ line }}</span>
+      <a href="#" class="sim-sign-dialog__link" (click)="$event.preventDefault(); flow.checkCertificate()">
+        {{ flow.checkingCert() ? 'Đang kiểm tra chứng thư…' : 'Kiểm tra chứng thư SIM' }}
+      </a>
+      }
+      @if (flow.template(); as tpl) {
+      <span cmmText size="small" class="text-gray-500">Chữ ký: {{ tpl.name }}</span>
+      }
+    </div>
+    <div class="flex flex-row gap-2">
+      <cmm-button type="button" label="Chọn chữ ký" severity="secondary" [outlined]="true"
+        [disabled]="busy() || asking()" (onClick)="openTemplates()"></cmm-button>
+      @if (flow.phase() === 'saveFailed') {
+      <cmm-button type="button" label="Lưu lại bản đã ký" icon="pi pi-save" (onClick)="flow.retrySave()"></cmm-button>
+      } @else if (flow.phase() === 'documentChanged') {
+      <cmm-button type="button" label="Tải lại tài liệu" icon="pi pi-refresh" (onClick)="flow.reloadDocument()"></cmm-button>
+      } @else {
+      <cmm-button type="button" label="Thực hiện ký" icon="pi pi-pencil"
+        [disabled]="!flow.canSign() || asking() || !frame()" [loading]="flow.phase() === 'submitting'"
+        (onClick)="onSign()"></cmm-button>
+      }
+      <cmm-button type="button" label="Hủy" severity="secondary" [disabled]="flow.phase() === 'saving'"
+        (onClick)="handleCancel()"></cmm-button>
+    </div>
+  </div>
+
+  @if (flow.phase() === 'waiting') {
+  <div class="sim-sign-dialog__overlay" role="alertdialog" aria-live="assertive">
+    <div class="sim-sign-dialog__overlay-box">
+      <i class="pi pi-spin pi-spinner text-2xl"></i>
+      <p class="m-0 font-medium">{{ waitingText() }}</p>
+      @if (flow.doc()?.tenFile; as name) {
+      <p class="m-0 text-gray-500 break-all">{{ name }}</p>
+      }
+      @if (countdown(); as left) {
+      <p class="m-0">Còn lại: <strong>{{ left }}</strong></p>
+      }
+      <cmm-button type="button" label="Huỷ yêu cầu ký" severity="secondary" [outlined]="true"
+        (onClick)="flow.cancelWaiting()"></cmm-button>
+    </div>
+  </div>
+  }
+</div>

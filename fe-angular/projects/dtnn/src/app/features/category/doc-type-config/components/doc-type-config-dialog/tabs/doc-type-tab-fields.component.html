@@ -1,0 +1,290 @@
+<div class="tab-note">{{ 'docType.fields.hint' | translate }}</div>
+
+@if (!isView()) {
+  <div class="tab-toolbar">
+    <cdtnn-config-select class="tab-picker" [value]="pickerValue()" (valueChange)="pickerValue.set($event || '')"
+      [options]="freeFieldOptions()" [codeLabel]="true" [searchable]="true"
+      [placeholder]="'docType.fields.pickPlaceholder' | translate"
+    ></cdtnn-config-select>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addField' | translate"
+      [disabled]="!pickerValue()" (pressed)="addField()"></cdtnn-action-icon-button>
+    @if (!freeFieldOptions().length) {
+      <span class="tab-hint">{{ 'docType.fields.noFreeKeys' | translate }}</span>
+    }
+    <span class="spacer"></span>
+    <cdtnn-action-icon-button icon="pi pi-refresh" [label]="'docType.action.reloadDictionary' | translate"
+      (pressed)="reloadDictionary()"></cdtnn-action-icon-button>
+    <cdtnn-action-icon-button icon="pi pi-external-link" [label]="'docType.action.openDictionary' | translate"
+      (pressed)="openDictionary()"></cdtnn-action-icon-button>
+  </div>
+}
+
+<div class="tab-table-wrapper" cdkScrollable>
+  <table class="tab-table" style="min-width: 2454px" cdkDropList [cdkDropListDisabled]="isView()"
+    [cdkDropListAutoScrollStep]="8" (cdkDropListDropped)="onDrop($event)">
+    <thead>
+      <tr>
+        <th style="width:44px">#</th>
+        <th style="width:190px">{{ 'docType.column.fieldKey' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.sectionCode' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.fieldLabel' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.fieldPlaceholder' | translate }}</th>
+        <th style="width:100px">{{ 'docType.column.dataType' | translate }}</th>
+        <th style="width:160px">{{ 'docType.column.widget' | translate }}</th>
+        <th style="width:240px">{{ 'docType.column.sourceKind' | translate }}</th>
+        <th style="width:180px">{{ 'docType.column.dependsOn' | translate }}</th>
+        <th style="width:110px">{{ 'docType.column.clearOnParentChange' | translate }}</th>
+        <th style="width:220px">{{ 'docType.column.visibleWhen' | translate }}</th>
+        <th style="width:220px">{{ 'docType.column.readonlyWhen' | translate }}</th>
+        <th style="width:220px">{{ 'docType.column.defaultExpr' | translate }}</th>
+        <th style="width:76px">{{ 'docType.ruleKind.required' | translate }}</th>
+        <th style="width:76px">{{ 'docType.column.colSpan' | translate }}</th>
+        <th class="col-actions" style="width:188px">{{ 'common.action' | translate }}</th>
+      </tr>
+    </thead>
+    @if (!draft().fields?.length) {
+      <tbody>
+        <tr class="empty-row"><td colspan="16">{{ 'docType.fields.empty' | translate }}</td></tr>
+      </tbody>
+    }
+    <!-- Mỗi trường là một <tbody> (hàng chính + hàng tham số nếu đang mở) để kéo-thả di chuyển cả cụm. -->
+    @for (field of draft().fields; track field.fieldKey; let fieldIndex = $index) {
+      <tbody cdkDrag [cdkDragDisabled]="isView()">
+        <tr>
+          <td>{{ fieldIndex + 1 }}</td>
+          <td>
+            <div class="tab-key-cell">
+              <span class="tab-chip"><cdtnn-truncated-text [text]="field.fieldKey" /></span>
+              @if (meta(field.fieldKey)?.isLocked) {
+                <span class="tab-chip tab-chip--lock">{{ 'docType.badge.system' | translate }}</span>
+              }
+            </div>
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(sectionOptions(), field.sectionCode)" />
+            } @else {
+              <cdtnn-config-select [value]="field.sectionCode" (valueChange)="update(fieldIndex, { sectionCode: $event })"
+                [options]="sectionOptions()"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="field.label || meta(field.fieldKey)?.labelVi || meta(field.fieldKey)?.label || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="field.label ?? ''"
+                [placeholder]="meta(field.fieldKey)?.labelVi || meta(field.fieldKey)?.label || ''"
+                (change)="update(fieldIndex, { label: $any($event.target).value })" [attr.aria-label]="'docType.column.fieldLabel' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="field.placeholder || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="field.placeholder ?? ''"
+                (change)="update(fieldIndex, { placeholder: $any($event.target).value || null })" [attr.aria-label]="'docType.column.fieldPlaceholder' | translate" />
+            }
+          </td>
+          <td><span class="tab-chip">{{ meta(field.fieldKey)?.dataType }}</span></td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="widgetLabel(field.widget)" />
+            } @else {
+              <cdtnn-config-select [value]="field.widget" (valueChange)="update(fieldIndex, { widget: $event })"
+                [options]="widgetSelectOptions()"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            <div class="tab-source-cell">
+              @if (!isView()) {
+                <cdtnn-config-select [value]="field.sourceKind || ''" [options]="sourceOptions()" [showClear]="true"
+                  [placeholder]="'docType.fields.inheritSource' | translate"
+                  [inputId]="'field-source-' + fieldIndex" (valueChange)="changeSource(fieldIndex, $event)" />
+                @if (effectiveSourceKind(field)) {
+                  <input cmmInputText [fluid]="true" [value]="field.sourceRef ?? ''"
+                    [placeholder]="effectiveSourceRef(field) || ('docType.fields.sourceReference' | translate)"
+                    [attr.aria-label]="'docType.fields.sourceReference' | translate"
+                    (change)="update(fieldIndex, { sourceRef: $any($event.target).value || null })" />
+                }
+              } @else {
+                <cdtnn-truncated-text class="tab-static-line" [text]="sourceKindLabel(field)" />
+                @if (effectiveSourceKind(field)) {
+                  <cdtnn-truncated-text class="tab-static-line tab-hint" [text]="effectiveSourceRef(field) || '—'" />
+                }
+              }
+            </div>
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line"
+                [text]="field.dependsOn ? optionLabel(dependsOnOptions(field.fieldKey), field.dependsOn) : '—'" [codeLabel]="true" />
+            } @else {
+              <cdtnn-config-select [value]="field.dependsOn || ''" (valueChange)="update(fieldIndex, { dependsOn: $event || null })"
+                [options]="dependsOnOptions(field.fieldKey)" [codeLabel]="true" [showClear]="true" placeholder="—"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td style="text-align:center">
+            @if (field.dependsOn) {
+              @if (isView()) {
+                <span class="tab-static-text">{{ (field.clearOnParentChange !== 0 ? 'common.yes' : 'common.no') | translate }}</span>
+              } @else {
+                <cmm-checkbox [value]="field.clearOnParentChange !== 0" [binary]="true"
+                  (valueChange)="update(fieldIndex, { clearOnParentChange: $event ? 1 : 0 })"></cmm-checkbox>
+              }
+            } @else {
+              <span class="tab-hint">—</span>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="field.visibleWhen || '—'" />
+            } @else {
+              <div class="tab-expression-cell">
+                <cdtnn-truncated-text class="tab-static-line" [text]="field.visibleWhen || ('docType.expressionBuilder.alwaysVisible' | translate)" />
+                <cdtnn-action-icon-button icon="pi pi-eye" [label]="'docType.expressionBuilder.configureVisible' | translate"
+                  (pressed)="openExpressionBuilder(fieldIndex, 'visibleWhen')" />
+              </div>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="field.readonlyWhen || '—'" />
+            } @else {
+              <div class="tab-expression-cell">
+                <cdtnn-truncated-text class="tab-static-line" [text]="field.readonlyWhen || ('docType.expressionBuilder.alwaysEditable' | translate)" />
+                <cdtnn-action-icon-button icon="pi pi-lock" [label]="'docType.expressionBuilder.configureReadonly' | translate"
+                  (pressed)="openExpressionBuilder(fieldIndex, 'readonlyWhen')" />
+              </div>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="field.defaultExpr || '—'" />
+            } @else {
+              <div class="tab-expression-cell">
+                <cdtnn-truncated-text class="tab-static-line" [text]="field.defaultExpr || ('docType.expressionBuilder.noDefault' | translate)" />
+                <cdtnn-action-icon-button icon="pi pi-calculator" [label]="'docType.expressionBuilder.configureDefault' | translate"
+                  (pressed)="openExpressionBuilder(fieldIndex, 'defaultExpr')" />
+              </div>
+            }
+          </td>
+          <td style="text-align:center">
+            @if (isView()) {
+              <span class="tab-static-text">{{ (isRequired(field.fieldKey) ? 'common.yes' : 'common.no') | translate }}</span>
+            } @else {
+              <cmm-checkbox [value]="isRequired(field.fieldKey)" [binary]="true"
+                [disabled]="isRequiredLocked(field.fieldKey)"
+                (valueChange)="setRequired(field.fieldKey, $event)"></cmm-checkbox>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <span class="tab-static-text">{{ field.colSpan || 1 }}</span>
+            } @else {
+              <input type="number" cmmInputText [fluid]="true" min="1" max="2" [value]="field.colSpan || 1"
+                (change)="update(fieldIndex, { colSpan: +$any($event.target).value })" [attr.aria-label]="'docType.column.colSpan' | translate" />
+            }
+          </td>
+          <td class="col-actions">
+            <div class="row-actions">
+              @if (!isView()) {
+                <cdtnn-reorder-controls [index]="fieldIndex" [count]="fieldCount()"
+                  (moveUp)="moveUp(fieldIndex)" (moveDown)="moveDown(fieldIndex)"></cdtnn-reorder-controls>
+              }
+              @if (supportsSourceParams(field)) {
+                <cdtnn-action-icon-button icon="pi pi-cog" [label]="'docType.action.params' | translate"
+                  (pressed)="toggleParams(field.fieldKey)"></cdtnn-action-icon-button>
+              } @else if (!isView()) {
+                <span class="row-actions__slot" aria-hidden="true"></span>
+              }
+              @if (!isView()) {
+                <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                  (pressed)="remove(fieldIndex)"></cdtnn-action-icon-button>
+              }
+            </div>
+          </td>
+        </tr>
+        @if (expandedParamKey() === field.fieldKey && supportsSourceParams(field)) {
+          <tr>
+            <td></td>
+            <td colspan="15">
+              <div class="tab-toolbar">
+                <strong class="tab-hint">{{ 'docType.section.sourceParams' | translate }}</strong>
+                <span class="spacer"></span>
+                @if (!isView()) {
+                  <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addParam' | translate"
+                    (pressed)="addParam(fieldIndex)"></cdtnn-action-icon-button>
+                }
+              </div>
+              <div class="tab-table-wrapper">
+                <table class="tab-table" style="min-width: 520px">
+                  <thead>
+                    <tr>
+                      <th>{{ 'docType.column.paramName' | translate }}</th>
+                      <th>{{ 'docType.column.paramFrom' | translate }}</th>
+                      <th>{{ 'docType.column.paramFixed' | translate }}</th>
+                      <th style="width:56px"></th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @if (!field.params?.length) {
+                      <tr class="empty-row"><td colspan="4">{{ 'docType.fields.noParams' | translate }}</td></tr>
+                    }
+                    @for (p of field.params; track $index; let paramIndex = $index) {
+                      <tr>
+                        <td>
+                          @if (isView()) {
+                            <span class="tab-static-text">{{ p.paramName || '—' }}</span>
+                          } @else {
+                            <input cmmInputText [fluid]="true" [value]="p.paramName" placeholder="parentId" (change)="updateParam(fieldIndex, paramIndex, { paramName: $any($event.target).value })" [attr.aria-label]="'docType.column.paramName' | translate" />
+                          }
+                        </td>
+                        <td>
+                          @if (isView()) {
+                            <cdtnn-truncated-text class="tab-static-line"
+                              [text]="p.fromFieldKey ? optionLabel(dependsOnOptions(field.fieldKey), p.fromFieldKey) : ('docType.fields.constantValue' | translate)"
+                              [codeLabel]="true" />
+                          } @else {
+                            <cdtnn-config-select [value]="p.fromFieldKey || ''" (valueChange)="updateParam(fieldIndex, paramIndex, { fromFieldKey: $event || null })"
+                              [options]="dependsOnOptions(field.fieldKey)" [codeLabel]="true" [showClear]="true"
+                              [placeholder]="'docType.fields.constantValue' | translate"
+                            ></cdtnn-config-select>
+                          }
+                        </td>
+                        <td>
+                          @if (!p.fromFieldKey) {
+                            @if (isView()) {
+                              <span class="tab-static-text">{{ p.fixedValue || '—' }}</span>
+                            } @else {
+                              <input cmmInputText [fluid]="true" [value]="p.fixedValue ?? ''" placeholder="ACTIVE" (change)="updateParam(fieldIndex, paramIndex, { fixedValue: $any($event.target).value })" [attr.aria-label]="'docType.column.paramFixed' | translate" />
+                            }
+                          } @else {
+                            <span class="tab-hint">—</span>
+                          }
+                        </td>
+                        <td>
+                          @if (!isView()) {
+                            <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                              (pressed)="removeParam(fieldIndex, paramIndex)"></cdtnn-action-icon-button>
+                          }
+                        </td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </td>
+          </tr>
+        }
+        <ng-template cdkDragPreview>
+          <cdtnn-reorder-preview [index]="fieldIndex" [text]="field.fieldKey" />
+        </ng-template>
+      </tbody>
+    }
+  </table>
+</div>
+<div class="tab-hint">{{ 'docType.fields.expressionHint' | translate }}</div>
+<div class="tab-hint">{{ 'docType.fields.footnote' | translate }}</div>

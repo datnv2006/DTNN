@@ -1,0 +1,13 @@
+# Bang KHONG khai trong Document/database/_gen_ddl.py vi thuoc schema/owner khac.
+# check-entity-vs-schema.py bo qua entity tro vao cac bang nay.
+# Them dong moi = khang dinh "bang nay co that, chi khong do thiet ke DTNN quan ly".
+
+# --- submodule `common` (schema dung chung cua nen tang, khong thuoc dtnn_business) ---
+SYNC_USER
+SYNC_ORG_UNIT
+SYNC_POSITION
+NOTIFICATION_HISTORY
+SYSTEM_EVENT_NOTIFY
+
+# --- bpm-service: engine Flowable tu tao 45 bang ACT_*/FLW_* trong schema rieng dtnn_bpm ---
+# (khai theo tien to o day khong duoc — script so ten day du; them tay khi co entity that)

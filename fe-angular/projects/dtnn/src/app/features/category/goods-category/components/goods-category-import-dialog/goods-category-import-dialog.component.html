@@ -1,0 +1,50 @@
+<div class="dm-import-container">
+  <div class="dm-import-head">
+    <span class="dm-import-title">{{ 'goodsCategory.import.title' | translate }}</span>
+    <cmm-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="dm-import-body">
+    <!-- [DTNN] PM-293: vùng tải dùng chung theo Figma upload-base (ghi rõ định dạng · dung lượng · số tệp). -->
+    <cdtnn-file-upload
+      accept=".xlsx,.xls"
+      [maxSizeMb]="maxSizeMb"
+      [maxFiles]="1"
+      [showTemplate]="true"
+      [templateLoading]="downloadingTemplate()"
+      [disabled]="uploading()"
+      [files]="files()"
+      (filesChange)="onFilesChange($event)"
+      (templateDownload)="handleDownloadTemplate()"
+    ></cdtnn-file-upload>
+
+    <!-- Box lỗi nếu có (STT 22: hiển thị inline trong dialog) -->
+    @if (errorMessage()) {
+      <div class="dm-import-error">
+        <div class="dm-import-error-head">
+          <i class="pi pi-exclamation-circle"></i> {{ 'common.error' | translate }}
+        </div>
+        <div class="dm-import-error-msg">{{ errorMessage() }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="dm-import-foot">
+    <cmm-button
+      type="button"
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+    <cmm-button
+      type="button"
+      [label]="'goodsCategory.action.import' | translate"
+      icon="pi pi-upload"
+      [disabled]="uploading()"
+      [loading]="uploading()"
+      (onClick)="handleImport()"
+    ></cmm-button>
+  </div>
+</div>

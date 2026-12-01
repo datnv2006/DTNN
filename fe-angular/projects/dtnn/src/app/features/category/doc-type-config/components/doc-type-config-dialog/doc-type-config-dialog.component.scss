@@ -1,0 +1,924 @@
+// ================================================================
+// KHUNG POPUP: Header → Tab → Nội dung cuộn → Footer
+//
+// Root là cột flex có chiều cao CỐ ĐỊNH theo viewport (không còn cao/thấp theo nội dung từng tab nên khung
+// không nhảy khi đổi tab). Header, thanh tab và footer đứng yên; chỉ vùng nội dung giữa cuộn — cụ thể là
+// host của từng tab (xem `tabs/_tab-table.scss`) hoặc `__pane` của tab "Thông tin chung".
+//
+// `.p-dialog-content` (PrimeNG/theme) là cột flex và root này là con cháu đúng quy ước
+// `content › host › root › header | footer` của theme, nên header/footer tự `flex: none`.
+// ================================================================
+.doc-type-form-dialog {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 100%;
+  // `.p-dialog` của PrimeNG cao tối đa 90% viewport (trừ viền) — lấy đúng mức đó, tối đa 52rem trên màn lớn.
+  height: min(52rem, calc(90dvh - 4px));
+
+  padding: 0;
+
+  box-sizing: border-box;
+
+  &__loading {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    justify-content: center;
+    color: var(--p-text-muted-color, #6b7280);
+  }
+
+  // Cột flex `tab list | panel`; panel đang mở lấp phần còn lại, mỗi tab tự cuộn bên trong.
+  &__tabs {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+
+    p-tablist {
+      flex: none;
+      padding-inline: 1.5rem;
+    }
+
+    p-tabpanels {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    // `hidden` của panel không đang mở phải thắng `display: flex` → chỉ áp cho panel đang mở.
+    p-tabpanel:not([hidden]) {
+      display: flex;
+      flex: 1 1 auto;
+      flex-direction: column;
+      min-height: 0;
+    }
+  }
+
+  // Nội dung tab "Thông tin chung" (các tab còn lại là component riêng, tự có khung cuộn ở host).
+  &__pane {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 0;
+    padding: 1rem 1.5rem;
+    overflow-y: auto;
+    box-sizing: border-box;
+  }
+
+  // ============================================================
+  // HEADER
+  // ============================================================
+
+  // Chip số đếm trên tab: Khối · Trường · Lưới · Luật · Lấy dữ liệu · Mẫu in.
+  &__tab-count {
+    display: inline-block;
+
+    min-width: 20px;
+    margin-left: 6px;
+    padding: 0 6px;
+
+    border-radius: 999px;
+
+    background: var(--p-surface-200, #e2e8f0);
+    color: var(--p-text-color, #1f2937);
+
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 18px;
+    text-align: center;
+  }
+
+  // Chip mã chứng từ cạnh tiêu đề: "Cấu hình chứng từ: {tên}" [{mã}].
+  &__code-chip {
+    flex: 0 0 auto;
+
+    margin-left: 12px;
+    padding: 2px 10px;
+
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 999px;
+
+    background: var(--p-surface-100, #f1f5f9);
+
+    font-family: var(--p-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12px;
+    line-height: 20px;
+    white-space: nowrap;
+  }
+
+  &__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+
+    padding: 16px 24px;
+    margin: 0;
+    border-bottom: 1px solid var(--p-content-border-color);
+
+    box-sizing: border-box;
+
+    h4 {
+      // `cmmHeading` tự set font-size/font-weight bằng inline style — khai lại ở đây là
+      // code chết (inline luôn thắng class), xem `goods-category-list.component.scss`.
+      margin: 0;
+    }
+
+    cmm-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      flex: 0 0 auto;
+
+      width: 36px;
+      height: 36px;
+
+      margin-left: auto;
+    }
+  }
+
+  // ============================================================
+  // FORM BODY
+  // ============================================================
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+
+    gap: 18px;
+
+    margin: 0;
+    padding: 0;
+
+    box-sizing: border-box;
+  }
+
+  // ============================================================
+  // CODE + NAME
+  // ============================================================
+
+  &__grid {
+    display: grid;
+
+    grid-template-columns:
+      minmax(0, 1fr)
+      minmax(0, 1fr);
+
+    gap: 18px 20px;
+
+    width: 100%;
+
+    box-sizing: border-box;
+  }
+
+  // ============================================================
+  // FIELD
+  // ============================================================
+
+  .field {
+    display: flex;
+    flex-direction: column;
+
+    min-width: 0;
+
+    gap: 6px;
+
+    label {
+      display: flex;
+      align-items: center;
+
+      min-height: 20px;
+
+      margin: 0;
+
+      font-weight: 500;
+      line-height: 20px;
+    }
+
+    input {
+      width: 100%;
+      min-width: 0;
+
+      box-sizing: border-box;
+    }
+
+    textarea {
+      width: 100%;
+
+      box-sizing: border-box;
+
+      resize: vertical;
+    }
+  }
+
+  // ============================================================
+  // DETAIL VIEW (chế độ Xem) — Label 12px xám / Value 13px thường, không viền không nền.
+  // ============================================================
+
+  &__label {
+    display: block;
+
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  &__value {
+    display: block;
+
+    margin-top: 6px;
+
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-text-color);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  // ============================================================
+  // DESCRIPTION
+  // ============================================================
+
+  &__description {
+    display: flex;
+    flex-direction: column;
+
+    width: 100%;
+    margin-top: 0;
+    gap: 0.45rem;
+
+    label {
+      display: flex;
+      align-items: center;
+
+      min-height: 20px;
+
+      font-weight: 500;
+      line-height: 1.25;
+    }
+
+    textarea {
+      display: block;
+
+      width: 100%;
+      min-width: 100%;
+
+      height: 90px;
+      min-height: 90px;
+
+      box-sizing: border-box;
+
+      padding: 0.75rem 0.8rem;
+      border: 1px solid var(--p-content-border-color);
+      border-radius: 10px;
+
+      background-color: var(--p-content-background);
+
+      font-family: inherit;
+      color: var(--p-text-color);
+
+      resize: vertical;
+
+      outline: none;
+
+      transition:
+        border-color 0.15s ease,
+        box-shadow 0.15s ease;
+
+      &::placeholder {
+        color: var(--p-text-muted-color);
+        opacity: 1;
+      }
+
+      &:focus {
+        border-color: var(--p-red-300, #f3b8b8) !important;
+
+        box-shadow:
+          0 0 0 2px rgba(239, 68, 68, 0.15) !important;
+
+        outline: none !important;
+      }
+
+      &:read-only {
+        background-color: var(--p-content-hover-background);
+
+        cursor: default;
+      }
+
+      &:read-only:focus {
+        border-color: var(--p-content-border-color) !important;
+
+        box-shadow: none !important;
+      }
+
+      &:disabled {
+        background-color: var(--p-content-hover-background);
+
+        cursor: not-allowed;
+      }
+    }
+  }
+
+  // ============================================================
+  // FOOTER
+  // ============================================================
+
+  &__footer {
+    display: flex;
+    flex: none;
+
+    align-items: center;
+    justify-content: flex-end;
+
+    width: 100%;
+
+    gap: 10px;
+
+    margin: 0;
+
+    padding: 16px 24px;
+
+    border-top: 1px solid var(--p-content-border-color);
+
+    box-sizing: border-box;
+
+    cmm-button {
+      display: inline-flex;
+
+      align-items: center;
+      justify-content: center;
+
+      flex: 0 0 auto;
+
+      margin-left: 0;
+
+      &:first-child,
+      &[type='submit'] {
+        flex: 0 0 auto;
+      }
+    }
+  }
+
+  // ============================================================
+  // REQUIRED STAR
+  // ============================================================
+
+  .text-red-500 {
+    margin-left: 3px;
+  }
+
+  // ============================================================
+  // INVALID INPUT
+  // ============================================================
+
+  &__input-invalid {
+    border-color: var(--p-red-500, #ef4444) !important;
+
+    box-shadow:
+      0 0 0 1px var(--p-red-500, #ef4444) !important;
+  }
+
+  // ============================================================
+  // REQUIRED INLINE ERROR
+  //
+  // Dùng cho:
+  // - Mã chứng từ bắt buộc
+  // - Tên chứng từ bắt buộc
+  // ============================================================
+
+  &__required-error {
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    margin-top: 2px;
+
+    color: var(--p-red-500, #ef4444);
+
+    font-size: 13px;
+    line-height: 20px;
+
+    i {
+      flex-shrink: 0;
+
+      font-size: 12px;
+
+      color: var(--p-red-500, #ef4444);
+    }
+  }
+
+  // ============================================================
+  // DUPLICATE CODE ERROR
+  //
+  // Dùng RIÊNG cho lỗi:
+  // "Mã chứng từ đã tồn tại"
+  // ============================================================
+
+  &__field-error {
+    display: flex;
+
+    align-items: center;
+
+    gap: 5px;
+
+    margin-top: 3px;
+
+    color: var(--p-red-500, #ef4444);
+
+    font-size: 13px;
+    line-height: 20px;
+
+    i {
+      flex-shrink: 0;
+
+      font-size: 12px;
+
+      color: var(--p-red-500, #ef4444);
+    }
+  }
+  // ============================================================
+// INLINE REQUIRED VALIDATION
+// ============================================================
+
+.field-validation-error {
+  display: flex;
+  align-items: center;
+
+  margin-top: 2px;
+
+  color: var(--p-red-500, #ef4444) !important;
+
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 20px;
+}
+}
+
+// ================================================================
+// NUMBERING SECTION
+// ================================================================
+
+.numbering-section {
+  display: flex;
+
+  flex-direction: column;
+
+  width: 100%;
+
+  gap: 7px;
+
+  box-sizing: border-box;
+}
+
+// ================================================================
+// NUMBERING TITLE
+// ================================================================
+
+.numbering-section__title {
+  display: flex;
+
+  align-items: center;
+
+  min-height: 20px;
+
+  margin: 0 0 2px;
+
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 20px;
+
+  color: var(--p-text-color);
+}
+
+// ================================================================
+// NUMBERING HEADER
+// ================================================================
+
+.numbering-section__header {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    114px
+    36px;
+
+  column-gap: 10px;
+
+  align-items: center;
+
+  width: 100%;
+
+  box-sizing: border-box;
+}
+
+.numbering-section__component-title,
+.numbering-section__order-title {
+  font-size: 13px;
+  font-weight: 500;
+
+  line-height: 20px;
+
+  color: var(--p-text-muted-color);
+}
+
+.numbering-section__component-title {
+  text-align: left;
+}
+
+.numbering-section__order-title {
+  text-align: center;
+}
+
+// ================================================================
+// NUMBERING ROW
+// ================================================================
+
+.numbering-row {
+  display: grid;
+
+  grid-template-columns:
+    minmax(0, 1fr)
+    114px
+    36px;
+
+  column-gap: 10px;
+
+  align-items: start;
+
+  width: 100%;
+
+  box-sizing: border-box;
+}
+
+// ================================================================
+// NUMBERING COMPONENT
+// ================================================================
+
+.numbering-row__component {
+  min-width: 0;
+
+  &.numbering-field-invalid {
+    ::ng-deep {
+      .p-select,
+      .p-dropdown {
+        border-color: var(--p-red-500, #ef4444) !important;
+      }
+
+      .p-select:not(.p-disabled):hover,
+      .p-dropdown:not(.p-disabled):hover {
+        border-color: var(--p-red-500, #ef4444) !important;
+      }
+
+      .p-select.p-focus,
+      .p-dropdown.p-focus {
+        border-color: var(--p-red-500, #ef4444) !important;
+
+        box-shadow:
+          0 0 0 2px rgba(239, 68, 68, 0.15) !important;
+      }
+    }
+  }
+}
+
+// ================================================================
+// NUMBERING ORDER
+// ================================================================
+
+.numbering-row__order {
+  width: 100%;
+
+  input {
+    width: 100%;
+
+    box-sizing: border-box;
+
+    text-align: center;
+
+    border-color: var(--p-content-border-color);
+  }
+}
+
+// ================================================================
+// DELETE BUTTON
+// ================================================================
+
+.numbering-row__action {
+  display: flex;
+
+  align-items: center;
+  justify-content: center;
+
+  width: 36px;
+  height: 36px;
+
+  cmm-button {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 34px;
+    height: 34px;
+
+    padding: 0;
+
+    flex: 0 0 auto;
+
+    .pi {
+      font-size: 15px;
+    }
+  }
+}
+
+// ================================================================
+// ADD COMPONENT BUTTON
+// ================================================================
+
+.numbering-section__add {
+  display: flex;
+
+  align-items: center;
+
+  width: 100%;
+
+  margin-top: 4px;
+
+  cmm-button {
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    padding: 0;
+
+    border: 1px dashed var(--p-teal-700, #0f766e);
+    border-radius: 7px;
+
+    color: var(--p-teal-700, #0f766e);
+
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease,
+      color 0.15s ease;
+
+    .pi {
+      font-size: 16px;
+    }
+
+    &:hover {
+      background-color: var(--p-teal-50, #f0fdfa);
+
+      border-color: var(--p-teal-600, #0d9488);
+
+      color: var(--p-teal-600, #0d9488);
+    }
+  }
+}
+
+// ================================================================
+// NUMBERING VALIDATION MESSAGE
+//
+// Lỗi tổng:
+// "Nguyên tắc sinh số là bắt buộc"
+// ================================================================
+
+.numbering-validation-message {
+  display: flex;
+
+  align-items: center;
+
+  gap: 6px;
+
+  margin-top: 4px;
+
+  font-size: 13px;
+  line-height: 20px;
+
+  color: var(--p-red-500, #ef4444);
+
+  i {
+    flex-shrink: 0;
+
+    font-size: 13px;
+
+    color: var(--p-red-500, #ef4444);
+  }
+
+  span {
+    color: var(--p-red-500, #ef4444);
+  }
+}
+
+// ================================================================
+// NUMBERING INVALID
+// ================================================================
+
+.numbering-field-invalid {
+  input {
+    border-color: var(--p-red-500, #ef4444) !important;
+    box-shadow:
+      0 0 0 1px var(--p-red-500, #ef4444) !important;
+  }
+}
+
+// ================================================================
+// CMM SELECT VALIDATION
+// ================================================================
+
+
+
+// ================================================================
+// ORDER
+// Không validation đỏ vì order tự sinh
+// ================================================================
+
+
+
+
+// ================================================================
+// LOADING
+// ================================================================
+
+.numbering-section__loading {
+  padding: 8px 0;
+
+  font-size: 13px;
+  line-height: 20px;
+
+  color: var(--p-text-muted-color);
+}
+
+// ================================================================
+// NUMBERING RULE PREVIEW
+// ================================================================
+
+.numbering-rule-preview {
+  margin-top: 4px;
+
+  padding: 8px 12px;
+
+  border-radius: 6px;
+
+  background-color: var(--p-content-hover-background);
+
+  color: var(--p-text-muted-color);
+
+  font-size: 13px;
+  line-height: 20px;
+}
+
+// ================================================================
+// DUPLICATE CODE
+// ================================================================
+
+.doc-type-form-dialog__input-invalid {
+  border-color: var(--p-red-500, #ef4444) !important;
+
+  box-shadow:
+    0 0 0 1px var(--p-red-500, #ef4444) !important;
+}
+
+.doc-type-form-dialog__field-error {
+  display: flex;
+
+  align-items: center;
+
+  gap: 5px;
+
+  margin-top: 3px;
+
+  color: var(--p-red-500, #ef4444);
+
+  font-size: 13px;
+  line-height: 20px;
+
+  i {
+    flex-shrink: 0;
+
+    font-size: 12px;
+
+    color: var(--p-red-500, #ef4444);
+  }
+}
+// ================================================================
+// BUTTON COLORS
+// ================================================================
+
+
+
+// ================================================================
+// RESPONSIVE
+// ================================================================
+
+@media (max-width: 768px) {
+  .doc-type-form-dialog {
+    &__grid {
+      grid-template-columns: 1fr;
+
+      gap: 16px;
+    }
+
+    &__footer {
+      justify-content: flex-end;
+
+      gap: 8px;
+    }
+  }
+
+  .numbering-section__header,
+  .numbering-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      90px
+      34px;
+
+    column-gap: 8px;
+  }
+}
+
+// ================================================================
+// MOBILE NHỎ
+// ================================================================
+
+@media (max-width: 480px) {
+  .doc-type-form-dialog {
+    &__header {
+      padding-bottom: 12px;
+
+      margin-bottom: 14px;
+    }
+
+    &__footer {
+      justify-content: flex-end;
+
+      gap: 6px;
+    }
+  }
+
+  .numbering-section__header,
+  .numbering-row {
+    grid-template-columns:
+      minmax(0, 1fr)
+      75px
+      30px;
+
+    column-gap: 6px;
+  }
+
+  .numbering-row__action {
+    width: 30px;
+    height: 30px;
+
+    cmm-button {
+      width: 30px;
+      height: 30px;
+    }
+  }
+
+  .numbering-section__add {
+    cmm-button {
+      width: 40px;
+      height: 40px;
+    }
+  }
+}
+
+// ================================================================
+// PRIME / CMM OVERRIDE
+// ================================================================
+
+:host ::ng-deep {
+  .doc-type-form-dialog__footer {
+    display: flex !important;
+
+    align-items: center !important;
+    justify-content: flex-end !important;
+
+    width: 100% !important;
+
+    margin-left: auto !important;
+  }
+
+  .doc-type-form-dialog__footer cmm-button {
+    display: inline-flex !important;
+
+    flex: 0 0 auto !important;
+
+    margin-left: 0 !important;
+  }
+}

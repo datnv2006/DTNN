@@ -1,0 +1,84 @@
+.ministry-list {
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    color: var(--p-text-color);
+    line-height: 28px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__tools {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex: 1;
+    justify-content: flex-end;
+  }
+
+  &__quick {
+    flex: 1;
+    min-width: 280px;
+    max-width: 420px;
+  }
+
+  &__quick-search {
+    display: block;
+    width: 100%;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  ::ng-deep .ministry-col-nowrap {
+    white-space: nowrap;
+  }
+}

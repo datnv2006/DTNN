@@ -1,0 +1,69 @@
+<div class="stock-card-submit-dialog">
+  <div class="stock-card-submit-dialog__header">
+    <h4 cmmHeading class="m-0">{{ label.submitTitle }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="stock-card-submit-dialog__body">
+    <div class="field">
+      <span id="submitModeLabel">
+        <span cmmText size="small">{{ label.submitMode }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </span>
+      <div class="stock-card-submit-dialog__radios" role="radiogroup" aria-labelledby="submitModeLabel">
+        <label class="stock-card-submit-dialog__radio" for="modeInternal">
+          <cmm-radiobutton formControlName="signSubmitMode" name="signSubmitMode" [optionValue]="mode.INTERNAL"
+            inputId="modeInternal" (onClick)="handleModeChange()"></cmm-radiobutton>
+          <span cmmText size="small">{{ label.submitInternal }}</span>
+        </label>
+        <label class="stock-card-submit-dialog__radio" for="modeExternal">
+          <cmm-radiobutton formControlName="signSubmitMode" name="signSubmitMode" [optionValue]="mode.EXTERNAL"
+            inputId="modeExternal" (onClick)="handleModeChange()"></cmm-radiobutton>
+          <span cmmText size="small">{{ label.submitExternal }}</span>
+        </label>
+      </div>
+    </div>
+
+    @if (isExternal()) {
+    <div class="field">
+      <label for="extApprovalNo">
+        <span cmmText size="small">{{ 'qualityWorkflow.submit.extApprovalNo' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="extApprovalNo" type="text" cmmInputText cmmValidation
+        [fieldName]="'qualityWorkflow.submit.extApprovalNo' | translate" [fluid]="true"
+        formControlName="extApprovalNo" [maxlength]="50" [placeholder]="label.submitDocNoPlaceholder" />
+    </div>
+
+    <div class="field">
+      <label for="extApprovalDate">
+        <span cmmText size="small">{{ 'qualityWorkflow.submit.extApprovalDate' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <cmm-datepicker formControlName="extApprovalDate" cmmValidation
+        [fieldName]="'qualityWorkflow.submit.extApprovalDate' | translate"
+        [props]="{ inputId: 'extApprovalDate', dateFormat: 'dd/mm/yy', showIcon: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"></cmm-datepicker>
+    </div>
+
+    <div class="field">
+      <label for="extApprovalFile">
+        <span cmmText size="small">{{ label.submitUpload }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <!-- Prototype: `<input type="file">` native + dòng chú thích xám bên dưới (không có nút "Chọn tệp" riêng). -->
+      <input id="extApprovalFile" type="file" class="stock-card-submit-dialog__file-input"
+        [accept]="fileAccept" (change)="handleFileChange($event)" />
+      <span cmmText size="small" class="stock-card-submit-dialog__file-hint">{{ label.submitUploadHint }}</span>
+      @if (fileMissing()) {
+      <span cmmText size="small" class="stock-card-submit-dialog__file-error">{{ 'qualityWorkflow.submit.fileRequired' | translate }}</span>
+      }
+    </div>
+    }
+
+    <div class="stock-card-submit-dialog__footer">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'common.confirm' | translate" icon="pi pi-check"></cmm-button>
+    </div>
+  </form>
+</div>

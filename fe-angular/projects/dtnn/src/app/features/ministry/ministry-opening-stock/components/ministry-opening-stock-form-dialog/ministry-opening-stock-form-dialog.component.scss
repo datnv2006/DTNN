@@ -1,0 +1,133 @@
+.opening-stock-form-dialog {
+  padding: 1.5rem;
+  max-height: 85vh;
+  overflow-y: auto;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  &__error {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--p-red-500, #ef4444);
+  }
+
+  &__attachments {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  &__file-input {
+    display: none;
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+
+    th,
+    td {
+      padding: 0.5rem 0.75rem;
+      border-bottom: 1px solid var(--p-content-border-color);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      font-weight: 600;
+      background: var(--p-content-hover-background);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    .col-action {
+      width: 48px;
+    }
+
+    .col-order {
+      width: 56px;
+    }
+
+    .col-file {
+      width: 280px;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+  }
+
+  &__file-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+  }
+
+  &__file-name,
+  &__link {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: underline;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+
+    label {
+      font-weight: 500;
+    }
+  }
+}
+
+@media (max-width: 700px) {
+  .opening-stock-form-dialog__grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

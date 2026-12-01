@@ -1,0 +1,49 @@
+@use '../../styles/quality-dialog' as *;
+
+.submit-approval-dialog {
+  @include quality-dialog;
+
+  &__mode-group {
+    margin: 0;
+    padding-inline: 0;
+    border: 0;
+
+    legend {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0;
+      font-weight: 500;
+    }
+  }
+
+  &__radios {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__radio {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    cursor: pointer;
+  }
+
+  &__hint {
+    margin: 0;
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  // Thiếu tệp ở chế độ chỉ tô viền (silentErrors): viền đỏ quanh vùng tải tệp thay cho câu báo
+  &__file--invalid {
+    border: 1px solid var(--p-red-500, #ef4444);
+    border-radius: 6px;
+  }
+
+  &__error {
+    color: var(--p-red-500, #ef4444);
+    font-size: 12px;
+  }
+}

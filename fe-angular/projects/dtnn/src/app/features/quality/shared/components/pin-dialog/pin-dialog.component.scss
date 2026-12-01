@@ -1,0 +1,5 @@
+@use '../../styles/quality-dialog' as *;
+
+.pin-dialog {
+  @include quality-dialog;
+}

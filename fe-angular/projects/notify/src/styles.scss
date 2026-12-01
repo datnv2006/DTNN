@@ -1,0 +1,268 @@
+/*
+ * Style toàn cục của app DTNN. File RIÊNG của project.
+ *
+ * `./scss/*` là BẢN COPY từ base code đối tác (xem banner trong từng file) — trước đây import
+ * bằng `../../../src/scss/*`, tức còn dây vào cây của họ. Nay đã cắt: app này không đọc gì
+ * trong `src/`.
+ */
+/*
+ * `@use` chứ không `@import`: Sass `@import` deprecated, Dart Sass 3.0 bỏ hẳn.
+ * An toàn vì file này KHÔNG dùng biến Sass nào (chỉ CSS thuần + custom property), nên
+ * chuyện `@use` đặt member vào namespace thay vì đổ ra toàn cục không ảnh hưởng gì.
+ *
+ * ⚠️ 4 dòng `@import` file `.css` nay nằm ở `scss/_bpmn-vendor-css.scss` — **KHÔNG đổi sang `@use`**. Đó là plain
+ * CSS import, `@use` chỉ nạp được file Sass. Đổi là vỡ style của bpmn-js.
+ *
+ * ⚠️ Mọi `@use` phải đứng TRƯỚC các rule khác (kể cả `@import`), nếu không Sass báo lỗi.
+ */
+@use "./scss/bootstrap";
+@use "./scss/shared/variables";
+
+/*
+ * CSS engine của bpmn-js + properties-panel.
+ * PHẢI để global: các rule này nhắm vào DOM do chính bpmn-js tạo ra (.djs-*,
+ * .bio-properties-panel-*), đặt trong component .scss sẽ bị style encapsulation của Angular
+ * làm vô hiệu.
+ */
+@use "./scss/bpmn-vendor-css";
+
+html {
+  font-size: 16px;
+}
+
+/*
+ * Dong bo nguyen van tu repo-cdtnn-web-common/src/styles.scss ban 11/09
+ * (base-fe-angular 809fc5e), 2026-09-12. 3 app nay truoc do KHONG co luat nay:
+ * khong dat font Inter, khong dat nen --surface-ground, khong reset margin/padding
+ * -> chu va nen lech han so voi app cua doi tac.
+ */
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  background-color: var(--surface-ground, #f8fafc);
+  color: var(--text-color, #1a1d20);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Cỡ chữ KẾ THỪA — đi theo PRESET, không ghi cứng.
+ *
+ * `CdtnnThemeService` đặt `--cdtnn-base-font-size` lên <html> mỗi lần đổi preset:
+ * dtnn = 16px (bố cục cũ) · dtnn_v1 = 14px (theo Figma, cỡ 14/20 dùng 248 lần trên
+ * 241 file CSS component, nhiều hơn mọi cỡ khác).
+ *
+ * Vì sao cần: `table`/`table-cell`/`table-header` của Figma KHÔNG khai font-size,
+ * và datatable của PrimeNG cũng KHÔNG có token font-size — chữ bảng kế thừa từ body.
+ *
+ * Đặt RIÊNG ở đây, KHÔNG sửa khối `html, body` phía trên — khối đó ghi là đồng bộ
+ * nguyên văn từ repo đối tác.
+ *
+ * ⚠️ `html` PHẢI giữ 16px. Hạ `html` là thu nhỏ MỌI giá trị `rem` — PrimeNG dùng rem
+ * cho padding/kích thước khắp nơi, cả giao diện co lại chứ không riêng chữ.
+ */
+body {
+  font-size: var(--cdtnn-base-font-size, 16px);
+}
+
+/* Token mau/co chu — dong bo tu repo-cdtnn-web-common/src/styles.scss ban 11/09
+ * (base-fe-angular 809fc5e), 2026-09-12. Ban truoc chep @ commit 2bf9f1e (21/08) chi co
+ * 10 token; ban nay 34 token, them ca --surface-*, --primary-*, --text-color. */
+:root {
+  /* Brand Tokens - CDTNN Red */
+  --primary-color: #cb2127;
+  --primary-hover-color: #e1252c;
+  --primary-active-color: #9f161a;
+  --primary-50: #fde8e9;
+  --primary-100: #fbc4c6;
+
+  /* Surfaces & Neutrals — [DTNN] 24/09 trỏ token preset, fallback = mã cũ */
+  --surface-ground: var(--p-surface-50, #f8fafc);
+  --surface-0: var(--p-surface-0, #ffffff);
+  --surface-50: var(--p-surface-50, #f8fafc);
+  --surface-100: var(--p-surface-100, #f1f5f9);
+  --surface-200: var(--p-surface-200, #e2e8f0);
+  --surface-300: var(--p-surface-300, #cbd5e1);
+  --surface-400: var(--p-surface-400, #94a3b8);
+  --surface-500: var(--p-surface-500, #64748b);
+  --surface-600: var(--p-surface-600, #475569);
+  --surface-700: var(--p-surface-700, #334155);
+  --surface-800: var(--p-surface-800, #1e293b);
+  --surface-900: var(--p-surface-900, #1a1d20);
+
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --text-color: var(--p-text-color, #1a1d20);
+  --text-muted-color: var(--p-text-muted-color, #64748b);
+
+  /* Border Radius Scales (Figma Specs) */
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 16px;
+  --border-radius-full: 99999px;
+
+  /* Legacy variables for backward compatibility */
+  --black: #000b17;
+  --white: #ffffff;
+  --gray-10: #e2e8f0;
+  --gray-20: #f1f5f9;
+  --font-size: 14px;
+  --font-size-s: 12px;
+  --font-size-xs: 10px;
+  --font-size-m: 16px;
+  --font-size-l: 24px;
+  --font-size-md: 20px;
+}
+
+/* ===== cdtnn-row-actions: màu icon cột Thao tác =====
+ *
+ * Phải để global: `p-button` render bên trong `cmm-button`, style có encapsulation của
+ * component cha không với tới được.
+ *
+ * TOÀN BỘ màu lấy từ biến CSS của theme, KHÔNG hex cứng. Trước đây khối này ghim 5 mã
+ * (#495057 #212529 #e53935 #c92a2a #fef2f2) — không mã nào khớp preset, nên đổi theme thì
+ * cột Thao tác đứng yên. Nay bám token ⇒ đổi preset là màu đi theo.
+ *
+ * `color-mix(... transparent 90%)` thay cho màu đặc: nền hover trong suốt nên không che mất
+ * nền dòng đang chọn / đang hover. Đây là khuôn `button/index.ts` của theme dùng cho
+ * colorScheme.dark, không phải tự chế.
+ *
+ * MỌI nút trong cụm CÙNG một tông. Cố ý nhắm `.p-button` chứ KHÔNG liệt kê từng icon:
+ * bản đầu liệt kê 4 icon (mắt · bút · thùng rác · ⋮) và bỏ sót nút Nhân bản (`pi-copy`) —
+ * nó vẫn đỏ chỏn lỏn giữa 3 nút xám. `inlineKeys` còn kéo thêm icon tuỳ màn ra đây nữa,
+ * liệt kê tay là sẽ sót tiếp.
+ *
+ * Nút Xóa đã bỏ `severity="danger"` trong `row-actions.component.html` để không lệch tông.
+ */
+cdtnn-row-actions {
+  /* [DTNN] 24/09 theo Figma: icon `icon/secondary`, hover = Button Ghost primary (`button/primary-ghost-*`) */
+  .p-button {
+    color: var(--p-text-muted-color);
+
+    &:hover,
+    &:focus,
+    &:active,
+    &.p-button-active {
+      background: var(--p-primary-50) !important;
+      color: var(--p-primary-color) !important;
+    }
+  }
+
+  /* Cỡ nút: dtnn_v1 theo Figma `Table cell Type=Action` (28/09) — Button Icon No padding 20×20 (biến ở preset,
+     UI_COMPONENT_VARS). Dự phòng = cỡ cũ nên preset dtnn không đổi: nút 40 (icon-only mặc định). */
+  .p-button.p-button-icon-only {
+    width: var(--cdtnn-row-action-size, var(--p-button-icon-only-width));
+    height: var(--cdtnn-row-action-size, auto);
+    padding-top: var(--cdtnn-row-action-pad, var(--p-button-padding-y));
+    padding-bottom: var(--cdtnn-row-action-pad, var(--p-button-padding-y));
+  }
+
+  /* Nút ⋮: Figma Button Icon Size=Small 36×36 bo 8 (hanx chốt 24/09 — trước 28×28 bo 4), nền trong suốt khi chưa rê.
+     dtnn_v1 (28/09): cùng cỡ 20 như các nút khác trong cụm. */
+  .p-button:has(.pi-ellipsis-v) {
+    background: transparent;
+    border-radius: 8px;
+    width: var(--cdtnn-row-action-size, 36px);
+    height: var(--cdtnn-row-action-size, 36px);
+    min-width: var(--cdtnn-row-action-size, 36px);
+    padding: 0;
+  }
+}
+
+/* Menu thao tác ⋮ dạng popup (cdtnn-row-actions) */
+/* [DTNN] 24/09 theo Figma `input dropdown menu` / `Input dropdown menu item` */
+.cdtnn-action-popup-menu.p-menu {
+  border-radius: 8px;
+  box-shadow: 0px 4px 8px 0px rgba(0, 0, 0, 0.1), 0px 8px 16px -4px rgba(0, 0, 0, 0.08); /* Elevation/Light/3 */
+  border: 1px solid #eaecf0;
+  padding: 4px;
+  min-width: 155px;
+
+  .p-menu-list {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  .p-menuitem-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    text-decoration: none;
+    transition: background-color 0.15s;
+
+    .p-menuitem-icon {
+      /* Cùng lý do khối trên: bám token để đổi preset là màu đi theo (trước: #c92a2a). */
+      color: var(--p-primary-color);
+      font-size: 16px;
+      margin-right: 0;
+      flex-shrink: 0;
+    }
+
+    .p-menuitem-text {
+      color: var(--p-text-color);
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 21px;
+    }
+
+    &:hover {
+      background: var(--p-surface-100);
+    }
+  }
+}
+/*
+ * CỘT GHIM (isFrozen) CỦA cdtnn-table — sửa lỗi "cột Thao tác không đứng yên khi cuộn ngang".
+ *
+ * `@cdtnn-core/ui` 0.8.1 bo góc bảng bằng `.p-datatable-table { border-radius: 8px; overflow:
+ * hidden }`. Phần tử có `overflow` khác `visible` tự thành khung cuộn, nên `position: sticky` của
+ * cột ghim bám vào chính <table> (vốn không cuộn) thay vì khung cuộn thật `.p-datatable-table-
+ * container` — mọi cột `isFrozen` trong app đều trôi theo, dù cấu hình đúng. Đo trên màn Chỉ tiêu
+ * kho 23/09: ô Thao tác có `right: 0` nhưng mép phải 1972px, khung chỉ tới 1631px.
+ *
+ * Chuyển việc cắt góc bo sang khung cuộn (overflow: auto cũng cắt theo border-radius) và trả
+ * <table> về `overflow: visible`. Chỉ áp cho bảng `scrollable` — bảng không cuộn thì không có cột
+ * ghim, giữ nguyên như thư viện.
+ *
+ * LỖI THỨ HAI chồng lên: `FrozenColumn` của PrimeNG chỉ gán `right` cho ô ghim khi kích thước
+ * đổi (sự kiện resize / ResizeObserver) — mở màn lần đầu ô ghim ra `right: auto`, sticky không có
+ * mốc nên vẫn trôi; kéo giãn cửa sổ một cái mới ghim. Màn nào bảng chỉ rộng hơn khung chút ít
+ * (Chỉ tiêu chất lượng: 134px) thì cuộn tí đã chạm cuối, TRÔNG như đang ghim nhưng không phải.
+ * Mọi cột ghim của app đều là cột Thao tác đứng CUỐI hàng, nên cho ô cuối `right: 0` làm mặc
+ * định; PrimeNG tính xong thì style inline của nó đè lên, không xung đột.
+ *
+ * Không cần `!important`: rule của PrimeNG nằm trong `@layer primeng`, CSS không thuộc layer luôn
+ * thắng. Thư viện đối tác sửa các lỗi này rồi thì xóa khối dưới.
+ */
+.p-datatable-scrollable > .p-datatable-table-container {
+  border-radius: 8px;
+}
+
+.p-datatable-scrollable > .p-datatable-table-container > .p-datatable-table {
+  overflow: visible;
+}
+
+.p-datatable-scrollable > .p-datatable-table-container .p-datatable-frozen-column:last-child {
+  right: 0;
+}
+
+/* Highlight mục menu cấp 1 dạng leaf (như Quản lý xuất hàng) khi đang active trong cdtnn-shell-sidebar.
+   `.on` (core ≥ 0.8.7) CHỈ gắn cho nhóm cấp 1 KHÔNG có con đang active. Trước 28/09 bắt `.grp.active` — lớp đó
+   gắn cả cho nhóm CHỨA mục đang chọn ⇒ mọi nhóm cha ("Danh mục", "Báo cáo") bị tô đỏ đặc (hanx báo 28/09). */
+.side-menu .grp.on > a {
+  background: var(--cdtnn-menu-active-bg, #db0719) !important;
+  color: #ffffff !important;
+  font-weight: 600;
+
+  span {
+    color: #ffffff !important;
+  }
+
+  .grp-img {
+    filter: brightness(0) invert(1);
+  }
+}

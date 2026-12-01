@@ -1,0 +1,183 @@
+<section class="ministry-opening-stock">
+  <!-- Hàng đầu (không card): tiêu đề trái — ô tìm nhanh + Ẩn/Hiện lọc nâng cao phải -->
+  <div class="ministry-opening-stock__header">
+    <h4 cmmHeading fontSize="20px" weight="bold" class="ministry-opening-stock__title">{{ 'ministryOpeningStock.title' | translate }}</h4>
+
+    <div class="ministry-opening-stock__toolbar">
+      <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="ministry-opening-stock__quick">
+        <cmm-search-input
+          formControlName="keyword"
+          [showClear]="true"
+          [maxlength]="300"
+          [placeholder]="'ministryOpeningStock.filter.quickPlaceholder' | translate"
+          [clearAriaLabel]="'common.reset' | translate"
+          [searchAriaLabel]="'common.search' | translate"
+          (onClear)="handleSearch()"
+          (onSearch)="handleSearch()"
+        />
+      </form>
+      <cmm-button
+        type="button"
+        size="small"
+        [outlined]="true"
+        icon="pi pi-filter-fill"
+        [label]="(advancedFilterVisible() ? 'ministryOpeningStock.filter.hideAdvanced' : 'ministryOpeningStock.filter.showAdvanced') | translate"
+        (onClick)="toggleAdvancedFilter()"
+      ></cmm-button>
+    </div>
+  </div>
+
+  @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="ministry-opening-stock__card ministry-opening-stock__filter">
+      <div class="ministry-opening-stock__filter-grid">
+        <div class="ministry-opening-stock__field">
+          <label for="ministry-opening-stock-ministry"><span cmmText size="small">{{ 'ministryOpeningStock.field.ministry' | translate }}</span></label>
+          <cmm-select formControlName="ministryId" [props]="{
+            inputId: 'ministry-opening-stock-ministry',
+            options: facade.ministryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.ministryPlaceholder' | translate
+          }"></cmm-select>
+        </div>
+        <div class="ministry-opening-stock__field">
+          <label for="ministry-opening-stock-category"><span cmmText size="small">{{ 'ministryOpeningStock.field.goodsCategory' | translate }}</span></label>
+          <cmm-select formControlName="goodsCategoryId" [props]="{
+            inputId: 'ministry-opening-stock-category',
+            options: facade.goodsCategoryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.goodsCategoryPlaceholder' | translate,
+            loading: facade.goodsCategoryLoading()
+          }"></cmm-select>
+        </div>
+        <div class="ministry-opening-stock__field">
+          <label for="ministry-opening-stock-goods"><span cmmText size="small">{{ 'ministryOpeningStock.field.goods' | translate }}</span></label>
+          <cmm-select formControlName="goodsId" [props]="{
+            inputId: 'ministry-opening-stock-goods',
+            options: facade.goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.goodsPlaceholder' | translate,
+            loading: facade.goodsLoading()
+          }"></cmm-select>
+        </div>
+        <div class="ministry-opening-stock__field">
+          <label for="ministry-opening-stock-warehouse"><span cmmText size="small">{{ 'ministryOpeningStock.field.warehouse' | translate }}</span></label>
+          <cmm-select formControlName="warehouseId" [props]="{
+            inputId: 'ministry-opening-stock-warehouse',
+            options: facade.warehouseOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.warehousePlaceholder' | translate
+          }"></cmm-select>
+        </div>
+        <div class="ministry-opening-stock__field">
+          <label for="ministry-opening-stock-from"><span cmmText size="small">{{ 'ministryOpeningStock.field.openingDateFrom' | translate }}</span></label>
+          <cmm-datepicker formControlName="openingDateFrom"
+            [props]="{ inputId: 'ministry-opening-stock-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy', maxDate: filterForm.controls.openingDateTo.value }"></cmm-datepicker>
+        </div>
+        <div class="ministry-opening-stock__field">
+          <label for="ministry-opening-stock-to"><span cmmText size="small">{{ 'ministryOpeningStock.field.openingDateTo' | translate }}</span></label>
+          <cmm-datepicker formControlName="openingDateTo"
+            [props]="{ inputId: 'ministry-opening-stock-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy', minDate: filterForm.controls.openingDateFrom.value }"></cmm-datepicker>
+        </div>
+      </div>
+
+      <div class="ministry-opening-stock__filter-actions">
+        <cmm-button type="submit" size="small" icon="pi pi-search" [label]="'common.search' | translate"></cmm-button>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" [rounded]="true"
+          icon="pi pi-refresh" [ariaLabel]="'common.resetFilter' | translate"
+          (onClick)="handleReset()"></cmm-button>
+      </div>
+    </form>
+  }
+
+  <!-- Khung Danh sách: nút Nhập từ file / Xuất danh sách / Thêm mới căn phải phía trên bảng -->
+  <section class="ministry-opening-stock__card ministry-opening-stock__list">
+    <div class="ministry-opening-stock__actions">
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-upload"
+        [label]="'common.importFile' | translate"
+        (onClick)="handleImport()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-file-excel"
+        [label]="'common.exportFile' | translate"
+        [loading]="facade.exporting()"
+        [disabled]="facade.exporting()"
+        (onClick)="handleExport()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        icon="pi pi-plus"
+        [label]="'common.addNew' | translate"
+        (onClick)="handleAdd()"
+      ></cmm-button>
+    </div>
+
+    <cdtnn-table
+      [columns]="columns"
+      [dataSources]="facade.list()"
+      [currentPage]="facade.currentPage() - 1"
+      [itemPerPage]="facade.pageSize()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        rowHover: true,
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+    >
+      <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+      <ng-template #dateTimeColTemplate let-value>{{ displayDateTime(value) }}</ng-template>
+      <ng-template #numberColTemplate let-value>{{ displayNumber(value) }}</ng-template>
+      <ng-template #actionColTemplate let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="true"
+          [showEdit]="facade.canModify(rowData)"
+          [showDelete]="facade.canModify(rowData)"
+          (view)="handleView(rowData)"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <cdtnn-paginator
+      [props]="{
+        totalRecords: facade.totalRecords(),
+        recordPerPage: facade.pageSize(),
+        currentPage: facade.currentPage(),
+        rowsPerPageOptions: pageSizeOptions
+      }"
+      (onPageChange)="handlePageChange($event)"
+    ></cdtnn-paginator>
+  </section>
+</section>

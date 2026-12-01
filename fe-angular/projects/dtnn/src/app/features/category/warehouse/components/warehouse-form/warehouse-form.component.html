@@ -1,0 +1,580 @@
+<section class="warehouse-form-shell">
+    <!-- Chế độ xem có Xóa/Sửa; chế độ thêm hoặc sửa có Hủy/Lưu ở cuối form. -->
+    <header class="warehouse-form-header flex items-center justify-between p-4 border-b border-gray-200">
+        <h4 cmmHeading class="m-0 text-base font-bold uppercase text-red-600 tracking-wide">{{ title }}</h4>
+        @if (isViewMode) {
+        <div class="warehouse-form-actions flex gap-2">
+            @if (isInactive) {
+            <cmm-button type="button" severity="secondary" [disabled]="true" icon="pi pi-ban" [label]="'warehouse.tree.inactive' | translate"></cmm-button>
+            } @else {
+            <cmm-button *cdtnnHasPermission="permissions.DELETE" type="button" severity="secondary" [outlined]="true"
+                icon="pi pi-trash" [label]="'warehouse.action.delete' | translate" (onClick)="handleDelete()"></cmm-button>
+            <cmm-button *cdtnnHasPermission="permissions.UPDATE" type="button"
+                icon="pi pi-pencil" [label]="'warehouse.action.edit' | translate" (onClick)="handleEdit()"></cmm-button>
+            }
+        </div>
+        }
+    </header>
+
+    <!-- Các trường chung và riêng của từng cấp -->
+    <form id="warehouse-form" class="warehouse-form p-4" [formGroup]="form" (submit)="$event.preventDefault()">
+        <div class="warehouse-form-grid">
+            @if (currentLevel !== 'DEPT') {
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-parent-name">
+                    <span cmmText size="small">{{ 'warehouse.field.parentName' | translate }} @if (parentLevelLabel) { ({{ parentLevelLabel }}) }</span>
+                </label>
+                <input id="warehouse-parent-name" type="text" cmmInputText [fluid]="true" [value]="parentDisplayValue" disabled
+                    [placeholder]="'warehouse.placeholder.noParent' | translate" />
+            </div>
+            }
+            <div>
+                <label class="mb-1 block" for="warehouse-name">
+                    <span cmmText size="small">{{ nameFieldLabel }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-name" type="text" cmmInputText cmmValidation [fieldName]="nameFieldLabel"
+                    [suppressError]="true"
+                    [customMessages]="maxLengthMessages(nameFieldLabel, maxLength.name)"
+                    [fluid]="true" formControlName="name" displayMode="dirty" />
+                @if (form.controls.name.touched && form.controls.name.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.required' | translate: { field: nameFieldLabel } }}</small>
+                } @else if (form.controls.name.touched && form.controls.name.hasError('maxlength')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.maxLength' | translate: { field: nameFieldLabel, max: maxLength.name } }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-code">
+                    <span cmmText size="small">{{ codeFieldLabel }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-code" type="text" cmmInputText cmmValidation [fieldName]="codeFieldLabel"
+                    [suppressError]="true"
+                    [fluid]="true" formControlName="code" displayMode="dirty"
+                    (input)="normalizeCodeInput($event)"
+                    (compositionend)="normalizeCodeInput($event)" />
+                @if (form.controls.code.touched && form.controls.code.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.required' | translate: { field: codeFieldLabel } }}</small>
+                } @else if (form.controls.code.touched && form.controls.code.hasError('pattern')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.codePattern' | translate }}</small>
+                } @else if (form.controls.code.touched && form.controls.code.hasError('maxlength')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.maxLength' | translate: { field: codeFieldLabel, max: maxLength.code } }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-level">
+                    <span cmmText size="small">{{ 'warehouse.field.level' | translate }}</span>
+                </label>
+                <input id="warehouse-level" type="text" cmmInputText [fluid]="true" [value]="levelLabel" disabled />
+            </div>
+            @if (currentLevel === 'COMPARTMENT') {
+            <div>
+                <label class="mb-1 block" for="warehouse-aisle">
+                    <span cmmText size="small">{{ 'warehouse.field.aisle' | translate }}</span>
+                </label>
+                <input id="warehouse-aisle" type="text" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.aisle' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.aisle' | translate), maxLength.aisle)"
+                    [fluid]="true" formControlName="aisle" displayMode="dirty" />
+            </div>
+            } @else {
+            <div class="warehouse-form__spacer" aria-hidden="true"></div>
+            }
+
+            <!-- CỤC: tỉnh/thành -->
+            @if (currentLevel === 'DEPT') {
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-dept-province">
+                    <span cmmText size="small">{{ 'warehouse.field.province' | translate }}</span>
+                </label>
+                <cmm-select
+                    formControlName="province"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.province' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.province' | translate), maxLength.province)"
+                    [props]="{
+                        inputId: 'warehouse-dept-province',
+                        options: provinceSelectOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        showClear: true,
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+            </div>
+            }
+
+            <!-- CHI CỤC: tỉnh/thành và trụ sở -->
+            @if (currentLevel === 'BRANCH') {
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-branch-province">
+                    <span cmmText size="small">{{ 'warehouse.field.province' | translate }}</span>
+                </label>
+                <cmm-select
+                    formControlName="province"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.province' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.province' | translate), maxLength.province)"
+                    [props]="{
+                        inputId: 'warehouse-branch-province',
+                        options: provinceSelectOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        showClear: true,
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+            </div>
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-branch-address">
+                    <span cmmText size="small">{{ 'warehouse.field.headquartersAddress' | translate }}</span>
+                </label>
+                <textarea id="warehouse-branch-address" cmmTextarea cmmValidation
+                    [fieldName]="'warehouse.field.headquartersAddress' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.headquartersAddress' | translate), maxLength.address)"
+                    [fluid]="true" rows="4" formControlName="address" displayMode="dirty"></textarea>
+            </div>
+            }
+
+            <!-- ĐIỂM KHO: tỉnh/thành và địa chỉ/địa điểm (GPS đã chuyển sang Nhà kho) -->
+            @if (currentLevel === 'SITE') {
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-site-province">
+                    <span cmmText size="small">{{ 'warehouse.field.province' | translate }}</span>
+                </label>
+                <cmm-select
+                    formControlName="province"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.province' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.province' | translate), maxLength.province)"
+                    [props]="{
+                        inputId: 'warehouse-site-province',
+                        options: provinceSelectOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        showClear: true,
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+            </div>
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-site-address">
+                    <span cmmText size="small">{{ 'warehouse.field.siteAddress' | translate }}</span>
+                </label>
+                <textarea id="warehouse-site-address" cmmTextarea cmmValidation
+                    [fieldName]="'warehouse.field.siteAddress' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.siteAddress' | translate), maxLength.address)"
+                    [fluid]="true" rows="3" formControlName="address" displayMode="dirty"></textarea>
+            </div>
+            }
+
+            <!-- NHÀ KHO: tỉnh/thành, tọa độ GPS, loại kết cấu, diện tích, tích lượng, năm hoàn thành, tình trạng kỹ thuật -->
+            @if (currentLevel === 'BUILDING') {
+            <div>
+                <label class="mb-1 block" for="warehouse-building-province">
+                    <span cmmText size="small">{{ 'warehouse.field.province' | translate }}</span>
+                </label>
+                <cmm-select
+                    formControlName="province"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.province' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.province' | translate), maxLength.province)"
+                    [props]="{
+                        inputId: 'warehouse-building-province',
+                        options: provinceSelectOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        showClear: true,
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-longitude">
+                    <span cmmText size="small">{{ 'warehouse.field.longitude' | translate }}</span>
+                </label>
+                <input id="warehouse-longitude" type="text" inputmode="decimal"
+                    cmmInputText cmmValidation [fieldName]="'warehouse.field.longitude' | translate"
+                    [customMessages]="coordinateMessages(('warehouse.field.longitude' | translate), gpsLongitudeMin, gpsLongitudeMax)"
+                    [fluid]="true" formControlName="gpsLongitude" />
+            </div>
+
+            <div>
+                <label class="mb-1 block" for="warehouse-latitude">
+                    <span cmmText size="small">{{ 'warehouse.field.latitude' | translate }}</span>
+                </label>
+                <input id="warehouse-latitude" type="text" inputmode="decimal"
+                    cmmInputText cmmValidation [fieldName]="'warehouse.field.latitude' | translate"
+                    [customMessages]="coordinateMessages(('warehouse.field.latitude' | translate), gpsLatitudeMin, gpsLatitudeMax)"
+                    [fluid]="true" formControlName="gpsLatitude" />
+            </div>
+            <div class="warehouse-form__spacer" aria-hidden="true"></div>
+
+            <div>
+                <label class="mb-1 block" for="warehouse-structure-type">
+                    <span cmmText size="small">{{ 'warehouse.field.structureType' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <cmm-select
+                    formControlName="structureType"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.structureType' | translate"
+                    [suppressError]="true"
+                    [customMessages]="maxLengthMessages(('warehouse.field.structureType' | translate), maxLength.structureType)"
+                    [props]="{
+                        inputId: 'warehouse-structure-type',
+                        options: structureTypeOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+                @if (form.controls.structureType.touched && form.controls.structureType.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.structureTypeRequired' | translate }}</small>
+                } @else if (form.controls.structureType.touched && form.controls.structureType.hasError('maxlength')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.maxLength' | translate: { field: ('warehouse.field.structureType' | translate), max: maxLength.structureType } }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-build-area">
+                    <span cmmText size="small">{{ 'warehouse.field.buildArea' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-build-area" #buildAreaInput type="number" min="0.01" [max]="decimal12_2Max" step="0.01" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.buildArea' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.buildArea' | translate), 10, 2)"
+                    [fluid]="true" formControlName="buildArea" />
+                @if (form.controls.buildArea.touched && buildAreaInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.controls.buildArea.touched && form.controls.buildArea.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.buildAreaRequired' | translate }}</small>
+                } @else if (form.controls.buildArea.touched && (form.controls.buildArea.hasError('min') || form.controls.buildArea.hasError('max') || form.controls.buildArea.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.buildArea' | translate), 10, 2)['max'] }}</small>
+                }
+            </div>
+
+            <div>
+                <label class="mb-1 block" for="warehouse-building-design-capacity">
+                    <span cmmText size="small">{{ 'warehouse.field.designCapacity' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-building-design-capacity" #designCapacityInput type="number" min="0.001" [max]="decimal18_3Max" step="0.001" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.designCapacity' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.designCapacity' | translate), 15, 3)"
+                    [fluid]="true" formControlName="designCapacity" />
+                @if (form.controls.designCapacity.touched && designCapacityInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.controls.designCapacity.touched && form.controls.designCapacity.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.designCapacityRequired' | translate }}</small>
+                } @else if (form.controls.designCapacity.touched && (form.controls.designCapacity.hasError('min') || form.controls.designCapacity.hasError('max') || form.controls.designCapacity.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.designCapacity' | translate), 15, 3)['max'] }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-building-usable-capacity">
+                    <span cmmText size="small">{{ 'warehouse.field.usableCapacity' | translate }}</span>
+                </label>
+                <input id="warehouse-building-usable-capacity" #usableCapacityInput type="number" min="0" [max]="decimal18_3Max" step="0.001" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.usableCapacity' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.usableCapacity' | translate), 15, 3)"
+                    [fluid]="true" formControlName="usableCapacity" />
+                @if (form.controls.usableCapacity.touched && usableCapacityInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.hasError('usableCapacityExceedsDesign') &&
+                    (form.controls.usableCapacity.dirty || form.controls.designCapacity.dirty ||
+                     form.controls.usableCapacity.touched || form.controls.designCapacity.touched)) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.usableCapacityExceedsDesign' | translate }}</small>
+                } @else if (form.controls.usableCapacity.touched && (form.controls.usableCapacity.hasError('min') || form.controls.usableCapacity.hasError('max') || form.controls.usableCapacity.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.usableCapacity' | translate), 15, 3)['max'] }}</small>
+                }
+            </div>
+
+            <div>
+                <label class="mb-1 block" for="warehouse-completion-year">
+                    <span cmmText size="small">{{ 'warehouse.field.completionYear' | translate }}</span>
+                </label>
+                <input id="warehouse-completion-year" type="number" min="1900" [max]="currentYear" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.completionYear' | translate"
+                    [customMessages]="completionYearMessages()"
+                    [fluid]="true" formControlName="completionYear" />
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-tech-condition">
+                    <span cmmText size="small">{{ 'warehouse.field.techCondition' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <cmm-select
+                    formControlName="techCondition"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.techCondition' | translate"
+                    [suppressError]="true"
+                    [customMessages]="maxLengthMessages(('warehouse.field.techCondition' | translate), maxLength.techCondition)"
+                    [props]="{
+                        inputId: 'warehouse-tech-condition',
+                        options: techConditionOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+                @if (form.controls.techCondition.touched && form.controls.techCondition.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.techConditionRequired' | translate }}</small>
+                } @else if (form.controls.techCondition.touched && form.controls.techCondition.hasError('maxlength')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.maxLength' | translate: { field: ('warehouse.field.techCondition' | translate), max: maxLength.techCondition } }}</small>
+                }
+            </div>
+            }
+
+            <!-- NGĂN: diện tích, tích lượng, trạng thái và điều kiện bảo quản -->
+            @if (currentLevel === 'COMPARTMENT') {
+            <div>
+                <label class="mb-1 block" for="warehouse-compartment-area">
+                    <span cmmText size="small">{{ 'warehouse.field.compartmentArea' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-compartment-area" #compartmentAreaInput type="number" min="0.01" [max]="decimal12_2Max" step="0.01" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.compartmentArea' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.compartmentArea' | translate), 10, 2)"
+                    [fluid]="true" formControlName="area" />
+                @if (form.controls.area.touched && compartmentAreaInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.controls.area.touched && form.controls.area.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.compartmentAreaRequired' | translate }}</small>
+                } @else if (form.controls.area.touched && (form.controls.area.hasError('min') || form.controls.area.hasError('max') || form.controls.area.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.compartmentArea' | translate), 10, 2)['max'] }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-compartment-design-capacity">
+                    <span cmmText size="small">{{ 'warehouse.field.designCapacity' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-compartment-design-capacity" #designCapacityInput type="number" min="0.001" [max]="decimal18_3Max" step="0.001" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.designCapacity' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.designCapacity' | translate), 15, 3)"
+                    [fluid]="true" formControlName="designCapacity" />
+                @if (form.controls.designCapacity.touched && designCapacityInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.controls.designCapacity.touched && form.controls.designCapacity.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.designCapacityRequired' | translate }}</small>
+                } @else if (form.controls.designCapacity.touched && (form.controls.designCapacity.hasError('min') || form.controls.designCapacity.hasError('max') || form.controls.designCapacity.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.designCapacity' | translate), 15, 3)['max'] }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-compartment-usable-capacity">
+                    <span cmmText size="small">{{ 'warehouse.field.usableCapacity' | translate }}</span>
+                </label>
+                <input id="warehouse-compartment-usable-capacity" #usableCapacityInput type="number" min="0" [max]="decimal18_3Max" step="0.001" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.usableCapacity' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.usableCapacity' | translate), 15, 3)"
+                    [fluid]="true" formControlName="usableCapacity" />
+                @if (form.controls.usableCapacity.touched && usableCapacityInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.hasError('usableCapacityExceedsDesign') &&
+                    (form.controls.usableCapacity.dirty || form.controls.designCapacity.dirty ||
+                     form.controls.usableCapacity.touched || form.controls.designCapacity.touched)) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.usableCapacityExceedsDesign' | translate }}</small>
+                } @else if (form.controls.usableCapacity.touched && (form.controls.usableCapacity.hasError('min') || form.controls.usableCapacity.hasError('max') || form.controls.usableCapacity.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.usableCapacity' | translate), 15, 3)['max'] }}</small>
+                }
+            </div>
+            <div class="warehouse-form__spacer" aria-hidden="true"></div>
+            <div>
+                <label class="mb-1 block" for="warehouse-compartment-status">
+                    <span cmmText size="small">{{ 'warehouse.field.compartmentStatus' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <cmm-select
+                    formControlName="lotOccupancy"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.compartmentStatus' | translate"
+                    [suppressError]="true"
+                    [customMessages]="maxLengthMessages(('warehouse.field.compartmentStatus' | translate), maxLength.lotOccupancy)"
+                    [props]="{
+                        inputId: 'warehouse-compartment-status',
+                        options: lotOccupancyOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+                @if (form.controls.lotOccupancy.touched && form.controls.lotOccupancy.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.compartmentStatusRequired' | translate }}</small>
+                } @else if (form.controls.lotOccupancy.touched && form.controls.lotOccupancy.hasError('maxlength')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.maxLength' | translate: { field: ('warehouse.field.compartmentStatus' | translate), max: maxLength.lotOccupancy } }}</small>
+                }
+            </div>
+            <div class="warehouse-form__spacer" aria-hidden="true"></div>
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-preservation-condition">
+                    <span cmmText size="small">{{ 'warehouse.field.preservationCondition' | translate }}</span>
+                </label>
+                <textarea id="warehouse-preservation-condition" cmmTextarea cmmValidation
+                    [fieldName]="'warehouse.field.preservationCondition' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.preservationCondition' | translate), maxLength.preservationCondition)"
+                    [fluid]="true" rows="2" formControlName="preservationCondition"
+                    displayMode="dirty"></textarea>
+            </div>
+            }
+
+            <!-- LÔ: tích lượng và trạng thái lô -->
+            @if (currentLevel === 'LOT') {
+            <div>
+                <label class="mb-1 block" for="warehouse-lot-design-capacity">
+                    <span cmmText size="small">{{ 'warehouse.field.designCapacity' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <input id="warehouse-lot-design-capacity" #designCapacityInput type="number" min="0.001" [max]="decimal18_3Max" step="0.001" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.designCapacity' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.designCapacity' | translate), 15, 3)"
+                    [fluid]="true" formControlName="designCapacity" />
+                @if (form.controls.designCapacity.touched && designCapacityInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.controls.designCapacity.touched && form.controls.designCapacity.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.designCapacityRequired' | translate }}</small>
+                } @else if (form.controls.designCapacity.touched && (form.controls.designCapacity.hasError('min') || form.controls.designCapacity.hasError('max') || form.controls.designCapacity.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.designCapacity' | translate), 15, 3)['max'] }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-lot-usable-capacity">
+                    <span cmmText size="small">{{ 'warehouse.field.usableCapacity' | translate }}</span>
+                </label>
+                <input id="warehouse-lot-usable-capacity" #usableCapacityInput type="number" min="0" [max]="decimal18_3Max" step="0.001" cmmInputText cmmValidation
+                    [fieldName]="'warehouse.field.usableCapacity' | translate"
+                    [suppressError]="true"
+                    [customMessages]="decimalMessages(('warehouse.field.usableCapacity' | translate), 15, 3)"
+                    [fluid]="true" formControlName="usableCapacity" />
+                @if (form.controls.usableCapacity.touched && usableCapacityInput.validity.badInput) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.invalidNumberFormat' | translate }}</small>
+                } @else if (form.hasError('usableCapacityExceedsDesign') &&
+                    (form.controls.usableCapacity.dirty || form.controls.designCapacity.dirty ||
+                     form.controls.usableCapacity.touched || form.controls.designCapacity.touched)) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.usableCapacityExceedsDesign' | translate }}</small>
+                } @else if (form.controls.usableCapacity.touched && (form.controls.usableCapacity.hasError('min') || form.controls.usableCapacity.hasError('max') || form.controls.usableCapacity.hasError('decimalScale'))) {
+                <small class="text-red-500 text-xs">{{ decimalMessages(('warehouse.field.usableCapacity' | translate), 15, 3)['max'] }}</small>
+                }
+            </div>
+            <div>
+                <label class="mb-1 block" for="warehouse-lot-status">
+                    <span cmmText size="small">{{ 'warehouse.field.lotStatus' | translate }}</span>
+                    <span class="text-red-500"> *</span>
+                </label>
+                <cmm-select
+                    formControlName="lotOccupancy"
+                    cmmValidation
+                    [fieldName]="'warehouse.field.lotStatus' | translate"
+                    [suppressError]="true"
+                    [customMessages]="maxLengthMessages(('warehouse.field.lotStatus' | translate), maxLength.lotOccupancy)"
+                    [props]="{
+                        inputId: 'warehouse-lot-status',
+                        options: lotOccupancyOptions,
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        fluid: true,
+                        scrollHeight: '250px',
+                        placeholder: 'warehouse.placeholder.selectNone' | translate
+                    }"
+                ></cmm-select>
+                @if (form.controls.lotOccupancy.touched && form.controls.lotOccupancy.hasError('required')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.lotStatusRequired' | translate }}</small>
+                } @else if (form.controls.lotOccupancy.touched && form.controls.lotOccupancy.hasError('maxlength')) {
+                <small class="text-red-500 text-xs">{{ 'warehouse.validation.maxLength' | translate: { field: ('warehouse.field.lotStatus' | translate), max: maxLength.lotOccupancy } }}</small>
+                }
+            </div>
+            }
+
+            <!-- Ghi chú chung -->
+            <div class="warehouse-form__field--full">
+                <label class="mb-1 block" for="warehouse-note">
+                    <span cmmText size="small">{{ 'warehouse.field.note' | translate }}</span>
+                </label>
+                <textarea id="warehouse-note" cmmTextarea cmmValidation
+                    [fieldName]="'warehouse.field.note' | translate"
+                    [customMessages]="maxLengthMessages(('warehouse.field.note' | translate), maxLength.note)"
+                    [fluid]="true" rows="3" formControlName="note" displayMode="dirty"></textarea>
+            </div>
+
+            <!-- Đính kèm tài liệu -->
+            <div class="warehouse-form__field--full">
+                <div class="mb-2 block">
+                    <span cmmText size="small" class="font-semibold">{{ 'warehouse.field.attachments' | translate }}</span>
+                </div>
+                @if (!isViewMode) {
+                <label *cdtnnHasPermission="permissions.ATTACHMENT_UPLOAD" class="inline-flex items-center gap-2 px-3 py-1.5 border border-gray-300 rounded cursor-pointer hover:bg-gray-50 text-sm mb-2">
+                    <i class="pi pi-paperclip text-gray-500"></i>
+                    <span>{{ 'warehouse.action.chooseFile' | translate }}</span>
+                    <input type="file" multiple (change)="handleFiles($event)" class="hidden" />
+                </label>
+                }
+                @if (attachments().length > 0) {
+                <ul class="list-none p-0 m-0 flex flex-col gap-1.5 mb-2">
+                    @for (file of attachments(); track file.id) {
+                    <li class="flex items-center justify-between p-2 bg-gray-50 rounded border border-gray-200 text-sm">
+                        <cmm-button *cdtnnHasPermission="permissions.ATTACHMENT_DOWNLOAD" type="button"
+                            [text]="true" severity="info" size="small" icon="pi pi-file"
+                            [label]="file.fileName + ' (' + formatFileSize(file.fileSize) + ')'"
+                            (onClick)="downloadAttachment(file)"></cmm-button>
+                        @if (!isViewMode) {
+                        <cmm-button *cdtnnHasPermission="permissions.ATTACHMENT_DELETE" type="button"
+                            [text]="true" severity="danger" icon="pi pi-trash" size="small"
+                            (onClick)="deleteAttachment(file)"
+                            [ariaLabel]="'warehouse.attachment.deleteFile' | translate"></cmm-button>
+                        }
+                    </li>
+                    }
+                </ul>
+                }
+                @if (selectedFiles.length > 0) {
+                <ul class="list-none p-0 m-0 flex flex-col gap-1.5 mb-2">
+                    @for (file of selectedFiles; track file.name + file.size; let index = $index) {
+                    <li class="flex items-center justify-between p-2 bg-amber-50 rounded border border-amber-200 text-sm">
+                        <span class="flex items-center gap-1.5 text-gray-700">
+                            <i class="pi pi-upload"></i> {{ file.name }} ({{ formatFileSize(file.size) }})
+                        </span>
+                        <cmm-button type="button" [text]="true" severity="danger" icon="pi pi-times" size="small"
+                            (onClick)="removeFile(index)"
+                            [ariaLabel]="'warehouse.attachment.removeFile' | translate"></cmm-button>
+                    </li>
+                    }
+                </ul>
+                <p cmmText size="small" class="text-gray-500 m-0 mb-2">{{ 'warehouse.attachment.uploadOnSave' | translate }}</p>
+                } @else if (attachments().length === 0) {
+                <p cmmText size="small" class="text-gray-400 italic m-0 mb-2">{{ (isViewMode ? 'warehouse.attachment.emptyView' : 'warehouse.attachment.emptyEdit') | translate }}</p>
+                }
+                @if (attachmentError) { <p class="text-red-500 text-sm m-0">{{ attachmentError }}</p> }
+            </div>
+
+            @if (!isViewMode) {
+            <div class="warehouse-form-footer warehouse-form__field--full">
+                <cmm-button type="button" severity="secondary" [outlined]="true" [disabled]="saving" [label]="'warehouse.action.cancel' | translate" icon="pi pi-times" (onClick)="handleCancel()"></cmm-button>
+                <cmm-button *cdtnnHasPermission="mode === 'create' ? permissions.CREATE : permissions.UPDATE" type="button"
+                    (onClick)="handleSubmit()"
+                    [disabled]="saving" [loading]="saving" [label]="(saving ? 'warehouse.action.saving' : 'warehouse.action.save') | translate" icon="pi pi-save"></cmm-button>
+            </div>
+            }
+        </div>
+    </form>
+</section>

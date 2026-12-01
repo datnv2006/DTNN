@@ -1,0 +1,19 @@
+gradle.projectsEvaluated {
+    def p = rootProject.project(':config-engine-service')
+    def qaClasses = p.layout.buildDirectory.dir('quality-qa-classes')
+    p.tasks.register('compileQualityAssetsQa', JavaCompile) {
+        dependsOn p.tasks.named('classes')
+        source rootProject.file('tools/quality-alignment/QualityAssetsQa.java')
+        classpath = p.sourceSets.main.runtimeClasspath
+        destinationDirectory = qaClasses
+        sourceCompatibility = '21'
+        targetCompatibility = '21'
+        options.encoding = 'UTF-8'
+    }
+    p.tasks.register('qualityAssetsQa', JavaExec) {
+        dependsOn p.tasks.named('compileQualityAssetsQa')
+        classpath = p.sourceSets.main.runtimeClasspath + files(qaClasses)
+        mainClass = 'com.fis.configengine.service.quality.QualityAssetsQa'
+        args rootProject.projectDir.absolutePath, System.getenv('QUALITY_QA_OUTPUT')
+    }
+}

@@ -1,0 +1,189 @@
+<div class="dossier-type-form-dialog">
+
+  <div class="dossier-type-form-dialog__header">
+    <h4 cmmHeading class="m-0">
+      {{ title | translate }}
+    </h4>
+
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      ariaLabel="close"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="handleSubmit()"
+    class="dossier-type-dialog__body"
+  >
+
+    <div class="dossier-type-form-dialog__grid">
+
+      <!-- Mã loại hồ sơ -->
+      <div class="field">
+
+        <label for="dossier-type-code">
+          <span cmmText size="small">
+            {{ 'dossierType.field.code' | translate }}
+          </span>
+
+          <span
+            cmmText
+            size="small"
+            class="text-red-500"
+          >
+            *
+          </span>
+        </label>
+
+        <input
+          id="dossier-type-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'dossierType.field.code' | translate"
+          [fluid]="true"
+          formControlName="code"
+          [placeholder]="'dossierType.field.codePlaceholder' | translate"
+        />
+
+      </div>
+
+
+      <!-- Tên loại hồ sơ -->
+      <div class="field">
+
+        <label for="dossier-type-name">
+
+          <span cmmText size="small">
+            {{ 'dossierType.field.name' | translate }}
+          </span>
+
+          <span
+            cmmText
+            size="small"
+            class="text-red-500"
+          >
+            *
+          </span>
+
+        </label>
+
+        <input
+          id="dossier-type-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'dossierType.field.name' | translate"
+          [fluid]="true"
+          formControlName="name"
+          [placeholder]="'dossierType.field.namePlaceholder' | translate"
+        />
+
+      </div>
+
+
+      <!-- Quy trình áp dụng -->
+      <div class="field">
+
+        <label for="dossier-type-process-code">
+
+          <span cmmText size="small">
+            {{ 'dossierType.field.processCode' | translate }}
+          </span>
+
+          <span
+            cmmText
+            size="small"
+            class="text-red-500"
+          >
+            *
+          </span>
+
+        </label>
+
+        <input
+          id="dossier-type-process-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'dossierType.field.processCode' | translate"
+          [fluid]="true"
+          formControlName="processCode"
+          [placeholder]="'dossierType.field.processCodePlaceholder' | translate"
+        />
+
+      </div>
+
+
+      <!-- Trạng thái -->
+      <div class="field dossier-type-form-dialog__field--full">
+
+        <label for="dossier-type-status">
+
+          <span cmmText size="small">
+            {{ 'dossierType.field.status' | translate }}
+          </span>
+
+          <span
+            cmmText
+            size="small"
+            class="text-red-500"
+          >
+            *
+          </span>
+
+        </label>
+
+        <cmm-select
+          formControlName="status"
+          cmmValidation
+          [fieldName]="'dossierType.field.status' | translate"
+          [props]="{
+            options: [
+              {
+                label: 'common.active' | translate,
+                value: 1
+              },
+              {
+                label: 'common.inactive' | translate,
+                value: 0
+              }
+            ],
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'dossierType.field.statusPlaceholder' | translate
+          }"
+        ></cmm-select>
+
+      </div>
+
+    </div>
+
+
+    <!-- Footer -->
+    <div class="dossier-type-form-dialog__footer">
+
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+
+      <cmm-button
+        type="submit"
+        [label]="'common.save' | translate"
+        [loading]="submitting()"
+      ></cmm-button>
+
+    </div>
+
+  </form>
+
+</div>

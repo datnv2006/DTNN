@@ -1,0 +1,316 @@
+// Chuyển từ prototype docs/business/modules/nhap-hang-du-tru-quoc-gia/workflow-runner/style.css (wf-tree-*).
+$primary: #c61f1b;
+$line-soft: #f0a8a8;
+
+:host {
+  display: block;
+  position: relative;
+}
+
+.wf-tree-connectors-svg {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: visible;
+}
+
+.wf-tree-list {
+  position: relative;
+  z-index: 1;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wf-tree-item {
+  position: relative;
+  margin: 0;
+  padding: 0;
+}
+
+.wf-tree-row {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px;
+  border-radius: 4px;
+  cursor: pointer;
+  min-height: 32px;
+  outline: none;
+
+  &:hover {
+    background: #fafafa;
+  }
+}
+
+.wf-tree-item.is-selected > .wf-tree-row {
+  background: #fff1f0;
+}
+
+.wf-tree-item.is-inactive > .wf-tree-row,
+.wf-tree-item.is-disabled > .wf-tree-row {
+  cursor: default;
+
+  &:hover {
+    background: transparent;
+  }
+}
+
+.wf-tree-item.is-inactive.is-selected > .wf-tree-row {
+  background: transparent;
+}
+
+.wf-tree-item.is-tree-group:not(.is-inactive) > .wf-tree-row {
+  cursor: pointer;
+
+  &:hover {
+    background: #fafafa;
+  }
+}
+
+.wf-tree-rail {
+  position: relative;
+  flex-shrink: 0;
+  width: 28px;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding-top: 1px;
+}
+
+.wf-tree-children {
+  list-style: none;
+  margin: 0 0 0 9px;
+  padding: 0 0 0 20px;
+  position: relative;
+}
+
+.wf-tree-item--level-1 > .wf-tree-children,
+.wf-tree-item--level-2 > .wf-tree-children {
+  margin-left: 7px;
+  padding-left: 18px;
+}
+
+// ==== Vòng tròn số ====
+.wf-tree-circle {
+  position: relative;
+  z-index: 1;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid $primary;
+  background: $primary;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  user-select: none;
+
+  &.is-toggle {
+    cursor: pointer;
+
+    &:hover {
+      filter: brightness(0.92);
+    }
+  }
+}
+
+.wf-tree-circle--sub {
+  width: 20px;
+  height: 20px;
+  font-size: 10px;
+}
+
+.wf-tree-circle--completed {
+  background: $primary;
+  border-color: $primary;
+  color: #fff;
+}
+
+.wf-tree-circle--active {
+  background: #fff;
+  border-color: $primary;
+  color: $primary;
+}
+
+.wf-tree-circle--pending {
+  background: #f0f0f0;
+  border-color: #d9d9d9;
+  color: $primary;
+}
+
+// Node không hoạt động: WCAG 1.4.3 miễn yêu cầu tương phản cho thành phần không hoạt động; màu theo prototype
+.wf-tree-circle--inactive {
+  background: #d9d9d9 !important;
+  border-color: #d9d9d9 !important;
+  color: #fff !important; // NOSONAR css:S7924
+}
+
+.wf-tree-item--level-2 .wf-tree-circle--sub:not(.wf-tree-circle--inactive),
+.wf-tree-item--level-3 .wf-tree-circle--sub:not(.wf-tree-circle--inactive) {
+  border-color: $line-soft;
+}
+
+// ==== Nhãn ====
+.wf-tree-body {
+  flex: 1;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.wf-tree-label-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #8c8c8c;
+}
+
+.wf-tree-item.is-selected:not(.is-inactive) > .wf-tree-row .wf-tree-label-line {
+  color: $primary;
+  font-weight: 600;
+}
+
+.wf-tree-item.is-inactive > .wf-tree-row .wf-tree-label-line,
+.wf-tree-item.is-inactive > .wf-tree-row .wf-tree-label-text {
+  color: #8c8c8c;
+  font-weight: 400;
+}
+
+.wf-tree-item.is-empty-doc > .wf-tree-row .wf-tree-label-text {
+  color: #8c8c8c;
+}
+
+.wf-tree-item.is-doc-filled > .wf-tree-row .wf-tree-label-text {
+  color: $primary;
+  font-weight: 500;
+}
+
+.wf-tree-code {
+  color: $primary;
+  font-weight: 600;
+}
+
+// ==== Badge ====
+.wf-tree-badge {
+  display: inline-block;
+  padding: 0 7px;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 18px;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+@mixin badge($bg, $fg, $border) {
+  background: $bg;
+  color: $fg;
+  border: 1px solid $border;
+}
+
+.wf-tree-badge--approved { @include badge(#eaf6e4, #66ae45, #a8e8b5); }
+.wf-tree-badge--pending { @include badge(#ecf6ff, #0a84ff, #c7d7f9); }
+.wf-tree-badge--draft { @include badge(#fff3e6, #f89521, #fdd5a8); }
+.wf-tree-badge--rejected { @include badge(#fff4f7, #ed1b2f, #fed7df); }
+.wf-tree-badge--canceled { @include badge(#f3f4f5, #6f767e, #e8e9ea); }
+.wf-tree-badge--exec-todo { @include badge(#f5f5f5, #595959, #d9d9d9); }
+.wf-tree-badge--exec-doing { @include badge(#e6f4ff, #0958d9, #91caff); }
+.wf-tree-badge--exec-done { @include badge(#f6ffed, #389e0d, #b7eb8f); }
+
+// ==== Nút "+" ====
+// cmm-button: class nằm trên thẻ bọc, nút thật là .p-button bên trong. Style PrimeNG ở @layer primeng
+// nên rule không layer dưới đây luôn thắng. Thẻ bọc để inline-flex để không sinh dòng chữ cao hơn 18px.
+.wf-tree-addicon {
+  flex-shrink: 0;
+  display: inline-flex;
+
+  ::ng-deep p-button {
+    display: inline-flex;
+  }
+
+  ::ng-deep .p-button {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px dashed #cf1322;
+    background: #fff;
+    color: #cf1322;
+    cursor: pointer;
+    border-radius: 50%;
+    transition:
+      background 0.15s ease,
+      color 0.15s ease;
+
+    &:hover {
+      background: #cf1322;
+      color: #fff;
+      border-style: solid;
+    }
+  }
+}
+
+// ==== Menu chuột phải "Thêm mới …" (cây xuất) ====
+.wf-tree-ctxmenu {
+  position: fixed;
+  z-index: 9999;
+  min-width: 170px;
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.16);
+  padding: 4px;
+}
+
+// cmm-button: style đặt lên .p-button bên trong (xem ghi chú nút "+"); thẻ bọc giãn hết bề ngang menu
+.wf-tree-ctxitem {
+  display: flex;
+  width: 100%;
+
+  ::ng-deep p-button {
+    display: flex;
+    width: 100%;
+  }
+
+  ::ng-deep .p-button {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+    width: 100%;
+    text-align: left;
+    border: none;
+    background: transparent;
+    color: #262626;
+    font-size: 13px;
+    font-weight: inherit;
+    line-height: 1.2;
+    padding: 8px 10px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: none;
+
+    &::before {
+      content: '+';
+      font-weight: 700;
+      color: #cf1322;
+      font-size: 14px;
+    }
+
+    &:hover {
+      background: #fff1f0;
+      color: #cf1322;
+    }
+  }
+}

@@ -1,0 +1,37 @@
+.schedule-job-dialog {
+  // KHUNG dialog (header/body/footer + padding/viền/bo góc) do theme `dtnn_v1` của core lo theo
+  // tên lớp `schedule-job-dialog__header|__body|__footer` (xem `ap-domain-form-dialog`). File này
+  // chỉ giữ phần NỘI DUNG — không khai lại padding/border/màu khung.
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      font-weight: 500;
+    }
+  }
+
+  .error-msg {
+    display: block;
+    color: var(--p-red-500);
+    font-size: 12px;
+    margin-top: 4px;
+  }
+}
+
+/* Footer tự chế của `cmm-datepicker` (nút "Bây giờ" / "OK") — core không vẽ phần này. */
+.datepicker-custom-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-top: 1px solid var(--p-content-border-color);
+}

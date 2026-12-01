@@ -1,0 +1,30 @@
+@use '../../../../../quality/shared/styles/quality-dialog' as *;
+
+.sign-approve-dialog {
+  @include quality-dialog;
+
+  // Nhãn nằm trên ô, ô choán hết bề rộng popup (theo màn demo "Ký số").
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-weight: 500;
+    }
+
+    input {
+      width: 100%;
+    }
+  }
+}

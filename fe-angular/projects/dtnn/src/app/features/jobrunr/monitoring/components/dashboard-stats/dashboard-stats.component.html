@@ -1,0 +1,101 @@
+<div class="dashboard-stats">
+  <div class="dashboard-stats__top-bar">
+    <div class="dashboard-stats__auto-refresh">
+      <span class="dashboard-stats__label">{{ 'monitoring.dashboard.autoRefresh' | translate }}:</span>
+      <cmm-toggleswitch
+        [value]="facade.isAutoRefresh()"
+        [props]="{
+          visibleLabel: true,
+          trueLabel: 'monitoring.dashboard.on' | translate,
+          falseLabel: 'monitoring.dashboard.off' | translate
+        }"
+        (onChange)="facade.toggleAutoRefresh()"
+      ></cmm-toggleswitch>
+    </div>
+  </div>
+
+  <div class="dashboard-stats__grid-row1">
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.total' | translate"
+      [value]="metric(facade.dashboard()?.total)"
+      size="md"
+      color="blue-500"
+      [selected]="facade.processStatusFilter() === null"
+      (tileClick)="handleProcessStatusClick(null)"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.active' | translate"
+      [value]="metric(facade.dashboard()?.active)"
+      size="md"
+      color="green-500"
+      [selected]="facade.processStatusFilter() === 'ACTIVE'"
+      (tileClick)="handleProcessStatusClick('ACTIVE')"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.inactive' | translate"
+      [value]="metric(facade.dashboard()?.inactive)"
+      size="md"
+      color="surface-400"
+      [selected]="facade.processStatusFilter() === 'INACTIVE'"
+      (tileClick)="handleProcessStatusClick('INACTIVE')"
+    ></cdtnn-stat-tile>
+  </div>
+
+  <div class="dashboard-stats__grid-row2">
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.scheduled' | translate"
+      [value]="metric(facade.dashboard()?.jobStats?.scheduled)"
+      size="sm"
+      color="green-600"
+      [selected]="facade.filterState() === 'SCHEDULED' && !facade.isRecurringView()"
+      (tileClick)="handleStateClick('SCHEDULED')"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.recurring' | translate"
+      [value]="metric(facade.dashboard()?.jobStats?.recurringJobs)"
+      size="sm"
+      color="cyan-600"
+      [selected]="facade.isRecurringView()"
+      (tileClick)="handleRecurringClick()"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.enqueued' | translate"
+      [value]="metric(facade.dashboard()?.jobStats?.enqueued)"
+      size="sm"
+      color="amber-500"
+      [selected]="facade.filterState() === 'ENQUEUED' && !facade.isRecurringView()"
+      (tileClick)="handleStateClick('ENQUEUED')"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.processing' | translate"
+      [value]="metric(facade.dashboard()?.jobStats?.processing)"
+      size="sm"
+      color="orange-400"
+      [selected]="facade.filterState() === 'PROCESSING' && !facade.isRecurringView()"
+      (tileClick)="handleStateClick('PROCESSING')"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.succeeded' | translate"
+      [value]="metric(facade.dashboard()?.jobStats?.succeeded)"
+      size="sm"
+      color="green-500"
+      [selected]="facade.filterState() === 'SUCCEEDED' && !facade.isRecurringView()"
+      (tileClick)="handleStateClick('SUCCEEDED')"
+    ></cdtnn-stat-tile>
+
+    <cdtnn-stat-tile
+      [label]="'monitoring.dashboard.failed' | translate"
+      [value]="metric(facade.dashboard()?.jobStats?.failed)"
+      size="sm"
+      color="red-500"
+      [selected]="facade.filterState() === 'FAILED' && !facade.isRecurringView()"
+      (tileClick)="handleStateClick('FAILED')"
+    ></cdtnn-stat-tile>
+  </div>
+</div>

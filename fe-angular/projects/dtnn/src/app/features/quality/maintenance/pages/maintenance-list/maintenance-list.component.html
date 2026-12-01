@@ -1,0 +1,402 @@
+<div class="maintenance-list">
+  <!-- Danh sách và trang chi tiết là 2 VÙNG THAY NHAU, không phải popup — bám prototype
+       (`#viewList` ↔ `#viewDetail`, có nút "Quay lại danh sách"). -->
+  @if (facade.viewMode() === 'list') {
+
+  <!-- Bố cục theo prototype `index.html` #viewList + quy-tac-chung.md "Màn danh sách":
+       tiêu đề → thanh công cụ → tab → lọc nâng cao → bảng → chân bảng. Prototype KHÔNG có dòng
+       `<< phân hệ > màn` trong thẻ (đường dẫn đã có ở khung ứng dụng).
+       Không tự đặt màu: tiêu đề dùng `text-primary` của theme. -->
+  <section class="maintenance-list__page">
+    <div class="maintenance-list__head">
+      <h4 cmmHeading class="maintenance-list__page-title text-primary">{{ 'qualityMaintenance.title' | translate }}</h4>
+
+      @if (facade.activeTab() !== 'tra-cuu-bh') {
+      <div class="maintenance-list__toolbar">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="maintenance-list__quick">
+          <cmm-search-input
+            formControlName="keyword"
+            [showClear]="true"
+            [maxlength]="maxLength.search"
+            [placeholder]="facade.tabConfig().quickPlaceholder"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'qualityMaintenance.filter.hideAdvanced' : 'qualityMaintenance.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"></cmm-button>
+        <!-- Đặc tả chỉ có "Xuất danh sách" ở tab Bảo hành (bộ cột file là của hồ sơ bảo hành) -->
+        @if (facade.activeTab() === 'bao-hanh') {
+        <cmm-button type="button" [outlined]="true" icon="pi pi-file-export"
+          [label]="'qualityWorkflow.action.exportList' | translate" [disabled]="facade.loading()"
+          (onClick)="handleExport()"></cmm-button>
+        }
+        @if (facade.activeTab() === 'bao-duong') {
+        <cmm-button type="button" [outlined]="true" icon="pi pi-file-export"
+          [label]="'qualityWorkflow.action.exportList' | translate" [disabled]="facade.loading()"
+          (onClick)="handleExport()"></cmm-button>
+        }
+        @if (!readOnly()) {
+        <cmm-button type="button" icon="pi pi-plus" [label]="'common.addNew' | translate"
+          (onClick)="handleAdd()"></cmm-button>
+        }
+      </div>
+      }
+    </div>
+
+    <!-- Thanh tab: cmm-tabs của core (anh Hà 20/10: không tự vẽ tab bằng nút HTML thô). -->
+    <cmm-tabs class="maintenance-list__tab-bar" [value]="facade.activeTab() ?? undefined" (valueChange)="handleTabValue($event)">
+      <cmm-tablist>
+        @for (tab of tabs; track tab.key) {
+        <cmm-tab [value]="tab.key">{{ tab.label }}</cmm-tab>
+        }
+      </cmm-tablist>
+    </cmm-tabs>
+
+    @if (facade.activeTab() === 'tra-cuu-bh') {
+      <dtnn-warranty-lookup></dtnn-warranty-lookup>
+    } @else {
+      @if (advancedFilterVisible()) {
+      <!-- Prototype #advFilterPanel: Trạng thái · Điểm kho · khoảng ngày (nhãn đổi theo tab) -->
+      <form [formGroup]="filterForm" (ngSubmit)="handleAdvancedSearch()" class="maintenance-list__filter">
+        <div class="maintenance-list__filter-grid">
+          @if (!readOnly()) {
+          <div class="maintenance-list__filter-field">
+            <label for="maintenance-list-approval-status"><span cmmText size="small">{{ 'qualityMaintenance.field.approvalStatus' | translate }}</span></label>
+            <cmm-select formControlName="approvalStatus" [props]="{
+                inputId: 'maintenance-list-approval-status',
+                options: approvalStatusOptions,
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+          </div>
+          }
+
+          <div class="maintenance-list__filter-field">
+            <label for="maintenance-list-site"><span cmmText size="small">{{ 'qualityMaintenance.field.site' | translate }}</span></label>
+            <cmm-select formControlName="siteId" [props]="{
+                inputId: 'maintenance-list-site',
+                options: siteOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+          </div>
+
+          @if (readOnly()) {
+          <div class="maintenance-list__filter-field">
+            <label [for]="'maintenance-list-1266'" ><span cmmText size="small">{{ 'qualityMaintenance.field.warrantyState' | translate }}</span></label>
+            <cmm-select formControlName="warrantyState" [props]="{ inputId: 'maintenance-list-1266',
+                options: warrantyStateOptions,
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+          </div>
+
+          <div class="maintenance-list__filter-field">
+            <label [for]="'maintenance-list-1267'" ><span cmmText size="small">{{ 'qualityMaintenance.field.goodsCategory' | translate }}</span></label>
+            <cmm-select formControlName="goodsCategoryId" [props]="{ inputId: 'maintenance-list-1267',
+                options: goodsCategoryOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+          </div>
+          }
+
+          <div class="maintenance-list__filter-field maintenance-list__filter-field--span-2">
+            <label for="maintenance-list-from-date"><span cmmText size="small">{{ facade.tabConfig().dateLabel }}</span></label>
+            <div class="maintenance-list__date-range">
+              <cmm-datepicker formControlName="fromDate"
+                [props]="{ inputId: 'maintenance-list-from-date', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full' }"></cmm-datepicker>
+              <span>–</span>
+              <cmm-datepicker formControlName="toDate"
+                [props]="{ dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full' }"></cmm-datepicker>
+            </div>
+          </div>
+        </div>
+
+        <div class="maintenance-list__filter-actions">
+          <cmm-button type="submit" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+          <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+            [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+        </div>
+      </form>
+      }
+
+      @if (!readOnly()) {
+      <cdtnn-bulk-action-bar [selectedCount]="facade.selectedIds().length" [actions]="bulkActions"
+        (action)="handleBulkAction($event)" (clearSelection)="handleClearSelection()"></cdtnn-bulk-action-bar>
+      }
+
+      <!-- Tab Bảo hành: bấm dòng → panel "THÔNG TIN BẢO HÀNH" bên dưới (đặc tả 30/09). `isClickRecord`
+           bắt buộc thì bảng mới phát `onClickRecord`; `rowHighlightCondition` tô cả dòng đầu chọn sẵn. -->
+      <cdtnn-table [columns]="columns" [dataSources]="tableRows()" [selection]="selectedRows"
+        (selectionChange)="handleSelectionChange($event)" (onClickRecord)="handleRowClick($event)"
+        [currentPage]="facade.currentPage()"
+        [itemPerPage]="facade.pageSize()" [props]="{
+          isShowOrder: readOnly(),
+          isShowCheckBox: !readOnly(),
+          isClickRecord: isWarrantyTab() || isMaintenanceTab(),
+          rowHighlightCondition: highlightSelected,
+          rowHighlightStyle: { 'background-color': 'var(--p-blue-50)' },
+          selectionMode: 'multiple',
+          dataKey: 'id',
+          scrollable: true,
+          rowHover: true,
+          loading: facade.loading(),
+          paginator: false,
+          emptyMessage: 'EMPTY_RECORD' | translate
+        }">
+      </cdtnn-table>
+
+      <div class="maintenance-list__footer">
+        <cdtnn-paginator [props]="{
+            totalRecords: facade.totalRecords(),
+            recordPerPage: facade.pageSize(),
+            rowsPerPageOptions: pageSizeOptions,
+            showTotalRecords: true,
+            showJumpToPageInput: true
+          }" (onPageChange)="handlePageChange($event)"></cdtnn-paginator>
+      </div>
+    }
+  </section>
+
+  <!-- ===== Tab Bảo hành: panel master-detail "THÔNG TIN BẢO HÀNH" (chỉ đọc, đặc tả 30/09) =====
+       Bố cục bám prototype `#bhWarrantyPanel`: thẻ → 3 mục có biểu tượng → hộp nền, lưới 4 cột
+       nhãn-trên-giá-trị; 4 dòng dài dạng "biểu tượng Nhãn : giá trị". -->
+  @if (isWarrantyTab() && facade.selectedRow(); as row) {
+  <section class="maintenance-list__block maintenance-list__info">
+    <h5 class="maintenance-list__info-title"><i class="pi pi-shield"></i>{{ 'qualityMaintenance.info.title' | translate }}</h5>
+
+    <div class="maintenance-list__info-part">
+      <h6 class="maintenance-list__info-section"><i class="pi pi-box"></i>1. {{ 'qualityMaintenance.info.equipment' | translate }}</h6>
+      <div class="maintenance-list__info-box">
+        <dl class="maintenance-list__info-row">
+          <!-- Mã thiết bị = mã của mặt hàng trong Danh sách hàng DTQG; không tìm thấy → tên hàng (bao-hanh-vt-tb.md 28/10). -->
+          <div><dt>{{ 'qualityMaintenance.info.equipmentCode' | translate }}</dt><dd>{{ row.goodsCode || row.goodsName || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.equipmentName' | translate }}</dt><dd>{{ goodsTitle(row) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.equipmentType' | translate }}</dt><dd>{{ row.goodsCategoryName || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.field.serialType' | translate }}</dt><dd>{{ serialTypeName(row) || '-' }}</dd></div>
+        </dl>
+        <!-- Kiểu quản lý serial (bao-hanh-vt-tb.md dòng 48-51): nhãn ô serial theo kiểu · Số lượng theo lô chỉ kiểu 1
+             (chưa nhập → "-") · bảng bộ phận chỉ kiểu 3 (không có dòng → "Chưa có bộ phận"). Kiểu 2: chỉ Số serial tổng. -->
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ serialNoLabel(row) | translate }}</dt><dd>{{ row.serialNo || '-' }}</dd></div>
+          @if (row.serialType === serialType.LOT) {
+          <div><dt>{{ 'qualityMaintenance.field.lotQty' | translate }}</dt><dd>{{ row.lotQty ?? '-' }}</dd></div>
+          }
+        </dl>
+        @if (row.serialType === serialType.DEVICE_PARTS) {
+        <div class="maintenance-list__info-parts">
+          <cdtnn-table [columns]="partColumns" [dataSources]="panelParts(row)" [props]="{
+              scrollable: true,
+              paginator: false,
+              emptyMessage: 'qualityMaintenance.info.partsEmpty' | translate
+            }">
+          </cdtnn-table>
+        </div>
+        }
+        <div class="maintenance-list__info-sep"></div>
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ 'qualityMaintenance.info.manufacturer' | translate }}</dt><dd>{{ row.manufacturer || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.supplier' | translate }}</dt><dd>{{ row.partnerOrg || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.managingOrg' | translate }}</dt><dd>{{ row.managingOrg || '-' }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="maintenance-list__info-part">
+      <h6 class="maintenance-list__info-section"><i class="pi pi-shield"></i>2. {{ 'qualityMaintenance.info.title' | translate }}</h6>
+      <div class="maintenance-list__info-box">
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ 'qualityMaintenance.column.warrantyState' | translate }}</dt><dd>
+            <!-- Panel: Còn bảo hành xanh ✓ / Hết hạn bảo hành xám ✕ (đặc tả, tester 21/10) — khác cột danh sách. -->
+            @for (state of [row.warrantyState]; track state) {
+            <span cmmStatusBadge [status]="coveragePanelBadge(state)" [statusText]="coveragePanelLabel(state) || '-'"></span>
+            }
+          </dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.warrantyForm' | translate }}</dt><dd>{{ row.warrantyForm || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.field.warrantyType' | translate }}</dt><dd>{{ warrantyTypeLabel(row.warrantyType) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.warrantyMonths' | translate }}</dt><dd>{{ row.warrantyMonths != null ? ('qualityMaintenance.info.months' | translate: { count: row.warrantyMonths }) : '-' }}</dd></div>
+        </dl>
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ 'qualityMaintenance.info.warrantyStartDate' | translate }}</dt><dd class="maintenance-list__info-date"><i class="pi pi-calendar"></i>{{ displayDate(row.warrantyStartDate) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.warrantyEndDate' | translate }}</dt><dd class="maintenance-list__info-date"><i class="pi pi-calendar"></i>{{ displayDate(row.warrantyEndDate) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.field.providerOrg' | translate }}</dt><dd>{{ row.providerOrg || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.field.providerAddress' | translate }}</dt><dd>{{ row.providerAddress || '-' }}</dd></div>
+        </dl>
+        <div class="maintenance-list__info-lines">
+          <p><i class="pi pi-file-edit"></i><strong>{{ 'qualityMaintenance.info.condition' | translate }}</strong> : <span>{{ row.warrantyCondition || '-' }}</span></p>
+          <p><i class="pi pi-exclamation-triangle"></i><strong>{{ 'qualityMaintenance.info.defectDesc' | translate }}</strong> : <span>{{ row.defectDesc || '-' }}</span></p>
+          <p><i class="pi pi-wrench"></i><strong>{{ 'qualityMaintenance.info.resultDesc' | translate }}</strong> : <span>{{ row.resultDesc || '-' }}</span></p>
+          <p><i class="pi pi-bookmark"></i><strong>{{ 'qualityMaintenance.column.note' | translate }}</strong> : <span>{{ row.note || '-' }}</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="maintenance-list__info-part">
+      <h6 class="maintenance-list__info-section"><i class="pi pi-clock"></i>3. {{ 'qualityMaintenance.info.history' | translate }}</h6>
+      <div class="maintenance-list__info-box maintenance-list__info-box--tight">
+        <cdtnn-table [columns]="warrantyLogColumns" [dataSources]="facade.serviceLogs()" [props]="{
+            scrollable: true,
+            loading: facade.serviceLogsLoading(),
+            paginator: false,
+            emptyMessage: 'qualityMaintenance.info.historyEmpty' | translate
+          }">
+        </cdtnn-table>
+      </div>
+    </div>
+  </section>
+  }
+
+  <!-- ===== Tab Bảo dưỡng: panel master-detail "THÔNG TIN BẢO DƯỠNG" (chỉ đọc, đặc tả 30/09) ===== -->
+  @if (isMaintenanceTab() && facade.selectedRow(); as row) {
+  <section class="maintenance-list__block maintenance-list__info">
+    <h5 class="maintenance-list__info-title"><i class="pi pi-wrench"></i>{{ 'qualityMaintenance.infoBd.title' | translate }}</h5>
+
+    <div class="maintenance-list__info-part">
+      <h6 class="maintenance-list__info-section"><i class="pi pi-box"></i>1. {{ 'qualityMaintenance.infoBd.equipment' | translate }}</h6>
+      <div class="maintenance-list__info-box">
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ 'qualityMaintenance.info.equipmentCode' | translate }}</dt><dd>{{ row.equipmentCode || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.equipmentName' | translate }}</dt><dd>{{ goodsTitle(row) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.info.equipmentType' | translate }}</dt><dd>{{ row.goodsCategoryName || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.field.serialNo' | translate }}</dt><dd>{{ row.serialNo || '-' }}</dd></div>
+        </dl>
+        <div class="maintenance-list__info-sep"></div>
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ 'qualityMaintenance.field.contractNo' | translate }}</dt><dd>{{ row.contractNo || '-' }}</dd></div>
+          <div class="maintenance-list__info-col--span-2"><dt>{{ 'qualityMaintenance.infoBd.location' | translate }}</dt><dd>{{ warehousePath(row) }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.infoBd.keeper' | translate }}</dt><dd>{{ row.storekeeper || row.keeper || '-' }}</dd></div>
+        </dl>
+      </div>
+    </div>
+
+    <div class="maintenance-list__info-part">
+      <h6 class="maintenance-list__info-section"><i class="pi pi-cog"></i>2. {{ 'qualityMaintenance.infoBd.maintenanceInfo' | translate }}</h6>
+      <div class="maintenance-list__info-box">
+        <dl class="maintenance-list__info-row">
+          <div>
+            <dt>{{ 'qualityMaintenance.infoBd.status' | translate }}</dt>
+            <dd>
+              @let sched = scheduleStatus(row.nextMaintenanceDate);
+              <span cmmStatusBadge [status]="sched.status" [statusText]="sched.labelKey | translate"></span>
+            </dd>
+          </div>
+          <div><dt>{{ 'qualityMaintenance.infoBd.type' | translate }}</dt><dd>{{ maintenanceTypeLabel(row.maintenanceType || row.warrantyType) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.infoBd.cycle' | translate }}</dt><dd>{{ row.maintenanceCycleMonths != null ? ('qualityMaintenance.infoBd.cycleMonths' | translate: { count: row.maintenanceCycleMonths }) : (row.maintenanceCycle || '-') }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.infoBd.provider' | translate }}</dt><dd>{{ row.providerOrg || '-' }}</dd></div>
+        </dl>
+        <dl class="maintenance-list__info-row">
+          <div><dt>{{ 'qualityMaintenance.infoBd.lastDate' | translate }}</dt><dd class="maintenance-list__info-date"><i class="pi pi-calendar"></i>{{ displayDate(row.lastMaintenanceDate || row.serviceToDate || row.serviceFromDate) || '-' }}</dd></div>
+          <div><dt>{{ 'qualityMaintenance.infoBd.nextDate' | translate }}</dt><dd class="maintenance-list__info-date"><i class="pi pi-calendar"></i>{{ displayDate(row.nextMaintenanceDate) || '-' }}</dd></div>
+          <div class="maintenance-list__info-col--span-2"><dt>{{ 'qualityMaintenance.infoBd.address' | translate }}</dt><dd>{{ row.providerAddress || '-' }}</dd></div>
+        </dl>
+        <div class="maintenance-list__info-lines">
+          <p><i class="pi pi-wrench"></i><strong>{{ 'qualityMaintenance.infoBd.content' | translate }}</strong> : <span>{{ row.defectDesc || row.maintenanceContent || '-' }}</span></p>
+          <p><i class="pi pi-check-circle"></i><strong>{{ 'qualityMaintenance.infoBd.result' | translate }}</strong> : <span>{{ row.resultDesc || row.maintenanceResult || '-' }}</span></p>
+          <p><i class="pi pi-bookmark"></i><strong>{{ 'qualityMaintenance.infoBd.note' | translate }}</strong> : <span>{{ row.note || '-' }}</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="maintenance-list__info-part">
+      <h6 class="maintenance-list__info-section"><i class="pi pi-clock"></i>3. {{ 'qualityMaintenance.infoBd.history' | translate }}</h6>
+      <div class="maintenance-list__info-box maintenance-list__info-box--tight">
+        <cdtnn-table [columns]="warrantyLogColumns" [dataSources]="facade.serviceLogs()" [props]="{
+            scrollable: true,
+            loading: facade.serviceLogsLoading(),
+            paginator: false,
+            emptyMessage: 'EMPTY_RECORD' | translate
+          }">
+        </cdtnn-table>
+      </div>
+    </div>
+  </section>
+  }
+  } @else {
+  <dtnn-maintenance-form-dialog
+    [data]="formData()"
+    (saved)="handleFormSaved($event)"
+    (cancelled)="facade.backToList(true)"
+    (deleteRequested)="facade.handleFormDelete()"
+  ></dtnn-maintenance-form-dialog>
+  }
+
+  <!-- Template cột dùng chung — PHẢI nằm ngoài @if ở trên: `@ViewChild(..., { static: true })`
+       không phân giải được template bên trong khối điều kiện, cột sẽ hiện trống. -->
+  <ng-template #linkColTemplate let-value let-rowData="rowData">
+    <a href="javascript:void(0)" class="maintenance-list__link" (click)="handleOpenLogs(rowData)">{{ value || '—' }}</a>
+  </ng-template>
+
+  <ng-template #textColTemplate let-value>{{ value || '—' }}</ng-template>
+
+  <ng-template #dateColTemplate let-value>{{ displayDate(value) || '—' }}</ng-template>
+
+  <ng-template #warrantyStateColTemplate let-value>
+    <span cmmStatusBadge [status]="warrantyBadge(value)" [statusText]="displayWarrantyState(value) || '—'"></span>
+  </ng-template>
+
+  <ng-template #daysLeftColTemplate let-value>
+    <span [class]="daysLeftClass(value)">{{ daysLeft(value) !== null ? daysLeft(value) : '—' }}</span>
+  </ng-template>
+
+  <ng-template #statusColTemplate let-value>
+    <span cmmStatusBadge [status]="approvalBadge(value)" [statusText]="approvalLabel(value) || '—'"></span>
+  </ng-template>
+
+  <!-- Cột Hành động đầu bảng: tiêu đề ⚙, mỗi dòng một nút ⋮ (prototype renderRowActions) -->
+  <ng-template #actionHeaderTemplate>
+    <i class="pi pi-cog" [attr.aria-label]="'common.action' | translate"></i>
+  </ng-template>
+
+  <ng-template #actionColTemplate let-rowData="rowData">
+    <cdtnn-row-actions [showView]="false" [showEdit]="false" [showDelete]="false" [menuItems]="rowMenu(rowData)"
+      (menuAction)="handleRowMenu($event, rowData)"></cdtnn-row-actions>
+  </ng-template>
+
+  <ng-template #rowNoColTemplate let-rowData="rowData">{{ rowNumber(rowData) }}</ng-template>
+
+  <!-- Tab Bảo hành: Tên hàng `tên - năm SX - xuất xứ`, link mở chi tiết chế độ Xem -->
+  <ng-template #goodsLinkColTemplate let-rowData="rowData">
+    <a href="javascript:void(0)" class="maintenance-list__link" (click)="$event.stopPropagation(); handleView(rowData)">
+      {{ goodsTitle(rowData) || '—' }}
+    </a>
+  </ng-template>
+
+  <ng-template #coverageColTemplate let-value>
+    <span cmmStatusBadge [status]="coverageBadge(value)" [statusText]="coverageLabel(value) || '—'"></span>
+  </ng-template>
+
+  <!-- Tab Bảo hành: Thao tác cuối bảng — icon Xem · Cập nhật · Xóa (2 icon sau chỉ khi Dự thảo) + ⋮ Tải xuống.
+       stopPropagation: bấm nút không được tính là bấm dòng (không đổi panel). -->
+  <ng-template #trailingActionColTemplate let-rowData="rowData">
+    <span (click)="$event.stopPropagation()" (keydown.enter)="$event.stopPropagation()">
+      <cdtnn-row-actions [showView]="true" [showEdit]="canEdit(rowData)" [showDelete]="canDelete(rowData)"
+        [menuItems]="warrantyRowMenu" (view)="handleView(rowData)" (edit)="handleEdit(rowData)"
+        (remove)="handleDelete(rowData)" (menuAction)="handleRowMenu($event, rowData)"></cdtnn-row-actions>
+    </span>
+  </ng-template>
+
+  <ng-template #logDateColTemplate let-value>{{ displayDate(value) || '—' }}</ng-template>
+
+  <ng-template #cycleColTemplate let-value>
+    {{ value ? ('qualityMaintenance.infoBd.cycleMonths' | translate: { count: value }) : '—' }}
+  </ng-template>
+</div>

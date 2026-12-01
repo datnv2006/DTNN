@@ -1,0 +1,197 @@
+<div class="report-form-dialog">
+  <div class="report-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="report-form-dialog__body">
+    <div class="report-form-dialog__grid">
+      <div class="field">
+        <label for="conn-code">
+          <span cmmText size="small">{{ 'reportConnection.field.code' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="conn-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [customMessages]="{ pattern: ('reportConnection.field.codePattern' | translate) }"
+          [fieldName]="'reportConnection.field.code' | translate"
+          [fluid]="true"
+          formControlName="code"
+          [maxlength]="maxLength.CODE"
+          (input)="handleCodeInput($event)"
+          [placeholder]="'reportConnection.field.codePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="conn-name">
+          <span cmmText size="small">{{ 'reportConnection.field.name' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="conn-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'reportConnection.field.name' | translate"
+          [fluid]="true"
+          formControlName="name"
+          [maxlength]="maxLength.NAME"
+          [placeholder]="'reportConnection.field.namePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <label for="conn-url">
+          <span cmmText size="small">{{ 'reportConnection.field.url' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="conn-url"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'reportConnection.field.url' | translate"
+          [fluid]="true"
+          formControlName="url"
+          [maxlength]="maxLength.URL"
+          [placeholder]="'reportConnection.field.urlPlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="conn-driver">
+          <span cmmText size="small">{{ 'reportConnection.field.driver' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select
+          formControlName="driver"
+          cmmValidation
+          [fieldName]="'reportConnection.field.driver' | translate"
+          [props]="{
+            inputId: 'conn-driver',
+            options: driverOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            editable: false,
+            fluid: true,
+            placeholder: 'reportConnection.field.driverPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="conn-status">
+          <span cmmText size="small">{{ 'common.status' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select
+          formControlName="status"
+          cmmValidation
+          [fieldName]="'common.status' | translate"
+          [props]="{
+            inputId: 'conn-status',
+            options: statusOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'common.statusPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="conn-username">
+          <span cmmText size="small">{{ 'reportConnection.field.username' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="conn-username"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'reportConnection.field.username' | translate"
+          [fluid]="true"
+          formControlName="username"
+          [maxlength]="maxLength.USERNAME"
+          [placeholder]="'reportConnection.field.usernamePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="conn-password">
+          <span cmmText size="small">{{ 'reportConnection.field.password' | translate }}</span>
+        </label>
+        <input
+          id="conn-password"
+          type="password"
+          autocomplete="new-password"
+          cmmInputText
+          [fluid]="true"
+          formControlName="password"
+          [maxlength]="maxLength.PASSWORD"
+          [placeholder]="
+            (isEdit ? 'reportConnection.field.passwordKeepHint' : 'reportConnection.field.passwordPlaceholder')
+              | translate
+          "
+        />
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <label for="conn-properties">
+          <span cmmText size="small">{{ 'reportConnection.field.properties' | translate }}</span>
+        </label>
+        <textarea
+          id="conn-properties"
+          cmmTextarea
+          rows="3"
+          class="w-full"
+          formControlName="properties"
+          [maxlength]="maxLength.PROPERTIES"
+          [placeholder]="'reportConnection.field.propertiesPlaceholder' | translate"
+        ></textarea>
+      </div>
+
+      <div class="field report-form-dialog__field--full">
+        <label for="conn-description">
+          <span cmmText size="small">{{ 'reportConnection.field.description' | translate }}</span>
+        </label>
+        <textarea
+          id="conn-description"
+          cmmTextarea
+          rows="2"
+          class="w-full"
+          formControlName="description"
+          [maxlength]="maxLength.DESCRIPTION"
+          [placeholder]="'reportConnection.field.descriptionPlaceholder' | translate"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="report-form-dialog__footer report-form-dialog__footer--split">
+      <cmm-button
+        type="button"
+        [label]="'reportConnection.action.testConnect' | translate"
+        icon="pi pi-link"
+        severity="secondary"
+        [outlined]="true"
+        [loading]="testing()"
+        (onClick)="handleTestConnect()"
+      ></cmm-button>
+
+      <div class="flex gap-3">
+        <cmm-button
+          type="button"
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      </div>
+    </div>
+  </form>
+</div>

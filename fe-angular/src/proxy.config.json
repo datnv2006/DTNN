@@ -1,0 +1,15 @@
+{
+    "/manager-service": {
+        "target": "https://10.110.10.11",
+        "secure": false,
+        "changeOrigin": true,
+        "logLevel": "debug" 
+
+    },
+     "/keycloak": {
+        "target": "https://10.110.10.11:30093",
+        "secure": false,
+        "changeOrigin": true,
+        "logLevel": "debug" 
+    }
+}

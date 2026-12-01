@@ -1,0 +1,91 @@
+### Backend ###
+backend:
+  message-basenames: classpath:messages/messages
+  cors:
+    # bpm-service KHÔNG phục vụ trình duyệt: FE gọi facade /bpm/** do bpm-client mount trong
+    # category-service, không gọi thẳng vào đây. Không có route gateway nào trỏ tới service này.
+    enabled: false
+  security:
+    require-authentication: ${BACKEND_REQUIRE_AUTH:true}
+    whitelist:
+      - /actuator/**
+
+### Keycloak ###
+# issuer-uri phải khớp TUYỆT ĐỐI claim "iss" của token (kể cả scheme và dấu '/' cuối),
+# sai một ký tự là 401 toàn bộ. Kiểm chứng:
+#   curl -s <issuer>/.well-known/openid-configuration | grep -o '"issuer":"[^"]*"'
+keycloak:
+  resolver: ${KEYCLOAK_RESOLVER:token}
+  issuer-uri: ${KEYCLOAK_ISSUER_URI:http://10.15.24.36:7080/realms/dtnn}
+  client-credentials:
+    enabled: ${KEYCLOAK_CLIENT_CREDENTIALS_ENABLED:true}
+    client-id: ${KEYCLOAK_CLIENT_ID:dtnn-client-id}
+    client-secret: ${KEYCLOAK_CLIENT_SECRET:ENC(v2:6SmGetGEQKSaS9BqrHrooPracR9pOkZT4PfMRt62HBJB/ivB7/hmk0roIs7GQYXxAZSWiUVBMmIF0QoIToxhGFCrALoh9KwqvPKx82yyFoY=)}
+
+### Che credential trong log HTTP (token, cookie, mat khau...) — xem library/fis-logging SensitiveDataMasking ###
+# true (mac dinh) = che. false = chi de debug: credential hien ro; PIN ky so (pin, X-Sim-Pin) LUON che.
+# Viet dang khoa phang de khong dung `fis:` (nhieu service da co khoi `fis:` rieng, trung khoa YAML la loi).
+fis.logging.mask-sensitive.enabled: ${LOG_MASK_SENSITIVE:true}
+
+### Logbook ###
+logbook:
+  format:
+    style: http
+  # Logbook so path DAY DU ke ca context-path /api (do 2026-10-13: exclude thieu /api khong co tac dung).
+  predicate:
+    exclude:
+      - path: /api
+      - path: /api/v3/api-docs/**
+      - path: /api/swagger-ui/**
+      - path: /api/swagger-ui.html
+
+### Logging ###
+# ⚠️ Khối `logging.http`/`logging.bus` PHẢI ở backend.yml, không phải application.yml —
+# fis-logging đọc từ đây (đã dính: cấu hình đủ mà log outbound im lặng không ghi gì).
+logging:
+  level:
+    org.zalando.logbook.Logbook: ${LOG_LEVEL_LOGBOOK:trace}
+  bus:
+    enabled: true
+  http:
+    capture-enabled: true
+    # Cắt body trước khi ghi Mongo (mặc định 0 = KHÔNG cắt). BPMN XML một quy trình 15 bước
+    # cỡ vài trăm KB, để nguyên là phình log và dễ chạm giới hạn 16MB/document của Mongo.
+    max-body-chars: 4000
+  processor:
+    kafka:
+      enabled: true            # publish log HTTP lên dtnn.log.http-exchange
+
+### Cache ###
+# ⚠️ TẮT HẲN Redis. bpm-service không dùng cache — nhưng `fis-cache` vẫn nằm trên classpath qua
+# chuỗi phụ thuộc `common` -> `fis-data-permission` -> `fis-cache`, và `CacheAutoConfig` khai
+# `matchIfMissing = true`, nghĩa là KHÔNG khai gì thì nó tự bật và nối `localhost:6379`.
+#
+# Đã dính thật khi chạy thử 2026-08-21: bean `inMemInvalidationListener` không nối được Redis ->
+# BeanCreationException -> service CHẾT LÚC KHỞI ĐỘNG. Trên host deploy cũng vậy vì không có
+# Redis ở localhost. Bỏ khối này ra là lỗi quay lại.
+#
+# Cần cache về sau (vd cache cây kho ở pha 05) thì dùng Caffeine trong process, đừng bật Redis
+# chỉ để có chỗ cache.
+cache:
+  key-prefix: ${CACHE_KEY_PREFIX:bpm}
+  admin:
+    enabled: false
+  redis:
+    enabled: false
+    pubsub:
+      enabled: false
+
+### Http Client ###
+http:
+  client:
+    idle-monitor-enabled: true
+
+### Rest Client ###
+rest:
+  client:
+    interceptors:
+      - org.zalando.logbook.spring.LogbookClientHttpRequestInterceptor
+    default-status-handler-class: com.fis.core.handler.GlobalRestClientErrorHandler
+    default-headers:
+      X-Client: bpm-service

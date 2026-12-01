@@ -1,0 +1,252 @@
+<div class="doc-register-list p-4">
+  <!-- Cột trái: cây Loại hàng / Tên hàng (đứng cạnh CẢ khung tìm kiếm lẫn khung danh sách — prototype chèn cây trước
+       `#viewList`). Cột phải: HAI khung riêng dạng boxed (md dòng 14). -->
+  <div class="doc-register-list__layout">
+    <aside class="doc-register-list__block doc-register-list__tree">
+      <dtnn-doc-register-tree [tree]="facade.tree()" [selection]="facade.treeSelection()" [loading]="facade.treeLoading()"
+        (nodeSelected)="facade.selectTreeNode($event)"></dtnn-doc-register-tree>
+    </aside>
+
+    <div class="doc-register-list__main">
+      <!-- ===== Khung tìm kiếm ===== -->
+      <section class="doc-register-list__block">
+        <div class="doc-register-list__header">
+          <h4 cmmHeading class="doc-register-list__title">{{ 'qualityDocRegister.title' | translate }}</h4>
+
+          <div class="doc-register-list__search-quick-container">
+            <!-- Bọc <form> để Enter trong ô tìm submit được: `cmm-search-input` chỉ phát `onSearch` khi bấm kính lúp.
+                 Gõ tới đâu lọc tới đó (debounce) + nút × xóa nhanh từ khóa — md dòng 20. -->
+            <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="doc-register-list__quick">
+              <cmm-search-input formControlName="keyword" [showClear]="true"
+                [placeholder]="'qualityDocRegister.filter.quickPlaceholder' | translate"
+                [clearAriaLabel]="'qualityDocRegister.filter.clearKeyword' | translate"
+                [searchAriaLabel]="'common.search' | translate" (onSearch)="handleSearch()" />
+            </form>
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-filter"
+              [label]="(advancedFilterVisible() ? 'qualityDocRegister.filter.hideAdvanced' : 'qualityDocRegister.filter.showAdvanced') | translate"
+              (onClick)="toggleAdvancedFilter()"></cmm-button>
+          </div>
+        </div>
+
+        @if (advancedFilterVisible()) {
+        <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="doc-register-list__filter">
+          <div class="doc-register-list__filter-fields">
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-warehouse"><span cmmText size="small">{{ 'qualityDocRegister.field.warehouse' | translate }}</span></label>
+              <cmm-select formControlName="warehouseId" [props]="{
+                  inputId: 'doc-register-filter-warehouse',
+                  allLabel: 'common.all',
+                  options: warehouseOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-supplier"><span cmmText size="small">{{ 'qualityDocRegister.field.supplier' | translate }}</span></label>
+              <cmm-select formControlName="supplierId" [props]="{
+                  inputId: 'doc-register-filter-supplier',
+                  allLabel: 'common.all',
+                  options: supplierOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-inspection-org"><span cmmText size="small">{{ 'qualityDocRegister.field.inspectionOrg' | translate }}</span></label>
+              <cmm-select formControlName="inspectionOrg" [props]="{
+                  inputId: 'doc-register-filter-inspection-org',
+                  allLabel: 'common.all',
+                  options: inspectionOrgOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-goods-category"><span cmmText size="small">{{ 'qualityDocRegister.field.goodsCategory' | translate }}</span></label>
+              <cmm-select formControlName="goodsCategoryId" [props]="{
+                  inputId: 'doc-register-filter-goods-category',
+                  allLabel: 'common.all',
+                  options: goodsCategoryOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <!-- Ô lọc Tên hàng hóa KHÔNG cascade theo Loại hàng: liệt kê toàn bộ tên hàng (md dòng 27). -->
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-goods"><span cmmText size="small">{{ 'qualityDocRegister.field.goods' | translate }}</span></label>
+              <cmm-select formControlName="goodsId" [props]="{
+                  inputId: 'doc-register-filter-goods',
+                  allLabel: 'common.all',
+                  options: goodsOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-contract"><span cmmText size="small">{{ 'qualityDocRegister.field.contractNo' | translate }}</span></label>
+              <cmm-select formControlName="contractNo" [props]="{
+                  inputId: 'doc-register-filter-contract',
+                  allLabel: 'common.all',
+                  options: contractOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-bid-package"><span cmmText size="small">{{ 'qualityDocRegister.field.bidPackage' | translate }}</span></label>
+              <cmm-select formControlName="bidPackage" [props]="{
+                  inputId: 'doc-register-filter-bid-package',
+                  allLabel: 'common.all',
+                  options: bidPackageOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"></cmm-select>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-doc-date-from"><span cmmText size="small">{{ 'qualityDocRegister.filter.docDateFrom' | translate }}</span></label>
+              <cmm-datepicker formControlName="docDateFrom"
+                [props]="{ inputId: 'doc-register-filter-doc-date-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full' }"></cmm-datepicker>
+            </div>
+
+            <div class="doc-register-list__filter-field">
+              <label for="doc-register-filter-doc-date-to"><span cmmText size="small">{{ 'qualityDocRegister.filter.docDateTo' | translate }}</span></label>
+              <cmm-datepicker formControlName="docDateTo"
+                [props]="{ inputId: 'doc-register-filter-doc-date-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full' }"></cmm-datepicker>
+            </div>
+          </div>
+
+          <!-- Tìm kiếm: áp dụng điều kiện (giữ khối mở); Làm mới (icon xoay): xóa điều kiện của bảng lọc nâng cao. -->
+          <div class="doc-register-list__filter-actions">
+            <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+              [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+          </div>
+        </form>
+        }
+      </section>
+
+      <!-- ===== Khung danh sách ===== -->
+      <section class="doc-register-list__block">
+        <div class="doc-register-list__table-toolbar">
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-upload"
+            [label]="'common.importFile' | translate" (onClick)="handleImport()"></cmm-button>
+          <!-- Báo "đang xuất" bằng spinner ngay trên nút; `disabled` chặn bấm chồng lần hai. -->
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-file-export"
+            [label]="'common.exportFile' | translate" [loading]="facade.exporting()" [disabled]="facade.exporting()"
+            (onClick)="handleExport()"></cmm-button>
+          <cmm-button type="button" size="small" icon="pi pi-plus" [label]="'common.addNew' | translate"
+            (onClick)="handleAdd()"></cmm-button>
+        </div>
+
+        <cdtnn-table [columns]="columns" [dataSources]="facade.list()" [currentPage]="facade.currentPage()"
+          [itemPerPage]="facade.pageSize()" (onSort)="handleSort($event)" [props]="{
+            isShowOrder: true,
+            colOrderName: 'common.order',
+            scrollable: true,
+            rowHover: true,
+            loading: facade.loading(),
+            paginator: false,
+            emptyMessage: 'EMPTY_RECORD' | translate
+          }"></cdtnn-table>
+
+        <div class="mt-4">
+          <cdtnn-paginator [props]="{
+              totalRecords: facade.totalRecords(),
+              recordPerPage: facade.pageSize(),
+              currentPage: facade.currentPage() + 1,
+              rowsPerPageOptions: pageSizeOptions
+            }" (onPageChange)="handlePageChange($event)"></cdtnn-paginator>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- Template cột — PHẢI nằm ngoài mọi @if: `@ViewChild(..., { static: true })` không phân giải được template bên trong
+       khối điều kiện, cột sẽ hiện trống. -->
+  <ng-template #textColTemplate let-value>{{ displayText(value) }}</ng-template>
+
+  <!-- Hiện TÊN loại chứng từ; cột khai `field = docTypeCode` để sắp xếp theo mã (backend không sắp xếp theo tên). -->
+  <ng-template #docTypeColTemplate let-value let-rowData="rowData">{{ displayText(rowData.docTypeName || value) }}</ng-template>
+
+  <!-- Số chứng thư / Số phiếu là LINK mở popup xem chi tiết (md dòng 42). -->
+  <ng-template #docNoColTemplate let-value let-rowData="rowData">
+    <a href="javascript:void(0)" class="doc-register-list__link" (click)="handleView(rowData)"
+      [title]="'qualityDocRegister.form.viewTitle' | translate">{{ displayText(value) }}</a>
+  </ng-template>
+
+  <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+
+  <ng-template #dateTimeColTemplate let-value>{{ displayDateTime(value) }}</ng-template>
+
+  <!-- Hai cột khoảng ngày: `dd/mm/yyyy - dd/mm/yyyy`; một ngày thì hiện ngày đó; không có ngày nào thì `—` (md dòng 49-50). -->
+  <ng-template #physPeriodColTemplate let-rowData="rowData">{{ displayRange(rowData.physSampleDate, rowData.physResultDate) }}</ng-template>
+
+  <ng-template #foodSafetyPeriodColTemplate let-rowData="rowData">{{ displayRange(rowData.foodSafetySampleDate, rowData.foodSafetyResultDate) }}</ng-template>
+
+  <!-- "n tài liệu"; không có tài liệu hiện `—` (md dòng 52). -->
+  <ng-template #attachmentsColTemplate let-rowData="rowData">
+    @if ((rowData.attachmentCount ?? 0) > 0) {
+    {{ 'qualityDocRegister.column.attachmentCount' | translate: { count: rowData.attachmentCount } }}
+    } @else {
+    {{ emptyText }}
+    }
+  </ng-template>
+
+  <ng-template #statusColTemplate let-value>
+    <!-- `cmmStatusBadge` chỉ ghi nội dung ở ngOnInit nên phải cho dựng lại khi trạng thái đổi, nếu không badge giữ nhãn
+         cũ sau khi xóa mềm. -->
+    @for (badgeStatus of [value]; track badgeStatus) {
+    <span cmmStatusBadge [status]="badgeStatus === activeStatus ? 'active' : 'disabled'"
+      [statusText]="(badgeStatus === activeStatus ? 'common.active' : 'common.inactive') | translate"></span>
+    }
+  </ng-template>
+
+  <!-- Xem · Sửa · Xóa; bản ghi Hết hiệu lực chỉ còn Xem (md dòng 58-60). -->
+  <ng-template #actionColTemplate let-rowData="rowData">
+    <cdtnn-row-actions [showView]="true" [showEdit]="isEditable(rowData)" [showDelete]="isEditable(rowData)"
+      [menuItems]="noMenuItems" (view)="handleView(rowData)" (edit)="handleEdit(rowData)"
+      (remove)="handleDelete(rowData)"></cdtnn-row-actions>
+  </ng-template>
+</div>

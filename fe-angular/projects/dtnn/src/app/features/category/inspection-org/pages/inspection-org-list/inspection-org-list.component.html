@@ -1,0 +1,329 @@
+<!--
+  KHÔNG có file SCSS: mọi thứ do component của core vẽ (cmm-card, cmm-divider, cmm-message, cmm-button, cmm-search-input,
+  cmm-select, cmm-datepicker, cdtnn-table, cdtnn-paginator). Chỉ dùng vài lớp Tailwind sẵn có của app cho phần core
+  không có component: xếp hàng (flex), lưới ô lọc (grid) và khoảng cách (gap).
+
+  Bố cục: 1. Tiêu đề · 2. Thẻ TÌM KIẾM (ô tìm nhanh + Lọc nâng cao căn phải, panel lọc mở bên dưới)
+          · 3. Thẻ BẢNG (Nhập từ file · Xuất danh sách · Thêm mới căn phải trên bảng, bảng, phân trang)
+-->
+<div class="p-4 flex flex-col gap-4">
+  <h4 cmmHeading>{{ 'inspectionOrg.title' | translate }}</h4>
+
+  <!-- ===== Thẻ 1: TÌM KIẾM ===== -->
+  <cmm-card>
+    <div class="flex flex-col gap-4">
+      <!--
+        Bọc <form>: `cmm-search-input` của core không bắt phím Enter, chỉ phát `(onSearch)` khi bấm kính lúp.
+        `[ngModelOptions]="{standalone: true}"` bắt buộc vì ô này chạy bằng signal, không nằm trong `filterForm`.
+      -->
+      <form class="flex flex-wrap items-center justify-end gap-2" (ngSubmit)="handleSearch()" (focusin)="handleQuickSearchFocus()">
+        <div class="w-96 max-w-full">
+          <cmm-search-input
+            inputId="inspectionOrgQuickSearch"
+            [ngModel]="quickSearchText()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="handleQuickSearchChange($event)"
+            [showClear]="true"
+            [placeholder]="'inspectionOrg.search.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onSearch)="handleSearch()"
+          />
+        </div>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(isAdvFilterOpen() ? 'inspectionOrg.search.hideAdv' : 'inspectionOrg.search.showAdv') | translate"
+          (onClick)="toggleAdvFilter()"
+        ></cmm-button>
+      </form>
+
+      @if (isAdvFilterOpen()) {
+        <cmm-divider />
+
+        <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="flex flex-col gap-4">
+          <!--
+            Lưới 4 cột (2 cột ở màn vừa, 1 cột ở màn hẹp), xếp theo nhóm ý nghĩa:
+              hàng 1: ĐỊNH DANH  — Tên viết tắt · Loại tổ chức · Người đại diện · Số CCCD
+              hàng 2: LIÊN HỆ    — Tỉnh/TP · Phường/Xã · Số điện thoại · Email
+              hàng 3: GIẤY PHÉP  — Số văn bản/GCN (chiếm 2 cột) · Trạng thái · Người cập nhật
+              hàng 4–5: NGÀY     — mỗi trường ngày là một cặp Từ ngày | Đến ngày đứng cạnh nhau
+          -->
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-shortName"><span cmmText size="small">{{ 'inspectionOrg.field.shortName' | translate }}</span></label>
+              <input id="io-filter-shortName" type="text" cmmInputText [fluid]="true" formControlName="shortName"
+                [placeholder]="'inspectionOrg.placeholder.filterShortName' | translate" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-orgType"><span cmmText size="small">{{ 'inspectionOrg.field.orgType' | translate }}</span></label>
+              <cmm-select
+                formControlName="orgType"
+                [props]="{
+                  inputId: 'io-filter-orgType',
+                  allLabel: 'common.all',
+                  options: facade.orgTypeOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: true,
+                  fluid: true,
+                  placeholder: 'common.all' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-representative"><span cmmText size="small">{{ 'inspectionOrg.field.representative' | translate }}</span></label>
+              <input id="io-filter-representative" type="text" cmmInputText [fluid]="true" formControlName="representative"
+                [placeholder]="'inspectionOrg.placeholder.filterRepresentative' | translate" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-idNo"><span cmmText size="small">{{ 'inspectionOrg.field.representativeIdNo' | translate }}</span></label>
+              <input id="io-filter-idNo" type="text" cmmInputText [fluid]="true" formControlName="representativeIdNo"
+                [placeholder]="'inspectionOrg.placeholder.filterRepresentativeIdNo' | translate" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-province"><span cmmText size="small">{{ 'inspectionOrg.field.province' | translate }}</span></label>
+              <cmm-select
+                formControlName="province"
+                [props]="{
+                  inputId: 'io-filter-province',
+                  allLabel: 'common.all',
+                  options: facade.provinceOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-ward"><span cmmText size="small">{{ 'inspectionOrg.field.ward' | translate }}</span></label>
+              <!-- Chưa chọn Tỉnh thì liệt kê mọi phường/xã; chọn Tỉnh thì chỉ phường/xã của tỉnh đó. -->
+              <cmm-select
+                formControlName="ward"
+                [props]="{
+                  inputId: 'io-filter-ward',
+                  allLabel: 'common.all',
+                  options: wardFilterOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  filter: true,
+                  showClear: true,
+                  fluid: true,
+                  scrollHeight: '250px',
+                  placeholder: 'common.all' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-phone"><span cmmText size="small">{{ 'inspectionOrg.field.phone' | translate }}</span></label>
+              <input id="io-filter-phone" type="text" cmmInputText [fluid]="true" formControlName="phone"
+                [placeholder]="'inspectionOrg.placeholder.filterPhone' | translate" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-email"><span cmmText size="small">{{ 'inspectionOrg.field.email' | translate }}</span></label>
+              <input id="io-filter-email" type="text" cmmInputText [fluid]="true" formControlName="email"
+                [placeholder]="'inspectionOrg.placeholder.filterEmail' | translate" />
+            </div>
+
+            <div class="flex flex-col gap-1 md:col-span-2">
+              <label for="io-filter-registrationNo"><span cmmText size="small">{{ 'inspectionOrg.field.registrationNo' | translate }}</span></label>
+              <input id="io-filter-registrationNo" type="text" cmmInputText [fluid]="true" formControlName="registrationNo"
+                [placeholder]="'inspectionOrg.placeholder.filterRegistrationNo' | translate" />
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-status"><span cmmText size="small">{{ 'common.status' | translate }}</span></label>
+              <!-- Nguồn: `AP_DOMAIN` TYPE=`CATSTATUS`, KHÔNG hardcode — cùng nguồn Danh mục loại hàng hóa. -->
+              <cmm-select
+                formControlName="status"
+                [props]="{
+                  inputId: 'io-filter-status',
+                  allLabel: 'common.all',
+                  options: facade.statusOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: true,
+                  fluid: true,
+                  placeholder: 'common.all' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="flex flex-col gap-1">
+              <label for="io-filter-updatedBy"><span cmmText size="small">{{ 'inspectionOrg.field.updatedBy' | translate }}</span></label>
+              <input id="io-filter-updatedBy" type="text" cmmInputText [fluid]="true" formControlName="updatedBy"
+                [placeholder]="'inspectionOrg.placeholder.filterUpdatedBy' | translate" />
+            </div>
+
+            <!-- 4 trường ngày: mỗi trường là cặp Từ ngày | Đến ngày đứng cạnh nhau (dd/mm/yyyy), biên đóng. -->
+            @for (range of dateRanges; track range.key) {
+              <div class="flex flex-col gap-1">
+                <label [for]="'io-filter-' + range.from"><span cmmText size="small">{{ range.labelKey | translate }} {{ 'inspectionOrg.search.fromDate' | translate }}</span></label>
+                <cmm-datepicker
+                  [formControlName]="range.from"
+                  [props]="{ inputId: 'io-filter-' + range.from, dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+                ></cmm-datepicker>
+              </div>
+              <div class="flex flex-col gap-1">
+                <label [for]="'io-filter-' + range.to"><span cmmText size="small">{{ range.labelKey | translate }} {{ 'inspectionOrg.search.toDate' | translate }}</span></label>
+                <cmm-datepicker
+                  [formControlName]="range.to"
+                  [props]="{ inputId: 'io-filter-' + range.to, dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+                ></cmm-datepicker>
+              </div>
+            }
+          </div>
+
+          <!-- Tìm kiếm (nút chính) TRƯỚC, Làm mới (nút icon) SAU, căn phải — như chỉ tiêu sổ bảo quản và prototype. -->
+          <div class="flex justify-end gap-3">
+            <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-refresh"
+              [ariaLabel]="'common.reset' | translate"
+              (onClick)="handleReset()"
+            ></cmm-button>
+          </div>
+        </form>
+      }
+    </div>
+  </cmm-card>
+
+  <!-- ===== Thẻ 2: BẢNG ===== -->
+  <cmm-card>
+    <div class="flex flex-col gap-4">
+      <!-- Thanh công cụ trên bảng, căn phải: Nhập từ file · Xuất danh sách · Thêm mới (nút chính cuối cùng). -->
+      <div class="flex justify-end gap-3">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'inspectionOrg.action.import' | translate"
+          icon="pi pi-upload"
+          (onClick)="handleImport()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'inspectionOrg.action.export' | translate"
+          icon="pi pi-file-excel"
+          [loading]="facade.exporting()"
+          [disabled]="facade.exporting()"
+          (onClick)="handleExport()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'inspectionOrg.action.add' | translate"
+          icon="pi pi-plus"
+          (onClick)="handleAdd()"
+        ></cmm-button>
+      </div>
+
+      @if (facade.slowResponse()) {
+        <div class="flex items-center justify-between gap-4">
+          <cmm-message severity="error" [text]="'common.slowResponseOrTimeout' | translate" />
+          <cmm-button
+            type="button"
+            size="small"
+            severity="danger"
+            [label]="'common.retry' | translate"
+            icon="pi pi-refresh"
+            (onClick)="handleRetry()"
+          ></cmm-button>
+        </div>
+      }
+
+      <!--
+        Bảng rộng (STT + 17 cột + Thao tác): `scrollable: true` để cuộn ngang trong khung và cột Thao tác ghim phải
+        (`isFrozen` chỉ có tác dụng ở chế độ scrollable). Bề rộng mỗi cột khai trong `ColumnDefinition.width`.
+      -->
+      <cdtnn-table
+        [columns]="columns"
+        [dataSources]="facade.list()"
+        [currentPage]="facade.currentPage() - 1"
+        [itemPerPage]="facade.pageSize()"
+        [props]="{
+          isShowOrder: true,
+          colOrderName: 'common.order',
+          scrollable: true,
+          loading: facade.loading(),
+          paginator: false,
+          emptyMessage: 'EMPTY_RECORD' | translate
+        }"
+        (onSort)="handleSort($event)"
+      >
+        <!-- Mã tổ chức (MST): nút dạng LINK mở popup Xem chi tiết -->
+        <ng-template #codeColTemplate let-taxCode let-rowData="rowData">
+          <cmm-button type="button" size="small" [link]="true" [label]="taxCode" (onClick)="handleView(rowData)"></cmm-button>
+        </ng-template>
+
+        <!-- Cột chữ thường: ô trống hiện "—" -->
+        <ng-template #textColTemplate let-value>
+          <span>{{ value || '—' }}</span>
+        </ng-template>
+
+        <!-- Loại tổ chức: tối đa 2 nhãn nối "; ", nhiều hơn thì "; ..." -->
+        <ng-template #orgTypeColTemplate let-orgTypes>
+          <span>{{ facade.formatOrgTypes(orgTypes) }}</span>
+        </ng-template>
+
+        <!-- Cột ngày: dd/MM/yyyy -->
+        <ng-template #dateColTemplate let-value>
+          <span>{{ facade.formatDate(value) }}</span>
+        </ng-template>
+
+        <!-- Trạng thái: màu badge do THEME quyết (preset `dtnn_v1`), màn không tự đặt màu. -->
+        <ng-template #statusColTemplate let-status>
+          <span
+            cmmStatusBadge
+            [status]="status === 1 ? 'active' : 'disabled'"
+            [statusText]="(status === 1 ? 'common.active' : 'common.inactive') | translate"
+          ></span>
+        </ng-template>
+
+        <!-- Thao tác: Xem → Sửa → Xóa; dòng Hết hiệu lực chỉ còn Xem -->
+        <ng-template #actionColTemplate let-rowData="rowData">
+          <cdtnn-row-actions
+            [showView]="true"
+            [showEdit]="rowData.status === 1"
+            [showDelete]="rowData.status === 1"
+            (view)="handleView(rowData)"
+            (edit)="handleEdit(rowData)"
+            (remove)="handleDelete(rowData)"
+          ></cdtnn-row-actions>
+        </ng-template>
+      </cdtnn-table>
+
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage(),
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </cmm-card>
+</div>

@@ -1,0 +1,62 @@
+<div class="copy-config-dialog">
+  <div class="copy-config-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'docType.copyConfig.title' | translate: { name: source.name } }}</h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <div class="copy-config-dialog__body">
+    <div class="copy-config-dialog__field">
+      <span class="copy-config-dialog__label">{{ 'docType.copyConfig.source' | translate }}</span>
+      <span class="copy-config-dialog__value">{{ source.code }} — {{ source.name }}</span>
+    </div>
+
+    <div class="copy-config-dialog__field">
+      <label for="copy-config-target">
+        <span cmmText size="small">{{ 'docType.copyConfig.target' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <cdtnn-config-select
+        id="copy-config-target"
+        [value]="targetCode()"
+        (valueChange)="onTargetChange($event)"
+        [options]="targetOptions()"
+        [codeLabel]="true"
+        [searchable]="true"
+        [loading]="loading()"
+        [placeholder]="'docType.copyConfig.targetPlaceholder' | translate"
+      ></cdtnn-config-select>
+
+      @if (isEmpty()) {
+        <output class="copy-config-dialog__hint">{{ 'docType.copyConfig.empty' | translate }}</output>
+      }
+      @if (showRequiredError()) {
+        <div class="copy-config-dialog__error" role="alert">{{ 'docType.copyConfig.validation.targetRequired' | translate }}</div>
+      }
+    </div>
+
+    <p class="copy-config-dialog__note">{{ 'docType.copyConfig.note' | translate }}</p>
+  </div>
+
+  <div class="copy-config-dialog__footer">
+    <cmm-button
+      type="button"
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+    <cmm-button
+      type="button"
+      icon="pi pi-copy"
+      [label]="'docType.copyConfig.submit' | translate"
+      [loading]="submitting()"
+      (onClick)="handleSubmit()"
+    ></cmm-button>
+  </div>
+</div>

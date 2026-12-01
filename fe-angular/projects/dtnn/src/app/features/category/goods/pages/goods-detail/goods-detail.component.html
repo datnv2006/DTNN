@@ -1,0 +1,51 @@
+<div class="goods-page">
+    <!-- Breadcrumb của màn hình; click nút đầu tiên để quay về trang trước. -->
+    <header class="goods-page__breadcrumb">
+        <cmm-button type="button" class="goods-page__back" styleClass="goods-page__back-button"
+            icon="pi pi-angle-left" severity="secondary" [text]="true"
+            [ariaLabel]="'goods.action.back' | translate" (onClick)="goBack()"></cmm-button>
+        <span>{{ 'goods.breadcrumb.inventoryManagement' | translate }}</span>
+        <span class="goods-page__separator">›</span>
+        <strong>{{ 'goods.title' | translate }}</strong>
+    </header>
+
+    <div class="goods-layout">
+        <!-- PANEL TRÁI: tìm kiếm, thao tác chung và cây phân cấp hàng hóa. -->
+        <aside class="goods-tree-panel">
+            <div class="goods-tree-panel__body">
+                <!-- Angular control flow: chỉ render đúng một trong ba trạng thái. -->
+                @if (loadingTree()) {
+                <div class="goods-empty">{{ 'goods.state.loadingTree' | translate }}</div>
+                } @else if (treeNodes().length === 0) {
+                <div class="goods-empty">{{ 'goods.state.emptyTree' | translate }}</div>
+                } @else {
+                <!-- Component con chỉ hiển thị cây và phát node được chọn lên Page. -->
+                <cdtnn-goods-tree [categories]="treeNodes()" [ministryOptions]="ministryOptions()" [selectedGoodsId]="selectedNode()?.id ?? null"
+                    [showInactive]="showInactive()"
+                    [selectedCategoryId]="mode() === 'categoryView' ? selectedCategory()?.id ?? null : null"
+                    (goodsSelected)="handleSelectGoods($event)" (categorySelected)="handleSelectCategory($event)"
+                    (addRequested)="handleCreate($event)" (importRequested)="handleImport()"
+                    (exportRequested)="handleExport()" (showInactiveChange)="handleShowInactive($event)" />
+                }
+            </div>
+        </aside>
+
+        <!-- PANEL PHẢI: loading, form xem/thêm/sửa hoặc trạng thái chưa chọn node. -->
+        <main class="goods-detail-panel">
+            @if (loadingDetail()) {
+            <div class="goods-empty">{{ 'goods.state.loadingDetail' | translate }}</div>
+            } @else if (mode() === 'categoryView') {
+            <cdtnn-goods-category-view [category]="selectedCategory()" />
+            } @else if (mode() === 'create' || selectedGoods()) {
+            <!-- Dữ liệu truyền xuống bằng Input; hành động trả lên bằng Output. -->
+            <cdtnn-goods-form [mode]="mode()" [goods]="selectedGoods()" [parentNode]="selectedCategory()" [selectedGoodsNode]="selectedNode()" [categories]="treeNodes()"
+                [goodsChildren]="goodsChildren()" [loadingGoodsChildren]="loadingChildren()" [showInactive]="showInactive()"
+                [saving]="saving()" (saveRequested)="handleSave($event)" (cancelRequested)="handleCancel($event)"
+                (editRequested)="handleEdit()" (deleteRequested)="handleDelete()" (goodsChildSelected)="handleSelectGoodsChild($event)" />
+            } @else {
+            <div class="goods-empty">{{ 'goods.state.selectNode' | translate }}</div>
+            }
+        </main>
+
+    </div>
+</div>

@@ -1,0 +1,15 @@
+@use '../../styles/stock-card-list' as *;
+
+.stock-card-list {
+  @include stock-card-list;
+
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

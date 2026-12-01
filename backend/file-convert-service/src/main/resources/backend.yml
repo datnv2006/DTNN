@@ -1,0 +1,49 @@
+### Backend ###
+backend:
+  message-basenames: classpath:messages/messages
+  cors:
+    enabled: false
+  security:
+    require-authentication: false
+    whitelist:
+      - /actuator/**
+
+### Keycloak ###
+keycloak:
+  resolver: token
+
+### Che credential trong log HTTP (token, cookie, mat khau...) — xem library/fis-logging SensitiveDataMasking ###
+# true (mac dinh) = che. false = chi de debug: credential hien ro; PIN ky so (pin, X-Sim-Pin) LUON che.
+# Viet dang khoa phang de khong dung `fis:` (nhieu service da co khoi `fis:` rieng, trung khoa YAML la loi).
+fis.logging.mask-sensitive.enabled: ${LOG_MASK_SENSITIVE:true}
+
+### Logbook (https://github.com/zalando/logbook?tab=readme-ov-file#example-configuration) ###
+logbook:
+  format:
+    style: http
+  predicate:
+    exclude:
+      - path: /v3/api-docs/**
+      - path: /swagger-ui/**
+      - path: /swagger-ui.html
+
+### Logging ###
+logging:
+  level:
+    org.zalando.logbook.Logbook: trace
+
+### Http Client ###
+http:
+  client:
+    enabled: false
+
+### Rest Client ###
+rest:
+  client:
+    enabled: false
+
+### Document generation (fis-file) — not used by this service; disable to avoid loading
+### DocumentGenerator/LibreOfficeHttpPdfConverter (which require a RestClientHelper bean).
+fis:
+  document:
+    enabled: false

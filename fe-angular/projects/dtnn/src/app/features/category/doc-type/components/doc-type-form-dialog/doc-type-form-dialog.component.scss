@@ -1,0 +1,283 @@
+
+.doc-type-form-dialog {
+  // Khung dialog (header / body / footer) do theme dtnn_v1 của core quản lý.
+  // Chỉ xử lý nội dung form, không khai lại padding/margin của khung dialog.
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  overflow-x: clip;
+
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  // Header
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    h4 {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    cmm-button {
+      flex: 0 0 auto;
+    }
+  }
+
+  // Form body
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  // Mã chứng từ + Tên chứng từ: 2 cột như loại hàng hóa
+  &__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    max-width: 100%;
+
+    label {
+      font-weight: 500;
+      color: var(--p-text-color);
+      overflow-wrap: anywhere;
+    }
+
+    input,
+    textarea {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+  }
+
+  // Trạng thái lỗi không làm rộng form
+  &__input-invalid {
+    max-width: 100%;
+    min-width: 0;
+  }
+
+    .field-validation-error {
+    display: block;
+    max-width: 100%;
+    min-width: 0;
+    color: var(--p-red-500);
+    font-size: 12px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+
+  // Nguyên tắc sinh số
+  .numbering-section {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    &__title {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+
+    &__header {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 114px 30px;
+      gap: 10px;
+      align-items: center;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      margin-bottom: 8px;
+    }
+
+    &__component-title,
+    &__order-title,
+    &__action-title {
+      min-width: 0;
+      color: var(--p-text-muted-color);
+      font-size: 0.875rem;
+    }
+
+    &__order-title {
+      text-align: center;
+    }
+
+    &__loading {
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .numbering-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 114px 30px;
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    margin-bottom: 8px;
+
+    &__component,
+    &__order,
+    &__action {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    &__component {
+      cmm-select {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+
+    &__order {
+      input {
+        display: block;
+        width: 100%;
+        max-width: 100%;
+        min-width: 0;
+      }
+    }
+
+    &__action {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      cmm-button {
+        flex: 0 0 auto;
+      }
+    }
+  }
+
+  .numbering-field-invalid {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  // Nút thêm thành phần
+  .numbering-section__add {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+
+ .numbering-validation-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  max-width: 100%;
+  min-width: 0;
+  color: var(--p-red-500);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+  // Chuỗi xem trước
+  .numbering-rule-preview {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    padding: 0.75rem;
+    overflow-wrap: anywhere;
+    word-break: normal;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 6px;
+    background-color: var(--p-content-hover-background);
+    color: var(--p-text-muted-color);
+    font-size: 0.875rem;
+  }
+
+  // Mô tả
+  &__description {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    textarea {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      resize: vertical;
+    }
+  }
+
+  // Footer
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    cmm-button {
+      flex: 0 0 auto;
+    }
+  }
+
+  // Màn hình nhỏ: chuyển phần mã + tên thành một cột
+  @media (max-width: 480px) {
+    &__grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .numbering-section__header,
+    .numbering-row {
+      grid-template-columns: minmax(0, 1fr) 72px 28px;
+      gap: 6px;
+    }
+  }
+}
+  // Viền đỏ ô mã khi mở form Thêm mới — đồng bộ Goods Category
+  input.doc-type-form-dialog__code--initial-focus {
+    outline: 2px solid #ff2638;
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  // Viền đỏ ô Tên chứng từ chỉ khi mở màn Cập nhật
+input.doc-type-form-dialog__name--initial-focus {
+  outline: 2px solid #ff2638;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:host ::ng-deep .p-select-dropdown {
+  display: none;
+}

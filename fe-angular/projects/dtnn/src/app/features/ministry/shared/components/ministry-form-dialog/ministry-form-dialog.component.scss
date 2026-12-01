@@ -1,0 +1,26 @@
+.ministry-form-dialog {
+  // Khung dialog (header / body / footer + padding) do theme `dtnn_v1` của core lo — chỉ giữ lưới trường.
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  &__error {
+    color: var(--p-red-500);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    label {
+      font-weight: 500;
+    }
+  }
+}

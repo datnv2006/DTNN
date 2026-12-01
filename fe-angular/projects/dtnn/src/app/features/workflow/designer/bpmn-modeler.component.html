@@ -1,0 +1,28 @@
+<div class="bpmn-modeler" [class.bpmn-modeler--readonly]="readOnly">
+  <div class="bpmn-modeler__toolbar">
+    @if (readOnly) {
+      <div class="bpmn-modeler__readonly-title">{{ name() || processKey }}</div>
+    } @else {
+      <cdtnn-bpmn-actions
+        [modelerRef]="modelerRef"
+        [name]="name()"
+        [originalProcessKey]="processKey"
+        (nameChange)="onNameChange($event)"
+        (keyOwned)="onKeyOwned($event)"
+      ></cdtnn-bpmn-actions>
+    }
+    <div class="bpmn-modeler__toolbar-spacer"></div>
+    <cdtnn-bpmn-toolbar [modelerRef]="modelerRef"></cdtnn-bpmn-toolbar>
+  </div>
+
+  <div class="bpmn-modeler__body">
+    <div #canvas class="bpmn-modeler__canvas"></div>
+    <div #panel class="bpmn-modeler__panel"></div>
+  </div>
+
+  <cdtnn-task-config-panel
+    [modelerRef]="modelerRef"
+    [element]="selected()"
+    [readOnly]="readOnly"
+  ></cdtnn-task-config-panel>
+</div>

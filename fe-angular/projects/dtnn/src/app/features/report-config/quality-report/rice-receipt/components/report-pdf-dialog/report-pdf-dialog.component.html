@@ -1,0 +1,71 @@
+<!-- Theo demo: popup cố định giữa màn hình (không kéo / không đổi cỡ), tiêu đề là mã báo cáo, các nút cùng hàng tiêu đề. -->
+<p-dialog
+  [visible]="!!viewer()"
+  (visibleChange)="handleVisibleChange($event)"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [style]="{ width: '90vw' }"
+  [breakpoints]="{ '960px': '95vw' }"
+  styleClass="quality-report-pdf"
+>
+  <ng-template #header>
+    @if (viewer(); as current) {
+      <div class="quality-report-pdf__header">
+        <h2 class="quality-report-pdf__title">
+          <i class="pi pi-file-pdf quality-report-pdf__title-icon" aria-hidden="true"></i>
+          @if (titleCode(); as code) {
+            <span>{{ code }}</span>
+          } @else {
+            <span>{{ titleKey() | translate: { reportName: reportName() } }}</span>
+          }
+        </h2>
+
+        <div class="quality-report-pdf__actions" *cdtnnHasPermission="permission()">
+          @if (current.mode === 'create') {
+            <cmm-button type="button" size="small" icon="pi pi-send"
+              [label]="'qualityReport.action.saveSubmit' | translate" [loading]="busy()"
+              (onClick)="saveSubmit.emit()"></cmm-button>
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-file-excel"
+              [label]="'qualityReport.action.exportExcel' | translate" [loading]="busy()"
+              (onClick)="exportExcel.emit()"></cmm-button>
+            <cmm-button type="button" size="small" icon="pi pi-save" [label]="'common.save' | translate"
+              [loading]="busy()" (onClick)="save.emit()"></cmm-button>
+          } @else {
+            @if (current.row?.canSubmit) {
+              <cmm-button type="button" size="small" icon="pi pi-send"
+                [label]="'qualityReport.action.submit' | translate" [loading]="busy()"
+                (onClick)="submitReport.emit()"></cmm-button>
+            }
+            @if (current.row?.canApprove) {
+              <cmm-button type="button" size="small" icon="pi pi-check"
+                [label]="'qualityReport.action.approve' | translate" [loading]="busy()"
+                (onClick)="approveReport.emit()"></cmm-button>
+            }
+            @if (current.row?.canReject) {
+              <cmm-button type="button" size="small" severity="danger" [outlined]="true" icon="pi pi-ban"
+                [label]="'qualityReport.action.reject' | translate" [loading]="busy()"
+                (onClick)="rejectReport.emit()"></cmm-button>
+            }
+            @if (current.row?.canCancel) {
+              <cmm-button type="button" size="small" severity="danger" [outlined]="true" icon="pi pi-times-circle"
+                [label]="'qualityReport.action.cancel' | translate" [loading]="busy()"
+                (onClick)="cancelReport.emit()"></cmm-button>
+            }
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-print"
+              [label]="'qualityReport.action.print' | translate" (onClick)="handlePrint()"></cmm-button>
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-file-pdf"
+              [label]="'qualityReport.action.exportPdf' | translate" (onClick)="exportPdf.emit()"></cmm-button>
+            <cmm-button type="button" size="small" icon="pi pi-file-excel"
+              [label]="'qualityReport.action.exportExcel' | translate" [loading]="busy()"
+              (onClick)="exportExcel.emit()"></cmm-button>
+          }
+        </div>
+      </div>
+    }
+  </ng-template>
+
+  @if (src(); as frameSrc) {
+    <iframe #frame class="quality-report-pdf__frame" [src]="frameSrc" [title]="reportName()"></iframe>
+  }
+</p-dialog>

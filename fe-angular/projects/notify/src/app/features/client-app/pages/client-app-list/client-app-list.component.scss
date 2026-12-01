@@ -1,0 +1,16 @@
+@use 'list-page';
+
+@include list-page.ntf-list-page;
+
+// Link ở cột Mã nằm trong template của cột bảng (sinh ra ngoài view của component) -> cần ::ng-deep.
+::ng-deep .ntf-client-app-list__code-link {
+  color: var(--p-primary-color);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--p-primary-hover-color);
+  }
+}

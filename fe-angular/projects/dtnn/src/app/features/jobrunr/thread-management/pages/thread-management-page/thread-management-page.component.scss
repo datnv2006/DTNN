@@ -1,0 +1,87 @@
+// Khuôn card theo màn chuẩn Danh mục dùng chung (Figma `First page`): nền surface/default,
+// viền border/subtle, bo 12, pad 20, gap 12. Màu lấy từ biến theme, KHÔNG hardcode (Rule §10).
+//
+// ⛔ KHÔNG đè CSS của bảng (`.p-datatable`, `th`, cột ghim…): tiêu đề, sắp xếp, ghim cột Thao tác,
+// ẩn/hiện cột đều do `cdtnn-table` + preset lo. Trước 25/09 màn này tô đỏ tiêu đề và ghim cột bằng
+// `transform` + ResizeObserver — lệch hẳn mọi màn khác và vỡ khi core thêm ô chọn cột.
+.thread-management-page {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.42fr) minmax(0, 1fr); // tỉ lệ cũ của màn
+  gap: 12px;
+  align-items: start;
+
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // cmmHeading đặt size/weight inline; line-height directive không set nên khai ở đây.
+  &__title {
+    margin: 0;
+    color: var(--p-text-color);
+    line-height: 24px;
+    white-space: nowrap;
+
+    &--page {
+      line-height: 28px;
+    }
+  }
+
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__search {
+    display: block;
+    width: 100%;
+  }
+
+  &__tree-body {
+    min-height: 0;
+    overflow: auto;
+  }
+
+  &__empty {
+    padding: 3rem 1rem;
+    color: var(--p-text-muted-color);
+    text-align: center;
+  }
+
+  // Ô 2 dòng (người tạo + thời gian, trạng thái khoá + Min/Max) — nội dung nghiệp vụ, giữ như cũ.
+  &__two-line {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    small {
+      color: var(--p-text-muted-color);
+      font-size: 12px;
+    }
+  }
+}
+
+@media (max-width: 64rem) {
+  .thread-management-page {
+    grid-template-columns: 240px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 48rem) {
+  .thread-management-page {
+    grid-template-columns: 1fr;
+  }
+}

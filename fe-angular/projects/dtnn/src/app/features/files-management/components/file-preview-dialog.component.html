@@ -1,0 +1,19 @@
+<section class="file-preview">
+  <header class="file-preview__header">
+    <h3 cmmHeading class="file-preview__title">{{ data.name }}</h3>
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="close()"
+    ></cmm-button>
+  </header>
+  <div class="file-preview__body">
+    @if (isPdf) {
+      <iframe [src]="url | sanitizeUrl" [title]="data.name"></iframe>
+    } @else {
+      <img [src]="url | sanitizeUrl" [alt]="data.name" />
+    }
+  </div>
+</section>

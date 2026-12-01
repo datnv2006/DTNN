@@ -1,0 +1,62 @@
+/* You can add global styles to this file, and also import other style files */
+@import "./scss/bootstrap";
+@import "./scss/shared/variables.scss";
+
+html, body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  font-size: 16px;
+  background-color: var(--surface-ground, #f8fafc);
+  color: var(--text-color, #1a1d20);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:root {
+  /* Brand Tokens - CDTNN Red */
+  --primary-color: #cb2127;
+  --primary-hover-color: #e1252c;
+  --primary-active-color: #9f161a;
+  --primary-50: #fde8e9;
+  --primary-100: #fbc4c6;
+
+  /* Surfaces & Neutrals — [DTNN] 24/09 trỏ token preset, fallback = mã cũ */
+  --surface-ground: var(--p-surface-50, #f8fafc);
+  --surface-0: var(--p-surface-0, #ffffff);
+  --surface-50: var(--p-surface-50, #f8fafc);
+  --surface-100: var(--p-surface-100, #f1f5f9);
+  --surface-200: var(--p-surface-200, #e2e8f0);
+  --surface-300: var(--p-surface-300, #cbd5e1);
+  --surface-400: var(--p-surface-400, #94a3b8);
+  --surface-500: var(--p-surface-500, #64748b);
+  --surface-600: var(--p-surface-600, #475569);
+  --surface-700: var(--p-surface-700, #334155);
+  --surface-800: var(--p-surface-800, #1e293b);
+  --surface-900: var(--p-surface-900, #1a1d20);
+
+  /* Typography */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --text-color: var(--p-text-color, #1a1d20);
+  --text-muted-color: var(--p-text-muted-color, #64748b);
+
+  /* Border Radius Scales (Figma Specs) */
+  --border-radius-xs: 4px;
+  --border-radius-sm: 6px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 16px;
+  --border-radius-full: 99999px;
+
+  /* Legacy variables for backward compatibility */
+  --black: #000b17;
+  --white: #ffffff;
+  --gray-10: #e2e8f0;
+  --gray-20: #f1f5f9;
+  --font-size: 14px;
+  --font-size-s: 12px;
+  --font-size-xs: 10px;
+  --font-size-m: 16px;
+  --font-size-l: 24px;
+  --font-size-md: 20px;
+}
+

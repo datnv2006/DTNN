@@ -1,0 +1,323 @@
+<div class="warranty-lookup">
+  <!-- A. BỘ LỌC "ĐIỀU KIỆN TRA CỨU" -->
+  <section class="warranty-lookup__filter-card">
+    <h5 cmmHeading class="warranty-lookup__card-title">
+      {{ 'qualityMaintenance.warrantyLookup.filter.title' | translate }}
+    </h5>
+
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="warranty-lookup__filter-form">
+      <div class="warranty-lookup__filter-grid">
+        <!-- Hàng 1 -->
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-equipment-code"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.equipmentCode' | translate
+              }}</span></label>
+          <input id="warranty-filter-equipment-code" type="text" cmmInputText formControlName="equipmentCode"
+            [placeholder]="'qualityMaintenance.warrantyLookup.filter.placeholder.equipmentCode' | translate" />
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-equipment-name"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.equipmentName' | translate
+              }}</span></label>
+          <input id="warranty-filter-equipment-name" type="text" cmmInputText formControlName="equipmentName"
+            [placeholder]="'qualityMaintenance.warrantyLookup.filter.placeholder.equipmentName' | translate" />
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-equipment-type"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.equipmentType' | translate
+              }}</span></label>
+          <cmm-select formControlName="equipmentTypeId" [props]="{
+              inputId: 'warranty-filter-equipment-type',
+              options: equipmentTypeOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-building"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.warehouse' | translate
+              }}</span></label>
+          <cmm-select formControlName="buildingId" [props]="{
+              inputId: 'warranty-filter-building',
+              options: buildingOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <!-- Hàng 2 -->
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-supplier"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.supplier' | translate
+              }}</span></label>
+          <cmm-select formControlName="partnerOrg" [props]="{
+              inputId: 'warranty-filter-supplier',
+              options: supplierOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-serial-no"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.serialNo' | translate
+              }}</span></label>
+          <input id="warranty-filter-serial-no" type="text" cmmInputText formControlName="serialNo"
+            [placeholder]="'qualityMaintenance.warrantyLookup.filter.placeholder.serialNo' | translate" />
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-warranty-state"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.warrantyState' | translate
+              }}</span></label>
+          <cmm-select formControlName="warrantyState" [props]="{
+              inputId: 'warranty-filter-warranty-state',
+              options: warrantyStateFilterOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-warranty-type"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.warrantyType' | translate
+              }}</span></label>
+          <cmm-select formControlName="warrantyType" [props]="{
+              inputId: 'warranty-filter-warranty-type',
+              options: warrantyTypeFilterOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <!-- Hàng 3 (4 cols): Điểm kho (1 col) + Ngăn/lô (1 col) + Ngày nhập (2 cols) -->
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-site"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.site' | translate
+              }}</span></label>
+          <cmm-select formControlName="siteId" [props]="{
+              inputId: 'warranty-filter-site',
+              options: siteOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <div class="warranty-lookup__field">
+          <label for="warranty-filter-bin"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.bin' | translate
+              }}</span></label>
+          <cmm-select formControlName="warehouseId" [props]="{
+              inputId: 'warranty-filter-bin',
+              options: binOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: allPlaceholder
+            }"></cmm-select>
+        </div>
+
+        <div class="warranty-lookup__field warranty-lookup__field--span-2">
+          <label for="warranty-filter-import-date-from"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.importDateRange' | translate
+              }}</span></label>
+          <div class="warranty-lookup__date-range">
+            <cmm-datepicker formControlName="importDateFrom"
+              [props]="{ inputId: 'warranty-filter-import-date-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: ('qualityMaintenance.warrantyLookup.filter.placeholder.dateFormat' | translate) }"></cmm-datepicker>
+            <span class="warranty-lookup__date-sep">–</span>
+            <cmm-datepicker formControlName="importDateTo"
+              [props]="{ inputId: 'warranty-filter-import-date-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: ('qualityMaintenance.warrantyLookup.filter.placeholder.dateFormat' | translate) }"></cmm-datepicker>
+          </div>
+        </div>
+
+        <!-- Hàng 4 (Row cuối - 4 cols): Ngày bắt đầu BH (2 cols) + Ngày hết BH (2 cols) -->
+        <div class="warranty-lookup__field warranty-lookup__field--span-2">
+          <label for="warranty-filter-warranty-start-date-from"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.warrantyStartDateRange' |
+              translate }}</span></label>
+          <div class="warranty-lookup__date-range">
+            <cmm-datepicker formControlName="warrantyStartDateFrom"
+              [props]="{ inputId: 'warranty-filter-warranty-start-date-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: ('qualityMaintenance.warrantyLookup.filter.placeholder.dateFormat' | translate) }"></cmm-datepicker>
+            <span class="warranty-lookup__date-sep">–</span>
+            <cmm-datepicker formControlName="warrantyStartDateTo"
+              [props]="{ inputId: 'warranty-filter-warranty-start-date-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: ('qualityMaintenance.warrantyLookup.filter.placeholder.dateFormat' | translate) }"></cmm-datepicker>
+          </div>
+        </div>
+
+        <div class="warranty-lookup__field warranty-lookup__field--span-2">
+          <label for="warranty-filter-warranty-end-date-from"><span cmmText size="small">{{ 'qualityMaintenance.warrantyLookup.filter.warrantyEndDateRange' |
+              translate }}</span></label>
+          <div class="warranty-lookup__date-range">
+            <cmm-datepicker formControlName="warrantyEndDateFrom"
+              [props]="{ inputId: 'warranty-filter-warranty-end-date-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: ('qualityMaintenance.warrantyLookup.filter.placeholder.dateFormat' | translate) }"></cmm-datepicker>
+            <span class="warranty-lookup__date-sep">–</span>
+            <cmm-datepicker formControlName="warrantyEndDateTo"
+              [props]="{ inputId: 'warranty-filter-warranty-end-date-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: ('qualityMaintenance.warrantyLookup.filter.placeholder.dateFormat' | translate) }"></cmm-datepicker>
+          </div>
+        </div>
+      </div>
+
+      <div class="warranty-lookup__filter-actions">
+        <cmm-button type="submit" icon="pi pi-search"
+          [label]="'qualityMaintenance.warrantyLookup.filter.search' | translate" [loading]="loading()"></cmm-button>
+        <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+          [label]="'qualityMaintenance.warrantyLookup.filter.reset' | translate" [disabled]="loading()"
+          (onClick)="handleReset()"></cmm-button>
+        <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-file-export"
+          [label]="'qualityMaintenance.warrantyLookup.filter.export' | translate" [disabled]="loading() || exporting()" [loading]="exporting()"
+          (onClick)="handleExport()"></cmm-button>
+      </div>
+    </form>
+  </section>
+
+  <!-- B. 5 THẺ THỐNG KÊ (KPI CARDS) -->
+  <section class="warranty-lookup__stats-grid">
+    <div class="warranty-lookup__stat-card stat-card--total">
+      <div class="warranty-lookup__stat-icon">
+        <i class="pi pi-box"></i>
+      </div>
+      <div class="warranty-lookup__stat-content">
+        <div class="warranty-lookup__stat-label">{{ 'qualityMaintenance.warrantyLookup.stats.total' | translate }}</div>
+        <div class="warranty-lookup__stat-value">{{ statistics().totalEquipment }}</div>
+      </div>
+    </div>
+
+    <div class="warranty-lookup__stat-card stat-card--active">
+      <div class="warranty-lookup__stat-icon">
+        <i class="pi pi-shield"></i>
+      </div>
+      <div class="warranty-lookup__stat-content">
+        <div class="warranty-lookup__stat-label">{{ 'qualityMaintenance.warrantyLookup.stats.active' | translate }}
+        </div>
+        <div class="warranty-lookup__stat-value">{{ statistics().activeWarranty }}</div>
+      </div>
+    </div>
+
+    <div class="warranty-lookup__stat-card stat-card--not-started">
+      <div class="warranty-lookup__stat-icon">
+        <i class="pi pi-hourglass"></i>
+      </div>
+      <div class="warranty-lookup__stat-content">
+        <div class="warranty-lookup__stat-label">{{ 'qualityMaintenance.warrantyLookup.stats.notStarted' | translate }}
+        </div>
+        <div class="warranty-lookup__stat-value">{{ statistics().notStartedWarranty }}</div>
+      </div>
+    </div>
+
+    <div class="warranty-lookup__stat-card stat-card--near-expiry">
+      <div class="warranty-lookup__stat-icon">
+        <i class="pi pi-exclamation-triangle"></i>
+      </div>
+      <div class="warranty-lookup__stat-content">
+        <div class="warranty-lookup__stat-label">{{ 'qualityMaintenance.warrantyLookup.stats.nearExpiry' | translate }}
+        </div>
+        <div class="warranty-lookup__stat-value">{{ statistics().nearExpiryWarranty }}</div>
+      </div>
+    </div>
+
+    <div class="warranty-lookup__stat-card stat-card--expired">
+      <div class="warranty-lookup__stat-icon">
+        <i class="pi pi-ban"></i>
+      </div>
+      <div class="warranty-lookup__stat-content">
+        <div class="warranty-lookup__stat-label">{{ 'qualityMaintenance.warrantyLookup.stats.expired' | translate }}
+        </div>
+        <div class="warranty-lookup__stat-value">{{ statistics().expiredWarranty }}</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C. 5 TAB TRẠNG THÁI -->
+  <section class="warranty-lookup__status-tabs">
+    <cmm-selectbutton
+      [value]="statusTabPick()"
+      [options]="statusTabs"
+      optionLabel="labelKey"
+      optionValue="key"
+      (valueChange)="handleStatusTabPick($event)"
+    >
+      <ng-template #item let-item>
+        <span>{{ item.labelKey | translate }}</span>
+        <span class="warranty-lookup__tab-badge">({{ getTabBadgeCount(item.key) }})</span>
+      </ng-template>
+    </cmm-selectbutton>
+  </section>
+
+  <!-- D. BẢNG DANH SÁCH 17 CỘT -->
+  <section class="warranty-lookup__table-card">
+    <h5 cmmHeading class="warranty-lookup__card-title">
+      {{ 'qualityMaintenance.warrantyLookup.tableTitle' | translate }}
+    </h5>
+
+    <cdtnn-table [columns]="columns" [dataSources]="rows()" [props]="{
+        scrollable: true,
+        scrollHeight: '550px',
+        paginator: false,
+        isShowOrder: false,
+        loading: loading(),
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"></cdtnn-table>
+
+    <div class="warranty-lookup__pagination">
+      <cdtnn-paginator [props]="{
+          totalRecords: totalRecords(),
+          recordPerPage: pageSize(),
+          rowsPerPageOptions: pageSizeOptions,
+          showTotalRecords: true,
+          showJumpToPageInput: true
+        }" (onPageChange)="handlePageChange($event)"></cdtnn-paginator>
+    </div>
+  </section>
+
+  <ng-template #rowNoColTemplate let-rowData="rowData" let-row>
+    {{ rowNumber(rowData || row) }}
+  </ng-template>
+
+  <ng-template #goodsNameColTemplate let-value let-rowData="rowData">
+    <a href="javascript:void(0)" class="warranty-lookup__link-item"
+      [title]="'qualityMaintenance.warrantyLookup.dialog.title' | translate: { code: (rowData?.equipmentCode || '') }"
+      (click)="openDetail(rowData)">
+      {{ composedEquipmentName(rowData) }}
+    </a>
+  </ng-template>
+
+  <ng-template #dateColTemplate let-value>
+    {{ displayDate(value) }}
+  </ng-template>
+
+  <ng-template #warrantyMonthsColTemplate let-value let-rowData="rowData">
+    {{ (rowData?.warrantyMonths != null ? rowData.warrantyMonths : value) ? ((rowData?.warrantyMonths != null ? rowData.warrantyMonths : value) + ' ' + ('qualityMaintenance.warrantyLookup.monthsUnit' | translate)) : '—' }}
+  </ng-template>
+
+  <ng-template #daysLeftColTemplate let-value let-rowData="rowData">
+    @let info = getDaysLeftInfo(rowData);
+    <span [class.text-danger]="info.isOverdue" [class.font-semibold]="info.isOverdue">
+      {{ info.text }}
+    </span>
+  </ng-template>
+
+  <ng-template #serviceCountColTemplate let-value>
+    {{ value != null ? value : '0' }}
+  </ng-template>
+
+  <ng-template #statusColTemplate let-value>
+    <span cmmStatusBadge [status]="statusBadge(value)">
+      {{ statusLabel(value) }}
+    </span>
+  </ng-template>
+</div>

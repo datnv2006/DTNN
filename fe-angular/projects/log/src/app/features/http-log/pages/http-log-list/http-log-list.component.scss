@@ -1,0 +1,25 @@
+@use 'list-page';
+
+@include list-page.log-list-page;
+
+.log-list {
+  // 10 ô lọc chia đều 5 cột × 2 hàng; màn hẹp 2 cột, điện thoại 1 cột.
+  &__filter-fields--grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Trong lưới, bề rộng do cột quyết — bỏ `min-width: 200px` của khuôn flex kẻo tràn cột ở màn hẹp.
+  &__filter-fields--grid &__filter-field {
+    min-width: 0;
+  }
+}

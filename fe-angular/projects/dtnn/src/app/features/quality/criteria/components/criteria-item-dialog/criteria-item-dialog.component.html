@@ -1,0 +1,127 @@
+<div class="criteria-item-dialog">
+  <div class="criteria-item-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="criteria-item-dialog__body">
+    <!-- Ngữ cảnh bộ chỉ tiêu đang thao tác, để người dùng không nhầm bộ khi mở nhiều dòng -->
+    <div class="criteria-item-dialog__context">
+      <div>
+        <!-- md cả 2 màn: nhãn "Mã chỉ tiêu:" dù giá trị là mã bộ. -->
+        <span cmmText size="small">{{ 'qualityCriteria.field.itemCode' | translate }}:</span>
+        <strong>{{ criteriaDisplayCode }}</strong>
+      </div>
+      <div>
+        <span cmmText size="small">{{ 'qualityCriteria.field.criteriaSetName' | translate }}:</span>
+        <strong>{{ criteriaSet?.criteriaSetName }}</strong>
+      </div>
+      <div>
+        <span cmmText size="small">{{ 'qualityCriteria.field.goodsCategory' | translate }}:</span>
+        <strong>{{ criteriaSet?.goodsCategoryName || '—' }}</strong>
+      </div>
+    </div>
+
+    <div class="criteria-item-dialog__grid">
+      <div class="field">
+        <label for="sectionTitle">
+          <span cmmText size="small">{{ 'qualityCriteria.field.sectionTitle' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="sectionKey" cmmValidation
+          [fieldName]="'qualityCriteria.field.sectionTitle' | translate" [props]="{
+            inputId: 'sectionTitle',
+            options: sectionOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '-- Chọn loại chỉ tiêu --'
+          }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="itemCode">
+          <span cmmText size="small">{{ 'qualityCriteria.field.itemCode' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="itemCode" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityCriteria.field.itemCode' | translate" [customMessages]="itemCodeMessages" [fluid]="true"
+          formControlName="itemCode" [maxlength]="maxLength.itemCode"
+          placeholder="{{ 'qualityCriteria.field.itemCodePlaceholder' | translate }}" />
+      </div>
+
+      <div class="field criteria-item-dialog__field--full">
+        <label for="name">
+          <span cmmText size="small">{{ 'qualityCriteria.field.itemName' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="name" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityCriteria.field.itemName' | translate" [fluid]="true" formControlName="name"
+          [maxlength]="maxLength.itemName" placeholder="{{ 'qualityCriteria.field.itemNamePlaceholder' | translate }}" />
+      </div>
+
+      <div class="field" [class.criteria-item-dialog__field--full]="warehouseScope">
+        <label for="requirement">
+          <span cmmText size="small">{{ 'qualityCriteria.field.requirement' | translate }}</span>
+        </label>
+        <input id="requirement" type="text" cmmInputText [fluid]="true" formControlName="requirement"
+          [maxlength]="maxLength.requirement"
+          placeholder="{{ 'qualityCriteria.field.requirementPlaceholder' | translate }}" />
+      </div>
+
+      <!-- Đơn vị: chỉ có ở Yêu cầu về chất lượng hàng, form Yêu cầu về nhà kho không có ô này.
+           Chỉ CHỌN từ danh mục dùng chung `UNIT` (md 21/10), không gõ tự do. -->
+      @if (!warehouseScope) {
+      <div class="field">
+        <label for="uom">
+          <span cmmText size="small">{{ 'qualityCriteria.field.uom' | translate }}</span>
+        </label>
+        <cmm-select formControlName="uom" [props]="{
+            inputId: 'uom',
+            options: uomOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: ('qualityCriteria.field.uomPlaceholder' | translate)
+          }"></cmm-select>
+      </div>
+      }
+
+      <!-- Tiêu chuẩn áp dụng: CHỈ tìm-và-chọn từ danh mục QCVN-TCVN → REGULATION_TYPE_ID
+           (DB không có cột chữ) -->
+      <div class="field criteria-item-dialog__field--full">
+        <label for="regulationTypeId">
+          <span cmmText size="small">{{ 'qualityCriteria.field.testMethod' | translate }}</span>
+        </label>
+        <cmm-select formControlName="regulationTypeId" [props]="{
+            inputId: 'regulationTypeId',
+            options: regulationOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            emptyMessage: ('qualityCriteria.field.regulationEmpty' | translate),
+            placeholder: ('qualityCriteria.field.testMethodPlaceholder' | translate)
+          }"></cmm-select>
+      </div>
+    </div>
+
+    <div class="criteria-item-dialog__footer">
+      @if (isView()) {
+      <cmm-button type="button" [label]="'common.close' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      } @else {
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'common.save' | translate"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

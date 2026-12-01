@@ -1,0 +1,115 @@
+.goods-attribute-form-dialog {
+  // KHUNG dialog (header / body / footer + padding) do theme `dtnn_v1` của core lo theo Figma
+  // `Popup / Top · Body · Bot` — bắt theo quy ước tên `*-dialog__header|__body|__footer`.
+  // KHÔNG khai lại padding/margin/border khung ở đây: CSS component ngoài @layer sẽ đè mất khung core.
+  // File này chỉ giữ phần NỘI DUNG (lưới trường).
+
+  &__body {
+    max-height: calc(85vh - 120px);
+    overflow-y: auto;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; // Figma Modal Body / Grid: 2 cột cách 16
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; // Figma Field: nhãn → ô cách 4 (pad dưới của frame Label)
+
+    label,
+    .field-caption {
+      font-weight: 500;
+    }
+  }
+
+
+
+  /* Editable Table (Giá trị) */
+  .valuelist-container {
+    margin-top: 4px;
+
+    .valuelist-header {
+      margin-bottom: 6px;
+    }
+  }
+
+  /* Bảng File đính kèm — ô Tên file: icon · tên (link, dài thì cắt …) · dung lượng · nút chọn tệp */
+  &__file-cell {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+
+    i {
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    cmm-button:first-of-type {
+      min-width: 0;
+      max-width: 340px;
+      overflow: hidden;
+
+      ::ng-deep .p-button-label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+    }
+
+    .att-size {
+      color: var(--surface-500, #64748b);
+      font-size: 12px;
+      flex-shrink: 0;
+    }
+
+    cmm-button:last-of-type {
+      flex-shrink: 0;
+      margin-left: auto;
+    }
+  }
+
+  /* Cùng kiểu chữ hướng dẫn của cdtnn-file-upload (Figma upload-base: caption 12/16.8 text/tertiary). */
+  &__attach-hint {
+    margin-top: 8px;
+    font-size: 12px;
+    line-height: 16.8px;
+    color: var(--p-text-muted-color, #4b5563);
+  }
+
+  /* Checkboxes in 2-column layout */
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px 1.5rem;
+    margin-top: 6px;
+
+    .checkbox-col {
+      display: flex;
+      align-items: center;
+
+      .custom-checkbox-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        cursor: pointer;
+        user-select: none;
+        font-size: 14px;
+        color: var(--surface-700, #374151);
+      }
+    }
+  }
+}
+

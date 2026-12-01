@@ -1,0 +1,416 @@
+<!-- ================= GIAO DIỆN CHUNG CHO CHỨNG TỪ NHẬP/XUẤT HÀNG (THEO MOCKUP) =================
+     Dùng chung 1 bố cục cho cả 2 chiều — trước đây xuất hàng có bản UI riêng không hiện tab tiến
+     trình theo quy trình; nay hợp nhất để xuất hàng cũng hiện tab giống nhập hàng. -->
+<div class="document-list bg-white min-h-screen">
+  <!-- BREADCRUMB & HEADER -->
+  <div class="flex items-center gap-2.5 mb-3 mt-1">
+    <cmm-button
+      type="button"
+      severity="secondary"
+      [text]="true"
+      [rounded]="true"
+      icon="pi pi-angle-double-left"
+      [ariaLabel]="'common.back' | translate"
+      (onClick)="goBack()"
+    ></cmm-button>
+    <span class="text-[#b91c1c] font-bold text-sm tracking-wide">
+      {{ displayHeaderTitle() }}
+    </span>
+  </div>
+
+  <!-- NGỮ CẢNH MENU ĐỘNG: Loại hàng × Hình thức dạng pill buttons. `direction` của thanh chỉ chọn KIỂU giao diện
+       ('import' = pill) cho cả nhập lẫn xuất — không phải chiều nghiệp vụ; chiều thật ở ctx.direction(). -->
+  @if (ctx.menuItem()) {
+    <app-process-context-bar
+      class="block mb-4"
+      [direction]="'import'"
+      [title]="ctx.title()"
+      [goodsOptions]="ctx.goodsOptions()"
+      [methodOptions]="ctx.methodOptions()"
+      [goods]="ctx.selectedGoods()"
+      [method]="ctx.selectedMethod()"
+      [warning]="ctx.warning()"
+      [methodHints]="ctx.methodHints()"
+      (goodsChange)="ctx.selectGoods($event)"
+      (methodChange)="ctx.selectMethod($event)"
+    />
+  } @else if (ctx.warning()) {
+    <div class="mb-4 text-xs px-3 py-2 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+      {{ ctx.warning() }}
+    </div>
+  }
+
+  <!-- TAB TIẾN TRÌNH VÀ TÌM KIẾM CÙNG DÒNG -->
+  <div
+    class="flex flex-wrap md:flex-nowrap items-center justify-between border-b border-gray-200 gap-4"
+    [class.mb-4]="subTabs().length <= 1"
+  >
+    <!-- TABS CẤP 1: NHÓM CHỨNG TỪ (DOC_TYPE.DOC_GROUP). Chưa có nhóm ⇒ rơi về hàng tab phẳng theo loại chứng từ. -->
+    <div class="doc-list-tabs flex-1 min-w-0">
+      @if (groupTabs().length > 0) {
+        <cmm-tabs [value]="activeGroup()?.code" [scrollable]="false" (valueChange)="onGroupTabChange($event)">
+          <cmm-tablist>
+            @for (group of groupTabs(); track group.code) {
+              <cmm-tab [value]="group.code">{{ group.label }}</cmm-tab>
+            }
+          </cmm-tablist>
+        </cmm-tabs>
+      } @else if (effectiveSteps() && effectiveSteps()!.length > 0) {
+        <cmm-tabs [value]="activeTab() ?? undefined" [scrollable]="false" (valueChange)="onStepTabChange($event)">
+          <cmm-tablist>
+            @for (step of effectiveSteps(); track step.stepKey) {
+              <cmm-tab [value]="step.stepKey">{{ step.label }}</cmm-tab>
+            }
+          </cmm-tablist>
+        </cmm-tabs>
+      }
+    </div>
+
+    <!-- TÌM KIẾM & LỌC -->
+    <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="flex items-center gap-2 pb-1 shrink-0">
+      <cmm-search-input
+        class="w-[320px]"
+        formControlName="keyword"
+        [showClear]="true"
+        [placeholder]="
+          (quickSearchFields().length ? 'documentList.quickSearch' : 'documentList.quickSearchDefault')
+            | translate: { fields: quickSearchFields().join(', ') }
+        "
+        [clearAriaLabel]="'common.reset' | translate"
+        [searchAriaLabel]="'common.search' | translate"
+        (onClear)="handleSearch()"
+        (onSearch)="handleSearch()"
+      />
+      <cmm-button
+        class="shrink-0"
+        styleClass="whitespace-nowrap"
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        label="Lọc nâng cao"
+        icon="pi pi-filter"
+        (onClick)="toggleAdvancedFilter()"
+      ></cmm-button>
+    </form>
+  </div>
+
+  <!-- TABS CẤP 2: LOẠI CHỨNG TỪ TRONG NHÓM ĐANG CHỌN (nhóm chỉ có một loại thì ẩn — tab cấp 1 đã đủ nghĩa) -->
+  @if (subTabs().length > 1) {
+    <div class="doc-list-tabs doc-list-tabs--sub bg-gray-50 border-b border-gray-200 px-6 mb-4">
+      <cmm-tabs [value]="activeTab() ?? undefined" [scrollable]="false" (valueChange)="onStepTabChange($event)">
+        <cmm-tablist>
+          @for (step of subTabs(); track step.stepKey) {
+            <cmm-tab [value]="step.stepKey">{{ step.label }}</cmm-tab>
+          }
+        </cmm-tablist>
+      </cmm-tabs>
+    </div>
+  }
+
+  @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="flex flex-col gap-4 bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Loại biểu mẫu / chứng từ -->
+        @if (!activeTab()) {
+          <div class="flex flex-col gap-1.5">
+            <label for="docListDocTypeCode" class="text-sm font-medium text-gray-700">Loại biểu mẫu / chứng từ</label>
+            <cmm-select
+              formControlName="docTypeCode"
+              [props]="{
+                inputId: 'docListDocTypeCode',
+                options: docTypeOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                scrollHeight: '260px',
+                placeholder: 'Tất cả biểu mẫu'
+              }"
+            ></cmm-select>
+          </div>
+        }
+
+        @for (filter of fieldFilterDefinitions(); track filter.fieldKey) {
+          <div class="flex flex-col gap-1.5">
+            <label [for]="'doc-filter-' + filter.fieldKey" class="text-sm font-medium text-gray-700">{{ filter.label }}</label>
+            @if (filter.kind === 'range') {
+              <div class="flex gap-2">
+                <input cmmInputText [type]="filter.rangeInputType || 'text'" [id]="'doc-filter-' + filter.fieldKey" [attr.aria-label]="filter.label + ' từ'"
+                  [ngModel]="fieldFilterValues()[filter.fieldKey]?.from || ''" [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="setFieldFilter(filter.fieldKey, 'from', $event)" class="min-w-0 w-1/2" />
+                <input cmmInputText [type]="filter.rangeInputType || 'text'" [attr.aria-label]="filter.label + ' đến'"
+                  [ngModel]="fieldFilterValues()[filter.fieldKey]?.to || ''" [ngModelOptions]="{standalone: true}"
+                  (ngModelChange)="setFieldFilter(filter.fieldKey, 'to', $event)" class="min-w-0 w-1/2" />
+              </div>
+            } @else if (filter.kind === 'status' || filter.kind === 'executionStatus' || filter.kind === 'year') {
+              <cmm-select [ngModel]="fieldFilterValues()[filter.fieldKey]?.value || ''" [ngModelOptions]="{standalone: true}"
+                (ngModelChange)="setFieldFilter(filter.fieldKey, 'value', $event)"
+                [props]="{inputId: 'doc-filter-' + filter.fieldKey, options: filter.kind === 'executionStatus' ? executionStatusOptions : filter.kind === 'year' ? yearOptions : statusOptions, editable: filter.kind === 'year', filter: filter.kind === 'year', optionLabel: 'label', optionValue: 'value', showClear: true, fluid: true}" />
+            } @else {
+              <input cmmInputText [id]="'doc-filter-' + filter.fieldKey" [fluid]="true"
+                [type]="filter.kind === 'date' ? 'date' : filter.kind === 'number' ? 'number' : 'text'"
+                [ngModel]="fieldFilterValues()[filter.fieldKey]?.value || ''" [ngModelOptions]="{standalone: true}"
+                (ngModelChange)="setFieldFilter(filter.fieldKey, 'value', $event)" />
+            }
+          </div>
+        }
+
+        @if (!fieldFilterDefinitions().length) {
+        <!-- Số chứng từ / biên bản -->
+        <div class="flex flex-col gap-1.5">
+          <label for="docListDocNo" class="text-sm font-medium text-gray-700">Số chứng từ / biên bản</label>
+          <input
+            id="docListDocNo"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="docNo"
+            placeholder="Nhập số chứng từ..."
+          />
+        </div>
+
+        <!-- Năm kế hoạch -->
+        <div class="flex flex-col gap-1.5">
+          <label for="docListPlanYear" class="text-sm font-medium text-gray-700">Năm kế hoạch</label>
+          <cmm-select
+            formControlName="planYear"
+            [props]="{
+              inputId: 'docListPlanYear',
+              options: yearOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              scrollHeight: '260px',
+              placeholder: 'Tất cả các năm'
+            }"
+          ></cmm-select>
+        </div>
+
+        <!-- Trạng thái phê duyệt — chứng từ không trình ký (vd Quyết định) không có trạng thái duyệt để lọc -->
+        @if (activeDocType()?.requireApproval !== 0) {
+        <div class="flex flex-col gap-1.5">
+          <label for="docListApprovalStatus" class="text-sm font-medium text-gray-700">Trạng thái phê duyệt</label>
+          <cmm-select
+            formControlName="approvalStatus"
+            [props]="{
+              inputId: 'docListApprovalStatus',
+              options: statusOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              scrollHeight: '260px',
+              placeholder: 'Tất cả trạng thái'
+            }"
+          ></cmm-select>
+        </div>
+        }
+        }
+      </div>
+
+      <div class="flex justify-end gap-3 mt-2">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-refresh"
+          [label]="'common.reset' | translate"
+          (onClick)="handleReset()"
+        ></cmm-button>
+        <cmm-button
+          type="submit"
+          size="small"
+          [label]="'common.search' | translate"
+          icon="pi pi-search"
+        ></cmm-button>
+      </div>
+    </form>
+  }
+
+  <!-- ACTIONS & TABLE -->
+  <div class="mt-2">
+    <!-- Header row: Title on left, Action buttons on right -->
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+      <h2 class="text-xl font-bold text-[#b91c1c] tracking-tight">
+        {{ activeTabTitle() }}
+      </h2>
+      <div class="flex items-center gap-3">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          label="Xuất danh sách"
+          [icon]="exporting() ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
+          [disabled]="exporting()"
+          (onClick)="handleExport()"
+        ></cmm-button>
+        @if (canCreate()) {
+          <cmm-button
+            type="button"
+            size="small"
+            [label]="'common.addNew' | translate"
+            icon="pi pi-plus"
+            (onClick)="openCreateModal()"
+          ></cmm-button>
+        }
+      </div>
+    </div>
+
+    <!-- Tab trạng thái kèm số đếm: chứng từ xuất mở độc lập (mở trong quy trình thì ẩn — md xuất hàng) -->
+    @if (statusTabsShown()) {
+      <div class="doc-list-tabs doc-list-tabs--sub bg-gray-50 border-b border-gray-200 px-6 mb-4">
+        <cmm-tabs [value]="statusTab()" [scrollable]="false" (valueChange)="onStatusTabChange($event)">
+          <cmm-tablist [attr.aria-label]="'documentList.statusTabs' | translate">
+            @for (tab of statusTabs; track tab.key) {
+              <cmm-tab [value]="tab.key">
+                {{ tab.label }}{{ statusCounts() ? ' (' + (statusCounts()![tab.key] ?? 0) + ')' : '' }}
+              </cmm-tab>
+            }
+          </cmm-tablist>
+        </cmm-tabs>
+      </div>
+    }
+
+    <!-- Ô chọn nhiều dòng chỉ bật với dòng Dự thảo; thanh "Dòng đã chọn N" + nút Xóa hiện khi có dòng được tích (md xuất hàng). -->
+    @if (bulkEnabled()) {
+      <cdtnn-bulk-action-bar
+        class="block mb-3"
+        [selectedCount]="selectedRows().length"
+        [actions]="bulkActions"
+        countKey="documentList.bulk.selectedCount"
+        (action)="handleBulkAction($event)"
+        (clearSelection)="handleClearSelection()"
+      ></cdtnn-bulk-action-bar>
+    }
+
+    <div class="bg-white border border-gray-100 shadow-sm rounded-lg overflow-hidden">
+      <cdtnn-table
+        [columns]="columns"
+        [dataSources]="tableRows()"
+        [selection]="selectedRows()"
+        (selectionChange)="handleSelectionChange($event)"
+        [currentPage]="page()"
+        [itemPerPage]="pageSize()"
+        [props]="{
+          isShowOrder: true,
+          isShowCheckBox: bulkEnabled(),
+          selectionMode: 'multiple',
+          dataKey: 'docHeaderId',
+          scrollable: true,
+          loading: loading(),
+          paginator: false,
+          emptyMessage: 'documentList.emptyList' | translate
+        }"
+      ></cdtnn-table>
+    </div>
+
+    <div class="mt-4 flex items-center justify-between">
+      <span class="text-[13px] font-semibold text-gray-700 pl-2">
+        Tổng số: <strong class="text-[#CB2127]">{{ totalElements() }}</strong> bản ghi
+      </span>
+      <!-- Không còn khối tổng số bên trái nên phần chọn số dòng + chuyển trang phải được đẩy sang góc phải -->
+      <cdtnn-paginator
+        class="flex-1 [&_.custom-cdtnn-paginator]:justify-end"
+        [props]="{
+          totalRecords: totalElements(),
+          recordPerPage: pageSize(),
+          rowsPerPageOptions: pageSizeOptions(),
+          showTotalRecords: false
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHỌN BIỂU MẪU ĐỂ LẬP CHỨNG TỪ MỚI (DÙNG CHUNG CHO CẢ NHẬP VÀ XUẤT) -->
+@if (showCreateModal()) {
+<div class="fixed inset-0 z-50 flex items-center justify-center bg-black/40" style="overscroll-behavior: contain;"
+  (wheel)="$event.stopPropagation()">
+  <div class="bg-white rounded-xl shadow-xl w-full max-w-lg border border-gray-200">
+    <div class="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50">
+      <div class="flex items-center gap-2">
+        <i class="pi pi-file-edit text-[#CB2127] text-base"></i>
+        <h3 class="text-sm font-bold text-gray-800 uppercase tracking-wide">
+          Lập chứng từ {{ direction() === 'import' ? 'nhập hàng' : 'xuất hàng' }} mới
+        </h3>
+      </div>
+      <!-- cmm-button: class Tailwind cũ trỏ vào .p-button bên trong; nền/viền/padding/font trả về như nút thuần -->
+      <cmm-button type="button" (onClick)="showCreateModal.set(false)"
+        class="[&_.p-button]:border-0 [&_.p-button]:bg-transparent [&_.p-button]:p-0 [&_.p-button]:text-[length:inherit] [&_.p-button]:text-gray-400 [&_.p-button:hover]:text-gray-600 [&_.p-button]:transition-colors [&_.p-button]:cursor-pointer">
+        <i class="pi pi-times text-sm"></i>
+      </cmm-button>
+    </div>
+
+    <div class="p-6 flex flex-col gap-4">
+      <p class="text-xs text-gray-600">
+        Vui lòng chọn loại biểu mẫu chứng từ cần khởi tạo theo luồng nghiệp vụ:
+      </p>
+
+      <div class="flex flex-col gap-1.5">
+        <label for="docListCreateDocType" class="text-xs font-semibold text-gray-700">Loại biểu mẫu / chứng từ:</label>
+        <cmm-select [props]="{
+              inputId: 'docListCreateDocType',
+              options: createDocTypeOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true,
+              filter: true,
+              filterBy: 'label',
+              filterPlaceholder: ('common.search' | translate),
+              scrollHeight: '250px',
+              placeholder: 'Chọn biểu mẫu...'
+            }" [ngModel]="selectedCreateDocCode()" (ngModelChange)="selectedCreateDocCode.set($event)"></cmm-select>
+      </div>
+    </div>
+
+    <div class="px-6 py-3 border-t border-gray-100 bg-gray-50 flex items-center justify-end gap-2">
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" label="Hủy bỏ"
+        (onClick)="showCreateModal.set(false)"></cmm-button>
+      <cmm-button type="button" size="small" label="Tiến hành lập chứng từ" icon="pi pi-arrow-right"
+        [disabled]="!selectedCreateDocCode()" (onClick)="confirmCreate()"></cmm-button>
+    </div>
+  </div>
+</div>
+}
+
+<!-- Template ô của bảng — đặt NGOÀI @if/@else để @ViewChild({ static: true }) lấy được trong ngOnInit.
+     Mỗi template chỉ khai MỘT lần: trùng tên thì @ViewChild lấy bản đầu tiên. -->
+<!-- Số chứng từ / biên bản click link (cột cấu hình DOC_NO không có `value` khi số nằm ở attrs) -->
+<ng-template #docNoTemplate let-value let-rowData="rowData">
+  <a class="document-list__doc-no-link" tabindex="0" (click)="viewDetail(rowData)" (keydown.enter)="viewDetail(rowData)">
+    {{ value || rowData.docNo || '—' }}
+  </a>
+</ng-template>
+
+<!-- Ngày lập -->
+<ng-template #dateTemplate let-value>
+  {{ formatDateDisplay(value) }}
+</ng-template>
+
+<!-- Cột theo cấu hình DOC_TYPE_LIST_COL -->
+<ng-template #attrTemplate let-rowData="rowData" let-col="col">
+  @let cell = listCellView(rowData, col.field);
+  <span [attr.title]="cell.truncated ? cell.full : null">{{ cell.text }}</span>
+</ng-template>
+
+<!-- Trạng thái: Trạng thái thực hiện nếu chứng từ có theo dõi, không thì trạng thái duyệt -->
+<ng-template #statusTemplate let-rowData="rowData">
+  <span cmmStatusBadge [status]="statusBadge(rowData)" [statusText]="statusText(rowData)"></span>
+</ng-template>
+
+<!-- Thao tác: nút theo trạng thái duyệt của dòng (document-list-row-actions.ts) -->
+<ng-template #actionTemplate let-value let-rowData="rowData">
+  @let actions = rowActionsOf(rowData);
+  <cdtnn-row-actions [alignStart]="true" [showView]="true" [showEdit]="canEditRow(rowData, actions)" [showDelete]="canDeleteRow(rowData, actions)"
+    [menuItems]="actions.menuItems" [inlineKeys]="actions.inlineKeys" (view)="viewDetail(rowData)"
+    (edit)="editDetail(rowData)" (remove)="deleteDocument(rowData)"
+    (menuAction)="onRowAction($event, rowData)"></cdtnn-row-actions>
+</ng-template>

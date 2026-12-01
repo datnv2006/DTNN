@@ -1,0 +1,232 @@
+<div class="preservation-criteria-list p-4">
+  <!-- Khung 1: tiêu đề + tìm nhanh + lọc nâng cao -->
+  <section class="preservation-criteria-list__block">
+    <div class="preservation-criteria-list__head">
+      <h4 cmmHeading class="m-0">{{ 'preservationCriteria.title' | translate }}</h4>
+
+      <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="preservation-criteria-list__quick">
+        <cmm-search-input
+          class="preservation-criteria-list__quick-wrap"
+          formControlName="keyword"
+          [showClear]="true"
+          [maxlength]="maxLength.search"
+          [placeholder]="'preservationCriteria.filter.quickPlaceholder' | translate"
+          [clearAriaLabel]="'common.reset' | translate"
+          [searchAriaLabel]="'common.search' | translate"
+          (click)="handleQuickSearchClick()"
+          (keydown)="handleQuickSearchClick()"
+          (focusin)="handleQuickSearchClick()"
+          (onClear)="handleSearch()"
+          (onSearch)="handleSearch()"
+        />
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'preservationCriteria.filter.hideAdvanced' : 'preservationCriteria.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"
+        ></cmm-button>
+      </form>
+    </div>
+
+    @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleAdvancedSearch()" class="preservation-criteria-list__filter">
+      <div class="preservation-criteria-list__filter-fields">
+        <div class="preservation-criteria-list__filter-field">
+          <label for="pcFilterLoaiHang"><span cmmText size="small">{{'preservationCriteria.field.loaiHang' | translate}}</span></label>
+          <cmm-select formControlName="loaiHang" [props]="{
+                inputId: 'pcFilterLoaiHang',
+                options: loaiHangOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label,search',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+        </div>
+
+        <div class="preservation-criteria-list__filter-field">
+          <label for="pcFilterTenHang"><span cmmText size="small">{{'preservationCriteria.field.tenHang' | translate}}</span></label>
+          <cmm-select formControlName="tenHang" [props]="{
+                inputId: 'pcFilterTenHang',
+                options: tenHangOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label,search',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+        </div>
+
+        <div class="preservation-criteria-list__filter-field">
+          <label for="pcFilterLoaiKiemTra"><span cmmText size="small">{{'preservationCriteria.field.loaiKiemTra' | translate}}</span></label>
+          <cmm-select formControlName="loaiKiemTra" [props]="{
+                inputId: 'pcFilterLoaiKiemTra',
+                options: loaiKiemTraOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+        </div>
+        <div class="preservation-criteria-list__filter-field">
+          <label for="pcFilterLoaiChiTieu"><span cmmText size="small">{{'preservationCriteria.field.loaiChiTieu' | translate}}</span></label>
+          <cmm-select formControlName="loaiChiTieu" [props]="{
+                inputId: 'pcFilterLoaiChiTieu',
+                options: loaiChiTieuOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+        </div>
+        <div class="preservation-criteria-list__filter-field">
+          <label for="pcFilterKieuDuLieu"><span cmmText size="small">{{'preservationCriteria.field.kieuDuLieu' | translate}}</span></label>
+          <cmm-select formControlName="kieuDuLieu" [props]="{
+                inputId: 'pcFilterKieuDuLieu',
+                options: dataTypeOptions,
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+        </div>
+
+        <div class="preservation-criteria-list__filter-field">
+          <label for="pcFilterTrangThaiHl"><span cmmText size="small">{{'preservationCriteria.field.trangThaiHl' | translate}}</span></label>
+          <cmm-select formControlName="trangThaiHl" [props]="{
+                inputId: 'pcFilterTrangThaiHl',
+                options: statusOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                filterBy: 'label',
+                filterPlaceholder: ('common.search' | translate),
+                fluid: true,
+                placeholder: allPlaceHolder
+              }"></cmm-select>
+        </div>
+      </div>
+
+      <div class="preservation-criteria-list__filter-actions">
+        <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+          [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+      </div>
+    </form>
+    }
+  </section>
+
+  <!-- Khung 2 + 3: cây Loại hàng → Tên hàng (trái) và danh sách (phải) là 2 khung riêng, mỗi khung có viền riêng -->
+  <div class="preservation-criteria-list__layout">
+    <dtnn-preservation-criteria-tree
+      [nodes]="treeNodes()"
+      [selected]="treeSelected()"
+      (pick)="onTreePick($event)"
+    />
+
+    <section class="preservation-criteria-list__block preservation-criteria-list__main">
+        <div class="preservation-criteria-list__table-toolbar">
+          <h5 cmmHeading class="preservation-criteria-list__grid-title m-0">{{ 'preservationCriteria.gridTitle' | translate }}</h5>
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+            [label]="'common.importFile' | translate" icon="pi pi-file-excel" (onClick)="handleImport()"></cmm-button>
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+            [label]="'common.exportFile' | translate" icon="pi pi-download" (onClick)="handleExport()"></cmm-button>
+          <cmm-button type="button" size="small" [label]="'common.addNew' | translate" icon="pi pi-plus"
+            (onClick)="handleAdd()"></cmm-button>
+        </div>
+
+        <cdtnn-table
+            [columns]="columns"
+            [dataSources]="facade.list()"
+            [currentPage]="facade.currentPage()"
+            [itemPerPage]="facade.pageSize()"
+            [props]="{
+              isShowOrder: true,
+              colOrderName: 'common.order',
+              scrollable: true,
+              loading: facade.loading(),
+              paginator: false,
+              emptyMessage: 'EMPTY_RECORD' | translate
+            }">
+          <ng-template #statusColTemplate let-value>
+            <span cmmStatusBadge [status]="value === activeStatus ? 'active' : 'disabled'"
+              [statusText]="(value === activeStatus ? 'common.active' : 'common.inactive') | translate"></span>
+          </ng-template>
+
+          <ng-template #dateColTemplate let-value><span class="tabular-nums">{{ displayDate(value) }}</span></ng-template>
+
+          <ng-template #dataTypeColTemplate let-value>{{ displayDataType(value) }}</ng-template>
+
+          <!-- Mã chỉ tiêu: hyperlink, bấm mở chi tiết (Xem) — chi_tieu_so_bq.md -->
+          <ng-template #codeColTemplate let-value let-rowData="rowData">
+            <a href="javascript:void(0)" class="preservation-criteria-list__code-link" (click)="handleView(rowData)">{{ value }}</a>
+          </ng-template>
+
+          <!-- Cột văn bản có thể trống (Loại hàng, Tên hàng…): trống hiển thị "—" (chi_tieu_so_bq.md) -->
+          <ng-template #emptyDashColTemplate let-value>{{ value || '—' }}</ng-template>
+
+          <ng-template #actionColTemplate let-value let-rowData="rowData">
+            <!-- Khi trạng thái = Hết hiệu lực, chỉ hiển thị nút View, ẩn Edit và Delete -->
+            <cdtnn-row-actions [showView]="true" [showEdit]="rowData.trangThaiHl === activeStatus"
+              [showDelete]="rowData.trangThaiHl === activeStatus" (view)="handleView(rowData)"
+              (edit)="handleEdit(rowData)" (remove)="handleDelete(rowData)">
+            </cdtnn-row-actions>
+          </ng-template>
+        </cdtnn-table>
+
+        <div class="mt-4">
+          <cdtnn-paginator [props]="{
+              totalRecords: facade.totalRecords(),
+              recordPerPage: facade.pageSize(),
+              currentPage: facade.currentPage() + 1,
+              rowsPerPageOptions: pageSizeOptions
+            }" (onPageChange)="handlePageChange($event)">
+          </cdtnn-paginator>
+        </div>
+
+        <!-- Bảng chi tiết 1 dòng — hiện khi bấm Xem / Mã chỉ tiêu, ẩn khi Đóng / Thêm mới / Sửa / Xóa (chi_tieu_so_bq.md) -->
+        @if (detailRow(); as row) {
+        <section #detailPanel class="preservation-criteria-list__detail">
+          <div class="preservation-criteria-list__detail-head">
+            <h5 cmmHeading class="preservation-criteria-list__detail-title m-0">{{ 'preservationCriteria.detail.title' | translate }}</h5>
+            <cmm-button type="button" size="small" severity="secondary" [text]="true" icon="pi pi-times"
+              [label]="'common.close' | translate" (onClick)="hideDetail()"></cmm-button>
+          </div>
+          <cdtnn-table
+              [columns]="detailColumns"
+              [dataSources]="[row]"
+              [currentPage]="0"
+              [itemPerPage]="1"
+              [props]="{
+                scrollable: true,
+                paginator: false,
+                columnToggle: false
+              }">
+          </cdtnn-table>
+        </section>
+        }
+    </section>
+  </div>
+</div>

@@ -1,0 +1,72 @@
+.wsr {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__title {
+    margin: 0;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--p-text-muted-color, #64748b);
+  }
+
+  &__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 0.5rem;
+
+    &--error {
+      padding-bottom: 0.25rem;
+    }
+  }
+
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  &__readonly {
+    font-size: 0.875rem;
+  }
+
+  &__remove,
+  &__add {
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+    color: var(--p-primary-color, #2563eb);
+  }
+
+  &__remove {
+    padding: 0.5rem;
+    color: var(--p-red-500, #ef4444);
+  }
+
+  &__add {
+    align-self: flex-start;
+    padding: 0.25rem 0;
+    font-size: 0.875rem;
+  }
+
+  &__error {
+    grid-column: 1 / -1;
+    font-size: 0.75rem;
+    color: var(--p-red-500, #ef4444);
+  }
+
+  &__warn {
+    font-size: 0.75rem;
+    color: var(--p-orange-500, #f97316);
+  }
+
+  &__empty,
+  &__hint {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--p-text-muted-color, #64748b);
+  }
+}

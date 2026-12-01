@@ -1,0 +1,22 @@
+@use '../../styles/bin-card-dialog' as *;
+
+// TRANG chi tiết Thẻ kho (prototype `#viewDetail`), không phải popup.
+.bin-card-detail {
+  @include bin-card-form-page;
+
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  padding: 1rem;
+
+  // Ô bắt đầu hàng mới ở cột 1 — lưới dùng chung (`__grid`) chỉ có `__field--full`.
+  &__field--start {
+    grid-column: 1;
+  }
+
+  // Ô Số phiếu: placeholder "— Chọn số phiếu —" luôn màu chữ thường (đen), kể cả khi ô đang báo lỗi viền đỏ —
+  // theme đang tô placeholder đỏ ở trạng thái invalid (`select.invalidPlaceholderColor`).
+  &__field--voucher-no {
+    --p-select-invalid-placeholder-color: var(--p-text-color);
+  }
+}

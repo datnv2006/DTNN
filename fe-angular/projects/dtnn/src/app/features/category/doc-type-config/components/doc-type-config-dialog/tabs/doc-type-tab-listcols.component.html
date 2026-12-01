@@ -1,0 +1,168 @@
+<div class="tab-note">{{ 'docType.listCols.hint' | translate }}</div>
+
+<div class="tab-toolbar">
+  <span>{{ 'docType.listCols.defaultCount' | translate: { shown: defaultCount(), total: (draft().listCols?.length || 0) } }}</span>
+  <span class="tab-hint">{{ 'docType.listCols.userToggleHint' | translate }}</span>
+  <span class="spacer"></span>
+  @if (!isView()) {
+    <cdtnn-config-select class="tab-picker" [value]="pickerValue()" (valueChange)="pickerValue.set($event || '')"
+      [options]="freeOptions()" [codeLabel]="true" [searchable]="true"
+      [placeholder]="'docType.listCols.pickPlaceholder' | translate"
+    ></cdtnn-config-select>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addColumn' | translate"
+      [disabled]="!pickerValue()" (pressed)="add()"></cdtnn-action-icon-button>
+  }
+</div>
+
+<div class="tab-table-wrapper" cdkScrollable>
+  <table class="tab-table" style="min-width: 1760px">
+    <thead>
+      <tr>
+        <th style="width:48px">#</th>
+        <th style="width:200px">{{ 'docType.column.fieldKey' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.colLabel' | translate }}</th>
+        <th style="width:90px">{{ 'docType.column.isSortable' | translate }}</th>
+        <th style="width:90px">{{ 'docType.column.inQuickSearch' | translate }}</th>
+        <th style="width:80px">{{ 'docType.column.inAdvFilter' | translate }}</th>
+        <th style="width:160px">{{ 'docType.column.filterOp' | translate }}</th>
+        <th style="width:110px">{{ 'docType.column.filterSortOrder' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.filterLabel' | translate }}</th>
+        <th style="width:80px">{{ 'docType.column.isDefault' | translate }}</th>
+        <th style="width:90px">{{ 'docType.column.widthPx' | translate }}</th>
+        <th style="width:200px">{{ 'docType.column.clickAction' | translate }}</th>
+        <th style="width:130px">{{ 'docType.column.clickTarget' | translate }}</th>
+        <th class="col-actions" style="width:152px">{{ 'common.action' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody cdkDropList [cdkDropListDisabled]="isView()" [cdkDropListAutoScrollStep]="8"
+      (cdkDropListDropped)="onDrop($event)">
+      @if (!draft().listCols?.length) {
+        <tr class="empty-row"><td colspan="14">{{ 'docType.listCols.empty' | translate }}</td></tr>
+      }
+      @for (col of draft().listCols; track $index; let colIndex = $index) {
+        <tr cdkDrag [cdkDragDisabled]="isView()">
+          <td>{{ colIndex + 1 }}</td>
+          <td>
+            <div class="tab-key-cell">
+              <span class="tab-chip"><cdtnn-truncated-text [text]="col.fieldKey" /></span>
+              @if (isHeaderKey(col.fieldKey)) {
+                <span class="tab-chip tab-chip--lock">HEADER</span>
+              }
+            </div>
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="col.label || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="col.label ?? ''"
+                (change)="update(colIndex, { label: $any($event.target).value })" [attr.aria-label]="'docType.column.colLabel' | translate" />
+            }
+          </td>
+          <td style="text-align:center">
+            @if (isView()) {
+              <span class="tab-static-text">{{ (col.isSortable !== 0 ? 'common.yes' : 'common.no') | translate }}</span>
+            } @else {
+              <cmm-checkbox [value]="col.isSortable !== 0" [binary]="true"
+                (valueChange)="update(colIndex, { isSortable: $event ? 1 : 0 })"></cmm-checkbox>
+            }
+          </td>
+          <td style="text-align:center">
+            @if (isView()) {
+              <span class="tab-static-text">{{ (!!col.inQuickSearch ? 'common.yes' : 'common.no') | translate }}</span>
+            } @else {
+              <cmm-checkbox [value]="!!col.inQuickSearch" [binary]="true"
+                (valueChange)="update(colIndex, { inQuickSearch: $event ? 1 : 0 })"></cmm-checkbox>
+            }
+          </td>
+          <td style="text-align:center">
+            @if (isView()) {
+              <span class="tab-static-text">{{ (!!col.inAdvFilter ? 'common.yes' : 'common.no') | translate }}</span>
+            } @else {
+              <cmm-checkbox [value]="!!col.inAdvFilter" [binary]="true"
+                (valueChange)="update(colIndex, { inAdvFilter: $event ? 1 : 0 })"></cmm-checkbox>
+            }
+          </td>
+          <td>
+            @if (col.inAdvFilter) {
+              @if (isView()) {
+                <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(filterOpOptions, col.filterOp || '')" />
+              } @else {
+                <cdtnn-config-select [value]="col.filterOp || ''" (valueChange)="update(colIndex, { filterOp: $event })"
+                  [options]="filterOpSelectOptions"
+                ></cdtnn-config-select>
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td>
+            @if (col.inAdvFilter) {
+              @if (isView()) {
+                <span class="tab-static-text">{{ col.filterSortOrder ?? '—' }}</span>
+              } @else {
+                <input type="number" cmmInputText [fluid]="true" min="1" [value]="col.filterSortOrder ?? ''"
+                  (change)="update(colIndex, { filterSortOrder: $any($event.target).value === '' ? null : +$any($event.target).value })" [attr.aria-label]="'docType.column.filterSortOrder' | translate" />
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td>
+            @if (col.inAdvFilter) {
+              @if (isView()) {
+                <cdtnn-truncated-text class="tab-static-line" [text]="col.filterLabel || '—'" />
+              } @else {
+                <input cmmInputText [fluid]="true" [value]="col.filterLabel ?? ''" [placeholder]="col.label ?? ''"
+                  (change)="update(colIndex, { filterLabel: $any($event.target).value || null })" [attr.aria-label]="'docType.column.filterLabel' | translate" />
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td style="text-align:center">
+            @if (isView()) {
+              <span class="tab-static-text">{{ (!!col.isDefault ? 'common.yes' : 'common.no') | translate }}</span>
+            } @else {
+              <cmm-checkbox [value]="!!col.isDefault" [binary]="true"
+                (valueChange)="update(colIndex, { isDefault: $event ? 1 : 0 })"></cmm-checkbox>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <span class="tab-static-text">{{ col.widthPx || 150 }}</span>
+            } @else {
+              <input type="number" cmmInputText [fluid]="true" [value]="col.widthPx || 150"
+                (change)="update(colIndex, { widthPx: +$any($event.target).value })" [attr.aria-label]="'docType.column.widthPx' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line"
+                [text]="col.clickAction ? optionLabel(clickActionOptions, col.clickAction) : ('docType.clickAction.useDefault' | translate)" />
+            } @else {
+              <cdtnn-config-select [value]="col.clickAction || ''" (valueChange)="update(colIndex, { clickAction: $event || null })"
+                [options]="clickActionSelectOptions" [showClear]="true"
+                [placeholder]="'docType.clickAction.useDefault' | translate"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="col.clickTarget || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="col.clickTarget ?? ''"
+                (change)="update(colIndex, { clickTarget: $any($event.target).value })" [attr.aria-label]="'docType.column.clickTarget' | translate" />
+            }
+          </td>
+          <td class="col-actions">
+            <div class="row-actions">
+              @if (!isView()) {
+                <cdtnn-reorder-controls [index]="colIndex" [count]="listColCount()"
+                  (moveUp)="moveUp(colIndex)" (moveDown)="moveDown(colIndex)"></cdtnn-reorder-controls>
+                <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                  (pressed)="remove(colIndex)"></cdtnn-action-icon-button>
+              }
+            </div>
+          </td>
+          <ng-template cdkDragPreview>
+            <cdtnn-reorder-preview [index]="colIndex" [text]="col.fieldKey" />
+          </ng-template>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

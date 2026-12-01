@@ -1,0 +1,23 @@
+server:
+  port: 8105
+
+spring:
+  application:
+    name: fake-sms-gateway
+  jackson:
+    serialization:
+      indent-output: false
+
+fake-sms:
+  # Volume Docker `fake-sms-data` (docker-compose.yml). Moi ngay 1 file sms-yyyy-MM-dd.jsonl.
+  data-dir: ${FAKE_SMS_DATA_DIR:./data}
+  # So ket thuc bang chuoi nay -> HTTP 200 + code=1 (loi nghiep vu, notify ghi FAILED).
+  fail-suffix: ${FAKE_SMS_FAIL_SUFFIX:0000}
+  # So ket thuc bang chuoi nay -> HTTP 503 (gateway sap).
+  unavailable-suffix: ${FAKE_SMS_UNAVAILABLE_SUFFIX:9999}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

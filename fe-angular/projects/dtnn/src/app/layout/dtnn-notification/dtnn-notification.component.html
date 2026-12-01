@@ -1,0 +1,111 @@
+<section class="notification-panel" aria-label="Hộp thư thông báo">
+  <header class="notification-panel__header">
+    <div>
+      <h2>Thông báo</h2>
+      @if (notificationService.unreadCount() > 0) {
+        <span class="notification-panel__unread">
+          {{ notificationService.unreadCount() }} chưa đọc
+        </span>
+      }
+    </div>
+    <cmm-button
+      type="button"
+      class="notification-panel__close"
+      icon="pi pi-times"
+      severity="secondary"
+      size="small"
+      [text]="true"
+      [rounded]="true"
+      ariaLabel="Đóng hộp thư"
+      (onClick)="notificationClosed.emit()"
+    ></cmm-button>
+  </header>
+
+  @if (notificationService.unreadCountError()) {
+    <output class="notification-panel__sync-error">
+      Chưa đồng bộ được số thông báo chưa đọc.
+    </output>
+  }
+
+  <div class="notification-panel__list" aria-live="polite">
+    @if (loading() && items().length === 0) {
+      <p class="notification-panel__state">Đang tải thông báo...</p>
+    } @else if (error() && items().length === 0) {
+      <div class="notification-panel__state notification-panel__state--error" role="alert">
+        <p>{{ error() }}</p>
+        <cmm-button
+          type="button"
+          class="notification-panel__retry"
+          label="Thử lại"
+          severity="secondary"
+          [text]="true"
+          (onClick)="retry()"
+        ></cmm-button>
+      </div>
+    } @else if (items().length === 0) {
+      <p class="notification-panel__state">Bạn chưa có thông báo nào.</p>
+    } @else {
+      @for (item of items(); track item.id) {
+        <article
+          class="notification-item"
+          [class.notification-item--unread]="!item.readAt"
+          [class.notification-item--clickable]="!!item.link"
+          (click)="handleActivate($event, item)"
+          (keydown.enter)="handleActivate($event, item)"
+        >
+          <!-- (keydown.enter) trên article chỉ để đi cặp với (click) (Sonar: sự kiện chuột phải có sự kiện phím); thẻ không còn nhận focus nên handleActivate bỏ qua. -->
+          <!-- Điểm dừng bàn phím của thẻ: nút thật, ẩn khỏi mắt; Enter/Space phát click nổi lên article. -->
+          <button type="button" class="notification-item__open sr-only">{{ item.title || item.eventCode }}</button>
+          <div class="notification-item__top">
+            <h3>{{ item.title || item.eventCode }}</h3>
+            @if (!item.readAt) {
+              <span class="notification-item__dot" aria-label="Chưa đọc"></span>
+            }
+          </div>
+
+          @if (item.contentType?.toUpperCase() === 'HTML' && item.body) {
+            <div class="notification-item__body" [innerHTML]="item.body"></div>
+          } @else if (item.body) {
+            <p class="notification-item__body">{{ item.body }}</p>
+          }
+
+          <div class="notification-item__footer">
+            <time [attr.datetime]="item.createdAt">
+              {{ item.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+            </time>
+            @if (!item.readAt) {
+              <cmm-button
+                type="button"
+                class="notification-item__read"
+                [label]="markingIds().has(item.id) ? 'Đang cập nhật...' : 'Đánh dấu đã đọc'"
+                severity="danger"
+                size="small"
+                [text]="true"
+                [disabled]="markingIds().has(item.id)"
+                (onClick)="$event.stopPropagation(); markAsRead(item)"
+              ></cmm-button>
+            }
+          </div>
+        </article>
+      }
+    }
+  </div>
+
+  @if (error() && items().length > 0) {
+    <p class="notification-panel__sync-error" role="alert">{{ error() }}</p>
+  }
+
+  @if (hasMore()) {
+    <footer class="notification-panel__footer">
+      <cmm-button
+        type="button"
+        class="notification-panel__more"
+        [label]="loadingMore() ? 'Đang tải...' : 'Xem thêm'"
+        severity="secondary"
+        [text]="true"
+        [disabled]="loadingMore()"
+        (onClick)="loadMore()"
+      ></cmm-button>
+    </footer>
+  }
+</section>

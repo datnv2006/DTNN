@@ -1,0 +1,148 @@
+<!--
+  Khuôn theo màn chuẩn Danh mục dùng chung (Figma `First page`): mỗi khối là MỘT card
+  (nền surface/default, viền border/subtle, bo 12, pad 20, gap 12), tiêu đề trái — thao tác phải,
+  kẻ ngăn trên bảng. Không tự thêm padding bao ngoài: khung shell đã lo lề trang.
+  Bảng, sắp xếp, STT, ghim cột Thao tác, ẩn/hiện cột đều do `cdtnn-table` lo — màn KHÔNG đè CSS bảng.
+-->
+<div class="thread-management-page">
+  <aside class="thread-management-page__card thread-management-page__tree-card">
+    <h4 cmmHeading fontSize="18px" weight="bold" class="thread-management-page__title">
+      {{ 'threadManagement.tree.title' | translate }}
+    </h4>
+
+    <!-- Lọc tức thời danh sách tiến trình bên phải (giữ hành vi cũ) -->
+    <cmm-search-input
+      class="thread-management-page__search"
+      [ngModel]="keyword()"
+      (ngModelChange)="handleSearch($event)"
+      [showClear]="true"
+      [placeholder]="'threadManagement.placeholder.search' | translate"
+      [clearAriaLabel]="'common.reset' | translate"
+      [searchAriaLabel]="'common.search' | translate"
+      (onClear)="handleSearch('')"
+    />
+
+    <div class="thread-management-page__tree-body">
+      @if (facade.loadingTree()) {
+        <div class="thread-management-page__empty">{{ 'threadManagement.state.loadingTree' | translate }}</div>
+      } @else if (facade.tree().length === 0) {
+        <div class="thread-management-page__empty">{{ 'threadManagement.state.emptyTree' | translate }}</div>
+      } @else {
+        <cdtnn-thread-group-tree
+          [nodes]="facade.tree()"
+          [selectedNodeId]="facade.selectedGroupId()"
+          (nodeSelected)="handleSelectGroup($event)"
+          (saveRequested)="handleSaveGroup($event)"
+          (deleteRequested)="handleDeleteGroup($event)"
+        ></cdtnn-thread-group-tree>
+      }
+    </div>
+  </aside>
+
+  <section class="thread-management-page__card thread-management-page__list-card">
+    <div class="thread-management-page__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="thread-management-page__title thread-management-page__title--page">
+        {{ 'threadManagement.list.title' | translate }}
+      </h4>
+      <cmm-button
+        type="button"
+        size="small"
+        icon="pi pi-plus"
+        [label]="'threadManagement.action.addProcess' | translate"
+        (onClick)="handleAddProcess()"
+      ></cmm-button>
+    </div>
+
+    <hr class="thread-management-page__divider" />
+
+    <cdtnn-table
+      [columns]="columnDefinitions()"
+      [dataSources]="filteredProcesses()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'threadManagement.column.stt',
+        isSortColumn: true,
+        lazy: true,
+        scrollable: true,
+        rowHover: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+      (onSort)="handleTableSort($event)"
+    >
+      <ng-template #nameColTemplate let-value let-rowData="rowData">
+        @if (rowData?.description) {
+          <span [pTooltip]="rowData.description" tooltipPosition="top">{{ value || rowData?.name }}</span>
+        } @else {
+          <span>{{ value || rowData?.name }}</span>
+        }
+      </ng-template>
+
+      <ng-template #scheduleColTemplate let-rowData="rowData">
+        {{ rowData?.scheduleType }} {{ rowData?.scheduleValue }}
+      </ng-template>
+
+      <ng-template #statusColTemplate let-status>
+        <span
+          cmmStatusBadge
+          [status]="isActiveStatus(status) ? 'active' : 'disabled'"
+          [statusText]="(isActiveStatus(status) ? 'threadManagement.status.active' : 'threadManagement.status.inactive') | translate"
+        ></span>
+      </ng-template>
+
+      <ng-template #createdUserColTemplate let-value let-rowData="rowData">
+        <div class="thread-management-page__two-line">
+          <span>{{ value || '-' }}</span>
+          @if (rowData?.createdTime) {
+            <small>{{ rowData.createdTime }}</small>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #updatedUserColTemplate let-value let-rowData="rowData">
+        <div class="thread-management-page__two-line">
+          <span>{{ value || '-' }}</span>
+          @if (rowData?.updatedTime) {
+            <small>{{ rowData.updatedTime }}</small>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #shedLockColTemplate let-value let-rowData="rowData">
+        <div class="thread-management-page__two-line">
+          <span
+            cmmStatusBadge
+            [status]="isEnabledFlag(value) ? 'active' : 'disabled'"
+            [statusText]="(isEnabledFlag(value) ? 'threadManagement.boolean.enable' : 'threadManagement.boolean.disable') | translate"
+          ></span>
+          @if (isEnabledFlag(value)) {
+            <small>Min: {{ rowData?.lockAtLeast || '-' }}</small>
+            <small>Max: {{ rowData?.lockAtMost || '-' }}</small>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #autoStartColTemplate let-value>
+        <span
+          cmmStatusBadge
+          [status]="isEnabledFlag(value) ? 'active' : 'disabled'"
+          [statusText]="(isEnabledFlag(value) ? 'threadManagement.boolean.enable' : 'threadManagement.boolean.disable') | translate"
+        ></span>
+      </ng-template>
+
+      <!-- Rule §11.1: Xem → Sửa → Xoá hiện thẳng, thao tác khác (Nhân bản) vào menu ⋮ -->
+      <ng-template #actionColTemplate let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="true"
+          [menuItems]="rowMenuItems"
+          [deleteDisabled]="isInactive(rowData)"
+          (view)="handleViewProcess(rowData)"
+          (edit)="handleEditProcess(rowData)"
+          (remove)="handleDeleteProcess(rowData)"
+          (menuAction)="handleMenuAction($event, rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+  </section>
+</div>

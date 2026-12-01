@@ -1,0 +1,178 @@
+<div class="warranty-detail-dialog">
+  <div class="warranty-detail-dialog__header">
+    <h4 cmmHeading class="m-0 text-primary">
+      {{ 'qualityMaintenance.warrantyLookup.dialog.title' | translate: { code: displayCode } }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <div class="warranty-detail-dialog__body">
+    <!-- 1. THÔNG TIN THIẾT BỊ / VẬT TƯ -->
+    <section class="warranty-detail-dialog__section">
+      <h5 cmmHeading class="warranty-detail-dialog__section-title">
+        {{ 'qualityMaintenance.warrantyLookup.dialog.sectionEquipment' | translate }}
+      </h5>
+      <div class="warranty-detail-dialog__grid">
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.equipmentCode' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ item.equipmentCode || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.equipmentName' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ composedEquipmentName }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.equipmentType' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ item.equipmentTypeName || item.goodsCategoryName ||
+            '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.serialNo' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ item.serialNo || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.manufacturer' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ item.manufacturer || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.supplier' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ item.partnerOrg || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.managingOrg' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value font-medium">{{ item.managingOrg || '—' }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THÔNG TIN BẢO HÀNH CHI TIẾT -->
+    <section class="warranty-detail-dialog__section">
+      <h5 cmmHeading class="warranty-detail-dialog__section-title">
+        {{ 'qualityMaintenance.warrantyLookup.dialog.sectionWarranty' | translate }}
+      </h5>
+      <div class="warranty-detail-dialog__grid">
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyForm' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.warrantyForm || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyType' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ warrantyTypeLabel(item.warrantyType) }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyDuration' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">
+            {{ item.warrantyMonths ? item.warrantyMonths + ' ' + ('qualityMaintenance.warrantyLookup.monthsUnit' |
+            translate) : '—' }}
+          </div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyStartDate' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ displayDate(item.warrantyStartDate) }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyEndDate' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ displayDate(item.warrantyEndDate) }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyRange' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">
+            {{ displayDate(item.warrantyStartDate) }} – {{ displayDate(item.warrantyEndDate) }}
+          </div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.providerOrg' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.providerOrg || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.providerAddress' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.providerAddress || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item span-full">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.warrantyCondition' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.warrantyCondition || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item span-half">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.defectDesc' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.defectDesc || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item span-half">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{
+              'qualityMaintenance.warrantyLookup.dialog.field.resultDesc' | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.resultDesc || '—' }}</div>
+        </div>
+        <div class="warranty-detail-dialog__item span-full">
+          <div class="warranty-detail-dialog__label"><span cmmText size="small" class="text-muted">{{ 'qualityMaintenance.warrantyLookup.dialog.field.note'
+              | translate }}</span></div>
+          <div class="warranty-detail-dialog__value">{{ item.note || '—' }}</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. LỊCH SỬ BẢO HÀNH -->
+    <section class="warranty-detail-dialog__section">
+      <h5 cmmHeading class="warranty-detail-dialog__section-title">
+        {{ 'qualityMaintenance.warrantyLookup.dialog.sectionHistory' | translate }}
+      </h5>
+      <div class="warranty-detail-dialog__table-wrap">
+        <cdtnn-table
+          [columns]="historyColumns()"
+          [dataSources]="serviceLogs()"
+          [currentPage]="0"
+          [itemPerPage]="1000"
+          [props]="{
+            paginator: false,
+            isShowOrder: false,
+            columnToggle: false,
+            rowHover: false,
+            loading: loadingLogs(),
+            emptyMessage: 'qualityMaintenance.warrantyLookup.dialog.historyTable.empty' | translate
+          }"
+        ></cdtnn-table>
+      </div>
+    </section>
+  </div>
+
+  <div class="warranty-detail-dialog__footer">
+    <cmm-button type="button" severity="secondary"
+      [label]="'qualityMaintenance.warrantyLookup.dialog.actions.close' | translate"
+      (onClick)="handleClose()"></cmm-button>
+    <cmm-button type="button" icon="pi pi-print"
+      [label]="'qualityMaintenance.warrantyLookup.dialog.actions.print' | translate"
+      (onClick)="handlePrint()"></cmm-button>
+  </div>
+</div>
+
+<ng-template #logDateCol let-row="rowData">
+  {{ displayDate(row.serviceFromDate || row.docDate) }}
+</ng-template>
+
+<ng-template #logContentCol let-row="rowData">
+  {{ row.resultDesc || row.defectDesc || '—' }}
+</ng-template>
+
+<ng-template #logProviderCol let-row="rowData">
+  {{ row.providerOrg || '—' }}
+</ng-template>
+
+<ng-template #logResultCol let-row="rowData">
+  {{ row.acceptanceResult || '—' }}
+</ng-template>

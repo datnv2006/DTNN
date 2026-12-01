@@ -1,0 +1,159 @@
+<div class="ktxh-overlay" (mousedown)="handleOverlayMousedown($event)">
+  <dialog open class="ktxh-modal" aria-modal="true">
+    @if (direction() === 'import' && pending().length) {
+      <div class="ktxh-body">
+        <p class="ktxh-note">
+          {{ 'processTree.end.importPending' | translate: { label: branchLabel(), count: pending().length } }}
+        </p>
+        <ul class="ktxh-list">
+          @for (doc of pending(); track doc) {
+            <li>{{ doc }}</li>
+          }
+        </ul>
+      </div>
+      <div class="ktxh-foot">
+        <cmm-button type="button" class="ktxh-btn ktxh-btn--ghost" (onClick)="closed.emit()">
+          {{ 'processTree.end.close' | translate }}
+        </cmm-button>
+      </div>
+    } @else if (direction() === 'import' && blockedReason()) {
+      <div class="ktxh-body ktxh-body--plain ktxh-blocked" role="alert">{{ blockedReason() }}</div>
+      <div class="ktxh-foot">
+        <cmm-button type="button" class="ktxh-btn ktxh-btn--ghost" (onClick)="closed.emit()">
+          {{ 'processTree.end.close' | translate }}
+        </cmm-button>
+      </div>
+    } @else if (direction() === 'import') {
+      @let lines = shortfalls();
+      @if (lines === null) {
+        <div class="ktxh-body ktxh-body--plain">{{ 'processTree.end.importChecking' | translate }}</div>
+      } @else if (lines.length) {
+        <div class="ktxh-head">{{ 'processTree.end.shortfallTitle' | translate }}</div>
+        <div class="ktxh-body">
+          <p class="ktxh-note">{{ 'processTree.end.shortfallNote' | translate: { label: branchLabel() } }}</p>
+          <table class="ktxh-table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'processTree.end.goods' | translate }}</th>
+                <th scope="col" class="ktxh-num">{{ 'processTree.end.quota' | translate }}</th>
+                <th scope="col" class="ktxh-num">{{ 'processTree.end.imported' | translate }}</th>
+                <th scope="col" class="ktxh-num">{{ 'processTree.end.missing' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of lines; track line.goodsId) {
+                <tr>
+                  <td>{{ line.goodsName }}{{ line.uom ? ' (' + line.uom + ')' : '' }}</td>
+                  <td class="ktxh-num">{{ line.quota | number: '1.0-3' }}</td>
+                  <td class="ktxh-num">{{ line.imported | number: '1.0-3' }}</td>
+                  <td class="ktxh-num ktxh-missing">{{ line.missing | number: '1.0-3' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <label class="ktxh-label" for="ktxh-reason">
+            {{ 'processTree.end.reason' | translate }} <span class="ktxh-required">*</span>
+          </label>
+          <textarea
+            id="ktxh-reason"
+            class="ktxh-textarea"
+            rows="3"
+            [maxLength]="reasonMaxLength"
+            [value]="reason()"
+            (input)="handleReasonInput($event)"
+          ></textarea>
+        </div>
+      } @else {
+        <div class="ktxh-body ktxh-body--plain">{{ 'processTree.end.importConfirm' | translate }}</div>
+      }
+      <div class="ktxh-foot">
+        <cmm-button type="button" class="ktxh-btn ktxh-btn--ghost" (onClick)="closed.emit()">
+          {{ 'processTree.end.cancel' | translate }}
+        </cmm-button>
+        <cmm-button
+          type="button"
+          class="ktxh-btn ktxh-btn--primary"
+          [disabled]="!canConfirm()"
+          (onClick)="confirm()"
+        >
+          {{ 'processTree.end.confirm' | translate }}
+        </cmm-button>
+      </div>
+    } @else {
+      <div class="ktxh-head">{{ 'processTree.end.exportTitle' | translate }}</div>
+      <div class="ktxh-body">
+        @if (pending().length) {
+          <p class="ktxh-note">
+            {{ 'processTree.end.exportPending' | translate: { label: branchLabel(), count: pending().length } }}
+          </p>
+          <ul class="ktxh-list">
+            @for (doc of pending(); track doc) {
+              <li>{{ doc }}</li>
+            }
+          </ul>
+        } @else if (!allowed()) {
+          <p class="ktxh-note">{{ 'processTree.end.exportNoRecord' | translate: { label: branchLabel() } }}</p>
+        } @else {
+          @let diffs = shortfalls();
+          @if (diffs === null) {
+            <p class="ktxh-note">{{ 'processTree.end.exportChecking' | translate }}</p>
+          } @else if (diffs.length) {
+            <div class="ktxh-alert" role="alert">
+              <p class="ktxh-alert-title">{{ 'processTree.end.diffTitle' | translate }}</p>
+              <table class="ktxh-table">
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'processTree.end.goods' | translate }}</th>
+                    <th scope="col" class="ktxh-num">{{ 'processTree.end.assigned' | translate }}</th>
+                    <th scope="col" class="ktxh-num">{{ 'processTree.end.issued' | translate }}</th>
+                    <th scope="col" class="ktxh-num">{{ 'processTree.end.diff' | translate }}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (line of diffs; track line.goodsId + '|' + (line.uom ?? '')) {
+                    <tr>
+                      <td>{{ line.goodsName }}{{ line.uom ? ' (' + line.uom + ')' : '' }}</td>
+                      <td class="ktxh-num">{{ line.quota | number: '1.0-3' }}</td>
+                      <td class="ktxh-num">{{ line.imported | number: '1.0-3' }}</td>
+                      <td class="ktxh-num ktxh-missing">
+                        {{ exportDiff(line) > 0 ? '+' : '' }}{{ exportDiff(line) | number: '1.0-3' }}
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+            <label class="ktxh-label" for="ktxh-diff-reason">
+              {{ 'processTree.end.diffReason' | translate }} <span class="ktxh-required">*</span>
+            </label>
+            <textarea
+              id="ktxh-diff-reason"
+              class="ktxh-textarea"
+              [class.ktxh-textarea--invalid]="!reason().trim()"
+              rows="3"
+              [maxLength]="reasonMaxLength"
+              [value]="reason()"
+              (input)="handleReasonInput($event)"
+            ></textarea>
+          } @else {
+            <p class="ktxh-note">{{ 'processTree.end.exportNote' | translate }}</p>
+          }
+        }
+      </div>
+      <div class="ktxh-foot">
+        @if (allowed()) {
+          <cmm-button type="button" class="ktxh-btn ktxh-btn--ghost" (onClick)="closed.emit()">
+            {{ 'processTree.end.cancel' | translate }}
+          </cmm-button>
+          <cmm-button type="button" class="ktxh-btn ktxh-btn--primary" [disabled]="!canConfirm()" (onClick)="confirm()">
+            {{ 'processTree.end.confirm' | translate }}
+          </cmm-button>
+        } @else {
+          <cmm-button type="button" class="ktxh-btn ktxh-btn--ghost" (onClick)="closed.emit()">
+            {{ 'processTree.end.close' | translate }}
+          </cmm-button>
+        }
+      </div>
+    }
+  </dialog>
+</div>

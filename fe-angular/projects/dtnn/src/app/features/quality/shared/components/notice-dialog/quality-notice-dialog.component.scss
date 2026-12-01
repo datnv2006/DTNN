@@ -1,0 +1,15 @@
+// Không đặt tên khối `*-dialog__header / __body / __footer`: theme chung tự thêm viền + padding cho các tên đó.
+.quality-notice-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__icon {
+    color: var(--p-orange-500, #f97316);
+    margin-right: 0.375rem;
+  }
+
+  &__message {
+    overflow-wrap: anywhere;
+  }
+}

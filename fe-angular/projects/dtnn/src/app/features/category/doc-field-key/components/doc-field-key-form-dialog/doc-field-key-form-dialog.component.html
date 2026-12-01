@@ -1,0 +1,348 @@
+<div class="doc-field-key-form-dialog">
+  <div class="doc-field-key-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate: { key: editData?.fieldKey } }}</h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="doc-field-key-form-dialog__body">
+    @if (isView) {
+      <!--
+        DETAIL VIEW — chỉ đọc: Label 12px xám phía trên + Value 13px thường phía dưới, không
+        input/select/textarea, không disabled/readonly. Đọc thẳng `editData`, cùng dữ liệu đã
+        patch vào form ở `initFormData()`.
+      -->
+      <div class="doc-field-key-form-dialog__grid">
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.fieldKey' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value font-mono">{{ displayText(editData?.fieldKey) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.dataType' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ dataTypeLabelOf(editData?.dataType) }}</span>
+        </div>
+
+        <div class="field doc-field-key-form-dialog__span2">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.labelVi' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ displayText(editData?.labelVi) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.storage' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ storageLabelOf(editData?.storage) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.linkType' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ linkTypeLabelOf(editData?.linkType) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.sourceKind' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ sourceKindLabelOf(editData?.sourceKind) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.sourceRef' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ displayText(editData?.sourceRef) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.clickAction' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ clickActionLabelOf(editData?.clickAction) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.clickTarget' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ displayText(editData?.clickTarget) }}</span>
+        </div>
+
+        <div class="field doc-field-key-form-dialog__span2">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.description' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">{{ displayText(editData?.description) }}</span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.showInList' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">
+            {{ (editData?.showInList ? 'docFieldKey.badge.yes' : 'docFieldKey.badge.no') | translate }}
+          </span>
+        </div>
+
+        <div class="field">
+          <span class="doc-field-key-form-dialog__label">{{ 'docFieldKey.field.status' | translate }}</span>
+          <span class="doc-field-key-form-dialog__value">
+            <span
+              cmmStatusBadge
+              [status]="editData?.status === activeStatusValue ? 'active' : 'disabled'"
+              [statusText]="(editData?.status === activeStatusValue ? 'docFieldKey.status.active' : 'docFieldKey.status.inactive') | translate"
+            ></span>
+          </span>
+        </div>
+      </div>
+    } @else {
+      <div class="doc-field-key-form-dialog__grid">
+        <div class="field">
+          <label for="dfk-field-key">
+            <span cmmText size="small">{{ 'docFieldKey.field.fieldKey' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <input
+            id="dfk-field-key"
+            type="text"
+            cmmInputText
+            cmmValidation
+            [fieldName]="'docFieldKey.field.fieldKey' | translate"
+            [fluid]="true"
+            formControlName="fieldKey"
+            maxlength="60"
+            [readonly]="isEdit && ((editData?.usedCount || 0) > 0 || usedBy().length > 0)"
+            [placeholder]="'docFieldKey.field.fieldKeyPlaceholder' | translate"
+            class="font-mono uppercase"
+          />
+        </div>
+
+        <div class="field">
+          <label for="dfk-data-type">
+            <span cmmText size="small">{{ 'docFieldKey.field.dataType' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <cmm-select
+            id="dfk-data-type"
+            formControlName="dataType"
+            cmmValidation
+            [fieldName]="'docFieldKey.field.dataType' | translate"
+            [props]="{ options: dataTypeOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"
+          ></cmm-select>
+        </div>
+
+        <div class="field doc-field-key-form-dialog__span2">
+          <label for="dfk-label">
+            <span cmmText size="small">{{ 'docFieldKey.field.labelVi' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <input
+            id="dfk-label"
+            type="text"
+            cmmInputText
+            cmmValidation
+            [fieldName]="'docFieldKey.field.labelVi' | translate"
+            [fluid]="true"
+            formControlName="labelVi"
+            [placeholder]="'docFieldKey.field.labelViPlaceholder' | translate"
+          />
+        </div>
+
+        <div class="field">
+          <label for="dfk-storage">
+            <span cmmText size="small">{{ 'docFieldKey.field.storage' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <cmm-select
+            id="dfk-storage"
+            formControlName="storage"
+            cmmValidation
+            [fieldName]="'docFieldKey.field.storage' | translate"
+            [props]="{ options: storageOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="dfk-link-type">
+            <span cmmText size="small">{{ 'docFieldKey.field.linkType' | translate }}</span>
+            @if (storageRequiresLinkType()) {
+              <span cmmText size="small" class="text-red-500">*</span>
+            }
+          </label>
+          <cmm-select
+            id="dfk-link-type"
+            formControlName="linkType"
+            [props]="{ options: linkTypeOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="dfk-source-kind">
+            <span cmmText size="small">{{ 'docFieldKey.field.sourceKind' | translate }}</span>
+          </label>
+          <cmm-select
+            id="dfk-source-kind"
+            formControlName="sourceKind"
+            [props]="{ options: sourceKindOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="dfk-source-ref">
+            <span cmmText size="small">{{ 'docFieldKey.field.sourceRef' | translate }}</span>
+            @if (form.controls.sourceKind.value) { <span class="text-red-500">*</span> }
+          </label>
+          @if (form.controls.sourceKind.value === 'SQL') {
+            <textarea id="dfk-source-ref" cmmTextarea cmmValidation [fieldName]="'docFieldKey.field.sourceRef' | translate"
+              [fluid]="true" formControlName="sourceRef" rows="4" maxlength="2000"
+              [attr.aria-label]="'docFieldKey.field.sourceRef' | translate"
+              placeholder="SELECT ... AS VALUE, ... AS LABEL FROM ..."></textarea>
+          } @else {
+          <input
+            id="dfk-source-ref"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="sourceRef"
+            cmmValidation
+            [fieldName]="'docFieldKey.field.sourceRef' | translate"
+            maxlength="2000"
+            [placeholder]="'docFieldKey.field.sourceRefPlaceholder' | translate"
+          />
+          }
+        </div>
+
+        <div class="field">
+          <label for="dfk-click-action">
+            <span cmmText size="small">{{ 'docFieldKey.field.clickAction' | translate }}</span>
+          </label>
+          <cmm-select
+            id="dfk-click-action"
+            formControlName="clickAction"
+            [props]="{ options: clickActionOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="dfk-click-target">
+            <span cmmText size="small">{{ 'docFieldKey.field.clickTarget' | translate }}</span>
+            @if (clickActionRequiresTarget()) {
+              <span cmmText size="small" class="text-red-500">*</span>
+            }
+          </label>
+          <input
+            id="dfk-click-target"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="clickTarget"
+            [placeholder]="'docFieldKey.field.clickTargetPlaceholder' | translate"
+          />
+        </div>
+
+        <div class="field doc-field-key-form-dialog__span2">
+          <label for="dfk-description">
+            <span cmmText size="small">{{ 'docFieldKey.field.description' | translate }}</span>
+          </label>
+          <textarea
+            id="dfk-description"
+            cmmTextarea
+            [fluid]="true"
+            rows="2"
+            formControlName="description"
+            [placeholder]="'docFieldKey.field.descriptionPlaceholder' | translate"
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label class="flex items-center gap-2" [for]="'doc-field-key-form-dialog-1156'" >
+            <cmm-checkbox formControlName="showInList" [binary]="true" [inputId]="'doc-field-key-form-dialog-1156'" ></cmm-checkbox>
+            <span cmmText size="small">{{ 'docFieldKey.field.showInList' | translate }}</span>
+          </label>
+        </div>
+
+        <div class="field">
+          <label for="dfk-status">
+            <span cmmText size="small">{{ 'docFieldKey.field.status' | translate }}</span>
+          </label>
+          <cmm-select
+            id="dfk-status"
+            formControlName="status"
+            [props]="{ options: statusOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"
+          ></cmm-select>
+        </div>
+      </div>
+    }
+
+    <p class="doc-field-key-form-dialog__hint">{{ 'docFieldKey.hint.valueFormat' | translate }}</p>
+
+    @if (isEdit || isView) {
+      <div class="doc-field-key-form-dialog__section">
+        <div class="flex flex-col gap-0.5 mb-2">
+          <h5 cmmHeading class="m-0">
+            {{ 'docFieldKey.section.usedBy' | translate }} ({{ usedBy().length }})
+          </h5>
+        </div>
+
+        <div class="doc-field-key-form-dialog__table-wrapper">
+          <table class="doc-field-key-form-dialog__table">
+            <thead>
+              <tr>
+                <th style="width: 140px">{{ 'docFieldKey.table.docTypeCode' | translate }}</th>
+                <th>{{ 'docFieldKey.table.docTypeName' | translate }}</th>
+                <th style="width: 220px">{{ 'docFieldKey.table.position' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @if (loadingUsedBy()) {
+                <tr>
+                  <td colspan="3" class="text-center py-4">
+                    <span cmmText size="small" class="doc-field-key-form-dialog__hint">
+                      {{ 'common.loading' | translate }}
+                    </span>
+                  </td>
+                </tr>
+              } @else if (usedBy().length === 0) {
+                <tr>
+                  <td colspan="3" class="text-center py-4">
+                    <span cmmText size="small" class="doc-field-key-form-dialog__hint italic">
+                      {{ 'docFieldKey.table.emptyUsedBy' | translate }}
+                    </span>
+                  </td>
+                </tr>
+              } @else {
+                @for (row of usedBy(); track row.docTypeId) {
+                  <tr>
+                    <td><span class="font-mono font-medium">{{ row.docTypeCode }}</span></td>
+                    <td>{{ row.docTypeName }}</td>
+                    <td>
+                      @if (row.inHeader) {
+                        <span class="doc-field-key-form-dialog__chip">{{ 'docFieldKey.badge.inHeader' | translate }}</span>
+                      }
+                      @if (row.gridKeys?.length) {
+                        @for (grid of row.gridKeys; track grid) {
+                          <span class="doc-field-key-form-dialog__chip">{{ 'docFieldKey.badge.inGrid' | translate: { key: grid } }}</span>
+                        }
+                      }
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+
+    <div class="doc-field-key-form-dialog__footer">
+      <cmm-button
+        type="button"
+        size="small"
+        [label]="'common.close' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      @if (!isView) {
+        <cmm-button
+          type="submit"
+          size="small"
+          [label]="'common.save' | translate"
+          icon="pi pi-check"
+          [loading]="submitting()"
+        ></cmm-button>
+      }
+    </div>
+  </form>
+</div>

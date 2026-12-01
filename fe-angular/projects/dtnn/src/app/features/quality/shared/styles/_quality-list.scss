@@ -1,0 +1,199 @@
+// Khung màn danh sách dùng chung cho phân hệ Quản lý chất lượng hàng.
+//
+// Bố cục giống hệt các màn danh mục hiện có (`preservation-criteria-list`): mỗi khối là một thẻ
+// nền `--p-content-background`, trên cùng là tiêu đề + ô tìm nhanh + nút lọc nâng cao, dưới là
+// toolbar và bảng. Gom vào mixin để 7 màn không lệch nhau vài pixel.
+// Dùng: `@use '<đường dẫn>/shared/styles/quality-list' as *;` + `@include quality-list;`
+
+@mixin quality-list {
+  $root: &;
+
+  @at-root #{$root}__block {
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    padding: 1rem;
+  }
+
+  @at-root #{$root}__block + #{$root}__block {
+    margin-top: 1rem;
+  }
+
+  @at-root #{$root}__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // Figma Desktop/Typo/Title
+  @at-root #{$root}__title {
+    font-size: 18px;
+    line-height: 23.4px;
+    font-weight: 600;
+    color: var(--p-text-color);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  @at-root #{$root}__search-quick-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 600px;
+    justify-content: flex-end;
+  }
+
+  @at-root #{$root}__quick {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  @at-root #{$root}__quick-wrap {
+    position: relative;
+    display: flex;
+    align-items: center;
+  }
+
+  @at-root #{$root}__quick-input {
+    width: 100%;
+    border-radius: 8px;
+    padding-right: 36px;
+  }
+
+  @at-root #{$root}__search-icon-btn {
+    position: absolute;
+    right: 8px;
+    background: none;
+    border: none;
+    color: var(--p-text-muted-color);
+    cursor: pointer;
+    font-size: 14px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  @at-root #{$root}__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  @at-root #{$root}__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  @at-root #{$root}__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    label {
+      font-weight: 500;
+    }
+  }
+
+  @at-root #{$root}__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  @at-root #{$root}__table-toolbar {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+  }
+
+  // Hàng tab (loại hàng / trạng thái) nằm ngay trên bảng.
+  @at-root #{$root}__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  @at-root #{$root}__tab {
+    appearance: none;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 16px; // Figma Tabs Type=Underline (cao 44)
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 500;
+    color: var(--p-tabs-tab-color, var(--p-text-muted-color));
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+  }
+
+  @at-root #{$root}__tab:hover {
+    color: var(--p-tabs-tab-hover-color, var(--p-text-color));
+    background: var(--p-surface-100); // Figma tab/Hover bg
+  }
+
+  @at-root #{$root}__tab.is-active {
+    color: var(--p-primary-color);
+    border-bottom-color: var(--p-primary-color);
+  }
+
+  @at-root #{$root}__tab-count {
+    font-size: 12px;
+    line-height: 1;
+    padding: 2px 6px;
+    border-radius: 999px;
+    background: var(--p-content-hover-background, rgba(0, 0, 0, 0.06));
+    color: inherit;
+  }
+
+  // Thanh thao tác hàng loạt, chỉ hiện khi có dòng được tick.
+  @at-root #{$root}__bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: 0.75rem;
+    border: 1px solid var(--p-primary-color);
+    border-radius: var(--p-content-border-radius);
+    background: var(--p-content-hover-background, rgba(0, 0, 0, 0.03));
+  }
+
+  // Panel chi tiết bung inline dưới bảng master.
+  @at-root #{$root}__detail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+  }
+
+  @at-root #{$root}__detail-title {
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin: 0;
+    color: var(--p-text-color);
+  }
+
+  @at-root #{$root}__detail-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+}

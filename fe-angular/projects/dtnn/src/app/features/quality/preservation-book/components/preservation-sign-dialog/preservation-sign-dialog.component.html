@@ -1,0 +1,57 @@
+<div class="preservation-sign-dialog">
+  <div class="preservation-sign-dialog__header flex flex-row justify-between items-center pb-4">
+    <h4 cmmHeading class="m-0">{{ titleKey | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="preservation-sign-dialog__body flex flex-col gap-4">
+    @if (showSignFields) {
+    <!-- Đặc tả "Popup Phê duyệt — Ký số": dòng hướng dẫn · Chứng từ: <Số sổ> (khóa) · Loại chữ ký số, Chứng thư số (khóa)
+      · Mã PIN. "Gửi duyệt — Ký số" chỉ có 3 ô: Loại chữ ký số, Chứng thư số, Mã PIN. -->
+    @if (hintKey) {
+    <p cmmText size="small" class="m-0">{{ hintKey | translate }}</p>
+    }
+
+    @if (showDocument) {
+    <div class="field flex flex-col gap-2">
+      <label for="preservation-sign-document">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.document' | translate }}</span>
+      </label>
+      <input id="preservation-sign-document" type="text" cmmInputText [fluid]="true" [value]="bookNo" readonly disabled />
+    </div>
+    }
+
+    <div class="field flex flex-col gap-2">
+      <label for="preservation-sign-type">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.type' | translate }}</span>
+      </label>
+      <cmm-select formControlName="signType" [props]="signTypeProps"></cmm-select>
+    </div>
+
+    <div class="field flex flex-col gap-2">
+      <label for="preservation-sign-certificate">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.certificate' | translate }}</span>
+      </label>
+      <cmm-select formControlName="certificate" [props]="certificateProps"></cmm-select>
+    </div>
+    }
+
+    <div class="field flex flex-col gap-2">
+      <label for="pin">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.pin' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="pin" type="password" cmmInputText cmmValidation [fieldName]="'qualityWorkflow.sign.pin' | translate"
+        [customMessages]="{ required: ('qualityWorkflow.sign.pinRequired' | translate) }"
+        formControlName="pin" [fluid]="true" [maxlength]="50" autocomplete="off"
+        [placeholder]="'qualityWorkflow.sign.pinPlaceholder' | translate" />
+    </div>
+
+    <div class="preservation-sign-dialog__footer flex flex-row gap-2 justify-end items-center p-4">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="confirmKey | translate" icon="pi pi-check"></cmm-button>
+    </div>
+  </form>
+</div>

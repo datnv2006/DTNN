@@ -1,0 +1,384 @@
+<div class="quality-doc-tabs p-4">
+  <section class="quality-doc-tabs__block">
+    <h4 cmmHeading class="quality-doc-tabs__title">{{ screen.titleKey | translate }}</h4>
+
+    @if (screen.groups.length > 1) {
+      <!-- Nhóm "Loại hàng": cmm-selectbutton của core (anh Hà 20/10: không tự vẽ nút bằng thẻ HTML thô); luôn đúng 1 nút được chọn. -->
+      <div class="quality-doc-tabs__groups">
+        <span id="quality-doc-tabs-group-label" class="quality-doc-tabs__groups-label">{{ 'qualityDocTabs.groupLabel' | translate }}</span>
+        <cmm-selectbutton [value]="groupPick()" [options]="screen.groups" optionLabel="labelKey" optionValue="code"
+          ariaLabelledBy="quality-doc-tabs-group-label" (valueChange)="handleGroupPick($event)">
+          <ng-template #item let-item>{{ item.labelKey | translate }}</ng-template>
+        </cmm-selectbutton>
+      </div>
+    }
+
+    @if (inspectionEnabled()) {
+      <!-- Thanh lọc LOẠI KIỂM TRA (bắt buộc) · QUÝ (Định kỳ) · NGÀY KIỂM TRA (Đột xuất) — MD Tổng quan §1.1. Quý / Ngày chỉ có ở Lương thực, Muối. -->
+      <div class="quality-doc-tabs__inspection" [formGroup]="inspectionForm">
+        <div class="quality-doc-tabs__inspection-field" [class.quality-doc-tabs__inspection-field--invalid]="needsInspectionKind()">
+          <label for="qdt-inspection-kind" class="quality-doc-tabs__groups-label">{{ 'qualityDocTabs.inspection.kindLabel' | translate }} *</label>
+          <cmm-select
+            formControlName="kind"
+            [props]="{
+              inputId: 'qdt-inspection-kind',
+              options: inspectionKindOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              allLabel: 'qualityDocTabs.inspection.kindPlaceholder',
+              placeholder: 'qualityDocTabs.inspection.kindPlaceholder' | translate,
+              fluid: true
+            }"
+          ></cmm-select>
+        </div>
+        @if (showPeriod()) {
+          <!-- Lương thực, Muối: QUÝ (mặc định quý hiện tại). Vật tư - thiết bị: MỐC ĐỊNH KỲ (bắt chọn, chưa chọn thì ẩn tab + danh sách). -->
+          <div class="quality-doc-tabs__inspection-field" [class.quality-doc-tabs__inspection-field--invalid]="needsPeriod()">
+            <label for="qdt-inspection-quarter" class="quality-doc-tabs__groups-label">{{ (isMilestonePeriod() ? 'qualityDocTabs.inspection.periodLabel' : 'qualityDocTabs.inspection.quarterLabel') | translate }} *</label>
+            <cmm-select
+              formControlName="quarter"
+              [props]="{
+                inputId: 'qdt-inspection-quarter',
+                options: periodOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                allLabel: 'qualityDocTabs.inspection.periodPlaceholder',
+                placeholder: isMilestonePeriod() ? ('qualityDocTabs.inspection.periodPlaceholder' | translate) : '',
+                fluid: true
+              }"
+            ></cmm-select>
+          </div>
+        }
+        @if (showAdHocDate()) {
+          <div class="quality-doc-tabs__inspection-field">
+            <label for="qdt-inspection-date" class="quality-doc-tabs__groups-label">{{ 'qualityDocTabs.inspection.dateLabel' | translate }} *</label>
+            <cmm-datepicker
+              formControlName="date"
+              [props]="{
+                inputId: 'qdt-inspection-date',
+                dateFormat: 'dd/mm/yy',
+                showIcon: true,
+                minDate: adHocRange.min,
+                maxDate: adHocRange.max,
+                styleClass: 'w-full',
+                placeholder: 'dd/mm/yyyy'
+              }"
+            ></cmm-datepicker>
+          </div>
+        }
+      </div>
+      @if (needsInspectionKind()) {
+        <div class="quality-doc-tabs__empty" role="alert">{{ 'qualityDocTabs.inspection.required' | translate }}</div>
+      } @else if (needsPeriod()) {
+        <div class="quality-doc-tabs__empty" role="alert">{{ 'qualityDocTabs.inspection.periodRequired' | translate }}</div>
+      }
+    }
+
+    @if (tabs().length) {
+      <!-- Dãy tab biên bản: cmm-tabs của core. -->
+      <cmm-tabs class="quality-doc-tabs__tabs--doc" [value]="activeTab() ?? undefined" [scrollable]="false"
+        (valueChange)="handleTabChange($event)">
+        <cmm-tablist>
+          @for (tab of tabs(); track tab.docTypeCode) {
+          <cmm-tab [value]="tab.docTypeCode">{{ tab.label }}</cmm-tab>
+          }
+        </cmm-tablist>
+      </cmm-tabs>
+    } @else if (missingDomainType()) {
+      <!-- Thông báo chưa khai tab: cmm-message của core (không tự vẽ khung màu). -->
+      <cmm-message class="quality-doc-tabs__empty" severity="warn"
+        [text]="'qualityDocTabs.message.noTabs' | translate: { type: missingDomainType() }" />
+    }
+  </section>
+
+  @if (activeTab()) {
+    <!-- Thẻ tìm kiếm tách khỏi thẻ danh sách (prototype 13/10): ô tìm nhanh + nút Lọc nâng cao; khối lọc mở ngay bên dưới. -->
+    <section class="quality-doc-tabs__block">
+      <div class="quality-doc-tabs__search-bar">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="quality-doc-tabs__quick">
+          <cmm-search-input
+            class="quality-doc-tabs__quick-wrap"
+            formControlName="keyword"
+            [showClear]="true"
+            [placeholder]="quickPlaceholderKey() | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        @if (filterDefs().length) {
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="(advancedFilterVisible() ? 'qualityDocTabs.hideAdvancedFilter' : 'qualityDocTabs.advancedFilter') | translate"
+            icon="pi pi-filter"
+            (onClick)="toggleAdvancedFilter()"
+          ></cmm-button>
+        }
+      </div>
+
+      <!-- LỌC NÂNG CAO: mỗi cột bật IN_ADV_FILTER của DOC_TYPE_LIST_COL là một ô, AND với nhau; toán tử theo FILTER_OP. -->
+      @if (advancedFilterVisible() && filterDefs().length) {
+        <form
+          [formGroup]="filterForm"
+          (ngSubmit)="handleFilterSubmit()"
+          class="quality-doc-tabs__adv-filter flex flex-col gap-4"
+        >
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            @for (def of filterDefs(); track trackFilter($index, def)) {
+              @switch (def.kind) {
+                @case ('select') {
+                  <div class="flex flex-col gap-1">
+                    <label [for]="'qdt-filter-' + def.controlName"><span cmmText size="small">{{ def.label }}</span></label>
+                    @if (def.multiple) {
+                      <cmm-multiselect
+                        [formControlName]="def.controlName"
+                        [props]="{
+                          options: optionsFor(def.fieldKey),
+                          optionLabel: 'label',
+                          optionValue: 'value',
+                          showClear: true,
+                          filter: true,
+                          display: 'chip',
+                          styleClass: 'w-full',
+                          placeholder: 'common.all' | translate
+                        }"
+                      ></cmm-multiselect>
+                    } @else {
+                      <cmm-select
+                        [formControlName]="def.controlName"
+                        [props]="{
+                          inputId: 'qdt-filter-' + def.controlName,
+                          options: optionsFor(def.fieldKey),
+                          optionLabel: 'label',
+                          optionValue: 'value',
+                          filter: true,
+                          showClear: true,
+                          fluid: true,
+                          placeholder: 'common.all' | translate
+                        }"
+                      ></cmm-select>
+                    }
+                  </div>
+                }
+                @case ('date') {
+                  @if (def.op === 'BETWEEN') {
+                    <div class="flex flex-col gap-1">
+                      <label [for]="'qdt-filter-' + def.controlName + '_from'">
+                        <span cmmText size="small">{{ def.label }} — {{ 'qualityDocTabs.filter.from' | translate }}</span>
+                      </label>
+                      <cmm-datepicker
+                        [formControlName]="betweenNames(def).from"
+                        [props]="{ inputId: 'qdt-filter-' + def.controlName + '_from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+                      ></cmm-datepicker>
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label [for]="'qdt-filter-' + def.controlName + '_to'">
+                        <span cmmText size="small">{{ def.label }} — {{ 'qualityDocTabs.filter.to' | translate }}</span>
+                      </label>
+                      <cmm-datepicker
+                        [formControlName]="betweenNames(def).to"
+                        [props]="{ inputId: 'qdt-filter-' + def.controlName + '_to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+                      ></cmm-datepicker>
+                    </div>
+                  } @else {
+                    <div class="flex flex-col gap-1">
+                      <label [for]="'qdt-filter-' + def.controlName"><span cmmText size="small">{{ def.label }}</span></label>
+                      <cmm-datepicker
+                        [formControlName]="def.controlName"
+                        [props]="{ inputId: 'qdt-filter-' + def.controlName, dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+                      ></cmm-datepicker>
+                    </div>
+                  }
+                }
+                @default {
+                  @if (def.op === 'BETWEEN') {
+                    <div class="flex flex-col gap-1">
+                      <label [for]="'qdt-filter-' + def.controlName + '_from'">
+                        <span cmmText size="small">{{ def.label }} — {{ 'qualityDocTabs.filter.from' | translate }}</span>
+                      </label>
+                      <input
+                        [id]="'qdt-filter-' + def.controlName + '_from'"
+                        [type]="def.kind === 'number' ? 'number' : 'text'"
+                        cmmInputText
+                        [fluid]="true"
+                        [formControlName]="betweenNames(def).from"
+                      />
+                    </div>
+                    <div class="flex flex-col gap-1">
+                      <label [for]="'qdt-filter-' + def.controlName + '_to'">
+                        <span cmmText size="small">{{ def.label }} — {{ 'qualityDocTabs.filter.to' | translate }}</span>
+                      </label>
+                      <input
+                        [id]="'qdt-filter-' + def.controlName + '_to'"
+                        [type]="def.kind === 'number' ? 'number' : 'text'"
+                        cmmInputText
+                        [fluid]="true"
+                        [formControlName]="betweenNames(def).to"
+                      />
+                    </div>
+                  } @else {
+                    <div class="flex flex-col gap-1">
+                      <label [for]="'qdt-filter-' + def.controlName"><span cmmText size="small">{{ def.label }}</span></label>
+                      <input
+                        [id]="'qdt-filter-' + def.controlName"
+                        [type]="def.kind === 'number' ? 'number' : 'text'"
+                        cmmInputText
+                        [fluid]="true"
+                        [formControlName]="def.controlName"
+                        [placeholder]="filterPlaceholder(def)"
+                      />
+                    </div>
+                  }
+                }
+              }
+            }
+          </div>
+          <div class="flex justify-end gap-3">
+            <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-refresh"
+              [ariaLabel]="'common.reset' | translate"
+              (onClick)="handleResetFilter()"
+            ></cmm-button>
+          </div>
+        </form>
+      }
+    </section>
+
+    <section class="quality-doc-tabs__block">
+      <div class="quality-doc-tabs__header">
+        <h4 cmmHeading class="quality-doc-tabs__list-title">
+          {{ 'qualityDocTabs.listTitle' | translate: { name: activeTabLabel() } }}
+        </h4>
+        <div class="quality-doc-tabs__actions">
+          <!-- Xuất toàn bộ danh sách đang lọc (không chỉ trang hiện tại) — cùng API/tên tệp với màn chứng từ động. -->
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [label]="'qualityDocTabs.export' | translate"
+            [icon]="exporting() ? 'pi pi-spin pi-spinner' : 'pi pi-file-export'"
+            [disabled]="exporting()"
+            (onClick)="handleExport()"
+          ></cmm-button>
+          <cmm-button
+            type="button"
+            size="small"
+            [label]="'common.addNew' | translate"
+            icon="pi pi-plus"
+            (onClick)="handleAdd()"
+          ></cmm-button>
+        </div>
+      </div>
+
+      <!-- Ô chọn hàng loạt chỉ bật với dòng Dự thảo; thanh "Dòng đã chọn N" + nút Xóa hiện khi có dòng được tích (md). -->
+      <cdtnn-bulk-action-bar
+        class="block mt-4"
+        [selectedCount]="selectedRows().length"
+        [actions]="bulkActions"
+        countKey="qualityDocTabs.bulk.selectedCount"
+        (action)="handleBulkAction($event)"
+        (clearSelection)="handleClearSelection()"
+      ></cdtnn-bulk-action-bar>
+
+      <cdtnn-table
+        class="block mt-4"
+        [columns]="columns"
+        [dataSources]="tableRows()"
+        [selection]="selectedRows()"
+        (selectionChange)="handleSelectionChange($event)"
+        [currentPage]="page()"
+        [itemPerPage]="pageSize()"
+        [props]="{
+          isShowOrder: true,
+          colOrderName: 'common.order' | translate,
+          isShowCheckBox: true,
+          selectionMode: 'multiple',
+          dataKey: 'docHeaderId',
+          scrollable: true,
+          rowHover: true,
+          loading: loading(),
+          paginator: false,
+          emptyMessage: 'qualityDocTabs.emptyList' | translate
+        }"
+        (onSort)="handleSort($event)"
+      ></cdtnn-table>
+
+      <div class="mt-4 flex items-center justify-between gap-4 flex-wrap">
+        <cdtnn-paginator
+          class="flex-1"
+          [props]="{
+            totalRecords: totalRecords(),
+            recordPerPage: pageSize(),
+            currentPage: page() + 1,
+            rowsPerPageOptions: pageSizeOptions
+          }"
+          (onPageChange)="handlePageChange($event)"
+        ></cdtnn-paginator>
+        <!-- Ô "Đi đến" trang: paginator của core không có ô này. -->
+        <label class="quality-doc-tabs__goto">
+          {{ 'qualityDocTabs.goToPage' | translate }}
+          <input
+            #goto
+            cmmInputText
+            type="number"
+            min="1"
+            [max]="totalPages()"
+            (keydown.enter)="handleGoToPage(goto.value); goto.value = ''"
+          />
+        </label>
+      </div>
+    </section>
+  }
+
+  <!-- Template cột đặt NGOÀI khối @if: @ViewChild({ static: true }) không lấy được template nằm trong
+       khối điều kiện ⇒ bảng rơi về giá trị thô (mất link, badge, cột thao tác). -->
+  <ng-template #docNoTemplate let-value let-rowData="rowData">
+    <a class="quality-doc-tabs__doc-no" href="#" (click)="$event.preventDefault(); handleView(rowData)">
+      <!-- Cột cấu hình đặt field = DOC_NO (không có trên dòng) ⇒ luôn đọc docNo của dòng -->
+      {{ rowData.docNo || value || '—' }}
+    </a>
+  </ng-template>
+
+  <ng-template #attrTemplate let-rowData="rowData" let-col="col">
+    @let text = cellText(rowData, col);
+    @if (isCellClickable(rowData, col)) {
+      <a class="quality-doc-tabs__doc-no" href="#" (click)="handleCellClick($event, rowData, col)">{{ text }}</a>
+    } @else {
+      {{ text }}
+    }
+  </ng-template>
+
+  <ng-template #dateTemplate let-value>{{ displayDate(value) }}</ng-template>
+
+
+  <ng-template #statusTemplate let-value>
+    <span cmmStatusBadge [status]="approvalBadge(value)" [statusText]="approvalLabel(value)"
+      [class.quality-doc-tabs__badge--draft]="value === 'DuThao'"></span>
+  </ng-template>
+
+  <ng-template #actionTemplate let-value let-rowData="rowData">
+    <!-- Menu ⋮ theo trạng thái (dùng chung màn chứng từ động): Gửi duyệt · Phê duyệt · Từ chối · Hủy · Nhân bản · Tải file. -->
+    @let actions = rowActionsOf(rowData);
+    <cdtnn-row-actions
+      [showView]="true"
+      [showEdit]="actions.showEdit && isEditable(rowData.approvalStatus)"
+      [showDelete]="actions.showDelete && isEditable(rowData.approvalStatus)"
+      [menuItems]="actions.menuItems"
+      [inlineKeys]="actions.inlineKeys"
+      (view)="handleView(rowData)"
+      (edit)="handleEdit(rowData)"
+      (remove)="handleDelete(rowData)"
+      (menuAction)="handleRowAction($event, rowData)"
+    ></cdtnn-row-actions>
+  </ng-template>
+</div>

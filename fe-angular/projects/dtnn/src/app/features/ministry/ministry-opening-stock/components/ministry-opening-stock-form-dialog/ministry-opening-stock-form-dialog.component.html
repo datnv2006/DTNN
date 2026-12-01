@@ -1,0 +1,279 @@
+<div class="opening-stock-form-dialog">
+  <div class="opening-stock-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="opening-stock-form-dialog__body">
+    <div class="opening-stock-form-dialog__grid">
+      <!-- Bộ/Ngành: không có "Tất cả"; Thêm mới chọn sẵn Bộ đang lọc ở danh sách -->
+      <div class="field">
+        <label for="opening-stock-ministry">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.ministry' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="ministryId" cmmValidation [showErrorIcon]="true"
+          [fieldName]="'ministryOpeningStock.field.ministry' | translate"
+          [props]="{
+            inputId: 'opening-stock-ministry',
+            options: ministryOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.ministryPlaceholder' | translate
+          }"></cmm-select>
+      </div>
+
+      <!-- Thời điểm chốt tồn kho: [hôm nay − N, hôm nay], không cho ngày tương lai -->
+      <div class="field">
+        <label for="opening-stock-date">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.openingDate' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker formControlName="openingDate" cmmValidation [showErrorIcon]="true"
+          [fieldName]="'ministryOpeningStock.field.openingDate' | translate"
+          [customMessages]="openingDateMessages"
+          [props]="{
+            inputId: 'opening-stock-date',
+            dateFormat: 'dd/mm/yy',
+            showIcon: true,
+            styleClass: 'w-full',
+            placeholder: 'dd/mm/yyyy'
+          }"></cmm-datepicker>
+      </div>
+
+      <!-- Danh mục hàng DTQG: chỉ có lựa chọn sau khi chọn Bộ/Ngành -->
+      <div class="field">
+        <label for="opening-stock-category">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.goodsCategory' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="goodsCategoryId" cmmValidation [showErrorIcon]="true"
+          [fieldName]="'ministryOpeningStock.field.goodsCategory' | translate"
+          [props]="{
+            inputId: 'opening-stock-category',
+            options: goodsCategoryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.goodsCategoryPlaceholder' | translate,
+            loading: goodsCategoryLoading()
+          }"></cmm-select>
+      </div>
+
+      <!-- Tên hàng: chỉ có lựa chọn sau khi chọn Danh mục hàng DTQG -->
+      <div class="field">
+        <label for="opening-stock-goods">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.goods' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="goodsId" cmmValidation [showErrorIcon]="true"
+          [fieldName]="'ministryOpeningStock.field.goods' | translate"
+          [props]="{
+            inputId: 'opening-stock-goods',
+            options: goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryOpeningStock.field.goodsPlaceholder' | translate,
+            loading: goodsLoading()
+          }"></cmm-select>
+        @if (goodsMissingShown) {
+          <app-validation-error [showIcon]="true"
+            [message]="'ministryOpeningStock.validation.required' | translate: { field: ('ministryOpeningStock.field.goods' | translate) }"></app-validation-error>
+        }
+      </div>
+
+      <!-- Đơn vị tính: chỉ đọc, tự theo Tên hàng (BE điền khi đọc bản ghi) -->
+      <div class="field">
+        <label for="opening-stock-uom"><span cmmText size="small">{{ 'ministryOpeningStock.field.uom' | translate }}</span></label>
+        <input id="opening-stock-uom" type="text" cmmInputText [fluid]="true" [value]="selectedUomName() || selectedUom()"
+          [placeholder]="'ministryOpeningStock.field.uomAuto' | translate" disabled />
+      </div>
+
+      <!-- Số tồn kho -->
+      <div class="field">
+        <label for="opening-stock-qty">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.qty' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="opening-stock-qty" type="text" cmmInputText dtnnAmountInput cmmValidation [showErrorIcon]="true"
+          [fieldName]="'ministryOpeningStock.field.qty' | translate"
+          [customMessages]="qtyMessages"
+          [fluid]="true"
+          formControlName="qty"
+          [placeholder]="'ministryOpeningStock.field.qtyPlaceholder' | translate" />
+      </div>
+
+      <!-- Đơn giá (đồng) -->
+      <div class="field">
+        <label for="opening-stock-unit-price">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.unitPrice' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="opening-stock-unit-price" type="text" cmmInputText dtnnAmountInput cmmValidation [showErrorIcon]="true"
+          [fieldName]="'ministryOpeningStock.field.unitPrice' | translate"
+          [customMessages]="unitPriceMessages"
+          [fluid]="true"
+          formControlName="unitPrice"
+          [placeholder]="'ministryOpeningStock.field.unitPricePlaceholder' | translate" />
+      </div>
+
+      <!-- Giá trị (đồng): tự tính = Số tồn kho × Đơn giá, chỉ đọc -->
+      <div class="field">
+        <label for="opening-stock-total"><span cmmText size="small">{{ 'ministryOpeningStock.field.totalValue' | translate }}</span></label>
+        <input id="opening-stock-total" type="text" cmmInputText [fluid]="true" [value]="totalValue()" disabled />
+      </div>
+
+      <!-- Kho dự trữ: ô chọn cây, nhánh Danh mục kho của Bộ/Ngành đã chọn, chọn được nút ở mọi cấp -->
+      <div class="field">
+        <label for="opening-stock-warehouse">
+          <span cmmText size="small">{{ 'ministryOpeningStock.field.warehouse' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-treeselect
+          class="opening-stock-form-dialog__tree"
+          inputId="opening-stock-warehouse"
+          selectionMode="single"
+          [options]="warehouseNodes()"
+          [value]="warehouseNode()"
+          (valueChange)="onWarehouseSelected($event)"
+          [disabled]="isView || !form.controls.ministryId.value"
+          [filter]="true"
+          filterMode="lenient"
+          [metaKeySelection]="false"
+          [fluid]="true"
+          appendTo="body"
+          scrollHeight="320px"
+          [placeholder]="'ministryOpeningStock.field.warehousePlaceholder' | translate"
+          [emptyMessage]="'EMPTY_RECORD' | translate"
+          [ariaLabel]="'ministryOpeningStock.field.warehouse' | translate"
+        ></cmm-treeselect>
+        @if (warehouseInvalid) {
+          <app-validation-error [showIcon]="true"
+            [message]="'ministryOpeningStock.validation.required' | translate: { field: ('ministryOpeningStock.field.warehouse' | translate) }"></app-validation-error>
+        }
+      </div>
+
+      <!-- Ghi chú -->
+      <div class="field opening-stock-form-dialog__field--full">
+        <label for="opening-stock-note"><span cmmText size="small">{{ 'common.note' | translate }}</span></label>
+        <textarea
+          id="opening-stock-note"
+          cmmTextarea
+          [fluid]="true"
+          formControlName="note"
+          rows="3"
+          [maxlength]="noteMaxLength"
+          [placeholder]="'ministryOpeningStock.field.notePlaceholder' | translate"
+        ></textarea>
+      </div>
+
+      <!-- Ngày tạo · Người tạo · Ngày cập nhật · Người cập nhật: ẩn ở Thêm/Sửa, chỉ hiện ở màn Xem -->
+      @if (isView && record) {
+        <div class="field">
+          <label for="createdDate"><span cmmText size="small">{{ 'common.createdDate' | translate }}</span></label>
+          <input id="createdDate" type="text" cmmInputText [fluid]="true" [value]="displayDateTime(record.createdAt)" disabled />
+        </div>
+        <div class="field">
+          <label for="createdBy"><span cmmText size="small">{{ 'common.createdBy' | translate }}</span></label>
+          <input id="createdBy" type="text" cmmInputText [fluid]="true" [value]="record.createdBy || ''" disabled />
+        </div>
+        <div class="field">
+          <label for="updatedDate"><span cmmText size="small">{{ 'common.updatedDate' | translate }}</span></label>
+          <input id="updatedDate" type="text" cmmInputText [fluid]="true" [value]="displayDateTime(record.updatedAt)" disabled />
+        </div>
+        <div class="field">
+          <label for="updatedBy"><span cmmText size="small">{{ 'common.updatedBy' | translate }}</span></label>
+          <input id="updatedBy" type="text" cmmInputText [fluid]="true" [value]="record.updatedBy || ''" disabled />
+        </div>
+      }
+    </div>
+
+    <!-- File đính kèm: bảng Nội dung + Tên file (nút 📎 chọn tệp), ＋ thêm dòng, 🗑 xóa dòng -->
+    <section class="opening-stock-form-dialog__attachments">
+      <h5 cmmHeading class="m-0">{{ 'ministryOpeningStock.attachment.title' | translate }}</h5>
+      <input #attachmentInput type="file" class="opening-stock-form-dialog__file-input" [accept]="attachmentAccept"
+        [attr.aria-label]="'ministryOpeningStock.attachment.pickFile' | translate"
+        (change)="handleAttachmentFilePicked($event)" />
+      <div class="opening-stock-form-dialog__table-wrap">
+        <table class="opening-stock-form-dialog__table">
+          <thead>
+            <tr>
+              @if (!isView) { <th class="col-action"></th> }
+              <th class="col-order">{{ 'common.order' | translate }}</th>
+              <th>{{ 'ministryOpeningStock.attachment.description' | translate }}</th>
+              <th class="col-file">{{ 'ministryOpeningStock.attachment.fileName' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of attachments(); track row.key; let i = $index) {
+              <tr>
+                @if (!isView) {
+                  <td class="text-center">
+                    <cmm-button type="button" size="small" [text]="true" severity="danger" icon="pi pi-trash"
+                      [ariaLabel]="'common.delete' | translate" (onClick)="handleRemoveAttachment(i)"></cmm-button>
+                  </td>
+                }
+                <td class="text-center">{{ i + 1 }}</td>
+                <td>
+                  @if (isView) {
+                    {{ row.description }}
+                  } @else {
+                    <input type="text" cmmInputText [fluid]="true" [value]="row.description"
+                      [attr.maxlength]="attachmentDescMaxLength"
+                      [placeholder]="'ministryOpeningStock.attachment.descriptionPlaceholder' | translate"
+                      [attr.aria-label]="'ministryOpeningStock.attachment.description' | translate"
+                      (input)="handleAttachmentDescription(i, $any($event.target).value)" />
+                  }
+                </td>
+                <td>
+                  <div class="opening-stock-form-dialog__file-cell">
+                    @if (row.fileId) {
+                      <a href="#" class="opening-stock-form-dialog__link" (click)="openFile($event, row.fileId, row.fileName)">{{ row.fileName }}</a>
+                    } @else {
+                      <span class="opening-stock-form-dialog__file-name">
+                        {{ row.fileName || ('ministryOpeningStock.attachment.noFile' | translate) }}
+                      </span>
+                    }
+                    @if (!isView && !isAttachmentLocked(row)) {
+                      <cmm-button type="button" size="small" [text]="true" icon="pi pi-paperclip"
+                        [ariaLabel]="'ministryOpeningStock.attachment.pickFile' | translate"
+                        (onClick)="handlePickAttachmentFile(i)"></cmm-button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td [attr.colspan]="isView ? 3 : 4" class="text-center">{{ 'ministryOpeningStock.attachment.empty' | translate }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (!isView) {
+        <div>
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus"
+            [label]="'ministryOpeningStock.attachment.addRow' | translate" (onClick)="handleAddAttachment()"></cmm-button>
+        </div>
+      }
+    </section>
+
+    <!-- Hủy = Secondary, Lưu = Primary; chế độ Xem chỉ có nút Đóng -->
+    <div class="opening-stock-form-dialog__footer">
+      @if (isView) {
+        <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.close' | translate"
+          (onClick)="handleCancel()"></cmm-button>
+      } @else {
+        <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate"
+          (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

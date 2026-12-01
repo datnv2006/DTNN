@@ -1,0 +1,131 @@
+.ministry-quality-check {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding: 1.25rem;
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 12px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  &__title {
+    margin: 0;
+    color: var(--p-primary-color);
+  }
+
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex: 1;
+    flex-wrap: wrap;
+  }
+
+  &__quick {
+    flex: 0 1 420px;
+    min-width: 260px;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__filter-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+
+    label {
+      font-weight: 500;
+    }
+
+    &--wide {
+      grid-column: span 2;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  &__detail {
+    border-top: 1px solid var(--p-content-border-color);
+    padding-top: 1rem;
+  }
+
+  &__detail-title {
+    margin: 0 0 1rem;
+  }
+
+  &__detail-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+
+    > div {
+      min-width: 0;
+    }
+
+    dt {
+      color: var(--p-text-muted-color);
+      font-size: 0.875rem;
+    }
+
+    dd {
+      margin: 0.25rem 0 0;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  @media (max-width: 900px) {
+    &__filter-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    &__detail-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 600px) {
+    padding: 1rem;
+
+    &__filter-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__field--wide {
+      grid-column: auto;
+    }
+
+    &__quick {
+      min-width: 100%;
+    }
+
+    &__detail-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}

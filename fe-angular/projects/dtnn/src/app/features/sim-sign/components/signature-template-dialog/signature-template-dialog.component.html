@@ -1,0 +1,63 @@
+<div class="sim-tpl-dialog">
+  <div class="sim-tpl-dialog__header flex flex-row justify-between items-center pb-4">
+    <h4 cmmHeading class="m-0">{{ mode() === 'form' ? (editing() ? 'Sửa chữ ký số' : 'Thêm chữ ký số') : 'Chọn chữ ký số' }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <div class="sim-tpl-dialog__body">
+    @if (mode() === 'form') {
+    <dtnn-signature-template-form [template]="editing()" [currentImageUrl]="imageOf(editing())"
+      (saved)="onSaved($event)" (cancelled)="mode.set('list')"></dtnn-signature-template-form>
+    } @else {
+    @if (error(); as message) {
+    <p cmmText size="small" class="text-red-500 mb-2" role="alert">{{ message }}</p>
+    }
+    <table class="quality-inline-table">
+      <thead>
+        <tr><th>Tên mẫu</th><th>Hình ảnh</th><th>Kích thước</th><th class="sim-tpl-dialog__actions">Thao tác</th></tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+        <tr class="sim-tpl-dialog__row" [class.sim-tpl-dialog__row--current]="row.id === currentId" (click)="choose(row)"
+          tabindex="0" (keydown.enter)="choose(row)" (keydown.space)="choose(row); $event.preventDefault()">
+          <td>
+            <span cmmText size="small">{{ row.name }}</span>
+            @if (row.isDefault) {<span class="sim-tpl-dialog__tag">Mặc định</span>}
+            @if (row.code) {<div cmmText size="small" class="text-gray-500">{{ row.code }}</div>}
+          </td>
+          <td>
+            @if (images()[row.id]; as src) {<img [src]="src" [alt]="row.name" class="sim-tpl-dialog__thumb" />}
+          </td>
+          <td>
+            <span cmmText size="small">{{ row.width && row.height ? row.width + ' × ' + row.height + ' px' : 'Theo ảnh' }}</span>
+          </td>
+          <td class="sim-tpl-dialog__actions" (click)="$event.stopPropagation()"
+            (keydown.enter)="$event.stopPropagation()" (keydown.space)="$event.stopPropagation()">
+            <div class="flex flex-row gap-1 justify-center">
+              <cdtnn-action-icon-button icon="pi pi-check" label="Chọn" (pressed)="choose(row)"></cdtnn-action-icon-button>
+              <cdtnn-action-icon-button icon="pi pi-star" label="Đặt mặc định" [disabled]="row.isDefault"
+                (pressed)="setDefault(row)"></cdtnn-action-icon-button>
+              <cdtnn-action-icon-button icon="pi pi-pencil" label="Sửa" (pressed)="edit(row)"></cdtnn-action-icon-button>
+              <cdtnn-action-icon-button icon="pi pi-trash" label="Xóa" severity="danger"
+                (pressed)="remove(row)"></cdtnn-action-icon-button>
+            </div>
+          </td>
+        </tr>
+        } @empty {
+        <tr><td colspan="4" class="empty-table-cell">{{ loading() ? 'Đang tải…' : 'Chưa có chữ ký số. Bấm "Thêm chữ ký" để tạo mẫu.' }}</td></tr>
+        }
+      </tbody>
+    </table>
+    <div class="flex flex-row justify-between items-center pt-3">
+      <cmm-button type="button" label="Thêm chữ ký" icon="pi pi-plus" (onClick)="add()"></cmm-button>
+      <div class="flex flex-row items-center gap-2">
+        <cmm-button type="button" [text]="true" icon="pi pi-chevron-left" ariaLabel="Trang trước"
+          [disabled]="page() === 0 || loading()" (onClick)="load(page() - 1)"></cmm-button>
+        <span cmmText size="small">Trang {{ totalPages() === 0 ? 0 : page() + 1 }} / {{ totalPages() }}</span>
+        <cmm-button type="button" [text]="true" icon="pi pi-chevron-right" ariaLabel="Trang sau"
+          [disabled]="page() + 1 >= totalPages() || loading()" (onClick)="load(page() + 1)"></cmm-button>
+      </div>
+    </div>
+    }
+  </div>
+</div>

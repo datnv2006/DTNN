@@ -1,0 +1,286 @@
+<!-- Không tự thêm padding bao ngoài: khung shell đã lo lề theo Figma -->
+<div class="goods-category-list">
+  <!--
+    Figma khung `First page`: MỘT card (nền surface/default, viền border/subtle, bo 12, pad 20,
+    gap 12) chứa cả header + lọc + bảng; đường kẻ ngăn phần tìm kiếm với bảng.
+    Khuôn giống `ap-domain-list` / `preservation-criteria-list` — giữ một kiểu cho mọi màn
+    danh sách, đừng tự chế riêng.
+  -->
+  <section class="goods-category-list__card">
+    <div class="goods-category-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="goods-category-list__title">{{ 'goodsCategory.title' | translate }}</h4>
+
+      <div class="goods-category-list__search-quick-container">
+        <!--
+          Bọc <form> KHÔNG phải để trang trí: `cmm-search-input` của core không bắt phím Enter,
+          nó chỉ phát `(onSearch)` khi bấm nút kính lúp. Có form thì Enter trong ô submit được,
+          như mọi màn danh sách khác.
+
+          `[ngModelOptions]="{standalone: true}"` là bắt buộc vì ô này chạy bằng signal chứ
+          không nằm trong `filterForm`; thiếu nó NgForm nổ "name attribute must be set".
+        -->
+        <form class="goods-category-list__quick" (ngSubmit)="handleSearch()">
+          <cmm-search-input
+            class="goods-category-list__quick-search"
+            inputId="searchQuickText"
+            [ngModel]="quickSearchText()"
+            [ngModelOptions]="{ standalone: true }"
+            (ngModelChange)="handleQuickSearchChange($event)"
+            [showClear]="true"
+            [placeholder]="'goodsCategory.search.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+
+        <!-- Nút Lọc nâng cao đứng NGOÀI <form> tìm nhanh — nó không submit form đó. -->
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(isAdvFilterOpen() ? 'goodsCategory.search.hideAdv' : 'goodsCategory.search.showAdv') | translate"
+          (onClick)="toggleAdvFilter()"
+        ></cmm-button>
+
+        <!-- Figma: Nhập file / Xuất danh sách / Thêm mới đứng sau Lọc nâng cao, trên hàng tiêu đề
+             (trước đây ở toolbar riêng trên bảng). -->
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'goodsCategory.action.import' | translate"
+          icon="pi pi-upload"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleImport()"
+        ></cmm-button>
+        <!--
+          DTNN_2026_PM-132: báo "đang xuất" bằng spinner NGAY TRÊN nút, giống mọi màn khác trong
+          app (`warranty-lookup`, `report-viewer`). `[disabled]` chặn bấm chồng lần thứ hai.
+
+          Trước đây chỗ này dùng `<cmm-block-ui>` — bỏ hẳn. PrimeNG v21 để host của `p-blockUI`
+          chính là lớp phủ và chỉ đặt `display` bằng inline style trong block()/destroyModal();
+          lúc mới render chưa ai đặt, mà CSS `.p-blockui` không có `display:none` ⇒ nội dung bên
+          trong hiện thẳng ra đầu trang thành dải "Đang xuất danh sách…" thường trực.
+        -->
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'goodsCategory.action.export' | translate"
+          icon="pi pi-file-excel"
+          severity="secondary"
+          [outlined]="true"
+          [loading]="facade.exporting()"
+          [disabled]="facade.exporting()"
+          (onClick)="handleExport()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'goodsCategory.action.add' | translate"
+          icon="pi pi-plus"
+          (onClick)="handleAdd()"
+        ></cmm-button>
+      </div>
+    </div>
+
+    @if (isAdvFilterOpen()) {
+      <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="goods-category-list__filter">
+        <div class="goods-category-list__filter-fields">
+          <div class="goods-category-list__filter-field">
+            <label for="goods-category-list-goodsClassName"><span cmmText size="small">{{ 'goodsCategory.field.goodsClassName' | translate }}</span></label>
+            <input id="goods-category-list-goodsClassName"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="goodsClassName"
+              [placeholder]="'goodsCategory.placeholder.goodsClassNameSearch' | translate"
+            />
+          </div>
+          <div class="goods-category-list__filter-field">
+            <label for="goods-category-list-ministryCode"><span cmmText size="small">{{ 'goodsCategory.field.ministryCode' | translate }}</span></label>
+            <cmm-select
+              formControlName="ministryCode"
+              [props]="{
+                inputId: 'goods-category-list-ministryCode',
+                allLabel: 'common.all',
+                options: facade.ministryOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: 'common.all' | translate
+              }"
+            ></cmm-select>
+          </div>
+          <div class="goods-category-list__filter-field">
+            <label for="goods-category-list-purpose"><span cmmText size="small">{{ 'goodsCategory.field.purpose' | translate }}</span></label>
+            <!-- Nguồn: `AP_DOMAIN` TYPE=`PURPOSE` (xem `facade.loadPurposeOptions()`), chọn 1 giá trị. -->
+            <cmm-select
+              formControlName="purpose"
+              [props]="{
+                inputId: 'goods-category-list-purpose',
+                allLabel: 'common.all',
+                options: facade.purposeOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: 'common.all' | translate
+              }"
+            ></cmm-select>
+          </div>
+          <div class="goods-category-list__filter-field">
+            <label for="goods-category-list-status"><span cmmText size="small">{{ 'goodsCategory.field.status' | translate }}</span></label>
+            <!-- Nguồn: `AP_DOMAIN` TYPE=`CATSTATUS` (xem `facade.loadStatusOptions()`), KHÔNG
+                 hardcode — cùng nguồn với màn Danh mục dùng chung. Nhãn lấy thẳng `NAME` của
+                 danh mục nên không đi qua i18n. -->
+            <cmm-select
+              formControlName="status"
+              [props]="{
+                inputId: 'goods-category-list-status',
+                allLabel: 'common.all',
+                options: facade.statusOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: 'common.all' | translate
+              }"
+            ></cmm-select>
+          </div>
+        </div>
+
+        <!-- Figma: Làm mới (outlined) TRƯỚC — Tìm kiếm (primary) SAU, căn phải -->
+        <div class="goods-category-list__filter-actions">
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-replay"
+            [label]="'common.resetFilter' | translate"
+            (onClick)="handleReset()"
+          ></cmm-button>
+          <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+        </div>
+      </form>
+    }
+
+    <!-- STT 43: Timeout / Phản hồi chậm error card với nút Retry -->
+    @if (facade.slowResponse()) {
+      <div class="goods-category-list__slow-response">
+        <div class="flex items-center gap-2">
+          <i class="pi pi-exclamation-triangle text-xl text-red-500"></i>
+          <span>{{ 'common.slowResponseOrTimeout' | translate }}</span>
+        </div>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="danger"
+          [label]="'common.retry' | translate"
+          icon="pi pi-refresh"
+          (onClick)="handleRetry()"
+        ></cmm-button>
+      </div>
+    }
+
+    <hr class="goods-category-list__divider" />
+
+    <!-- Bảng dữ liệu: 5 cột nghiệp vụ + STT -->
+    <cdtnn-table
+      [columns]="columns"
+      [dataSources]="facade.list()"
+      [currentPage]="facade.currentPage() - 1"
+      [itemPerPage]="facade.pageSize()"
+      [props]="{ isShowOrder: true, colOrderName: 'common.order', loading: facade.loading(), paginator: false, emptyMessage: 'EMPTY_RECORD' | translate }"
+      (onSort)="handleSort($event)"
+    >
+      <!-- Cột 1 (sau STT): Mã loại hàng hóa — LINK mở popup Xem chi tiết.
+
+           ⚠️ Tài liệu BA `danh-muc-loai-hang.md` §Cột bảng đang ghi link ở "Tên loại hàng hóa",
+           và Jira DTNN_2026_PM-131 bám theo đó nên cũng yêu cầu chuyển link sang Tên.
+           **BA xác nhận 2026-09-23 là tài liệu SINH SAI** — thiết kế giao diện thật để link ở MÃ;
+           BA sẽ cập nhật lại file .md. Khớp luôn với màn Danh mục thuộc tính hàng hóa VTTB
+           (DTNN_2026_PM-143 yêu cầu link trên Mã thuộc tính).
+
+           ⇒ Trước khi BA cập nhật xong, tài liệu vẫn ghi NGƯỢC với code. Sinh lại màn từ tài
+           liệu BA là link nhảy về Tên — giữ chú thích này để đừng "sửa nhầm" lần nữa. -->
+      <ng-template #codeColTemplate let-categoryCode let-rowData="rowData">
+        <a
+          href="javascript:void(0)"
+          class="goods-category-code-link"
+          (click)="handleView(rowData)"
+        >
+          {{ categoryCode }}
+        </a>
+      </ng-template>
+
+      <!-- Cột 2: Tên loại hàng hóa — chỉ hiển thị, KHÔNG phải link (xem chú thích cột Mã) -->
+      <ng-template #nameColTemplate let-goodsClassName let-rowData="rowData">
+        <span>{{ rowData.categoryName || goodsClassName }}</span>
+      </ng-template>
+
+      <!-- Cột 3: Bộ/ngành quản lý (Hiển thị Mã - Tên, VD: BTC - Bộ Tài chính) -->
+      <ng-template #ministryColTemplate let-ministryCode let-rowData="rowData">
+        <span>{{ facade.formatMinistryDisplay(rowData.ministryCode || rowData.ministryCodes) }}</span>
+      </ng-template>
+
+      <!-- Mục đích: nhãn AP_DOMAIN; "Khác" chỉ hiện chữ Khác, KHÔNG hiện văn bản tự nhập `purposeOther` -->
+      <ng-template #purposeColTemplate let-purpose let-rowData="rowData">
+        <span>{{ facade.formatPurposeDisplay(rowData.purpose) }}</span>
+      </ng-template>
+
+      <!-- Cột 4: Ngày cập nhật (DD/MM/YYYY) -->
+      <ng-template #updatedAtColTemplate let-updatedAt let-rowData="rowData">
+        <span>{{ facade.formatDate(rowData.updatedAt) }}</span>
+      </ng-template>
+
+      <!-- Cột 5: Người cập nhật -->
+      <ng-template #updatedByColTemplate let-updatedBy let-rowData="rowData">
+        <span>{{ rowData.updatedBy || '—' }}</span>
+      </ng-template>
+
+      <!-- Cột 6: Trạng thái -->
+      <!-- Màu badge do THEME quyết: preset `dtnn_v1` khai `STATUS_BADGES` trong core theo
+           `component-docs-dtnn_v21.html` §Tag → "Trạng thái hiệu lực — màn danh mục"
+           (Hiệu lực xanh lá #389e0d, Hết hiệu lực xám #6F767E). Màn KHÔNG tự đặt màu. -->
+      <ng-template #statusColTemplate let-status let-rowData="rowData">
+        <span
+          cmmStatusBadge
+          [status]="status === 1 ? 'active' : 'disabled'"
+          [statusText]="(status === 1 ? 'common.active' : 'common.inactive') | translate"
+        ></span>
+      </ng-template>
+
+      <!-- Cột 7: Thao tác (Xem -> Sửa -> Xóa -> ⋮) -->
+      <ng-template #actionColTemplate let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="true"
+          [showEdit]="rowData.status === 1"
+          [showDelete]="rowData.status === 1"
+          [menuItems]="getRowMenuItems(rowData)"
+          (view)="handleView(rowData)"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+          (menuAction)="handleMenuAction($event, rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <!-- Phân trang chuẩn chung CDTNNPaginator -->
+    <div>
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage(),
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+</div>

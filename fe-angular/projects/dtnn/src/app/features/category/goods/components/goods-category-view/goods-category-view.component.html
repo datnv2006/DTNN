@@ -1,0 +1,28 @@
+@if (category) {
+  <section class="goods-category-view">
+    <div class="goods-category-view__header">
+      <h3 cmmHeading class="goods-category-view__title">{{ 'goods.categoryView.title' | translate }}</h3>
+    </div>
+
+    <div class="goods-category-view__body">
+      <div class="goods-category-view__grid">
+        <div class="goods-category-view__field">
+          <label for="goods-category-code"><span cmmText size="small">{{ 'goods.field.categoryCode' | translate }}</span></label>
+          <input id="goods-category-code" cmmInputText [fluid]="true" [value]="category.code || ('goods.state.notAvailable' | translate)" disabled />
+        </div>
+        <div class="goods-category-view__field">
+          <label for="goods-category-name"><span cmmText size="small">{{ 'goods.field.categoryName' | translate }}</span></label>
+          <input id="goods-category-name" cmmInputText [fluid]="true" [value]="category.name || ('goods.state.notAvailable' | translate)" disabled />
+        </div>
+        <div class="goods-category-view__field goods-category-view__field--full">
+          <label for="goods-category-ministry"><span cmmText size="small">{{ 'goods.field.ministry' | translate }}</span></label>
+          <input id="goods-category-ministry" cmmInputText [fluid]="true" [value]="category.ministryName || ('goods.state.notAvailable' | translate)" disabled />
+        </div>
+        <div class="goods-category-view__field goods-category-view__field--full">
+          <label for="goods-category-description"><span cmmText size="small">{{ 'goods.field.description' | translate }}</span></label>
+          <textarea id="goods-category-description" cmmTextarea rows="4" [fluid]="true" [value]="category.description || ('goods.state.notAvailable' | translate)" disabled></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
+}

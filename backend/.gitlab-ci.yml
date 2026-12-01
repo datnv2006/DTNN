@@ -1,0 +1,467 @@
+stages:
+  - build
+  - deploy
+
+# Cổng duy nhất quyết định pipeline có chạy hay không — khai MỘT chỗ ở đây, các job bên dưới
+# không lặp lại điều kiện nhánh nữa.
+#   - Chỉ chạy trên main/master. Nhánh khác, merge request, tag: không chạy.
+#   - auto_cancel: có commit mới đẩy lên thì pipeline cũ bị huỷ ngay, tránh cảnh pipeline cũ
+#     chạy chậm hơn rồi deploy đè image cũ lên image mới (runner chạy nối tiếp nên rất dễ xảy ra).
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|master)$/'
+    - when: never
+  auto_cancel:
+    on_new_commit: interruptible
+
+# Deploy: runner SSH sang 10.15.24.72, pull code, build tại chỗ, push image lên registry local
+# rồi docker compose up.
+#
+# Node 10.15.24.72 phải được chuẩn bị TRƯỚC (một lần):
+#   - JDK 21 (chuẩn liên danh, đổi từ 17 ngày 2026-08-26), docker + docker compose plugin
+#     Toàn bộ module khai toolchain Java 21; host còn JDK 17 thì Gradle dừng với
+#     "No matching toolchain". Job build đã kiểm trước và báo rõ — xem .build_template.
+#   - registry: docker run -d --name registry --restart=always -p 5000:5000 registry:2
+#   - /etc/docker/daemon.json: {"insecure-registries":["10.15.24.72:5000"]}
+#   - docker network create dtnn-net (đã tồn tại sẵn trên 10.15.24.72)
+#   - git clone <repo> /opt/dtnn/backend  (remote URL đã nhúng deploy token — CI chỉ fetch,
+#     không set-url, để token không bị ghi lại trong .git/config theo từng job)
+#   - /opt/dtnn/backend/<service>/.env cho mỗi service (xem .env.example)
+#
+# Riêng bpm-service (thêm 2026-08-21):
+#   - PHẢI tạo schema `DTNN_BPM` trước lần deploy đầu, bằng tài khoản DBA:
+#       sqlplus sys/<pass>@10.15.24.105:1521/orcl as sysdba @Document/database/create-dtnn-bpm-oracle.sql
+#     Thiếu bước này thì container lên rồi chết ngay, log chỉ báo lỗi kết nối Oracle.
+#     Engine Flowable tự tạo 45 bảng ACT_*/FLW_* trong schema đó ở lần khởi động ĐẦU TIÊN —
+#     mất 1-2 phút, healthcheck đã nới start-period cho việc này.
+#   - STG/PROD: đặt biến CI/CD BPM_DB_URL / BPM_DB_USERNAME / BPM_DB_PASSWORD.
+#     DEV bỏ trống được — docker-compose.yml đã có mặc định trỏ dtnn_bpm@10.15.24.105.
+#   - bpm-service KHÔNG publish cổng và KHÔNG có route gateway: nó là dịch vụ nội bộ, chỉ
+#     category-service gọi sang qua tên container trên network dtnn-net.
+#   - bpm-client là THƯ VIỆN, không có container và không có job CI riêng — nó được nhúng vào jar
+#     của category-service, nên sửa nó phải rebuild category-service (đã khai trong rules).
+variables:
+  DEPLOY_HOST: "10.15.24.72"
+  DEPLOY_USER: "root"
+  DOCKER_REGISTRY: "10.15.24.72:5000"
+  REMOTE_DIR: "/opt/dtnn/backend"
+  GIT_DEPTH: "1"
+  # 2 phiên bản build, chọn bằng 1 biến:
+  #   "0" (mặc định) — build -x test: nhanh, CI chỉ bắt lỗi biên dịch.
+  #   "1"            — build kèm unit test của service; test đỏ thì KHÔNG build image, KHÔNG deploy.
+  #                    Kết quả test hiện ở tab "Tests" của pipeline (junit).
+  # Bật cho 1 lần chạy: CI/CD > Run pipeline > biến RUN_UNIT_TEST=1. Bật hẳn: đổi giá trị ở đây.
+  RUN_UNIT_TEST: "0"
+
+# Mật khẩu SSH lấy từ biến CI/CD `DEPLOY_SSH_PASSWORD` (Settings > CI/CD > Variables, bật
+# Masked + Protected). TUYỆT ĐỐI không hardcode vào file này.
+.ssh_setup: &ssh_setup
+  # mirror Alpine thỉnh thoảng lỗi tạm thời -> thử lại 3 lần thay vì hỏng cả job
+  - |
+    for i in 1 2 3; do
+      apk add --no-cache openssh-client sshpass && break
+      echo "apk lần $i thất bại, thử lại sau 5s"; sleep 5
+    done
+    command -v sshpass >/dev/null || { echo 'Không cài được sshpass'; exit 1; }
+  - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+  - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+  # ConnectTimeout + ServerAlive: nếu sshd không phản hồi, job fail sau ~3 phút thay vì treo
+  # tới hết job timeout (mặc định 1h) — đã gặp trường hợp sshd đứng ở bước xác thực.
+  - |
+    remote() {
+      sshpass -p "$DEPLOY_SSH_PASSWORD" ssh \
+        -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=20 \
+        -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+        "$DEPLOY_USER@$DEPLOY_HOST" "set -e; $1"
+    }
+  # remote_put <đường dẫn đích> : nội dung lấy từ stdin, đi qua kênh SSH.
+  # KHÔNG truyền nội dung qua tham số dòng lệnh — làm vậy secret sẽ hiện trong process list
+  # của máy đích trong lúc lệnh chạy.
+  - |
+    remote_put() {
+      sshpass -p "$DEPLOY_SSH_PASSWORD" ssh \
+        -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=20 \
+        -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+        "$DEPLOY_USER@$DEPLOY_HOST" "set -e; umask 077; cat > '$1'"
+    }
+
+# Build Stage: pull code + build jar + build/push image — TẤT CẢ chạy trên 10.15.24.72
+.build_template:
+  stage: build
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  # Chỉ có file khi RUN_UNIT_TEST=1; mặc định không có gì để tải, GitLab chỉ ghi cảnh báo.
+  artifacts:
+    when: always
+    expire_in: 30 days
+    reports:
+      junit: build/test-results/test/*.xml
+  # Build huỷ giữa chừng được: chỉ tốn công build lại, không để lại trạng thái dở.
+  interruptible: true
+  before_script: *ssh_setup
+  script:
+    - echo "Đồng bộ mã nguồn về $DEPLOY_HOST:$REMOTE_DIR @ $CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR \
+        && git fetch --all --prune \
+        && git checkout -f $CI_COMMIT_SHA \
+        && git submodule update --init --recursive"
+    # Chặn sớm phiên bản JDK của host build. Từ 2026-08-26 mọi module khai toolchain Java 21;
+    # host còn JDK 17 thì Gradle dừng giữa chừng với "No matching toolchain for Java 21" — thông
+    # báo đó nằm lẫn trong log build và rất dễ bị hiểu nhầm là lỗi mã nguồn.
+    - |
+      remote "
+        v=\$(java -XshowSettings:properties -version 2>&1 | awk -F'= ' '/java.specification.version/ {print \$2}')
+        # JDK 8 tra ve '1.8' chu khong phai '8'. So sanh thang bang -lt se loi 'integer expression
+        # expected', test tra false va JDK 8 LOT QUA cong kiem tra. Chuan hoa ve so major truoc.
+        maj=\${v#1.}
+        maj=\${maj%%.*}
+        case \${maj:-x} in ''|*[!0-9]*) maj=0 ;; esac
+        echo JDK tren host build: \${v:-khong-tim-thay} '(major='\$maj')'
+        if [ \$maj -lt 21 ]; then
+          echo '---'
+          echo 'Host build dang dung JDK cu. Chuan lien danh la JDK 21.'
+          echo 'Cai tren 10.15.24.72 roi tro JAVA_HOME sang ban 21:'
+          echo '  apt-get install -y temurin-21-jdk   # hoac tai Adoptium 21'
+          echo '  update-alternatives --config java'
+          exit 1
+        fi
+      "
+    # RUN_UNIT_TEST=1: bỏ `-x test` của service. Gradle lỗi vẫn kéo kết quả test về trước khi
+    # dừng job, để tab "Tests" chỉ ra đúng test nào đỏ.
+    - |
+      TASK="$GRADLE_TASK"
+      [ "$RUN_UNIT_TEST" = "1" ] && TASK="build"
+      echo "Build ${GRADLE_PROJECT}:${TASK}"
+      rc=0
+      remote "cd $REMOTE_DIR && ./gradlew ${GRADLE_PROJECT}:${TASK} --parallel" || rc=$?
+      if [ "$RUN_UNIT_TEST" = "1" ]; then
+        remote "cd $REMOTE_DIR/${MODULE_DIR} && tar cf - build/test-results/test 2>/dev/null || true" | tar xf - || true
+      fi
+      [ $rc -eq 0 ] || exit $rc
+    - echo "Building image $DOCKER_REGISTRY/${IMAGE_NAME}:$CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR/${MODULE_DIR} \
+        && docker build -t $DOCKER_REGISTRY/${IMAGE_NAME}:$CI_COMMIT_SHA . \
+        && docker tag $DOCKER_REGISTRY/${IMAGE_NAME}:$CI_COMMIT_SHA $DOCKER_REGISTRY/${IMAGE_NAME}:latest \
+        && docker push $DOCKER_REGISTRY/${IMAGE_NAME}:$CI_COMMIT_SHA \
+        && docker push $DOCKER_REGISTRY/${IMAGE_NAME}:latest"
+
+# Deploy Stage: kéo image vừa push và restart container
+.deploy_template:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  # KHÔNG cho huỷ giữa chừng: cắt ngang `docker compose up` có thể để container ở trạng thái dở.
+  interruptible: false
+  dependencies: []
+  before_script: *ssh_setup
+  script:
+    # .env bị .gitignore chặn (xem .env.example: "NEVER commit the real .env") nên sinh tại chỗ
+    # từ biến CI/CD của GitLab, không phải tạo tay trên host.
+    #
+    # CHỈ ghi những biến ĐƯỢC đặt trong GitLab. Biến không đặt sẽ dùng default đã khai sẵn
+    # trong <service>/src/main/resources/*.yml — hiện DB/Mongo/Ceph/Redis/RabbitMQ/Keycloak
+    # đều có default, chỉ *_BASIC_PASSWORD và MAIL_GRAPH_CLIENT_SECRET là bắt buộc.
+    # Muốn override thêm biến nào thì tạo biến CI/CD cùng tên rồi thêm vào danh sách dưới.
+    #
+    # ⚠️ DANH SÁCH NÀY DÙNG CHUNG CHO MỌI SERVICE — `DB_*` ghi ra .env của TẤT CẢ. bpm-service dùng
+    # schema RIÊNG `dtnn_bpm`, nên nó KHÔNG đọc `DB_*` mà đọc `BPM_DB_*` (bpm-service/docker-compose.yml
+    # ánh xạ lại). Thiếu chỗ tách này là engine Flowable tạo 45 bảng ACT_* thẳng vào schema nghiệp
+    # vụ — không lỗi gì, chỉ sai chỗ và rất khó gỡ.
+
+    - echo "Sinh ${MODULE_DIR}/.env từ biến CI/CD"
+    - |
+      for k in BUSINESS_BASIC_PASSWORD ADMIN_BASIC_PASSWORD MAIL_GRAPH_CLIENT_SECRET \
+               AUTH_SERVICE_URI \
+               DB_URL DB_USERNAME DB_PASSWORD MONGODB_URI \
+               KEYCLOAK_ISSUER_URI KEYCLOAK_CLIENT_ID KEYCLOAK_CLIENT_SECRET \
+               CEPH_RGW_ENDPOINT CEPH_RGW_REGION CEPH_RGW_ACCESS_KEY CEPH_RGW_SECRET_KEY \
+               REDIS_HOST REDIS_PASSWORD \
+               RABBITMQ_HOST RABBITMQ_USERNAME RABBITMQ_PASSWORD \
+               KAFKA_BOOTSTRAP_SERVERS \
+               BPM_SERVICE_URI BPM_DB_URL BPM_DB_USERNAME BPM_DB_PASSWORD \
+               REPORT_KEY_ENCRYPT REPORT_SIGN_MODE CATEGORY_SERVICE_URI \
+               LOG_SERVICE_URI NOTIFY_SERVICE_URI NOTIFY_SMS_DEFAULT_ENDPOINT \
+               NOTIFY_MAIL_PROVIDER NOTIFY_SMTP_HOST NOTIFY_SMTP_PORT NOTIFY_SMTP_USERNAME NOTIFY_SMTP_PASSWORD \
+               NOTIFY_MAIL_PERSONAL NOTIFY_MAIL_REPLY_TO \
+               MAIL_GRAPH_TENANT_ID MAIL_GRAPH_CLIENT_ID MAIL_GRAPH_SENDER MAIL_GRAPH_REPLY_TO \
+               JOBRUNR_SERVICE_URI JOBRUNR_WORKER_COUNT; do
+        eval "v=\${$k:-}"
+        if [ -n "$v" ]; then printf '%s=%s\n' "$k" "$v"; fi
+      done | remote_put "$REMOTE_DIR/${MODULE_DIR}/.env"
+    - remote "wc -l < $REMOTE_DIR/${MODULE_DIR}/.env | xargs -I{} echo '.env có {} biến'"
+    - echo "Deploying ${IMAGE_NAME} trên $DEPLOY_HOST"
+    - |
+      remote "cd $REMOTE_DIR/${MODULE_DIR} \
+        && export DOCKER_REGISTRY=$DOCKER_REGISTRY IMAGE_NAME=${IMAGE_NAME} \
+        && docker compose pull \
+        && docker compose up -d --force-recreate \
+        && docker image prune -f"
+    # `docker compose up -d` trả 0 NGAY CẢ KHI ứng dụng chết sau đó (vd Spring "Could not
+    # resolve placeholder"). Phải đợi HEALTHCHECK của image chuyển sang healthy — chỉ xem
+    # .State.Status là không đủ: Spring Boot mất 30-60s để bật, container vẫn "running"
+    # trong lúc JVM đang trên đường chết.
+    #
+    # ⚠️ NGƯỠNG CHỜ: 30 x 5s = 150s KHÔNG CÒN ĐỦ. Đo thật 2026-09-08:
+    #   category-service  90.1s
+    #   log-service       75.5s
+    #   notify-service   158.7s  -> deploy_notify_service FAILED dù service hoàn toàn bình thường
+    # notify-service chậm nhất vì dựng nhiều connection lúc boot: Oracle Hikari + Mongo +
+    # 3 Kafka ProducerFactory + 3 KafkaAdmin + RabbitMQ ConnectionFactory + RabbitAdmin.
+    # Nới lên 60 x 5s = 300s. Gate báo sai còn nguy hiểm hơn không có gate: lần sau crash
+    # thật sẽ bị bỏ qua vì "chắc lại timeout thôi".
+    - |
+      remote "
+        name='${IMAGE_NAME}-api'
+        ok=0; st=''; hs=''
+        for i in \$(seq 1 60); do
+          sleep 5
+          st=\$(docker inspect -f '{{.State.Status}}' \"\$name\" 2>/dev/null || echo missing)
+          hs=\$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \"\$name\" 2>/dev/null || echo none)
+          if [ \"\$st\" != running ]; then break; fi
+          if [ \"\$hs\" = healthy ]; then ok=1; break; fi
+          # image không khai HEALTHCHECK: chấp nhận sau 30s vẫn còn running
+          if [ \"\$hs\" = none ] && [ \"\$i\" -ge 6 ]; then ok=1; break; fi
+        done
+        echo \"\$name: status=\$st health=\$hs (sau \$((i*5))s)\"
+        if [ \"\$ok\" != 1 ]; then
+          echo '--- 60 dòng log cuối ---'
+          docker logs --tail 60 \"\$name\" 2>&1 | tail -60
+          exit 1
+        fi
+
+        # Healthy MỘT LẦN chưa đủ. Đã dính: container healthy rồi chết sau ~30s, CI vẫn xanh vì
+        # vòng trên thoát ngay lúc thấy healthy. Chính sách restart 'unless-stopped' khiến Docker
+        # dựng lại liên tục nên nhìn từ ngoài lúc nào cũng thấy 'running'.
+        #
+        # ⚠️ KHÔNG dùng dấu backtick trong khối này, kể cả trong comment: cả đoạn nằm trong chuỗi
+        # nháy kép của remote \"...\" nên shell coi backtick là command substitution và chạy thật.
+        # Trước 2026-08-28 comment trên có backtick, mọi lần deploy đều in
+        # '/bin/sh: eval: line 241: restart:: not found' — vô hại nhưng gây hiểu nhầm là deploy lỗi.
+        #
+        # RestartCount là tín hiệu chắc chắn: container vừa được --force-recreate nên nó bắt đầu
+        # từ 0; khác 0 = đã chết ít nhất một lần kể từ lúc deploy.
+        sleep 20
+        st=\$(docker inspect -f '{{.State.Status}}' \"\$name\" 2>/dev/null || echo missing)
+        rc=\$(docker inspect -f '{{.RestartCount}}' \"\$name\" 2>/dev/null || echo -1)
+        echo \"\$name: sau 20s status=\$st restartCount=\$rc\"
+        if [ \"\$st\" != running ] || [ \"\$rc\" != 0 ]; then
+          echo '--- container KHÔNG ổn định (crash-loop) — 80 dòng log cuối ---'
+          docker logs --tail 80 \"\$name\" 2>&1 | tail -80
+          exit 1
+        fi
+      "
+    # Ghi lại commit ĐÃ THỰC SỰ chạy được. `check_deploy_drift` đọc file này để phát hiện
+    # service bị bỏ deploy — xem chú thích ở job đó để biết vì sao cần.
+    #
+    # Đặt SAU cổng healthy + RestartCount: deploy fail thì file giữ sha cũ, và lần merge sau
+    # drift check sẽ tố đúng service đó thay vì im lặng.
+    - |
+      remote "printf '%s\\n' '$CI_COMMIT_SHA' > $REMOTE_DIR/${MODULE_DIR}/.deployed-sha \
+        && echo 'da ghi .deployed-sha = $CI_COMMIT_SHA'"
+
+# ---------------------------------------------------------------------------
+# Phát hiện service bị BỎ DEPLOY — code đã vào main mà container vẫn chạy bản cũ
+# ---------------------------------------------------------------------------
+# BẪY ĐÃ SẬP THẬT 2 LẦN (cả 2 đều IM LẶNG, pipeline xanh):
+#
+#   1. notify-service: commit 06e51ef (08/09 13:54) thêm POST /notify-template/preview + siết
+#      SSTI. Job deploy fail vì cổng chờ 150s mà service boot 158.7s. Không ai chạy lại. Ngày
+#      09/09 container vẫn là image build 11:59 -> POST /preview trả 405 và lớp chống SSTI
+#      KHÔNG chạy, trong khi main đã có code cả ngày.
+#
+#   2. log-service: MR TTL merge thành f30f783, pipeline 595821 bị `auto_cancel` huỷ vì có push
+#      f4db723 ngay sau. Pipeline của f4db723 lọc job theo `changes:` CỦA CHÍNH NÓ — mà nó không
+#      chạm log-service, nên log-service không được ai build lại. Index TTL không bao giờ được
+#      tạo, kiểm Mongo mới biết.
+#
+# Đây là lỗ HỆ THỐNG của cách kết hợp `auto_cancel` + `rules: changes:`, không phải sự cố lẻ:
+# 2 merge sát nhau là service của merge trước rơi khỏi mọi pipeline.
+#
+# Job này KHÔNG có `rules: changes:` -> chạy trên MỌI pipeline của main. Nó so `.deployed-sha`
+# (do .deploy_template ghi) với commit hiện tại: nếu giữa 2 mốc đó có file thuộc phạm vi của
+# service bị thay đổi thì service đang chạy bản thiếu code -> FAIL, kèm tên service và danh sách
+# file. Nó không tự sửa; mục đích là biến lỗi im lặng thành lỗi ồn ào.
+check_deploy_drift:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  # `needs: []` -> chay NGAY, song song voi cac job deploy khac. No doc trang thai TRUOC pipeline
+  # nay nen khong can cho ai, va nho vay khong bi keo theo khi mot deploy nao do fail.
+  needs: []
+  before_script: *ssh_setup
+  script:
+    # Day script tu RUNNER sang host thay vi doc ban co san trong clone cua host:
+    #   - clone cua host chi o dung commit ma job build cuoi cung checkout. Pipeline khong co
+    #     job build nao (vi `changes:` khong khop gi) thi clone do dang o commit CU -> chay ban
+    #     script cu, va danh sach module trong script cung cu theo.
+    #   - clone cua runner thi GIT_DEPTH=1 nen KHONG du lich su de `git diff <sha cu> <sha moi>`.
+    # Vi vay: script lay tu runner (dung phien ban cua pipeline), chay trong clone cua host
+    # (du lich su).
+    - remote_put /tmp/check-deploy-drift.sh < ci/check-deploy-drift.sh
+    - remote "cd $REMOTE_DIR && sh /tmp/check-deploy-drift.sh '$CI_COMMIT_SHA'"
+
+# Dọn dung lượng Docker trên host deploy — thứ AN TOÀN, chạy trên MỌI pipeline của main.
+#
+# VÌ SAO CÓ: 2026-09-10 đĩa `/` của host deploy đầy 100% (107G/107G, còn 20K) và MỌI job deploy
+# fail cùng lúc với các thông báo KHÁC NHAU, không cái nào nói "hết đĩa":
+#   build_log_service    -> "received unexpected HTTP status: 500" (push registry)
+#   build_notify_service -> "Unable to create '.git/index.lock': No space left on device"
+#   deploy_api_gateway   -> "mkdir /u01/docker/overlay2/...-init: no space left on device"
+# Mất khá lâu mới lần ra vì 3 lỗi trông như 3 sự cố rời nhau.
+#
+# `docker image prune -f` đã có trong .deploy_template KHÔNG chặn được việc này: nó chỉ xoá image
+# DANGLING, mà image có tag `<repo>:<sha>` thì không dangling — đo lúc đĩa đầy: dangling = 0.
+# Hai thứ thật sự tích tụ: build cache (24.59GB, 0 active) và tag theo commit (18.07GB, 60 tag).
+#
+# Job này chỉ dọn build cache cũ + image dangling — KHÔNG cái nào là đích rollback của ai. Phần
+# tag theo commit thì nó chỉ IN RA sẽ xoá gì; xoá thật là job `prune_docker_tags` bên dưới.
+#
+# `allow_failure: true` CÓ CHỦ ĐÍCH: script exit 1 khi đĩa vẫn >= 85% sau khi dọn. Đó là cảnh báo
+# cần người xử lý, KHÔNG phải lý do làm đỏ một pipeline mà mọi service đã deploy xong.
+prune_docker_space:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  # `needs: []` BẮT BUỘC — tách khỏi đồ thị stage. Đã trả giá 3 lần chạy đầu (596324, 596325,
+  # 596328 ngày 2026-09-10): job này `skipped`, chưa bao giờ chạy.
+  #
+  # `when: always` KHÔNG cứu được — đã thử ở 596328 và vẫn `skipped`. Bằng chứng dứt khoát, CÙNG
+  # pipeline CÙNG stage `deploy`:
+  #     check_deploy_drift  (needs: [])              -> pending  (chạy)
+  #     prune_docker_space  (when: always, no needs) -> skipped
+  # `when: always` chỉ nghĩa "chạy dù stage trước FAIL", KHÔNG phải "chạy dù stage trước bị
+  # CANCEL". `workflow.auto_cancel` huỷ `build_*` -> job phụ thuộc stage bị skip bất kể `when`.
+  #
+  # ĐÁNH ĐỔI của `needs: []`, và vì sao chấp nhận được: job chạy ngay từ đầu pipeline, song song
+  # với build. Nhưng `--filter until=` của `docker builder prune` tính theo LẦN DÙNG CUỐI (không
+  # phải lúc tạo), nên cache mà build đang chạy dùng tới sẽ được "chạm" và không bị xoá. Còn một
+  # khe hở nhỏ: build chưa kịp chạm entry thì prune đã quét qua — hậu quả tối đa là một lượt
+  # cache miss, KHÔNG phải build fail. Một job không bao giờ chạy thì tệ hơn hẳn.
+  needs: []
+  allow_failure: true
+  before_script: *ssh_setup
+  script:
+    # Đẩy script từ RUNNER sang host, cùng lý do như check_deploy_drift: clone của host có thể
+    # đang ở commit CŨ nếu pipeline này không có job build nào khớp `changes:`.
+    - remote_put /tmp/prune-docker-space.sh < ci/prune-docker-space.sh
+    - remote "sh /tmp/prune-docker-space.sh '$DOCKER_REGISTRY' 3 72h 0"
+
+# Xoá THẬT tag image theo commit cũ — `when: manual` vì đó là BỎ ĐÍCH ROLLBACK.
+#
+# Giữ 3 tag mới nhất mỗi repo, không bao giờ chạm `latest`, và không dùng `docker rmi -f` nên
+# image đang được container dùng thì Docker tự từ chối. Chỉ chạm repo có tiền tố registry của
+# mình — image của stack khác trên cùng host (mongo, mysql, elasticsearch, file-convert-service)
+# không bị ảnh hưởng.
+#
+# Đổi số tag giữ lại: thêm biến KEEP_TAGS khi Run pipeline.
+prune_docker_tags:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  needs: []
+  when: manual
+  before_script: *ssh_setup
+  script:
+    - remote_put /tmp/prune-docker-space.sh < ci/prune-docker-space.sh
+    - remote "sh /tmp/prune-docker-space.sh '$DOCKER_REGISTRY' '${KEEP_TAGS:-3}' 24h 1"
+
+# E2E engine gửi thông báo — mức L1 (API + DB) theo skill `es:test-e2e`.
+#
+# `when: manual` vì nó PHÁT THÔNG BÁO THẬT qua Kafka và ghi vào `notify_send_log` của DEV.
+# Chạy tự động mỗi pipeline thì mỗi lần deploy lại rắc thêm dữ liệu test vào môi trường người
+# khác đang dùng — dù có cleanup thì vẫn là ghi/xoá trên dữ liệu chung.
+#
+# An toàn: mọi dữ liệu mang prefix `E2E_<epoch>` ở `correlationId`; cleanup CHỈ xoá document có
+# prefix đó. Đã đo: 35 PASS / 0 FAIL, cleanup xoá đúng 8 document, collection về đúng số cũ.
+#
+# KHÔNG phủ tầng UI (mức L2): app notify cần token Keycloak qua SSO nên phải có người mở màn.
+# Xem §GIỚI HẠN ở đầu `e2e/notify-send-engine.sh`.
+#
+# Chạy: Pipelines > pipeline > bấm ▶ ở job này. Thêm biến `E2E_KEEP=1` nếu muốn giữ dữ liệu test
+# để soi tay.
+e2e_notify_send_engine:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  needs: []
+  when: manual
+  before_script: *ssh_setup
+  script:
+    # Cần python3 + curl để dựng JSON và gọi gateway; ảnh alpine không có sẵn python3.
+    - apk add --no-cache python3 curl >/dev/null
+    - sh e2e/notify-send-engine.sh ${E2E_KEEP:+--keep}
+
+# Bảo trì thủ công: gỡ tag khỏi registry local. Mỗi commit push thêm 1 tag <sha> nên danh sách
+# tag phình dần — job này để dọn mà không cần SSH tay vào 10.15.24.72.
+#
+# Chạy: Pipelines > Run pipeline, thêm biến UNTAG (cách nhau bằng dấu cách), ví dụ
+#   UNTAG = "api-gateway:smoke bca-fe:smoke"
+# Chỉ gỡ liên kết tag; blob vẫn được các tag khác tham chiếu nên không mất dữ liệu image.
+untag_registry:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  needs: []
+  when: manual
+  before_script: *ssh_setup
+  script:
+    - |
+      if [ -z "$UNTAG" ]; then
+        echo 'Thiếu biến UNTAG. Ví dụ UNTAG="api-gateway:smoke bca-fe:smoke"'
+        exit 1
+      fi
+    - |
+      for item in $UNTAG; do
+        repo="${item%%:*}"; tag="${item##*:}"
+        echo "Gỡ tag $repo:$tag"
+        remote "rm -rf /u01/registry/docker/registry/v2/repositories/$repo/_manifests/tags/$tag"
+        remote "docker rmi $DOCKER_REGISTRY/$repo:$tag 2>/dev/null || true"
+      done
+    - |
+      for item in $UNTAG; do
+        repo="${item%%:*}"
+        echo -n "$repo còn lại: "; wget -qO- "http://$DEPLOY_HOST:5000/v2/$repo/tags/list" || true; echo
+      done
+
+include:
+  - local: 'api-gateway/api-gateway.gitlab-ci.yml'
+  # business-service đã tách theo domain (2026-08-04)
+  - local: 'category-service/category-service.gitlab-ci.yml'
+  - local: 'config-engine-service/config-engine-service.gitlab-ci.yml'
+  - local: 'inventory-service/inventory-service.gitlab-ci.yml'
+  # Phan he bao cao dong (Jasper) — gop tu report-tool 2026-08-22
+  - local: 'report-service/report-service.gitlab-ci.yml'
+  # BPM engine (Flowable) — đưa vào lại 2026-08-21, xem plans/260821-1020-flowable-*/
+  - local: 'bpm-service/bpm-service.gitlab-ci.yml'
+  # Log service (2026-09-07) — tách consumer Kafka->Mongo + API tra log khỏi category-service.
+  # ⚠️ 2 job này và category-service PHẢI lên CÙNG một release: bật consumer ở cả hai nơi thì
+  # Kafka chia partition giữa 2 writer, log thiếu mà pipeline vẫn xanh.
+  - local: 'log-service/log-service.gitlab-ci.yml'
+  # Notify service (2026-09-07) — consumer Kafka `dtnn.notify.outbound-event` (+ drain RabbitMQ tạm) + gửi 4 kênh.
+  - local: 'notify-service/notify-service.gitlab-ci.yml'
+  # JobRunr (2026-09-25) — quản lý + giám sát tiến trình nền. Cùng schema dtnn_business;
+  # bảng thread_* / shedlock tạo tay 1 lần (jobrunr-service/README.md), bảng jobrunr_* tự tạo.
+  - local: 'jobrunr-service/jobrunr-service.gitlab-ci.yml'
+  # Gateway SMS GIA (14/10/2026) — chi DEV, trang xem tin http://10.15.24.72:8105/
+  - local: 'fake-sms-gateway/fake-sms-gateway.gitlab-ci.yml'

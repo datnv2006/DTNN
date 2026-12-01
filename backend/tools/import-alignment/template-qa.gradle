@@ -1,0 +1,9 @@
+gradle.projectsEvaluated {
+    def targetProject = rootProject.project(':config-engine-service')
+    targetProject.tasks.register('templateVisualQa', JavaExec) {
+        dependsOn targetProject.tasks.named('testClasses')
+        classpath = targetProject.sourceSets.test.runtimeClasspath
+        mainClass = 'com.fis.configengine.service.impl.TemplateRenderQa'
+        args System.getenv('NH_QA_TEMPLATES'), System.getenv('NH_QA_MAPPINGS'), System.getenv('NH_QA_OUTPUT')
+    }
+}

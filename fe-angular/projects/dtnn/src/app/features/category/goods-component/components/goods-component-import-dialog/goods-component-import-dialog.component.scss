@@ -1,0 +1,45 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.goods-component-import {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+
+  &__head,
+  &__foot {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__head {
+    justify-content: space-between;
+  }
+
+  &__foot {
+    justify-content: flex-end;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+
+  &__error {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-wrap: anywhere;
+
+    ul {
+      margin: 0;
+      padding-left: 20px;
+    }
+  }
+}

@@ -1,0 +1,356 @@
+<!-- Chế độ Xem: `cdtnn-dialog--view` (theme dtnn_v1) vẽ ô nhập thành chữ đọc — Figma Textinput Type=View -->
+<div class="goods-attribute-form-dialog" [class.cdtnn-dialog--view]="isView()">
+  <!-- HEADER -->
+  <div class="goods-attribute-form-dialog__header">
+    <h4 cmmHeading class="m-0">
+      {{ dialogTitle }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <!-- FORM BODY -->
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="goods-attribute-form-dialog__body">
+    <div class="goods-attribute-form-dialog__grid">
+      <!-- 1. Mã thuộc tính (Cột 1) -->
+      <div class="field">
+        <label for="ga-code">
+          <span cmmText size="small">{{ 'goodsAttribute.field.code' | translate }}</span>
+          @if (!isView()) {
+          <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <input id="ga-code" type="text" cmmInputText [cmmAutoFocus]="mode() === 'add' || mode() === 'copy'" cmmValidation [fieldName]="'goodsAttribute.field.code' | translate"
+          [customMessages]="codeCustomMessages"
+          [fluid]="true" formControlName="maThuocTinh" style="text-transform: uppercase;" maxlength="50"
+          (input)="onCodeInput($event)"
+          (blur)="handleCodeBlur()"
+          [placeholder]="'goodsAttribute.field.codePlaceholder' | translate" />
+      </div>
+
+      <!-- 2. Tên thuộc tính (Cột 2) -->
+      <div class="field">
+        <label for="ga-name">
+          <span cmmText size="small">{{ 'goodsAttribute.field.name' | translate }}</span>
+          @if (!isView()) {
+          <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <input id="ga-name" type="text" cmmInputText [cmmAutoFocus]="mode() === 'edit'" cmmValidation [fieldName]="'goodsAttribute.field.name' | translate"
+          [fluid]="true" formControlName="tenThuocTinh" maxlength="100"
+          [placeholder]="'goodsAttribute.field.namePlaceholder' | translate" />
+      </div>
+
+      <!-- 3. Kiểu dữ liệu (Full width) -->
+      <div class="field goods-attribute-form-dialog__field--full">
+        <label for="ga-datatype">
+          <span cmmText size="small">{{ 'goodsAttribute.field.dataType' | translate }}</span>
+          @if (!isView()) {
+          <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <cmm-select
+          formControlName="kieuDuLieu"
+          cmmValidation
+          [fieldName]="'goodsAttribute.field.dataType' | translate"
+          [props]="{
+            inputId: 'ga-datatype',
+            options: dataTypeOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'goodsAttribute.field.dataTypePlaceholder' | translate,
+            disabled: isView()
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- 4. BẢNG GIÁ TRỊ (Chỉ hiện khi Kiểu dữ liệu là Dropdown, Multiselect, Checklist) -->
+      @if (isValuelist()) {
+      <div class="field goods-attribute-form-dialog__field--full valuelist-container">
+        <div class="valuelist-header">
+          <span class="field-caption">
+            <span cmmText size="small" class="font-bold">{{ 'goodsAttribute.valuelist.title' | translate }}</span>
+            @if (!isView()) {
+            <span cmmText size="small" class="text-red-500">*</span>
+            }
+          </span>
+        </div>
+
+        <cdtnn-table
+          [columns]="valuelistColumns"
+          [dataSources]="valuelistRows()"
+          [currentPage]="0"
+          [itemPerPage]="1000"
+          [props]="{
+            isShowOrder: true,
+            colOrderName: 'goodsAttribute.valuelist.stt',
+            paginator: false,
+            columnToggle: false,
+            rowTrackBy: trackValueRowByIndex,
+            emptyMessage: 'goodsAttribute.valuelist.empty' | translate
+          }"
+        ></cdtnn-table>
+
+        @if (!isView()) {
+        <div class="mt-2">
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus"
+            class="goods-attribute-form-dialog__add-value"
+            [label]="'goodsAttribute.valuelist.addValue' | translate" (onClick)="addValueRow()"></cmm-button>
+        </div>
+        }
+      </div>
+      }
+
+      <!-- 5. Đơn vị đo (Cột 1) -->
+      <div class="field">
+        <label for="ga-unit">
+          <span cmmText size="small">{{ 'goodsAttribute.field.measureUnit' | translate }}</span>
+        </label>
+        <input id="ga-unit" type="text" cmmInputText cmmValidation [fieldName]="'goodsAttribute.field.measureUnit' | translate" [fluid]="true" formControlName="donViDo"
+          maxlength="50" [placeholder]="'goodsAttribute.field.measureUnitPlaceholder' | translate" [readonly]="isView()" />
+      </div>
+
+      <!-- 6. Loại hàng hóa áp dụng (Cột 2) -->
+      <div class="field">
+        <label for="ga-category">
+          <span cmmText size="small">{{ 'goodsAttribute.field.goodsCategory' | translate }}</span>
+        </label>
+        <cmm-select
+          formControlName="goodsCategoryId"
+          cmmValidation
+          [fieldName]="'goodsAttribute.field.goodsCategory' | translate"
+          [props]="{
+            inputId: 'ga-category',
+            options: goodsCategoryOptions(),
+            optionLabel: 'displayLabel',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'goodsAttribute.field.goodsCategoryPlaceholder' | translate,
+            disabled: isView()
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- 6b. Tên hàng — cascade theo Loại hàng hóa áp dụng, có "Tất cả" (danh-muc-thuoc-tinh-hh.md) -->
+      <div class="field">
+        <label for="ga-goods">
+          <span cmmText size="small">{{ 'goodsAttribute.field.goodsName' | translate }}</span>
+        </label>
+        <cmm-select
+          formControlName="goodsId"
+          [props]="{
+            inputId: 'ga-goods',
+            options: goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            fluid: true,
+            placeholder: 'goodsAttribute.field.goodsNamePlaceholder' | translate,
+            disabled: isView()
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- 7. Quy cách/chủng loại — cascade theo Tên hàng; CHỈ hiện khi Loại hàng hóa áp dụng là 2 loại Vật tư -->
+      @if (showSpec()) {
+        <div class="field">
+          <label for="ga-spec">
+            <span cmmText size="small">{{ 'goodsAttribute.field.specGoods' | translate }}</span>
+          </label>
+          <cmm-select
+            formControlName="specGoodsId"
+            [props]="{
+              inputId: 'ga-spec',
+              options: specOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              filter: true,
+              fluid: true,
+              placeholder: 'goodsAttribute.field.specGoodsPlaceholder' | translate,
+              disabled: isView()
+            }"
+          ></cmm-select>
+        </div>
+      }
+
+      <!-- 8. Mô tả (Full width) -->
+      <div class="field goods-attribute-form-dialog__field--full">
+        <label for="ga-desc">
+          <span cmmText size="small">{{ 'goodsAttribute.field.description' | translate }}</span>
+        </label>
+        <textarea id="ga-desc" rows="3" cmmTextarea [fluid]="true" formControlName="moTa" maxlength="1000"
+          [readonly]="isView()"></textarea>
+      </div>
+
+      <!-- 9. File đính kèm — md 20/10: Editable Table (Hành động · STT · Nội dung · Tên file), nút + thêm dòng.
+           Khuôn bảng đính kèm của màn Danh mục loại hàng hóa. -->
+      <div class="field goods-attribute-form-dialog__field--full">
+        <span class="field-caption">
+          <span cmmText size="small">{{ 'goodsAttribute.field.attachments' | translate }}</span>
+        </span>
+
+        <cdtnn-table
+          [columns]="attachmentColumns"
+          [dataSources]="attachments()"
+          [currentPage]="0"
+          [itemPerPage]="1000"
+          [props]="{
+            isShowOrder: true,
+            colOrderName: 'common.order',
+            paginator: false,
+            columnToggle: false,
+            rowTrackBy: trackValueRowByIndex,
+            emptyMessage: (isView() ? 'goodsAttribute.form.noAttachments' : 'goodsAttribute.form.clickPlusToAddRow') | translate
+          }"
+        ></cdtnn-table>
+
+        @if (!isView()) {
+        <div class="mt-2">
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus"
+            [label]="'goodsAttribute.form.addAttachmentRow' | translate"
+            [disabled]="attachments().length >= maxAttachments"
+            (onClick)="addAttachmentRow()"></cmm-button>
+        </div>
+        <!-- DTNN_2026_PM-293: ghi rõ loại tệp · dung lượng · số tệp (cùng câu chữ với cdtnn-file-upload của core). -->
+        <div class="goods-attribute-form-dialog__attach-hint">
+          {{ 'HINT' | cdtnnUploadText: { types: attachmentLabel, size: maxAttachmentSizeMb } }}
+          {{ 'HINT_COUNT' | cdtnnUploadText: { count: maxAttachments } }}
+        </div>
+        }
+      </div>
+
+      <!-- 10. Checkboxes: Bắt buộc, Thuộc tính hệ thống -->
+      <div class="field goods-attribute-form-dialog__field--full checkbox-grid">
+        <div class="checkbox-col">
+          <label for="goods-attribute-form-batBuoc" class="custom-checkbox-item flex items-center gap-2">
+            <cmm-checkbox inputId="goods-attribute-form-batBuoc" formControlName="batBuoc" [binary]="true" [disabled]="isView()"></cmm-checkbox>
+            <span cmmText size="small">{{ 'goodsAttribute.field.isRequired' | translate }}</span>
+          </label>
+        </div>
+
+        <div class="checkbox-col">
+          <label for="goods-attribute-form-thuocTinhHeThong" class="custom-checkbox-item flex items-center gap-2">
+            <cmm-checkbox inputId="goods-attribute-form-thuocTinhHeThong" formControlName="thuocTinhHeThong" [binary]="true" [disabled]="isView()"></cmm-checkbox>
+            <span cmmText size="small">{{ 'goodsAttribute.field.isSystem' | translate }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER NÚT HÀNH ĐỘNG CHUẨN BASE -->
+    <div class="goods-attribute-form-dialog__footer">
+      <!-- VIEW MODE: Chỉ còn [Đóng] -->
+      @if (isView()) {
+        <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+          (onClick)="handleCancel()"></cmm-button>
+      }
+
+      <!-- ADD / EDIT / COPY MODE -->
+      @if (!isView()) {
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+          (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" icon="pi pi-save"
+          [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>
+
+<!--
+  Ô + tiêu đề của bảng Danh sách giá trị. Đặt NGOÀI mọi @if để `@ViewChild(..., { static: true })` lấy được.
+  `rowData` là object dòng; chỉ số tra bằng indexOfValueRow (bảng không truyền rowIndex vào ô).
+-->
+<ng-template #valCodeHeader>
+  {{ 'goodsAttribute.valuelist.code' | translate }} <span class="text-red-500">*</span>
+</ng-template>
+
+<ng-template #valLabelHeader>
+  {{ 'goodsAttribute.valuelist.label' | translate }} <span class="text-red-500">*</span>
+</ng-template>
+
+<ng-template #valDeleteCol let-row="rowData">
+  <cmm-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+    [ariaLabel]="'goodsAttribute.valuelist.deleteRow' | translate"
+    [attr.title]="'goodsAttribute.valuelist.deleteRow' | translate"
+    (onClick)="removeValueRow(indexOfValueRow(row))"></cmm-button>
+</ng-template>
+
+<ng-template #valSortCol let-row="rowData">
+  <cmm-button type="button" icon="pi pi-chevron-up" severity="secondary" [text]="true" size="small"
+    [disabled]="indexOfValueRow(row) === 0"
+    [ariaLabel]="'goodsAttribute.valuelist.moveUp' | translate"
+    [attr.title]="'goodsAttribute.valuelist.moveUp' | translate"
+    (onClick)="moveValueRow(indexOfValueRow(row), -1)"></cmm-button>
+  <cmm-button type="button" icon="pi pi-chevron-down" severity="secondary" [text]="true" size="small"
+    [disabled]="indexOfValueRow(row) === valuelistRows().length - 1"
+    [ariaLabel]="'goodsAttribute.valuelist.moveDown' | translate"
+    [attr.title]="'goodsAttribute.valuelist.moveDown' | translate"
+    (onClick)="moveValueRow(indexOfValueRow(row), 1)"></cmm-button>
+</ng-template>
+
+<ng-template #valCodeCol let-row="rowData">
+  <input type="text" cmmInputText [fluid]="true" size="small" [attr.data-value-cell]="indexOfValueRow(row) + '-code'"
+    [attr.aria-label]="'goodsAttribute.valuelist.codePlaceholder' | translate" [value]="row.valueCode"
+    (input)="updateValueCode(indexOfValueRow(row), $any($event.target).value)"
+    [placeholder]="'goodsAttribute.valuelist.codePlaceholder' | translate" [readonly]="isView()" maxlength="100" />
+</ng-template>
+
+<!-- Ô của bảng File đính kèm — cũng đặt NGOÀI mọi @if (ViewChild static). -->
+<ng-template #attActionCol let-row="rowData">
+  <cmm-button type="button" icon="pi pi-eye" severity="secondary" [text]="true" size="small"
+    [disabled]="!row.name"
+    [ariaLabel]="'goodsAttribute.form.previewAttachment' | translate"
+    [attr.title]="'goodsAttribute.form.previewAttachment' | translate"
+    (onClick)="previewAttachment(row)"></cmm-button>
+  @if (!isView()) {
+  <cmm-button type="button" icon="pi pi-trash" severity="danger" [text]="true" size="small"
+    [ariaLabel]="'goodsAttribute.form.removeAttachment' | translate"
+    [attr.title]="'goodsAttribute.form.removeAttachment' | translate"
+    (onClick)="removeFile(indexOfAttachment(row))"></cmm-button>
+  }
+</ng-template>
+
+<ng-template #attContentCol let-row="rowData">
+  @if (isView()) {
+  <span cmmText size="small">{{ row.content || '—' }}</span>
+  } @else {
+  <input type="text" cmmInputText [fluid]="true" size="small" [value]="row.content || ''"
+    [attr.maxlength]="attachmentContentMaxLength"
+    [attr.aria-label]="'goodsAttribute.field.attachmentContent' | translate"
+    [placeholder]="'goodsAttribute.field.attachmentContentPlaceholder' | translate"
+    (input)="updateAttachmentContent(indexOfAttachment(row), $any($event.target).value)" />
+  }
+</ng-template>
+
+<ng-template #attFileCol let-row="rowData">
+  <div class="goods-attribute-form-dialog__file-cell">
+    @if (row.name) {
+    <i [class]="getFileIcon(row.name)"></i>
+    <cmm-button type="button" size="small" [link]="true" [label]="row.name"
+      [attr.title]="'goodsAttribute.form.downloadAttachment' | translate"
+      (onClick)="downloadAttachment(row)"></cmm-button>
+    @if (row.size) {
+    <span class="att-size">({{ formatFileSize(row.size) }})</span>
+    }
+    } @else {
+    <span cmmText size="small" class="text-gray-500">{{ 'goodsAttribute.field.attachmentFilePlaceholder' | translate }}</span>
+    }
+    @if (!isView()) {
+    <input #attFileInput type="file" class="hidden" [accept]="attachmentAccept"
+      [attr.aria-label]="'goodsAttribute.field.attachmentFile' | translate"
+      (change)="onAttachmentFileSelected($event, indexOfAttachment(row))" />
+    <cmm-button type="button" icon="pi pi-paperclip" severity="secondary" [outlined]="true" size="small"
+      [ariaLabel]="'goodsAttribute.form.chooseAttachment' | translate"
+      [attr.title]="'goodsAttribute.form.chooseAttachment' | translate"
+      (onClick)="attFileInput.click()"></cmm-button>
+    }
+  </div>
+</ng-template>
+
+<ng-template #valLabelCol let-row="rowData">
+  <input type="text" cmmInputText [fluid]="true" size="small" [attr.data-value-cell]="indexOfValueRow(row) + '-label'"
+    [attr.aria-label]="'goodsAttribute.valuelist.labelPlaceholder' | translate" [value]="row.valueLabel"
+    (input)="updateValueLabel(indexOfValueRow(row), $any($event.target).value)"
+    [placeholder]="'goodsAttribute.valuelist.labelPlaceholder' | translate" [readonly]="isView()" maxlength="100" />
+</ng-template>

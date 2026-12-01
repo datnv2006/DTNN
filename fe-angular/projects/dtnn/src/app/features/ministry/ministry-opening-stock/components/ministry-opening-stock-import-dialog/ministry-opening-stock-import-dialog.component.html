@@ -1,0 +1,35 @@
+<div class="os-import">
+  <div class="os-import__head">
+    <span class="os-import__title">{{ 'ministryOpeningStock.import.title' | translate }}</span>
+    <cmm-button type="button" icon="pi pi-times" severity="secondary" [text]="true" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="os-import__body">
+    <cdtnn-file-upload
+      accept=".xlsx,.xls"
+      [maxSizeMb]="maxSizeMb"
+      [maxFiles]="1"
+      [showTemplate]="true"
+      [templateLoading]="downloadingTemplate()"
+      [disabled]="uploading()"
+      [files]="files()"
+      (filesChange)="onFilesChange($event)"
+      (templateDownload)="handleDownloadTemplate()"
+    ></cdtnn-file-upload>
+
+    @if (errorMessage()) {
+      <div class="os-import__error">
+        <div class="os-import__error-head"><i class="pi pi-exclamation-circle"></i> {{ 'common.error' | translate }}</div>
+        <div class="os-import__error-msg">{{ errorMessage() }}</div>
+      </div>
+    }
+  </div>
+
+  <div class="os-import__foot">
+    <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+      (onClick)="handleCancel()"></cmm-button>
+    <cmm-button type="button" [label]="'ministryOpeningStock.import.action' | translate" icon="pi pi-upload"
+      [disabled]="uploading()" [loading]="uploading()" (onClick)="handleImport()"></cmm-button>
+  </div>
+</div>

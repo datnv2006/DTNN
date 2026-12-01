@@ -1,0 +1,230 @@
+<div class="criteria-list p-4">
+  <!-- Danh sách, trang xem chi tiết và trang form là 3 VÙNG THAY NHAU, không phải popup — bám
+       prototype (`#viewList` ↔ `#viewDetail` ↔ `#viewForm`, có nút "Quay lại danh sách"). -->
+  @if (facade.viewMode() === 'list') {
+
+  <!-- ===== Khối tìm kiếm ===== -->
+  <section class="criteria-list__block">
+    <div class="criteria-list__header">
+      <h4 cmmHeading class="criteria-list__title">{{ scope.titleKey | translate }}</h4>
+
+      <div class="criteria-list__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="criteria-list__quick">
+          <!-- Gõ tới đâu lọc tới đó (debounce) + nút × xóa từ khóa — đúng tài liệu nghiệp vụ -->
+          <cmm-search-input
+            class="criteria-list__quick-wrap"
+            formControlName="keyword"
+            [showClear]="true"
+            [maxlength]="maxLength.search"
+            [placeholder]="'qualityCriteria.filter.quickPlaceholder' | translate"
+            [clearAriaLabel]="'qualityCriteria.filter.clear' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'qualityCriteria.filter.hideAdvanced' : 'qualityCriteria.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"></cmm-button>
+      </div>
+    </div>
+
+    @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleAdvancedSearch()" class="criteria-list__filter">
+      <div class="criteria-list__filter-fields">
+        <div class="criteria-list__filter-field">
+          <label [for]="'criteria-list-1254'" ><span cmmText size="small">{{ 'qualityCriteria.field.goodsCategory' | translate }}</span></label>
+          <cmm-select formControlName="goodsCategoryId" [props]="{ inputId: 'criteria-list-1254',
+              options: goodsCategoryOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: allPlaceHolder
+            }"></cmm-select>
+        </div>
+
+        <div class="criteria-list__filter-field">
+          <label [for]="'criteria-list-1255'" ><span cmmText size="small">{{ 'qualityCriteria.field.applyScope' | translate }}</span></label>
+          <cmm-select formControlName="applyScope" [props]="{ inputId: 'criteria-list-1255',
+              options: applyScopeOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceHolder
+            }"></cmm-select>
+        </div>
+
+        <div class="criteria-list__filter-field">
+          <label [for]="'criteria-list-1256'" ><span cmmText size="small">{{ 'qualityCriteria.field.status' | translate }}</span></label>
+          <cmm-select formControlName="status" [props]="{ inputId: 'criteria-list-1256',
+              options: statusOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceHolder
+            }"></cmm-select>
+        </div>
+      </div>
+
+      <div class="criteria-list__filter-actions">
+        <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+          [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+      </div>
+    </form>
+    }
+  </section>
+
+  <!-- ===== Khối giữa: [cây Loại hàng → Tên hàng] + [bảng bộ chỉ tiêu] (màn có cây), còn lại chỉ có bảng ===== -->
+  <div class="criteria-list__body" [class.criteria-list__body--with-tree]="scope.goodsTree">
+    @if (scope.goodsTree) {
+    <aside class="criteria-list__block criteria-list__tree">
+      <dtnn-goods-filter-tree [nodes]="treeNodes()" [selectedKey]="selectedNode()?.key ?? null"
+        [loading]="treeLoading()" (nodeSelected)="handleNodeSelected($event)"></dtnn-goods-filter-tree>
+    </aside>
+    }
+
+  <!-- Cột phải: bảng bộ chỉ tiêu + panel chỉ tiêu con NGAY DƯỚI bảng (prototype 13/10: panel nằm trong cột phải,
+       không trải dưới khung cây) -->
+  <div class="criteria-list__main-col">
+  <!-- ===== Khối danh sách ===== -->
+  <section class="criteria-list__block criteria-list__main">
+    <!-- Đầu bảng theo prototype 13/10: tiêu đề "DANH SÁCH BỘ CHỈ TIÊU" bên trái; Nhập từ file (xám) · Xuất danh sách
+         (viền đỏ) · Thêm mới (đỏ) bên phải. -->
+    <div class="criteria-list__list-head">
+      <h4 cmmHeading class="criteria-list__list-title">{{ 'qualityCriteria.listTitle' | translate }}</h4>
+      <div class="criteria-list__table-toolbar">
+        <!-- Nhập từ file → popup kéo-thả (link Tải file mẫu nằm trong popup), đúng prototype -->
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+          [label]="'qualityCriteria.action.import' | translate" icon="pi pi-upload"
+          (onClick)="handleImport()"></cmm-button>
+        <cmm-button type="button" size="small" [outlined]="true"
+          [label]="'common.exportFile' | translate" icon="pi pi-file-export" (onClick)="handleExport()"></cmm-button>
+        <!-- Màn có cây: chỉ bật khi chọn tên hàng cấp cuối; gợi ý (md) để ở tooltip — prototype không in dòng chữ cạnh nút -->
+        <span [attr.title]="canAdd() ? null : ('qualityCriteria.tree.addHint' | translate)">
+          <cmm-button type="button" size="small" [label]="'common.addNew' | translate" icon="pi pi-plus"
+            [disabled]="!canAdd()" (onClick)="handleAdd()"></cmm-button>
+        </span>
+      </div>
+    </div>
+
+    <cdtnn-bulk-action-bar [selectedCount]="facade.selectedIds().length" [actions]="bulkActions"
+      (action)="handleBulkAction($event)" (clearSelection)="handleClearSelection()"></cdtnn-bulk-action-bar>
+
+    <!-- Bấm dòng → chọn bộ + bung panel chỉ tiêu con bên dưới (prototype `bindRowClickDelegation`).
+         `isClickRecord: true` là BẮT BUỘC: không có cờ này bảng không phát `onClickRecord`. -->
+    <cdtnn-table [columns]="columns" [dataSources]="tableRows()" [selection]="selectedRows"
+      (selectionChange)="handleSelectionChange($event)" (onClickRecord)="handleRowClick($event)"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()" [props]="{
+        isShowOrder: true,
+        isShowCheckBox: true,
+        isClickRecord: true,
+        selectionMode: 'multiple',
+        dataKey: 'id',
+        scrollable: true,
+        rowHover: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }">
+    </cdtnn-table>
+
+    <div class="mt-4">
+      <cdtnn-paginator [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }" (onPageChange)="handlePageChange($event)"></cdtnn-paginator>
+    </div>
+  </section>
+
+  <!-- ===== Panel "Danh sách chỉ tiêu" — bung INLINE dưới bảng master ===== -->
+  @if (itemsPanelVisible()) {
+  <section class="criteria-list__block criteria-list__items-panel">
+    <div class="criteria-list__detail-head">
+      <h5 class="criteria-list__detail-title">
+        {{ (scope.warehouseScope ? 'qualityCriteria.items.warehouseTitle' : 'qualityCriteria.items.title') | translate }}
+        <span class="criteria-list__detail-subtitle">
+          — {{ displayCode(facade.selectedSet()) }} · {{ facade.selectedSet()?.criteriaSetName }}
+        </span>
+      </h5>
+      <div class="criteria-list__detail-actions">
+        @if (selectedSetEditable()) {
+        <cmm-button type="button" size="small" icon="pi pi-plus" [label]="'common.addNew' | translate"
+          (onClick)="handleAddItem()"></cmm-button>
+        }
+        <cmm-button type="button" size="small" [text]="true" icon="pi pi-times"
+          [ariaLabel]="'common.close' | translate" (onClick)="handleCloseItems()"></cmm-button>
+      </div>
+    </div>
+
+    <cdtnn-table [columns]="selectedSetEditable() ? itemColumns : itemColumnsReadOnly" [dataSources]="facade.items()" [props]="{
+        isShowOrder: true,
+        scrollable: true,
+        loading: facade.itemsLoading(),
+        paginator: false,
+        emptyMessage: (scope.warehouseScope ? 'qualityCriteria.items.warehouseEmpty' : 'qualityCriteria.items.empty') | translate
+      }">
+    </cdtnn-table>
+  </section>
+  }
+  </div>
+  </div>
+
+  } @else if (facade.viewMode() === 'view') {
+  <dtnn-criteria-detail
+    [warehouseScope]="scope.warehouseScope"
+    [record]="facade.editingRow()"
+    (back)="handleFormCancelled()"
+    (editRequested)="facade.switchToEdit()"
+    (deleteRequested)="facade.handleFormDelete()"
+  ></dtnn-criteria-detail>
+  } @else {
+  <dtnn-criteria-form
+    [data]="formData()"
+    (saved)="handleFormSaved($event)"
+    (cancelled)="handleFormCancelled()"
+  ></dtnn-criteria-form>
+  }
+
+  <!-- Template cột dùng chung — PHẢI nằm ngoài @if ở trên: `@ViewChild(..., { static: true })`
+       không phân giải được template bên trong khối điều kiện, cột sẽ hiện trống. -->
+  <ng-template #codeColTemplate let-value let-rowData="rowData">
+    <!-- Bấm mã = mở trang Xem chi tiết (prototype `viewBoChiTieu`); `stopPropagation` để không
+         kích luôn sự kiện bấm dòng bên dưới (mở panel). -->
+    <a href="javascript:void(0)" class="criteria-list__link" (click)="$event.stopPropagation(); handleView(rowData)"
+      [title]="'common.view' | translate">{{ displayCode(rowData) || '—' }}</a>
+  </ng-template>
+
+  <ng-template #applyScopeColTemplate let-value>{{ displayApplyScope(value) || '—' }}</ng-template>
+
+  <!-- Ngày trống để trống, không "—" (md cả 2 màn: Ngày hết hiệu lực "trống nếu không có"). -->
+  <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+
+  <ng-template #methodsColTemplate let-value>{{ displayMethods(value) || '—' }}</ng-template>
+
+  <ng-template #statusColTemplate let-value>
+    <span cmmStatusBadge [status]="value === activeStatus ? 'active' : 'disabled'"
+      [statusText]="(value === activeStatus ? 'common.active' : 'common.inactive') | translate"></span>
+  </ng-template>
+
+  <ng-template #actionColTemplate let-value let-rowData="rowData">
+    <!-- Bọc để bấm icon không lan lên dòng (dòng bấm = mở panel) -->
+    <span (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+      <cdtnn-row-actions [showView]="true" [showEdit]="isEditable(rowData)" [showDelete]="isEditable(rowData)"
+        [menuItems]="[]" (view)="handleView(rowData)" (edit)="handleEdit(rowData)"
+        (remove)="handleDelete(rowData)"></cdtnn-row-actions>
+    </span>
+  </ng-template>
+
+  <ng-template #itemActionColTemplate let-value let-rowData="rowData">
+    <cdtnn-row-actions [showView]="false" [showEdit]="selectedSetEditable()"
+      [showDelete]="selectedSetEditable()" [menuItems]="[]" (edit)="handleEditItem(rowData)"
+      (remove)="handleDeleteItem(rowData)"></cdtnn-row-actions>
+  </ng-template>
+</div>

@@ -1,0 +1,55 @@
+<!-- Khung header/body/footer theo BEM `schedule-job-dialog__*` — theme dtnn_v1 của core vẽ
+     padding/viền theo đúng tên lớp này (xem `ap-domain-form-dialog`). -->
+<div class="schedule-job-dialog">
+  <div class="schedule-job-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'monitoring.dialog.scheduleTitle' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="schedule-job-dialog__body">
+    <div class="field">
+      <label for="schedule-when">
+        <span cmmText size="small">{{ 'monitoring.dialog.scheduleWhen' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <!-- Có giây (`showSeconds`) vì JobController parse `dd/MM/yyyy HH:mm:ss`. Nút "Hôm nay/Xoá"
+           mặc định của core tắt đi — thay bằng "Bây giờ/OK" ở footer, OK đóng lịch qua `close()`. -->
+      <cmm-datepicker
+        #datePickerRef="cmmDatepicker"
+        formControlName="when"
+        [props]="{
+          inputId: 'schedule-when',
+          showTime: true,
+          showSeconds: true,
+          hourFormat: '24',
+          showButtonBar: false,
+          dateFormat: 'yy-mm-dd',
+          placeholder: ('monitoring.dialog.scheduleWhenPlaceholder' | translate),
+          styleClass: 'w-full',
+          inputStyleClass: 'w-full'
+        }"
+      >
+        <ng-template #footer>
+          <div class="datepicker-custom-footer">
+            <cmm-button type="button" [text]="true" size="small" [label]="'monitoring.dialog.now' | translate"
+              (onClick)="setNow()"></cmm-button>
+            <cmm-button type="button" size="small" [label]="'monitoring.dialog.ok' | translate"
+              (onClick)="datePickerRef.close()"></cmm-button>
+          </div>
+        </ng-template>
+      </cmm-datepicker>
+      @if (isPastDateError) {
+        <small class="error-msg">{{ 'monitoring.dialog.pastDateError' | translate }}</small>
+      }
+    </div>
+
+    <!-- Thứ tự nút: độ nổi bật tăng dần trái→phải (Rule §11.11) — Hủy = Secondary, Đặt lịch = Primary. -->
+    <div class="schedule-job-dialog__footer">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+        icon="pi pi-times" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'monitoring.button.schedulingJob' | translate"
+        icon="pi pi-calendar"></cmm-button>
+    </div>
+  </form>
+</div>

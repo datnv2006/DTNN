@@ -1,0 +1,114 @@
+<svg
+  class="wf-tree-connectors-svg"
+  aria-hidden="true"
+  [attr.width]="svgSize().width"
+  [attr.height]="svgSize().height"
+>
+  @for (l of lines(); track $index) {
+    <line
+      [attr.x1]="l.x1"
+      [attr.y1]="l.y1"
+      [attr.x2]="l.x2"
+      [attr.y2]="l.y2"
+      [attr.stroke]="l.color"
+      stroke-width="2"
+      stroke-linecap="square"
+    />
+  }
+</svg>
+
+<ul class="wf-tree-list" #list>
+  @for (node of nodes(); track node.id) {
+    <ng-container *ngTemplateOutlet="treeItem; context: { $implicit: node }" />
+  }
+</ul>
+
+<ng-template #treeItem let-node>
+  @let addLabel = node.addTarget
+    ? ('processTree.action.addNamed' | translate: { label: node.addTarget })
+    : ('processTree.action.add' | translate);
+  <li class="wf-tree-item" [ngClass]="itemClasses(node)">
+    <div
+      class="wf-tree-row"
+      [attr.data-node-id]="node.id"
+      [attr.role]="isInteractive(node) ? 'button' : null"
+      [attr.tabindex]="isInteractive(node) && !node.inactive ? 0 : null"
+      [attr.aria-expanded]="node.children.length ? !node.collapsed : null"
+      (click)="handleRowClick(node)"
+      (keydown.enter)="handleRowKey($event, node)"
+      (keydown.space)="handleRowKey($event, node)"
+      (contextmenu)="handleContextMenu($event, node)"
+    >
+      <div class="wf-tree-rail">
+        <span
+          class="wf-tree-circle"
+          [ngClass]="circleClasses(node)"
+          [attr.title]="
+            node.children.length
+              ? ((node.collapsed ? 'processTree.action.expand' : 'processTree.action.collapse') | translate)
+              : null
+          "
+          [attr.tabindex]="node.children.length && !node.inactive ? 0 : null"
+          (click)="handleCircleClick($event, node)"
+          (keydown.enter)="handleCircleClick($event, node)"
+        >{{ node.circleText }}</span>
+      </div>
+      <div class="wf-tree-body">
+        <div class="wf-tree-label-line">
+          <span class="wf-tree-label-text">{{ node.label }}</span>
+          @if (!node.inactive && node.code) {
+            <span class="wf-tree-code">({{ node.code }})</span>
+          }
+          @if (!node.inactive && node.badge) {
+            <span class="wf-tree-badge" [ngClass]="'wf-tree-badge--' + node.badge.tone">
+              {{ node.badge.label ?? (node.badge.labelKey | translate) }}
+            </span>
+          }
+          @if (node.canAdd && !node.inactive) {
+            <cmm-button
+              type="button"
+              class="wf-tree-addicon"
+              [attr.title]="addLabel"
+              [ariaLabel]="addLabel"
+              (onClick)="handleAddClick($event, node)"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="13"
+                height="13"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="3"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <line x1="12" y1="5" x2="12" y2="19" />
+                <line x1="5" y1="12" x2="19" y2="12" />
+              </svg>
+            </cmm-button>
+          }
+        </div>
+      </div>
+    </div>
+
+    @if (node.children.length && !node.collapsed) {
+      <ul class="wf-tree-children">
+        @for (child of node.children; track child.id) {
+          <ng-container *ngTemplateOutlet="treeItem; context: { $implicit: child }" />
+        }
+      </ul>
+    }
+  </li>
+</ng-template>
+
+@if (contextMenu(); as menu) {
+  <div class="wf-tree-ctxmenu" [style.left.px]="menu.x" [style.top.px]="menu.y">
+    <cmm-button type="button" class="wf-tree-ctxitem" (onClick)="handleAddClick($event, menu.node)">
+      {{
+        menu.node.addTarget
+          ? ('processTree.action.addNamed' | translate: { label: menu.node.addTarget })
+          : ('processTree.action.add' | translate)
+      }}
+    </cmm-button>
+  </div>
+}

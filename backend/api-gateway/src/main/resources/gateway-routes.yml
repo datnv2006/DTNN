@@ -1,0 +1,91 @@
+### Bảng định tuyến — thứ DUY NHẤT gateway làm. Không auth, không validate, không transform body.
+#
+# Quy ước path: client gọi  /<domain>/api/<resource>
+#               StripPrefix=1 bóc /<domain>
+#               service nhận /api/<resource>   (mọi service khai server.servlet.context-path=/api)
+#
+# URI mặc định là TÊN CONTAINER trên docker network `dtnn-net` (xem docker-compose.yml của từng
+# service). Override bằng biến môi trường khi chạy ngoài docker (vd chạy local, trỏ IP thật).
+spring.cloud.gateway.server.webmvc:
+  streaming-media-types:
+    - text/event-stream
+    - text/event-stream;charset=UTF-8
+  routes:
+    # business-service đã tách theo domain và GỠ HẲN (2026-08-04) — route /business/** không còn.
+    #    /business/warehouse|goods|doc-type|dossier-type|ap-domain  -> /category/...
+    #    /business/plan|stock-order|stock-voucher|tally-sheet|business-minutes -> /import/...
+    #    (cùng nhóm trên, chiều XUẤT)                                -> /export/...
+    #    /business/quality-inspection                                -> /quality/...
+    - id: category-service
+      uri: ${CATEGORY_SERVICE_URI:http://category-service-api:8091}
+      predicates:
+        - Path=/category/**
+      filters:
+        - StripPrefix=1
+    # config-engine-service (2026-09-29) — DOI TEN tu inout-service (inout 2026-09-22 GOP import-service
+    # + export-service, route /import/** va /export/** GO HAN). Ca 2 chieu di chung, phan biet bang
+    # DIRECTION trong body/filter.
+    # /inout/** GIU LAM ALIAS: fe-angular/front-end deploy tach khoi gateway — bo ngay la moi client
+    # chua cap nhat vo 404 cho toi luc deploy lai. Go khi khong con client nao goi /inout/**.
+    # Port 8104, KHONG phai 8102: container cu `inout-service-api` van giu 8102 toi khi go tay tren host.
+    - id: config-engine-service
+      uri: ${CONFIG_ENGINE_SERVICE_URI:http://config-engine-service-api:8104}
+      predicates:
+        - Path=/config-engine/**,/inout/**
+      filters:
+        - StripPrefix=1
+    # inventory-service (2026-09-29) — DOI TEN tu control-quality; nhan them The kho (/bin-card) + The
+    # kiem ke (/stock-card) chuyen tu inout-service. Ban inventory-service rong (2026-09-24) da xoa.
+    # /quality/** GIU LAM ALIAS (cung ly do voi /inout/** o tren; front-end React van goi quality/api).
+    # Port 8103 = cong cua ban inventory-service cu -> deploy thay dung container `inventory-service-api`.
+    # Container cu `control-quality-api` (8094) PHAI go tay tren host, route nay khong con tro toi no.
+    - id: inventory-service
+      uri: ${INVENTORY_SERVICE_URI:http://inventory-service-api:8103}
+      predicates:
+        - Path=/inventory/**,/quality/**
+      filters:
+        - StripPrefix=1
+    # Phân hệ báo cáo động (Jasper) — gộp từ repo report-tool 2026-08-22.
+    - id: report-service
+      uri: ${REPORT_SERVICE_URI:http://report-service-api:8095}
+      predicates:
+        - Path=/report/**
+      filters:
+        - StripPrefix=1
+    # log-service (2026-09-07) — tra cứu audit log + http exchange log + bật/tắt audit theo entity.
+    # ⚠️ DỮ LIỆU NHẠY CẢM NHẤT HỆ THỐNG: http_exchange_log giữ cả header Authorization và
+    # request/response body của mọi service. Route này PHẢI siết cho nhóm quản trị ở SecModule —
+    # mở cho user thường là cho đọc token của người khác.
+    - id: log-service
+      uri: ${LOG_SERVICE_URI:http://log-service-api:8098}
+      predicates:
+        - Path=/log/**
+      filters:
+        - StripPrefix=1
+    # notify-service (2026-09-07) — cấu hình template thông báo + gửi 4 kênh + tra log gửi.
+    # ⚠️ /notify/api/notify-send-log/** chứa PII (email/SĐT người nhận) và có thể chứa
+    # credential trong outboundRequest -> siết như /log/** ở SecModule.
+    # ⚠️ /notify/api/inbox/stream là SSE (kết nối dài): KHÔNG đặt timeout/circuit-breaker cho
+    # route này; streaming-media-types ở đầu file đã khai text/event-stream.
+    - id: notify-service
+      uri: ${NOTIFY_SERVICE_URI:http://notify-service-api:8097}
+      predicates:
+        - Path=/notify/**
+      filters:
+        - StripPrefix=1
+    - id: jobrunr-service
+      uri: ${JOBRUNR_SERVICE_URI:http://jobrunr-service-api:8099}
+      predicates:
+        - Path=/jobrunr/**
+      filters:
+        - StripPrefix=1
+    # SSO Keycloak → category-service (module common, bật qua sso.api.enabled)
+    # FE gọi /manager-service/cdtnn-manager/auth/** vì api.const.ts vendored từ đối tác.
+    # RewritePath: /manager-service/cdtnn-manager/auth/sso/login → /api/auth/sso/login
+    # ⚠️ CHỈ liệt kê path auth, KHÔNG dùng /** (tránh lộ /data-permission-rule, /http-exchange-log)
+    - id: manager-service-auth
+      uri: ${CATEGORY_SERVICE_URI:http://category-service-api:8091}
+      predicates:
+        - Path=/manager-service/cdtnn-manager/auth/sso/**,/manager-service/cdtnn-manager/auth/me,/manager-service/cdtnn-manager/auth/refresh-token,/manager-service/cdtnn-manager/api/v1/users/logout
+      filters:
+        - RewritePath=/manager-service/cdtnn-manager/(?<seg>.*), /api/$\{seg}

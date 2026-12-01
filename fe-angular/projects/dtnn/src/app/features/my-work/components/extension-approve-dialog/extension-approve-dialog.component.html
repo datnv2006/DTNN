@@ -1,0 +1,60 @@
+<div class="ext-overlay" (mousedown)="handleOverlayMousedown($event)">
+  <dialog open class="ext-modal" aria-modal="true">
+    @let req = request();
+    <div class="ext-head">{{ 'myWork.extension.title' | translate }}</div>
+    <div class="ext-body">
+      <dl class="ext-info">
+        <dt>{{ 'myWork.extension.unit' | translate }}</dt>
+        <dd>{{ req.orgName || '—' }}</dd>
+        <dt>{{ 'myWork.extension.sentAt' | translate }}</dt>
+        <dd>{{ req.createdAt ? (req.createdAt | date: 'dd/MM/yyyy') : '—' }}</dd>
+        <dt>{{ 'myWork.extension.recipient' | translate }}</dt>
+        <dd>{{ req.recipientName || '—' }}</dd>
+        <dt>{{ 'myWork.extension.proposed' | translate }}</dt>
+        <dd>{{ req.proposedDate ? (req.proposedDate | date: 'dd/MM/yyyy') : '—' }}</dd>
+        <dt>{{ 'myWork.extension.reason' | translate }}</dt>
+        <dd class="ext-reason">{{ req.reason }}</dd>
+      </dl>
+
+      <label class="ext-label" for="ext-end-date">
+        {{ 'myWork.extension.endDate' | translate }} <span class="ext-required">*</span>
+      </label>
+      <input
+        id="ext-end-date"
+        type="date"
+        class="ext-input"
+        [class.ext-input--invalid]="!endDateValid()"
+        [min]="req.currentDeadline ?? ''"
+        [value]="endDate()"
+        (input)="handleEndDateInput($event)"
+      />
+      @if (!endDateValid() && req.currentDeadline) {
+        <p class="ext-error">
+          {{ 'myWork.extension.endDateAfter' | translate: { deadline: (req.currentDeadline | date: 'dd/MM/yyyy') } }}
+        </p>
+      }
+
+      <label class="ext-label" for="ext-comment">{{ 'myWork.extension.comment' | translate }}</label>
+      <textarea
+        id="ext-comment"
+        class="ext-textarea"
+        rows="3"
+        [maxLength]="commentMaxLength"
+        [value]="comment()"
+        (input)="handleCommentInput($event)"
+      ></textarea>
+      <p class="ext-hint">{{ 'myWork.extension.commentHint' | translate }}</p>
+    </div>
+    <div class="ext-foot">
+      <cmm-button type="button" class="ext-btn ext-btn--ghost" (onClick)="closed.emit()">
+        {{ 'myWork.extension.cancel' | translate }}
+      </cmm-button>
+      <cmm-button type="button" class="ext-btn ext-btn--ghost" [disabled]="!canReject()" (onClick)="reject()">
+        {{ 'myWork.extension.reject' | translate }}
+      </cmm-button>
+      <cmm-button type="button" class="ext-btn ext-btn--primary" [disabled]="!canApprove()" (onClick)="approve()">
+        {{ 'myWork.extension.approve' | translate }}
+      </cmm-button>
+    </div>
+  </dialog>
+</div>

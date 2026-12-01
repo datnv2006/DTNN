@@ -1,0 +1,1121 @@
+{
+  "common": {
+    "reset": "Làm mới",
+    "search": "Tìm kiếm",
+    "addNew": "Thêm mới",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "update": "Cập nhật",
+    "copy": "Sao chép",
+    "delete": "Xóa",
+    "active": "Hiệu lực",
+    "inactive": "Hết hiệu lực",
+    "status": "Trạng thái",
+    "createdBy": "Người tạo",
+    "createdDate": "Ngày tạo",
+    "updatedBy": "Người cập nhật",
+    "updatedDate": "Ngày cập nhật",
+    "createFailed": "Thêm mới thất bại",
+    "updateFailed": "Cập nhật thất bại",
+    "deleteFailed": "Xóa thất bại",
+    "view": "Xem",
+    "confirm": "Xác nhận",
+    "loading": "Đang tải...",
+    "moreActions": "Thao tác khác",
+    "action": "Thao tác",
+    "statusPlaceholder": "Chọn trạng thái",
+    "selectedCount": "Đã chọn {{count}} dòng",
+    "clearSelection": "Bỏ chọn",
+    "close": "Đóng",
+    "edit": "Sửa",
+    "menuCatalog": "Danh mục",
+    "importFile": "Nhập từ file",
+    "exportFile": "Xuất danh sách",
+    "all": "Tất cả",
+    "back": "Quay lại",
+    "deleteTitle": "Xóa bản ghi",
+    "deleteConfirm": "Bản ghi sẽ chuyển trạng thái {{status}}<br>Bạn có chắc chắn muốn xóa bản ghi không?",
+    "tryAgain": "Vui lòng thử lại.",
+    "yes": "Có",
+    "order": "STT",
+    "resetFilter": "Làm mới"
+  },
+  "EMPTY_RECORD": "Không có dữ liệu",
+  "PAGINATION.TOTAL": "Tất cả danh sách",
+  "PAGINATION.OPTION_RECORDS": "{{amount}} bản ghi",
+  "PAGINATOR.SHOWING": "Hiển thị",
+  "PAGINATOR.OUTOF": "trong số",
+  "PAGINATOR.ALL_RECORDS": "Tất cả {{count}} bản ghi",
+  "PAGINATOR.SHOW": "Hiển thị",
+  "PAGINATOR.PAGE": "Trang {{page}}",
+  "COMMON.SUCCESS": "Thành công",
+  "COMMON.ERROR": "Lỗi",
+  "BUTTON_COMMON.CANCEL": "Hủy bỏ",
+  "BUTTON_COMMON.SAVE": "Lưu lại",
+  "BUTTON_COMMON.DELETE": "Xóa",
+  "VALIDATION.required": "{{0}} là bắt buộc",
+  "VALIDATION.maxlength": "{{field}} không được vượt quá {{requiredLength}} ký tự.",
+  "VALIDATION.minlength": "{{field}} phải có ít nhất {{requiredLength}} ký tự.",
+  "VALIDATION.pattern": "Mật khẩu phải bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+  "VALIDATION.passwordMismatch": "Mật khẩu nhập lại chưa khớp",
+  "VALIDATION.sameAsOldPassword": "Mật khẩu mới không được giống mật khẩu cũ",
+  "VALIDATION.containsUsername": "Mật khẩu không được chứa tên đăng nhập",
+  "VALIDATION.passwordComplexity": "Mật khẩu phải bao gồm chữ hoa, chữ thường, số và ký tự đặc biệt",
+  "VALIDATION.passwordValidation": "Mật khẩu không hợp lệ. Vui lòng kiểm tra lại !",
+  "apDomain": {
+    "title": "Danh mục dùng chung",
+    "notFound": "Không tìm thấy danh mục",
+    "column": {
+      "type": "Loại danh mục",
+      "code": "Mã danh mục",
+      "name": "Tên danh mục",
+      "value": "Giá trị"
+    },
+    "field": {
+      "type": "Loại danh mục",
+      "typePlaceholder": "Nhập loại danh mục",
+      "code": "Mã danh mục",
+      "codePlaceholder": "Nhập mã danh mục",
+      "name": "Tên danh mục",
+      "namePlaceholder": "Nhập tên danh mục",
+      "value": "Giá trị",
+      "valuePlaceholder": "Nhập giá trị",
+      "status": "Trạng thái",
+      "statusPlaceholder": "Chọn trạng thái"
+    },
+    "form": {
+      "addTitle": "Thêm mới danh mục dùng chung",
+      "editTitle": "Cập nhật danh mục dùng chung",
+      "copyTitle": "Nhân bản danh mục dùng chung",
+      "viewTitle": "Thông tin danh mục dùng chung"
+    },
+    "message": {
+      "deleteTitle": "Xóa danh mục",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa danh mục \"{{name}}\" không?",
+      "createSuccess": "Thêm mới danh mục thành công",
+      "updateSuccess": "Cập nhật danh mục thành công",
+      "deleteSuccess": "Xóa danh mục thành công"
+    },
+    "validation": {
+      "type": {
+        "required": "Loại danh mục là bắt buộc"
+      },
+      "code": {
+        "required": "Mã danh mục là bắt buộc"
+      },
+      "name": {
+        "required": "Tên danh mục là bắt buộc"
+      },
+      "value": {
+        "required": "Giá trị là bắt buộc"
+      },
+      "status": {
+        "invalid": "Trạng thái không hợp lệ"
+      },
+      "duplicate": "Loại và mã danh mục đã tồn tại",
+      "id": {
+        "required": "Thiếu id danh mục"
+      }
+    },
+    "filter": {
+      "quickPlaceholder": "Tìm theo mã, tên danh mục...",
+      "showAdvanced": "Lọc nâng cao",
+      "hideAdvanced": "Ẩn lọc nâng cao"
+    }
+  },
+  "regulationType": {
+    "title": "Danh mục QCVN - TCVN",
+    "notFound": "Không tìm thấy danh mục",
+    "column": {
+      "docCode": "Mã tài liệu",
+      "standardType": "Loại tài liệu",
+      "symbol": "Số/Ký hiệu",
+      "docName": "Tên văn bản",
+      "goodClassName": "Loại hàng áp dụng",
+      "issuerCode": "Cơ quan ban hành",
+      "issuedDate": "Ngày ban hành",
+      "effectiveDate": "Ngày hiệu lực"
+    },
+    "field": {
+      "docCode": "Mã tài liệu",
+      "standardType": "Loại tài liệu",
+      "symbol": "Số/Ký hiệu",
+      "docName": "Tên văn bản",
+      "goodClassName": "Loại hàng áp dụng",
+      "issuerCode": "Cơ quan ban hành",
+      "issuedDate": "Ngày ban hành",
+      "effectiveDate": "Ngày hiệu lực",
+      "status": "Trạng thái",
+      "docCodePlaceHolder": "Hệ thống tự sinh, VD: QCVN_0001",
+      "symbolPlaceHolder": "VD: QCVN 01:2024/BCT",
+      "docNamePlaceHolder": "VD: Quy chuẩn kỹ thuật quốc gia về...",
+      "note": "Ghi chú",
+      "documentLink": "Tài liệu đính kèm",
+      "standardTypeOther": "Loại tài liệu khác",
+      "standardTypeOtherPlaceHolder": "Nhập loại tài liệu khác"
+    },
+    "form": {
+      "addTitle": "Thêm mới Danh mục QCVN - TCVN",
+      "editTitle": "Cập nhật Danh mục QCVN - TCVN",
+      "viewTitle": "Chi tiết Danh mục QCVN - TCVN"
+    },
+    "filter": {
+      "quickPlaceholder": "Tìm theo mã tài liệu, tên văn bản...",
+      "showAdvanced": "Lọc nâng cao",
+      "hideAdvanced": "Ẩn lọc nâng cao"
+    },
+    "message": {
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa mã tài liệu \"{{name}}\" không?",
+      "deleteSuccess": "Xóa thành công",
+      "deleteSuccessDetail": "Bản ghi đã được xóa",
+      "deleteTitle": "Xóa danh mục",
+      "updateSuccess": "Cập nhật thành công",
+      "updateSuccessDetail": "Bản ghi đã được cập nhật",
+      "createSuccess": "Thêm mới thành công",
+      "createSuccessDetail": "Bản ghi đã được tạo",
+      "uploadSuccess": "Tải lên thành công",
+      "uploadFailed": "Tải lên thất bại. Vui lòng thử lại.",
+      "exportSuccess": "Xuất file thành công"
+    },
+    "import": {
+      "title": "Nhập dữ liệu từ file",
+      "dragHint": "Kéo thả vào đây",
+      "chooseFile": "Chọn file",
+      "downloadTemplate": "Tải file mẫu",
+      "importFile": "Nhập dữ liệu",
+      "invalidFormat": "Định dạng file không hợp lệ. Chỉ chấp nhận: {{formats}}",
+      "fileTooLarge": "File vượt quá kích thước cho phép (tối đa {{maxSize}})",
+      "success": "Import thành công {{count}} bản ghi",
+      "partialSuccess": "Import thành công {{success}} bản ghi, thất bại {{failed}} bản ghi",
+      "failed": "Import thất bại. Vui lòng kiểm tra lại file",
+      "templateDownloadFailed": "Tải file mẫu thất bại",
+      "resultTitle": "Kết quả import",
+      "successCount": "Thành công",
+      "failedCount": "Thất bại",
+      "rowError": "Dòng {{row}}: {{message}}"
+    }
+  },
+  "dossierType": {
+    "title": "Danh mục loại hồ sơ",
+    "notFound": "Không tìm thấy loại hồ sơ",
+    "column": {
+      "code": "Mã loại hồ sơ",
+      "name": "Tên loại hồ sơ",
+      "processCode": "Quy trình áp dụng",
+      "status": "Trạng thái"
+    },
+    "field": {
+      "code": "Mã loại hồ sơ",
+      "codePlaceholder": "Nhập mã loại hồ sơ",
+      "name": "Tên loại hồ sơ",
+      "namePlaceholder": "Nhập tên loại hồ sơ",
+      "processCode": "Quy trình áp dụng",
+      "processCodePlaceholder": "Nhập mã quy trình áp dụng",
+      "status": "Trạng thái",
+      "statusPlaceholder": "Chọn trạng thái"
+    },
+    "form": {
+      "addTitle": "Thêm mới loại hồ sơ",
+      "editTitle": "Cập nhật loại hồ sơ",
+      "viewTitle": "Xem loại hồ sơ",
+      "copyTitle": "Sao chép loại hồ sơ"
+    },
+    "message": {
+      "deleteTitle": "Xóa loại hồ sơ",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa loại hồ sơ \"{{name}}\" không?",
+      "createSuccess": "Thêm mới loại hồ sơ thành công",
+      "updateSuccess": "Cập nhật loại hồ sơ thành công",
+      "deleteSuccess": "Xóa loại hồ sơ thành công"
+    },
+    "validation": {
+      "code": {
+        "required": "Mã loại hồ sơ là bắt buộc"
+      },
+      "name": {
+        "required": "Tên loại hồ sơ là bắt buộc"
+      },
+      "processCode": {
+        "required": "Quy trình áp dụng là bắt buộc"
+      },
+      "status": {
+        "invalid": "Trạng thái không hợp lệ"
+      },
+      "document": {
+        "required": "Tên tài liệu là bắt buộc"
+      },
+      "duplicate": "Mã loại hồ sơ đã tồn tại",
+      "id": {
+        "required": "Thiếu id loại hồ sơ"
+      }
+    }
+  },
+  "docType": {
+    "title": "Danh mục chứng từ",
+    "notFound": "Không tìm thấy chứng từ",
+    "column": {
+      "code": "Mã loại chứng từ",
+      "name": "Tên chứng từ",
+      "dossierType": "Loại hồ sơ",
+      "symbol": "Ký hiệu chứng từ",
+      "printTemplate": "Mẫu in áp dụng",
+      "status": "Trạng thái"
+    },
+    "field": {
+      "code": "Mã loại chứng từ",
+      "codePlaceholder": "Nhập mã loại chứng từ",
+      "name": "Tên chứng từ",
+      "namePlaceholder": "Nhập tên chứng từ",
+      "dossierType": "Loại hồ sơ",
+      "dossierTypeIdPlaceholder": "Nhập Loại hồ sơ",
+      "symbol": "Ký hiệu chứng từ",
+      "symbolPlaceholder": "Nhập ký hiệu chứng từ",
+      "printTemplate": "Mẫu in áp dụng",
+      "printTemplatePlaceholder": "Nhập mẫu in áp dụng",
+      "status": "Trạng thái",
+      "statusPlaceholder": "Chọn trạng thái"
+    },
+    "form": {
+      "addTitle": "Thêm mới loại chứng từ",
+      "editTitle": "Cập nhật loại chứng từ",
+      "viewTitle": "Xem loại chứng từ",
+      "copyTitle": "Sao chép loại chứng từ"
+    },
+    "message": {
+      "deleteTitle": "Xóa loại chứng từ",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa loại chứng từ \"{{name}}\" không?",
+      "createSuccess": "Thêm mới loại chứng từthành công",
+      "updateSuccess": "Cập nhật loại chứng từ thành công",
+      "deleteSuccess": "Xóa loại chứng từ thành công"
+    },
+    "validation": {
+      "code": {
+        "required": "Mã loại chứng từ là bắt buộc"
+      },
+      "name": {
+        "required": "Tên loại chứng từ là bắt buộc"
+      },
+      "dossierTypeId": {
+        "required": "Loại chứng từ là bắt buộc"
+      },
+      "symbol": {
+        "required": "Ký hiệu chứng từ là bắt buộc"
+      },
+      "status": {
+        "invalid": "Trạng thái không hợp lệ"
+      },
+      "document": {
+        "required": "Tên tài liệu là bắt buộc"
+      },
+      "duplicate": "Mã loại chứng từ đã tồn tại",
+      "id": {
+        "required": "Thiếu id loại chứng từ"
+      }
+    }
+  },
+  "goodsCategory": {
+    "title": "Danh mục loại hàng hóa",
+    "form": {
+      "addTitle": "Thêm mới Danh mục loại hàng hóa",
+      "editTitle": "Cập nhật Danh mục loại hàng hóa",
+      "viewTitle": "Chi tiết Danh mục loại hàng hóa",
+      "copyTitle": "Sao chép Danh mục loại hàng hóa"
+    },
+    "field": {
+      "categoryCode": "Mã loại hàng hóa",
+      "categoryCodePlaceholder": "Nhập mã loại hàng hóa",
+      "goodsClassName": "Tên loại hàng hóa",
+      "goodsClassNamePlaceholder": "Nhập tên loại hàng hóa",
+      "ministryCode": "Bộ/Ngành quản lý",
+      "ministryCodePlaceholder": "Chọn Bộ/Ngành quản lý",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Nhập mô tả",
+      "status": "Trạng thái",
+      "statusPlaceholder": "Chọn trạng thái",
+      "updatedAt": "Ngày cập nhật",
+      "updatedBy": "Người cập nhật",
+      "attachments": "Tài liệu đính kèm",
+      "fileDinhKem": "Tài liệu đính kèm"
+    },
+    "message": {
+      "deleteTitle": "Xóa bản ghi",
+      "deleteConfirm": "Bản ghi sẽ chuyển trạng thái Hết hiệu lực. Bạn có chắc chắn muốn xóa bản ghi không?",
+      "createSuccess": "Thêm mới thành công",
+      "updateSuccess": "Cập nhật thành công",
+      "deleteSuccess": "Xóa thành công",
+      "exitConfirmTitle": "Xác nhận thoát",
+      "exitConfirmDesc": "Có thay đổi chưa lưu. Bạn có chắc muốn thoát?"
+    }
+  },
+  "workflow": {
+    "title": "Thiết kế quy trình",
+    "list": {
+      "title": "Danh sách quy trình",
+      "addNew": "Thêm mới quy trình"
+    },
+    "column": {
+      "code": "Mã quy trình",
+      "name": "Tên quy trình",
+      "draftStatus": "Trạng thái"
+    },
+    "field": {
+      "code": "Mã quy trình",
+      "codePlaceholder": "Nhập mã quy trình",
+      "name": "Tên quy trình",
+      "namePlaceholder": "Nhập tên quy trình",
+      "draftStatus": "Trạng thái",
+      "draftStatusPlaceholder": "Chọn trạng thái"
+    },
+    "status": {
+      "DRAFT": "Nháp",
+      "MODIFIED": "Có thay đổi",
+      "PUBLISHED": "Đã đồng bộ"
+    },
+    "action": {
+      "view": "Xem",
+      "edit": "Chỉnh sửa",
+      "delete": "Xóa"
+    },
+    "message": {
+      "deleteTitle": "Xóa quy trình",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa quy trình \"{{name}}\" không?",
+      "deleteSuccess": "Xóa quy trình thành công",
+      "saveSuccess": "Đã lưu quy trình {{key}}",
+      "loadError": "Không mở được quy trình",
+      "importError": "Không đọc được file BPMN",
+      "deploySuccess": "Đã đồng bộ quy trình {{key}} vào engine",
+      "deployFailed": "Đồng bộ thất bại. Bản thiết kế đã được lưu, không mất."
+    },
+    "designer": {
+      "titleCreate": "Thêm mới quy trình",
+      "titleUpdate": "Chỉnh sửa quy trình",
+      "titleDetail": "Xem quy trình",
+      "back": "Quay lại",
+      "namePlaceholder": "Tên quy trình",
+      "save": "Lưu",
+      "viewXml": "Xem XML",
+      "export": "Xuất file",
+      "import": "Nhập file",
+      "renameTitle": "Mã quy trình đã bị đổi",
+      "renameDesc": "Mã quy trình hiện tại là \"{{key}}\", khác mã đang mở. Lưu sẽ tạo một quy trình MỚI thay vì cập nhật bản đang sửa. Tiếp tục?",
+      "continue": "Tiếp tục",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "fit": "Vừa khung",
+      "noDeployHint": "Quy trình được lưu lại để tra cứu và thiết kế. Hệ thống không chạy quy trình bằng BPM engine.",
+      "deploy": "Đồng bộ",
+      "keyTaken": "Khoá '{{key}}' đang thuộc quy trình \"{{name}}\" (phiên bản {{version}}). Tiếp tục sẽ ghi đè lên quy trình đó chứ không tạo quy trình mới. Hãy đặt khoá khác — gợi ý thêm tiền tố phạm vi: 'nhap.', 'xuat.', 'qlcl.'.",
+      "keyCheckFailed": "Không kiểm tra được khoá quy trình đã tồn tại hay chưa. Thử lại; nếu vẫn lỗi thì engine đang không phản hồi."
+    },
+    "taskConfig": {
+      "title": "Cấu hình bước",
+      "panelGroup": "Ai thực hiện bước",
+      "businessGroup": "Bước nghiệp vụ",
+      "hint": "Chọn một bước (User Task) hoặc một nhóm (Sub Process) trên sơ đồ để cấu hình",
+      "noConstraint": "— Không ràng buộc —",
+      "signRole": "Vai trò ký",
+      "scopeLevel": "Cấp đơn vị",
+      "dueTime": "Hạn xử lý",
+      "dueTimePlaceholder": "Nhập số",
+      "dueUnit": "Đơn vị",
+      "unitHour": "Giờ",
+      "unitDay": "Ngày",
+      "screenRef": "Màn hiển thị",
+      "screenRefPlaceholder": "Khoá màn ở registry runner",
+      "docTable": "Bảng chứng từ",
+      "docType": "Loại chứng từ",
+      "docTypePlaceholder": "Ví dụ: WAREHOUSE_ACCEPTANCE",
+      "codeField": "Trường số hiệu",
+      "codeFieldPlaceholder": "Ví dụ: soKeHoach",
+      "subTabId": "Tab con",
+      "subTabIdPlaceholder": "Ví dụ: bang-ke",
+      "columnSet": "Bộ cột danh sách",
+      "columnSetPlaceholder": "Ví dụ: plan-import",
+      "repeatSource": "Nguồn số lần lặp",
+      "repeatSourcePlaceholder": "Ví dụ: soLanNhap",
+      "repeatSourceHint": "Có giá trị = runner nhân bản nhóm theo từng lần nhập; để trống = nhóm thường.",
+      "treeLabel": "Nhãn trên cây",
+      "treeLabelPlaceholder": "Để trống = dùng tên bước",
+      "icon": "Icon",
+      "iconPlaceholder": "Ví dụ: clipboard-list",
+      "roleScopeHint": "Chỉ khai vai trò và cấp đơn vị. Đơn vị cụ thể được suy lúc chạy từ cây kho của chính chứng từ, nên một quy trình dùng được cho mọi chi cục.",
+      "emptyMeansAll": "Ô để trống = không khai. Cấu hình lưu thẳng trong BPMN nên đi theo đúng bản quy trình đã lưu."
+    },
+    "xml": {
+      "title": "Nội dung BPMN XML",
+      "copy": "Sao chép",
+      "copied": "Đã chép",
+      "copiedToast": "Đã chép XML vào clipboard",
+      "copyFailed": "Không chép được",
+      "copyFailedDesc": "Trình duyệt từ chối truy cập clipboard. Hãy chọn và chép tay.",
+      "download": "Tải file"
+    },
+    "signRole": {
+      "KEEPER": "Thủ kho",
+      "PRESERV_TECH": "KTV bảo quản",
+      "CHIEF_ACCOUNTANT": "Kế toán trưởng",
+      "BRANCH_LEADER": "Lãnh đạo Chi cục",
+      "BUYER": "Bên mua",
+      "TEST_ORG_REP": "Đại diện cơ quan thử nghiệm",
+      "TEAM_LEAD": "Trưởng đoàn kiểm tra",
+      "DELIVERER": "Bên giao",
+      "RECEIVER": "Bên nhận"
+    },
+    "scopeLevel": {
+      "DEPT": "Cục",
+      "BRANCH": "Chi cục",
+      "SITE": "Điểm kho",
+      "BUILDING": "Nhà kho",
+      "LOT": "Ngăn/Lô"
+    },
+    "docTable": {
+      "PLAN": "Kế hoạch",
+      "STOCK_ORDER": "Lệnh nhập/xuất kho",
+      "BUSINESS_MINUTES": "Biên bản",
+      "TALLY_SHEET": "Bảng kê",
+      "STOCK_VOUCHER": "Phiếu nhập/xuất kho",
+      "QUALITY_INSPECTION": "Phiếu kiểm tra chất lượng"
+    }
+  },
+  "reportConnection": {
+    "title": "Kết nối CSDL",
+    "column": {
+      "code": "Mã kết nối",
+      "name": "Tên kết nối",
+      "url": "URL",
+      "driver": "Driver",
+      "username": "Tài khoản"
+    },
+    "field": {
+      "code": "Mã kết nối",
+      "codePlaceholder": "Nhập mã kết nối",
+      "name": "Tên kết nối",
+      "namePlaceholder": "Nhập tên kết nối",
+      "url": "URL kết nối",
+      "urlPlaceholder": "jdbc:oracle:thin:@host:1521/service",
+      "driver": "Driver JDBC",
+      "driverPlaceholder": "Chọn hoặc nhập lớp driver",
+      "username": "Tài khoản",
+      "usernamePlaceholder": "Nhập tài khoản CSDL",
+      "password": "Mật khẩu",
+      "passwordPlaceholder": "Nhập mật khẩu",
+      "passwordKeepHint": "Để trống nếu giữ nguyên mật khẩu cũ",
+      "properties": "Thuộc tính pool",
+      "propertiesPlaceholder": "Mỗi dòng một cặp key==value, ví dụ maxConnectionsPerPartition==10",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Nhập mô tả"
+    },
+    "form": {
+      "addTitle": "Thêm mới kết nối CSDL",
+      "editTitle": "Cập nhật kết nối CSDL"
+    },
+    "action": {
+      "testConnect": "Kiểm tra kết nối"
+    },
+    "message": {
+      "createSuccess": "Thêm mới kết nối thành công",
+      "updateSuccess": "Cập nhật kết nối thành công",
+      "deleteSuccess": "Xóa kết nối thành công",
+      "deleteTitle": "Xóa kết nối CSDL",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa kết nối \"{{name}}\" không?",
+      "testConnectSuccess": "Kết nối tới CSDL thành công",
+      "testConnectFailed": "Kết nối tới CSDL thất bại"
+    }
+  },
+  "reportApi": {
+    "title": "Cấu hình nguồn API",
+    "type": {
+      "json": "JSON tĩnh",
+      "sql": "Câu lệnh SQL",
+      "rest": "REST API"
+    },
+    "column": {
+      "code": "Mã nguồn",
+      "name": "Tên nguồn",
+      "type": "Loại nguồn",
+      "contents": "Nội dung",
+      "paramCodes": "Tham số"
+    },
+    "field": {
+      "code": "Mã nguồn API",
+      "codePlaceholder": "Nhập mã nguồn API",
+      "name": "Tên nguồn API",
+      "namePlaceholder": "Nhập tên nguồn API",
+      "type": "Loại nguồn",
+      "typePlaceholder": "Chọn loại nguồn",
+      "connection": "Kết nối CSDL",
+      "connectionPlaceholder": "Chọn kết nối CSDL",
+      "contents": "Nội dung (SQL / URL REST)",
+      "contentsPlaceholder": "SELECT code, name FROM danh_muc WHERE loai = :loai",
+      "contentsHint": "Tham số viết dạng :tenThamSo cho SQL, {tenThamSo} cho REST",
+      "paramPreview": "Tham số suy ra từ nội dung",
+      "paramPreviewEmpty": "Chưa có tham số nào",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Nhập mô tả"
+    },
+    "form": {
+      "addTitle": "Thêm mới nguồn API",
+      "editTitle": "Cập nhật nguồn API"
+    },
+    "message": {
+      "createSuccess": "Thêm mới nguồn API thành công",
+      "updateSuccess": "Cập nhật nguồn API thành công",
+      "deleteSuccess": "Xóa nguồn API thành công",
+      "deleteTitle": "Xóa nguồn API",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa nguồn API \"{{name}}\" không?"
+    }
+  },
+  "reportGroup": {
+    "title": "Nhóm báo cáo",
+    "column": {
+      "code": "Mã nhóm",
+      "name": "Tên nhóm",
+      "parentName": "Nhóm cha",
+      "description": "Mô tả"
+    },
+    "field": {
+      "code": "Mã nhóm",
+      "codePlaceholder": "Nhập mã nhóm",
+      "name": "Tên nhóm",
+      "namePlaceholder": "Nhập tên nhóm",
+      "parent": "Nhóm cha",
+      "parentPlaceholder": "Chọn nhóm cha (để trống nếu là nhóm gốc)",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Nhập mô tả"
+    },
+    "form": {
+      "addTitle": "Thêm mới nhóm báo cáo",
+      "editTitle": "Cập nhật nhóm báo cáo"
+    },
+    "message": {
+      "createSuccess": "Thêm mới nhóm báo cáo thành công",
+      "updateSuccess": "Cập nhật nhóm báo cáo thành công",
+      "deleteSuccess": "Xóa nhóm báo cáo thành công",
+      "deleteTitle": "Xóa nhóm báo cáo",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa nhóm báo cáo \"{{name}}\" không?"
+    }
+  },
+  "reportConfig": {
+    "title": "Quản lý báo cáo",
+    "column": {
+      "code": "Mã báo cáo",
+      "name": "Tên báo cáo",
+      "group": "Nhóm báo cáo",
+      "formats": "Định dạng xuất",
+      "description": "Mô tả"
+    },
+    "tab": {
+      "general": "Thông tin chung",
+      "template": "Template JRXML",
+      "variant": "Biến thể"
+    },
+    "field": {
+      "code": "Mã báo cáo",
+      "codePlaceholder": "Nhập mã báo cáo",
+      "name": "Tên báo cáo",
+      "namePlaceholder": "Nhập tên báo cáo",
+      "group": "Nhóm báo cáo",
+      "groupPlaceholder": "Chọn nhóm báo cáo",
+      "connection": "Kết nối CSDL",
+      "connectionPlaceholder": "Chọn kết nối CSDL",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Nhập mô tả",
+      "labelWidth": "Bề rộng nhãn",
+      "labelWidthPlaceholder": "Ví dụ 160px hoặc 30%",
+      "exportFlags": "Cho phép xuất",
+      "designTemplate": "Nội dung .jrxml",
+      "designTemplatePlaceholder": "Dán nội dung .jrxml hoặc tải file lên",
+      "templateHint": "Để trống khi sửa = giữ nguyên template đang có",
+      "scriptValidate": "Biểu thức kiểm tra tham số (MVEL)",
+      "scriptValidatePlaceholder": "Ví dụ: tuNgay != null && denNgay != null"
+    },
+    "flag": {
+      "viewExport": "Xem trên màn hình",
+      "exportOnline": "Xuất trực tiếp",
+      "exportOffline": "Xuất nền (hàng đợi)",
+      "apiCallable": "Cho hệ ngoài gọi",
+      "dataExportMode": "Lấy dữ liệu cuốn chiếu"
+    },
+    "form": {
+      "addTitle": "Thêm mới báo cáo",
+      "editTitle": "Cập nhật báo cáo",
+      "copyTitle": "Nhân bản báo cáo"
+    },
+    "action": {
+      "parameters": "Cấu hình tham số",
+      "uploadTemplate": "Tải template lên",
+      "downloadTemplate": "Tải template về"
+    },
+    "message": {
+      "createSuccess": "Thêm mới báo cáo thành công",
+      "updateSuccess": "Cập nhật báo cáo thành công",
+      "deleteSuccess": "Xóa báo cáo thành công",
+      "deleteTitle": "Xóa báo cáo",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa báo cáo \"{{name}}\" không?",
+      "loadDetailFailed": "Không nạp được chi tiết báo cáo",
+      "readTemplateFailed": "Không đọc được file template"
+    }
+  },
+  "reportTemplate": {
+    "section": {
+      "listTitle": "Danh sách biến thể",
+      "addTitle": "Thêm biến thể",
+      "editTitle": "Sửa biến thể"
+    },
+    "column": {
+      "name": "Tên biến thể",
+      "scriptApply": "Điều kiện áp dụng"
+    },
+    "field": {
+      "name": "Tên biến thể",
+      "namePlaceholder": "Nhập tên biến thể",
+      "scriptApply": "Điều kiện áp dụng (MVEL)",
+      "scriptApplyPlaceholder": "Ví dụ: loaiHang == \"FOOD\"",
+      "scriptApplyHint": "Biểu thức trả về true thì dùng biến thể này",
+      "designTemplate": "Nội dung .jrxml",
+      "jrxmlKeepHint": "Để trống = giữ nguyên file .jrxml đang có"
+    },
+    "message": {
+      "createSuccess": "Thêm biến thể thành công",
+      "updateSuccess": "Cập nhật biến thể thành công",
+      "deleteSuccess": "Xóa biến thể thành công",
+      "deleteTitle": "Xóa biến thể",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa biến thể \"{{name}}\" không?",
+      "loadFailed": "Không nạp được nội dung biến thể",
+      "jrxmlRequired": "Phải tải lên nội dung .jrxml khi thêm mới biến thể",
+      "saveReportFirst": "Lưu báo cáo trước rồi mới thêm biến thể được"
+    }
+  },
+  "reportParameter": {
+    "title": "Cấu hình tham số",
+    "section": {
+      "listTitle": "Danh sách tham số",
+      "addTitle": "Thêm tham số",
+      "editTitle": "Sửa tham số",
+      "paramConfigs": "Nguồn giá trị đầu vào",
+      "paramConfigsHint": "Khai giá trị truyền vào nguồn API: cố định, hoặc lấy từ tham số khác"
+    },
+    "column": {
+      "position": "Dòng / Cột",
+      "hiddenName": "Tên biến",
+      "name": "Nhãn",
+      "elementType": "Kiểu điều khiển"
+    },
+    "configType": {
+      "fromParam": "Lấy từ tham số khác",
+      "fixed": "Giá trị cố định"
+    },
+    "field": {
+      "name": "Nhãn hiển thị",
+      "namePlaceholder": "Nhập nhãn hiển thị",
+      "hiddenName": "Tên biến (Jasper)",
+      "hiddenNamePlaceholder": "Ví dụ tuNgay",
+      "type": "Kiểu dữ liệu",
+      "typePlaceholder": "Chọn kiểu dữ liệu",
+      "elementType": "Kiểu điều khiển",
+      "elementTypePlaceholder": "Chọn kiểu điều khiển",
+      "positionX": "Dòng",
+      "positionY": "Cột",
+      "defaultValue": "Giá trị mặc định",
+      "defaultValuePlaceholder": "Nhập giá trị mặc định",
+      "format": "Định dạng",
+      "formatPlaceholder": "Ví dụ dd/MM/yyyy",
+      "apiSource": "Nguồn dữ liệu",
+      "apiSourcePlaceholder": "Chọn nguồn API",
+      "bindingValue": "Cột lấy giá trị",
+      "bindingValuePlaceholder": "Tên cột trong kết quả API",
+      "bindingLabel": "Cột lấy nhãn",
+      "bindingLabelPlaceholder": "Tên cột trong kết quả API",
+      "columnsShow": "Cột hiển thị",
+      "columnsShowPlaceholder": "code,name",
+      "headersShow": "Tiêu đề cột",
+      "headersShowPlaceholder": "Mã,Tên",
+      "sizeColumnsShow": "Bề rộng cột",
+      "sizeColumnsShowPlaceholder": "100,200",
+      "flags": "Tùy chọn",
+      "scriptOnChange": "Biểu thức khi đổi giá trị (MVEL)",
+      "scriptOnChangePlaceholder": "Để trống nếu không có tham số phụ thuộc",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "Nhập mô tả",
+      "configCodePlaceholder": "Mã tham số của nguồn API",
+      "configFixedPlaceholder": "Giá trị cố định",
+      "configFromParamPlaceholder": "Chọn tham số nguồn"
+    },
+    "flag": {
+      "required": "Bắt buộc",
+      "disable": "Khóa không sửa",
+      "hidden": "Ẩn khỏi form",
+      "showLabel": "Hiện nhãn"
+    },
+    "action": {
+      "addConfig": "Thêm dòng"
+    },
+    "message": {
+      "createSuccess": "Thêm tham số thành công",
+      "updateSuccess": "Cập nhật tham số thành công",
+      "deleteSuccess": "Xóa tham số thành công",
+      "deleteTitle": "Xóa tham số",
+      "deleteConfirm": "Bạn có chắc chắn muốn xóa tham số \"{{name}}\" không?",
+      "positionConflictTitle": "Vị trí đã có tham số khác",
+      "positionConflictConfirm": "Ô này đang có tham số khác chiếm. Tiếp tục thì tham số đó sẽ bị đẩy sang vị trí khác. Bạn có chắc không?"
+    }
+  },
+  "reportViewer": {
+    "title": "Xem/Xuất báo cáo",
+    "field": {
+      "catalogSearchPlaceholder": "Tìm theo mã hoặc tên báo cáo",
+      "selectPlaceholder": "Chọn giá trị",
+      "gridPlaceholder": "Chọn từ danh sách"
+    },
+    "action": {
+      "view": "Xem báo cáo",
+      "exportPdf": "Xuất PDF",
+      "exportXlsx": "Xuất XLSX",
+      "exportXls": "Xuất XLS",
+      "exportDocx": "Xuất DOCX",
+      "exportCsv": "Xuất CSV",
+      "exportOffline": "Xuất nền"
+    },
+    "offline": {
+      "title": "Xuất báo cáo nền",
+      "hint": "Yêu cầu được đưa vào hàng đợi. Xem kết quả ở màn Lịch sử báo cáo.",
+      "note": "Ghi chú",
+      "notePlaceholder": "Nhập ghi chú cho lần xuất này",
+      "submit": "Gửi yêu cầu"
+    },
+    "message": {
+      "selectReport": "Chọn một báo cáo ở danh mục bên trái để bắt đầu",
+      "loadCatalogFailed": "Không nạp được danh mục báo cáo",
+      "loadFormFailed": "Không nạp được cấu hình tham số của báo cáo",
+      "paramInvalid": "Vui lòng nhập đủ các tham số bắt buộc",
+      "viewFailed": "Xem báo cáo thất bại",
+      "exportFailed": "Xuất báo cáo thất bại",
+      "offlineQueued": "Đã đưa yêu cầu vào hàng đợi xuất nền",
+      "offlineFailed": "Gửi yêu cầu xuất nền thất bại"
+    }
+  },
+  "exportHistory": {
+    "title": "Lịch sử báo cáo",
+    "status": {
+      "pending": "Chờ xử lý",
+      "processing": "Đang xử lý",
+      "done": "Hoàn tất",
+      "error": "Lỗi"
+    },
+    "column": {
+      "reportCode": "Mã báo cáo",
+      "reportName": "Tên báo cáo",
+      "docType": "Định dạng",
+      "note": "Ghi chú",
+      "status": "Trạng thái",
+      "fileName": "Tên file",
+      "fileSize": "Kích thước",
+      "userName": "Người yêu cầu",
+      "requestedDatetime": "Thời điểm yêu cầu",
+      "finishedDatetime": "Thời điểm hoàn tất"
+    },
+    "field": {
+      "reportCode": "Mã báo cáo",
+      "reportCodePlaceholder": "Nhập mã báo cáo",
+      "reportName": "Tên báo cáo",
+      "reportNamePlaceholder": "Nhập tên báo cáo",
+      "note": "Ghi chú",
+      "notePlaceholder": "Nhập ghi chú",
+      "status": "Trạng thái",
+      "statusPlaceholder": "Chọn trạng thái"
+    },
+    "action": {
+      "refresh": "Làm mới",
+      "download": "Tải file",
+      "downloadDisabled": "File chưa sẵn sàng để tải"
+    },
+    "message": {
+      "downloadFailed": "Tải file thất bại"
+    }
+  },
+  "goodsAttribute": {
+    "title": "Danh mục thuộc tính hàng hóa - VTTB",
+    "breadcrumb": "Danh mục thuộc tính hàng hóa - VTTB",
+    "notFound": "Không tìm thấy thuộc tính",
+    "quickSearchPlaceholder": "Tìm kiếm theo mã thuộc tính, tên thuộc tính",
+    "column": {
+      "code": "Mã thuộc tính",
+      "name": "Tên thuộc tính",
+      "dataType": "Kiểu dữ liệu",
+      "appliedGoodsGroup": "Loại hàng hóa áp dụng",
+      "status": "Trạng thái",
+      "action": "Thao tác"
+    },
+    "field": {
+      "code": "Mã thuộc tính",
+      "codePlaceholder": "VD: TT-DO-AM",
+      "name": "Tên thuộc tính",
+      "namePlaceholder": "",
+      "dataType": "Kiểu dữ liệu",
+      "dataTypePlaceholder": "— Chọn —",
+      "measureUnit": "Đơn vị đo",
+      "measureUnitPlaceholder": "",
+      "appliedGoodsGroup": "Loại hàng hóa áp dụng",
+      "appliedGoodsGroupPlaceholder": "— Chọn —",
+      "status": "Trạng thái",
+      "description": "Mô tả",
+      "descriptionPlaceholder": "",
+      "attachments": "File đính kèm",
+      "attachmentsHelpText": "Chưa có tệp. Bấm \"Chọn tệp\" để đính kèm.",
+      "isRequired": "Bắt buộc",
+      "manageSerial": "Quản lý serial",
+      "isSystem": "Thuộc tính hệ thống",
+      "valuelist": "Giá trị"
+    },
+    "valuelist": {
+      "title": "Danh sách giá trị",
+      "addValue": "Thêm giá trị",
+      "code": "Mã",
+      "label": "Giá trị",
+      "codePlaceholder": "Nhập mã giá trị",
+      "labelPlaceholder": "Nhập giá trị hiển thị",
+      "empty": "Chưa có giá trị nào. Bấm '+ Thêm giá trị' để thêm mới."
+    },
+    "form": {
+      "addTitle": "Thêm mới Danh mục thuộc tính hàng hóa - VTTB",
+      "editTitle": "Cập nhật Danh mục thuộc tính hàng hóa - VTTB",
+      "viewTitle": "Chi tiết Danh mục thuộc tính hàng hóa - VTTB"
+    },
+    "dataTypeOptions": {
+      "so": "Số",
+      "chu": "Chuỗi",
+      "ngay": "Ngày",
+      "bool": "Có/Không",
+      "dropdown": "Danh sách (chọn 1)",
+      "multiselect": "Danh sách (chọn nhiều)",
+      "checklist": "Checklistbox"
+    },
+    "appliedGoodsOptions": {
+      "all": "Tất cả loại hàng",
+      "luongThuc": "Lương thực",
+      "vatTuCHCN": "Vật tư, thiết bị cứu hộ, cứu nạn",
+      "vatTuDVCN": "Vật tư thông dụng động viên công nghiệp",
+      "muoi": "Muối trắng"
+    },
+    "message": {
+      "deleteTitle": "Xóa bản ghi",
+      "deleteConfirm": "Bản ghi sẽ chuyển trạng thái Hết hiệu lực. Bạn có chắc chắn muốn xóa bản ghi không?",
+      "createSuccess": "Thêm mới thuộc tính hàng hóa thành công",
+      "updateSuccess": "Cập nhật thuộc tính hàng hóa thành công",
+      "deleteSuccess": "Xóa thuộc tính hàng hóa thành công",
+      "exitConfirmTitle": "Xác nhận thoát",
+      "exitConfirmDesc": "Có thay đổi chưa lưu. Bạn có chắc muốn thoát?"
+    },
+    "validation": {
+      "codeRequired": "Vui lòng nhập: Mã thuộc tính",
+      "codeDuplicate": "Mã đã tồn tại: {code}",
+      "codeMaxLength": "Mã thuộc tính không được vượt quá 30 ký tự",
+      "nameRequired": "Vui lòng nhập: Tên thuộc tính",
+      "nameMaxLength": "Tên thuộc tính không được vượt quá 100 ký tự",
+      "dataTypeRequired": "Vui lòng nhập: Kiểu dữ liệu",
+      "measureUnitMaxLength": "Đơn vị đo không được vượt quá 30 ký tự",
+      "descriptionMaxLength": "Mô tả không được vượt quá 1000 ký tự",
+      "valueListRequired": "Vui lòng khai báo ít nhất một giá trị cho kiểu danh sách"
+    }
+  },
+  "notifyTemplate": {
+    "title": "Cấu hình template thông báo",
+    "filter": {
+      "quick": "Tìm nhanh",
+      "quickPlaceholder": "Nhập mã sự kiện hoặc tiêu đề",
+      "showAdvanced": "Lọc nâng cao",
+      "hideAdvanced": "Ẩn lọc nâng cao"
+    },
+    "column": {
+      "orgUnitCode": "Đơn vị",
+      "moduleCode": "Phân hệ",
+      "channelCode": "Kênh",
+      "eventCode": "Mã sự kiện",
+      "senderCode": "Đường gửi",
+      "contentType": "Loại nội dung",
+      "status": "Trạng thái",
+      "updatedAt": "Ngày cập nhật"
+    },
+    "field": {
+      "orgUnitCode": "Đơn vị",
+      "orgUnitCodePlaceholder": "Chọn đơn vị",
+      "moduleCode": "Phân hệ",
+      "moduleCodePlaceholder": "Chọn phân hệ",
+      "channelCode": "Kênh gửi",
+      "channelCodePlaceholder": "Chọn kênh gửi",
+      "eventCode": "Mã sự kiện",
+      "eventCodePlaceholder": "VD: IMPORT_BATCH_APPROVED",
+      "senderCode": "Đường gửi (SMS gateway)",
+      "senderCodePlaceholder": "Chọn gateway SMS",
+      "contentType": "Loại nội dung",
+      "retryNumber": "Số lần gửi lại",
+      "titleTemplate": "Tiêu đề",
+      "titleTemplatePlaceholder": "VD: Lô hàng ${docNo} đã được duyệt",
+      "bodyTemplate": "Nội dung",
+      "bodyTemplatePlaceholder": "Nội dung thông báo, dùng ${tenBien} để chèn biến",
+      "sampleVariables": "Biến mẫu (JSON)",
+      "sampleVariablesPlaceholder": "{\"docNo\": \"NK-2026-001\", \"userName\": \"Nguyễn Văn A\"}",
+      "linkTemplate": "Đường dẫn mở màn",
+      "status": "Trạng thái",
+      "retryIntervalSec": "Khoảng gửi lại (giây)"
+    },
+    "action": {
+      "copy": "Nhân bản"
+    },
+    "form": {
+      "addTitle": "Thêm mới template thông báo",
+      "editTitle": "Sửa template thông báo",
+      "viewTitle": "Chi tiết template thông báo",
+      "copyTitle": "Nhân bản template thông báo",
+      "previewTitle": "Xem trước",
+      "previewError": "Nội dung có lỗi cú pháp:",
+      "syntaxHint": "Chèn biến bằng ${tenBien}. Biến không khai trong Biến mẫu sẽ báo lỗi ở khối Xem trước.",
+      "linkHint": "Để trống nếu bấm thông báo không cần mở màn nào. Giá trị đã render hiện ở khối Xem trước.",
+      "linkInvalidWeb": "Kênh WEB: đường dẫn phải bắt đầu bằng / (hoặc biến ${...}).",
+      "linkInvalidMobile": "Kênh MOBILE: đường dẫn phải dạng scheme://... (hoặc biến ${...}).",
+      "variablesInvalid": "Biến mẫu không phải JSON dạng đối tượng — khối Xem trước đang render với danh sách biến rỗng."
+    },
+    "message": {
+      "createSuccess": "Thêm mới template thông báo thành công",
+      "updateSuccess": "Cập nhật template thông báo thành công",
+      "deleteSuccess": "Xóa template thông báo thành công"
+    }
+  },
+  "notifyClientApp": {
+    "title": "Ứng dụng nhận thông báo",
+    "filter": {
+      "quickPlaceholder": "Nhập mã hoặc tên ứng dụng",
+      "showAdvanced": "Lọc nâng cao",
+      "hideAdvanced": "Ẩn lọc nâng cao"
+    },
+    "channel": {
+      "WEB": "Web",
+      "MOBILE": "Mobile"
+    },
+    "column": {
+      "appCode": "Mã ứng dụng",
+      "appName": "Tên ứng dụng",
+      "channelCode": "Kênh",
+      "baseUrl": "Địa chỉ gốc",
+      "moduleCodes": "Phân hệ",
+      "fcmProjectId": "Firebase project",
+      "status": "Trạng thái"
+    },
+    "field": {
+      "appCode": "Mã ứng dụng",
+      "appCodePlaceholder": "VD: DTNN_MOBILE",
+      "appName": "Tên ứng dụng",
+      "appNamePlaceholder": "Nhập tên ứng dụng",
+      "channelCode": "Kênh",
+      "channelCodePlaceholder": "Chọn kênh",
+      "baseUrl": "Địa chỉ gốc",
+      "moduleCodes": "Phân hệ",
+      "credential": "Khoá Firebase (service account)",
+      "status": "Trạng thái"
+    },
+    "credential": {
+      "existing": "Đã có khoá của project {{projectId}}",
+      "none": "Chưa có khoá",
+      "picked": "Khoá của project {{projectId}}",
+      "willClear": "Khoá hiện có sẽ bị xoá khi lưu",
+      "replace": "Thay khoá",
+      "clear": "Xoá khoá",
+      "undo": "Bỏ thay đổi",
+      "errorNotJson": "File không phải JSON hợp lệ",
+      "errorNotServiceAccount": "File không phải khoá service account của Firebase",
+      "errorNoProjectId": "File khoá thiếu project_id",
+      "errorMissingField": "File khoá thiếu client_email, private_key, client_id hoặc private_key_id",
+      "errorTooLarge": "File quá lớn để là khoá service account",
+      "errorRead": "Không đọc được file"
+    },
+    "form": {
+      "addTitle": "Thêm mới ứng dụng nhận thông báo",
+      "editTitle": "Sửa ứng dụng nhận thông báo",
+      "viewTitle": "Chi tiết ứng dụng nhận thông báo",
+      "appCodeInvalid": "Mã ứng dụng chỉ gồm chữ in hoa A-Z, số 0-9 và dấu _, dài 2-50 ký tự",
+      "baseUrlRequiredMobile": "Kênh Mobile bắt buộc nhập địa chỉ gốc",
+      "baseUrlInvalidMobile": "Kênh Mobile: địa chỉ gốc phải dạng scheme://... (VD: dtnn://)",
+      "baseUrlInvalidWeb": "Kênh Web: địa chỉ gốc phải bắt đầu bằng http:// hoặc https://"
+    },
+    "message": {
+      "createSuccess": "Thêm mới ứng dụng nhận thông báo thành công",
+      "updateSuccess": "Cập nhật ứng dụng nhận thông báo thành công",
+      "deleteSuccess": "Xóa ứng dụng nhận thông báo thành công",
+      "exitConfirmTitle": "Xác nhận thoát",
+      "exitConfirmDesc": "Có thay đổi chưa lưu. Bạn có chắc muốn thoát?"
+    }
+  },
+  "sendLog": {
+    "title": "Log gửi thông báo",
+    "column": {
+      "createdAt": "Thời điểm gửi",
+      "channelCode": "Kênh",
+      "status": "Trạng thái",
+      "recipient": "Người nhận",
+      "eventCode": "Mã sự kiện",
+      "renderedTitle": "Tiêu đề",
+      "orgUnitCode": "Đơn vị",
+      "moduleCode": "Phân hệ",
+      "correlationId": "Mã liên kết",
+      "requestId": "Mã request"
+    },
+    "status": {
+      "sent": "Đã gửi",
+      "failed": "Gửi lỗi",
+      "renderError": "Template lỗi",
+      "noAddress": "Không có địa chỉ",
+      "noTemplate": "Chưa cấu hình template",
+      "unsupportedChannel": "Kênh chưa hỗ trợ",
+      "retrying": "Chờ gửi lại"
+    },
+    "channel": {
+      "email": "Email",
+      "sms": "SMS",
+      "web": "Thông báo web",
+      "mobile": "Thông báo app"
+    },
+    "filter": {
+      "keyword": "Tìm trong nội dung",
+      "keywordPlaceholder": "Tìm trong tiêu đề và nội dung đã gửi",
+      "showAdvanced": "Lọc nâng cao",
+      "hideAdvanced": "Ẩn lọc nâng cao",
+      "errorOnly": "Chỉ lượt gửi lỗi",
+      "from": "Từ thời điểm",
+      "to": "Đến thời điểm",
+      "rangeHint": "Nên giữ khoảng thời gian: tìm theo nội dung không dùng được chỉ mục nên hệ thống phải quét toàn bộ log."
+    },
+    "field": {
+      "recipientPlaceholder": "Nhập đúng email / số điện thoại / tên đăng nhập",
+      "eventCodePlaceholder": "Ví dụ: IMPORT_APPROVED",
+      "correlationIdPlaceholder": "Mã liên kết do nghiệp vụ truyền khi phát sự kiện"
+    },
+    "action": {
+      "trace": "Xem trọn sự kiện (mọi người nhận, mọi kênh)",
+      "resend": "Gửi lại"
+    },
+    "detail": {
+      "title": "Chi tiết lượt gửi thông báo",
+      "notDelivered": "Thông báo KHÔNG đến được người nhận",
+      "noReason": "Không có mô tả lý do.",
+      "body": "Nội dung đã gửi",
+      "variables": "Biến đã dùng",
+      "provider": "Phản hồi của nhà cung cấp",
+      "empty": "(không có dữ liệu)",
+      "scope": "Đơn vị / Phân hệ",
+      "template": "Template",
+      "noTemplateUsed": "Không dùng template nào",
+      "attemptCount": "Số lần thử",
+      "attemptUnknown": "Không xác định",
+      "readAt": "Đã đọc lúc",
+      "contentTypeHint": "Nội dung dạng {{type}}, hiển thị dưới dạng văn bản thuần.",
+      "providerHint": "Phản hồi thô của nhà cung cấp, dùng để đối soát. Chỉ có với kênh SMS.",
+      "nextRetryHint": "Hệ thống sẽ tự gửi lại lúc {{time}}.",
+      "retryEvery": "gửi lại mỗi {{sec}} giây",
+      "lastAttemptAt": "Lượt gửi gần nhất",
+      "history": "Các lượt trước",
+      "auto": "tự động"
+    },
+    "message": {
+      "resendDone": "Đã gửi lại — xem trạng thái mới trong chi tiết"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+<div class="cdtnn-row-actions">
+  @if (showView) {
+  <cmm-button type="button" [text]="true" icon="pi pi-eye" [ariaLabel]="'common.view' | translate"
+    (onClick)="view.emit()"></cmm-button>
+  }
+
+  @if (showEdit) {
+  <cmm-button type="button" [text]="true" icon="pi pi-pencil" [disabled]="editDisabled"
+    [pTooltip]="editDisabled && editDisabledReasonKey ? (editDisabledReasonKey | translate) : ''"
+    [ariaLabel]="'common.update' | translate" (onClick)="edit.emit()"></cmm-button>
+  }
+
+  @if (showDelete) {
+  <cmm-button type="button" [text]="true" icon="pi pi-trash" [disabled]="deleteDisabled"
+    [pTooltip]="deleteDisabled && deleteDisabledReasonKey ? (deleteDisabledReasonKey | translate) : ''"
+    [ariaLabel]="'common.delete' | translate" (onClick)="remove.emit()"></cmm-button>
+  }
+
+  <!-- Mục được kéo khỏi ⋮ (inlineKeys) — đứng sau 3 nút chuẩn, trước nút mở menu. -->
+  @for (item of inlineItems; track item.action) {
+  <cmm-button type="button" [text]="true" [icon]="item.icon ?? ''" [disabled]="!!item.disabled"
+    [pTooltip]="(item.disabled && item.disabledReasonKey ? item.disabledReasonKey : item.labelKey) | translate"
+    [ariaLabel]="item.labelKey | translate" (onClick)="menuAction.emit(item.action)"></cmm-button>
+  }
+
+  @if (hasMenu) {
+  <cmm-button type="button" [text]="true" icon="pi pi-ellipsis-v" [ariaLabel]="'common.moreActions' | translate"
+    (onClick)="actionMenu.toggle($event)"></cmm-button>
+  <cmm-menu #actionMenu [model]="primeMenuItems" [popup]="true" [appendTo]="'body'" styleClass="cdtnn-action-popup-menu"></cmm-menu>
+  }
+</div>

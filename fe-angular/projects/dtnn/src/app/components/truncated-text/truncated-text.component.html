@@ -1,0 +1,7 @@
+<span class="cdtnn-truncated" [pTooltip]="full()" [tooltipPosition]="tooltipPosition()" [showOnEllipsis]="true">
+  @if (parts(); as p) {
+    <span class="cdtnn-truncated__code">{{ p.code }}</span><span class="cdtnn-truncated__sep">{{ p.separator }}</span><span class="cdtnn-truncated__name">{{ p.name }}</span>
+  } @else {
+    <ng-container>{{ full() }}</ng-container>
+  }
+</span>

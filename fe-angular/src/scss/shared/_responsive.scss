@@ -1,0 +1,38 @@
+$mobile-sm-breakpoint: 375px;
+$mobile-md-breakpoint: 576px;
+$tablet-breakpoint: 768px;
+$desktop-breakpoint: 992px;
+$large-desktop-breakpoint: 1200px;
+$extra-large-desktop-breakpoint: 1400px;
+
+
+@mixin respond-mobile-sm_375 {
+  @media (max-width: $mobile-sm-breakpoint) {
+    @content;
+  }
+}
+@mixin respond-mobile-md_576 {
+  @media (max-width: calc(#{$mobile-md-breakpoint} - 1px)) {
+    @content;
+  }
+}
+@mixin respond-tablet_768 {
+  @media (max-width: calc(#{$tablet-breakpoint} - 1px)) {
+    @content;
+  }
+}
+@mixin respond-desktop_992 {
+  @media (max-width: calc(#{$desktop-breakpoint} - 1px)) {
+    @content;
+  }
+}
+@mixin respond-large-desktop_1200 {
+  @media (max-width: calc(#{$large-desktop-breakpoint} - 1px)) {
+    @content;
+  }
+}
+@mixin respond-extra-large-desktop_1400 {
+  @media (max-width: calc(#{$extra-large-desktop-breakpoint} - 1px)) {
+    @content;
+  }
+}

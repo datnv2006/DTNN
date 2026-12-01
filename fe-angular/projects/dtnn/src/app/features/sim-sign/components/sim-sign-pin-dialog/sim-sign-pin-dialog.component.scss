@@ -1,0 +1,5 @@
+@use '../../../quality/shared/styles/quality-dialog' as *;
+
+.sim-pin-dialog {
+  @include quality-dialog;
+}

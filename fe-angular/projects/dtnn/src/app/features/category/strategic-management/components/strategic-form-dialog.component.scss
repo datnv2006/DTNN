@@ -1,0 +1,61 @@
+.strategic-form-dialog {
+  padding: 1.5rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    max-height: calc(100vh - 250px);
+    overflow-y: auto;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  &__input-invalid {
+    border-color: var(--p-red-500, #ef4444) !important;
+    box-shadow: 0 0 0 1px var(--p-red-500, #ef4444) !important;
+  }
+
+  &__field-error {
+    display: flex;
+    align-items: center;
+    gap: 0.3125rem;
+    margin-top: 0.25rem;
+    color: var(--p-red-500, #ef4444);
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set những gì core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+}

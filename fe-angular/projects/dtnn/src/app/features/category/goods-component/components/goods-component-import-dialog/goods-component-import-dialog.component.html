@@ -1,0 +1,64 @@
+<div class="goods-component-import">
+  <header class="goods-component-import__head">
+    <h4 cmmHeading class="m-0">{{ 'goodsComponent.import.title' | translate: { type: ('goodsComponent.type.' + componentType | translate) } }}</h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      severity="secondary"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      [disabled]="uploading()"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </header>
+
+  <div class="goods-component-import__body">
+    <!-- Vùng kéo-thả / chọn file của core: kiểm tra định dạng, dung lượng, hiện thẻ file + nút bỏ chọn, link tải file mẫu -->
+    <cdtnn-file-upload
+      accept=".xlsx,.xls"
+      [maxSizeMb]="maxSizeMb"
+      [maxFiles]="1"
+      [showTemplate]="true"
+      [templateLoading]="downloadingTemplate()"
+      [disabled]="uploading()"
+      [(files)]="files"
+      (templateDownload)="handleDownloadTemplate()"
+      (filesChange)="onFilesChange()"
+    ></cdtnn-file-upload>
+
+    @if (errorBox(); as box) {
+      <!-- Backend: "File chưa đúng định dạng" / "Dữ liệu trong file không hợp lệ" + các dòng lỗi -->
+      <cmm-message severity="error">
+        <div class="goods-component-import__error">
+          <strong>{{ box.title }}</strong>
+          @if (box.items.length > 0) {
+            <ul>
+              @for (item of box.items; track $index) {
+                <li>{{ item }}</li>
+              }
+            </ul>
+          }
+        </div>
+      </cmm-message>
+    }
+  </div>
+
+  <footer class="goods-component-import__foot">
+    <cmm-button
+      type="button"
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="uploading()"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+    <cmm-button
+      type="button"
+      [label]="'goodsComponent.import.action' | translate"
+      icon="pi pi-file-import"
+      [disabled]="!selectedFile() || uploading()"
+      [loading]="uploading()"
+      (onClick)="handleImport()"
+    ></cmm-button>
+  </footer>
+</div>

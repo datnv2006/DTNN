@@ -1,0 +1,25 @@
+// ViewEncapsulation.None: panel của p-select là overlay gắn vào <body>, nằm ngoài cây view của
+// component — chỉ CSS toàn cục mới với tới. Mọi selector đều có tiền tố `cdtnn-cfg-select` để không
+// lan sang các select khác của app.
+
+cdtnn-config-select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+
+.cdtnn-cfg-select-panel {
+  // p-overlay đặt `min-width` = bề rộng ô chọn lên phần tử bọc ngoài; ở đây giữ panel không hẹp hơn ô chọn.
+  min-width: 100%;
+  // Trần cứng: dù lựa chọn dài đến đâu cũng không vượt khỏi viewport / không chiếm nửa màn hình.
+  max-width: min(32rem, calc(100vw - 2rem));
+
+  // Danh sách có ô tìm kiếm: bề rộng CỐ ĐỊNH để panel không co giãn theo từng kết quả lọc khi đang gõ.
+  &--wide {
+    width: 30rem;
+  }
+
+  .p-select-option {
+    min-width: 0;
+  }
+}

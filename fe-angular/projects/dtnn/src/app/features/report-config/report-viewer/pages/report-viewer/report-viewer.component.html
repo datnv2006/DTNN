@@ -1,0 +1,231 @@
+<div class="report-viewer">
+  <div class="report-viewer__layout report-viewer__layout--full">
+    <section class="report-viewer__main">
+      @if (!facade.selectedCode()) {
+        <span cmmText size="small">{{ 'reportViewer.message.selectReport' | translate }}</span>
+      } @else if (facade.loadingForm()) {
+        <span cmmText size="small">{{ 'common.loading' | translate }}</span>
+      } @else {
+        @if (facade.form(); as report) {
+        <div class="report-viewer__header">
+          <div>
+            <h5 cmmText class="report-viewer__report-name">{{ report.name }}</h5>
+            @if (groupPathLabel()) {
+              <span cmmText size="small">{{ groupPathLabel() }}</span>
+            }
+          </div>
+        </div>
+
+        <form [formGroup]="paramForm()" class="report-viewer__params">
+          @for (param of fieldParams(); track param.reportParameterId) {
+            @if (param.hidden !== 1) {
+              <cdtnn-dynamic-param-field
+                [param]="param"
+                [options]="facade.paramOptions()[param.hiddenName]"
+              ></cdtnn-dynamic-param-field>
+            }
+          }
+          <!-- Checkbox gom một hàng riêng dưới lưới (theo prototype), không chiếm ô lưới. -->
+          @if (checkboxParams().length) {
+            <div class="report-viewer__checks">
+              @for (param of checkboxParams(); track param.reportParameterId) {
+                @if (param.hidden !== 1) {
+                  <cdtnn-dynamic-param-field
+                    [param]="param"
+                    [options]="facade.paramOptions()[param.hiddenName]"
+                  ></cdtnn-dynamic-param-field>
+                }
+              }
+            </div>
+          }
+        </form>
+
+        <!--
+          Cụm nút ghim cuối màn, nút chính bên phải (Rule §11.5).
+
+          Gác theo MÃ BÁO CÁO đang mở, KHÔNG phải mã màn `REPORT_VIEWER` (đổi 16/09).
+          Mỗi báo cáo là một chức năng riêng trong hệ phân quyền tập trung, và backend cũng chặn
+          theo từng mã (`permissionService.require(code)` ở mọi endpoint `/report-export/{code}/*`).
+          Gác bằng `REPORT_VIEWER` thì ai được cấp báo cáo mà quản trị quên cấp kèm mã màn sẽ mở
+          được màn nhưng KHÔNG có nút nào để xem/xuất — cấp quyền xong mà vẫn không dùng được.
+        -->
+        <!-- Thứ tự theo prototype: Làm mới · Tìm kiếm · Xuất Excel · Xem báo cáo · Lập báo cáo (nút chính ngoài cùng phải). -->
+        <div class="report-viewer__actions" *cdtnnHasPermission="report.code">
+          <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-refresh" label="Làm mới" (onClick)="handleReset()"></cmm-button>
+          @if (!isViewOnly()) {
+            <cmm-button type="button" icon="pi pi-search" [label]="'reportViewer.action.search' | translate" [loading]="facade.loadingInstances()" (onClick)="handleSearch()"></cmm-button>
+          }
+          @if (report.exportExcel === 1) {
+            <cmm-button type="button" [outlined]="true" icon="pi pi-download" [label]="'reportViewer.action.exportExcel' | translate" [disabled]="!canExport()" [loading]="facade.exporting()" (onClick)="handleExport('xlsx')"></cmm-button>
+          }
+          @if (report.viewExport === 1) {
+            <cmm-button type="button" [outlined]="true" icon="pi pi-eye" label="Xem báo cáo" [disabled]="!canExport()" [loading]="facade.exporting()" (onClick)="handleViewOnline()"></cmm-button>
+          }
+          @if (!isViewOnly()) {
+            <cmm-button type="button" icon="pi pi-plus" [label]="'reportViewer.action.create' | translate" [loading]="facade.exporting()" (onClick)="handleCreate()"></cmm-button>
+          }
+        </div>
+
+        @if (previewSrc(); as src) {
+          @if (!detailPreviewMode()) {
+            <hr class="report-viewer__divider">
+            <div class="report-viewer__preview">
+              <iframe [src]="src" [title]="report.name"></iframe>
+            </div>
+          }
+        }
+
+        <hr class="report-viewer__divider">
+
+        @if (!isViewOnly()) {
+        <section class="report-viewer__instances">
+          <div class="report-viewer__instances-header">
+            <h5 cmmHeading>{{ 'reportViewer.instance.title' | translate }}</h5>
+            <cmm-button
+              type="button"
+              size="small"
+              icon="pi pi-refresh"
+              [text]="true"
+              [ariaLabel]="'reportViewer.instance.refresh' | translate"
+              [loading]="facade.loadingInstances()"
+              (onClick)="handleRefreshInstances()"
+            ></cmm-button>
+          </div>
+
+          <cdtnn-table
+            [columns]="columns"
+            [currentPage]="facade.instancesPage()"
+            [itemPerPage]="facade.instancesPageSize()"
+            [dataSources]="facade.instances()"
+            [props]="{
+              isShowOrder: true,
+              colOrderName: 'STT',
+              scrollable: true,
+              loading: facade.loadingInstances(),
+              paginator: false,
+              emptyMessage: 'EMPTY_RECORD' | translate
+            }"
+          ></cdtnn-table>
+
+          <cdtnn-paginator
+            [props]="{
+              totalRecords: facade.instancesTotal(),
+              recordPerPage: facade.instancesPageSize(),
+              currentPage: facade.instancesPage() + 1,
+              rowsPerPageOptions: pageSizeOptions
+            }"
+            (onPageChange)="handleInstancesPageChange($event)"
+          ></cdtnn-paginator>
+        </section>
+        }
+        }
+      }
+    </section>
+  </div>
+
+  <cmm-dialog
+    [visible]="detailDialogVisible()"
+    (visibleChange)="$event ? handleDialogShow() : handleDialogHide()"
+    [header]="dialogTitle()"
+    [modal]="true"
+    [maximizable]="true"
+    [style]="{ width: '90vw' }"
+    [breakpoints]="{ '960px': '95vw' }"
+  >
+    <!-- Bản sắp lập (prototype `#modalPdf` chế độ lập): Lưu và gửi duyệt · Lưu · Xuất Excel -->
+    @if (dialogMode() === 'create' && draft()) {
+      <div class="report-viewer__dialog-actions" *cdtnnHasPermission="facade.form()?.code || ''">
+        <cmm-button
+          type="button"
+          size="small"
+          icon="pi pi-send"
+          [label]="'reportViewer.action.saveAndSubmit' | translate"
+          (onClick)="handleSaveDraft(true)"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-save"
+          [label]="'reportViewer.action.save' | translate"
+          (onClick)="handleSaveDraft(false)"
+        ></cmm-button>
+        @if (isFormatEnabled('exportExcel')) {
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-file-excel"
+            [label]="'reportViewer.action.exportExcel' | translate"
+            [loading]="facade.exporting()"
+            (onClick)="handleDraftExportExcel()"
+          ></cmm-button>
+        }
+      </div>
+    }
+    @if (dialogMode() === 'detail' && detailRow(); as row) {
+      <div class="report-viewer__dialog-actions" *cdtnnHasPermission="facade.form()?.code || ''">
+        @for (item of exportButtons; track item.format) {
+          @if (isFormatEnabled(item.flag)) {
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-download"
+              [label]="item.labelKey | translate"
+              [loading]="facade.exporting()"
+              (onClick)="handleDetailExport(item.format)"
+            ></cmm-button>
+          }
+        }
+        @if (facade.form()?.exportOffline === 1) {
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-clock"
+            [label]="'reportViewer.action.exportOffline' | translate"
+            (onClick)="handleDetailExportOffline()"
+          ></cmm-button>
+        }
+        @for (item of detailRowActions(row); track item.action) {
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            [icon]="item.icon ?? ''"
+            [label]="item.labelKey | translate"
+            (onClick)="handleRowAction(item.action, row)"
+          ></cmm-button>
+        }
+      </div>
+    }
+    @if (previewSrc(); as src) {
+      <iframe class="report-viewer__dialog-preview" [src]="src" [title]="facade.form()?.name || ''"></iframe>
+    }
+  </cmm-dialog>
+
+  <!-- Template cột — PHẢI nằm ngoài @if: `@ViewChild(..., { static: true })` không phân giải được template bên trong khối điều kiện -->
+  <ng-template #statusColTemplate let-status>
+    <span cmmStatusBadge [status]="statusBadge(status)" [statusText]="statusLabel(status)"></span>
+  </ng-template>
+
+  <ng-template #codeColTemplate let-value let-rowData="rowData">
+    <cmm-button type="button" size="small" [link]="true" [label]="value" (onClick)="handleRowAction('viewDetail', rowData)"></cmm-button>
+  </ng-template>
+
+  <ng-template #actionColTemplate let-value let-rowData="rowData">
+    <cdtnn-row-actions
+      [showView]="false"
+      [showEdit]="false"
+      [showDelete]="false"
+      [menuItems]="rowMenuItems(rowData)"
+      (menuAction)="handleRowAction($event, rowData)"
+    ></cdtnn-row-actions>
+  </ng-template>
+</div>

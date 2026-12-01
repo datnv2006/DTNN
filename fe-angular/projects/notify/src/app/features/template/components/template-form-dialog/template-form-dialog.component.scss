@@ -1,0 +1,82 @@
+.ntf-template-dialog {
+  // KHUNG dialog (header / body / footer + padding) do theme `dtnn_v1` của core lo theo Figma
+  // `Popup / Top · Body · Bot` — bắt theo quy ước tên `*-dialog__header|__body|__footer`.
+  // KHÔNG khai lại padding/margin khung ở đây: CSS component ngoài @layer đè mất khung core, cộng dồn
+  // với padding của core làm header/footer cao gấp đôi. File này chỉ giữ phần NỘI DUNG.
+
+  // 2 cột: soạn | xem trước. Dưới 1024px xếp dọc — dialog 1100px vẫn co lại theo `breakpoints`
+  // của PrimeNG trên màn nhỏ.
+  &__cols {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 1024px) {
+    &__cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__compose {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    min-width: 0;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+  }
+
+  &__preview {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    min-width: 0;
+    padding: 1rem;
+    border: 1px solid var(--p-content-border-color, #E2E8F0);
+    border-radius: 6px;
+    background: var(--p-content-background, #fff);
+  }
+
+  &__preview-subject {
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--p-content-border-color, #E2E8F0);
+  }
+
+  &__preview-body {
+    flex: 1;
+    min-height: 12rem;
+    max-height: 26rem;
+    overflow: auto;
+  }
+
+  &__preview-error {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    color: #dc2626;
+  }
+
+  // Ô soạn template và khối xem trước đều là mã nguồn -> font đơn cách, xuống dòng giữ nguyên.
+  &__code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 0;
+
+    label {
+      font-weight: 500;
+    }
+  }
+}

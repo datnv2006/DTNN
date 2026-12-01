@@ -1,0 +1,354 @@
+<!-- Không tự thêm padding bao ngoài: khung shell đã lo lề và breadcrumb -->
+<div class="report-list quality-report">
+  <section class="report-list__card">
+    <div class="report-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="report-list__title">{{ reportName }}</h4>
+    </div>
+
+    <!-- E-16: chỉ hiện sau khi đã nạp xong người dùng mà không xác định được đơn vị -->
+    @if (facade.noUnit()) {
+      <p class="quality-report__alert" role="alert">{{ 'qualityReport.message.noUnit' | translate }}</p>
+    }
+
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="report-list__filter">
+      <div class="quality-report__grid">
+        <div class="quality-report__field">
+          <label for="rice-receipt-org"><span cmmText size="small">{{ 'qualityReport.field.org' | translate }}</span></label>
+          <cmm-select
+            formControlName="orgId"
+            [props]="{
+              inputId: 'rice-receipt-org',
+              options: unitOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              filter: true,
+              fluid: true,
+              placeholder: 'qualityReport.field.orgPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-level"><span cmmText size="small">{{ 'qualityReport.field.level' | translate }}</span></label>
+          <!-- Đang check một checkbox thì khóa nhưng vẫn giữ giá trị (FR-008) -->
+          <cmm-select
+            formControlName="orgLevel"
+            [props]="{
+              inputId: 'rice-receipt-level',
+              options: levelOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: levelClearable(),
+              disabled: !facade.searchEnabled(),
+              fluid: true,
+              placeholder: 'qualityReport.field.allPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-period"><span cmmText size="small">{{ 'qualityReport.field.period' | translate }}</span></label>
+          <cmm-select
+            formControlName="periodType"
+            [props]="{
+              inputId: 'rice-receipt-period',
+              options: periodOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-year"><span cmmText size="small">{{ 'qualityReport.field.year' | translate }}</span></label>
+          <p-datepicker
+            inputId="rice-receipt-year"
+            formControlName="year"
+            view="year"
+            dateFormat="yy"
+            [showIcon]="true"
+            styleClass="w-full"
+          ></p-datepicker>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-batch"><span cmmText size="small">{{ 'qualityReport.field.batch' | translate }}</span></label>
+          <!-- Để trống = Tất cả khi tìm kiếm; Xem / Xuất / Lập cần chọn mã đợt đang hiệu lực (E-02). -->
+          <cmm-select
+            formControlName="batch"
+            [props]="{
+              inputId: 'rice-receipt-batch',
+              options: batchOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: 'qualityReport.field.allPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-status"><span cmmText size="small">{{ 'qualityReport.field.status' | translate }}</span></label>
+          <cmm-select
+            formControlName="approvalStatus"
+            [props]="{
+              inputId: 'rice-receipt-status',
+              options: statusOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              disabled: !facade.searchEnabled(),
+              fluid: true,
+              placeholder: 'qualityReport.field.allPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+
+        <!-- Hai checkbox loại trừ nhau: check cái này tự bỏ cái kia (FR-007) -->
+        <fieldset class="quality-report__sources">
+          <legend class="quality-report__sr-only">{{ 'qualityReport.field.sourceLegend' | translate }}</legend>
+          <label>
+            <cmm-checkbox
+              [value]="facade.source() === sources.SYSTEM"
+              [binary]="true"
+              (valueChange)="handleSourceChange(sources.SYSTEM, !!$event)"
+            ></cmm-checkbox>
+            <span cmmText size="small">{{ 'qualityReport.field.sourceSystem' | translate }}</span>
+          </label>
+          <label>
+            <cmm-checkbox
+              [value]="facade.source() === sources.SIGNED"
+              [binary]="true"
+              (valueChange)="handleSourceChange(sources.SIGNED, !!$event)"
+            ></cmm-checkbox>
+            <span cmmText size="small">{{ 'qualityReport.field.sourceSigned' | translate }}</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <!-- Không có quyền với báo cáo thì ẩn cả hàng nút; có quyền nhưng chưa đủ điều kiện thì nút hiện và khóa -->
+      <div class="report-list__filter-actions" *cdtnnHasPermission="reportCode">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-replay"
+          [label]="'qualityReport.action.refresh' | translate"
+          (onClick)="handleReset()"
+        ></cmm-button>
+        <cmm-button
+          type="submit"
+          size="small"
+          icon="pi pi-search"
+          [label]="'common.search' | translate"
+          [disabled]="!facade.searchEnabled()"
+          [loading]="facade.loading()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-file-excel"
+          [label]="'qualityReport.action.exportExcel' | translate"
+          [disabled]="!facade.reportEnabled() || facade.busy()"
+          (onClick)="handleExportExcel()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-eye"
+          [label]="'qualityReport.action.viewReport' | translate"
+          [disabled]="!facade.reportEnabled() || facade.busy()"
+          (onClick)="handleViewReport()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          icon="pi pi-plus"
+          [label]="'qualityReport.action.create' | translate"
+          [disabled]="!createEnabled()"
+          (onClick)="handleOpenCreate()"
+        ></cmm-button>
+      </div>
+    </form>
+
+    <hr class="report-list__divider" />
+
+    <h5 cmmHeading class="quality-report__section-title">{{ 'qualityReport.list.title' | translate }}</h5>
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+    >
+      <ng-template #codeColTemplate let-code let-rowData="rowData">
+        <button type="button" class="quality-report__link" (click)="handleOpenDetail(rowData)">{{ code }}</button>
+      </ng-template>
+
+      <ng-template #orgColTemplate let-rowData="rowData">{{ orgLabel(rowData) }}</ng-template>
+
+      <ng-template #periodColTemplate>{{ facade.periodLabel() }}</ng-template>
+
+      <ng-template #batchColTemplate let-batch>{{ facade.batchLabel(batch) }}</ng-template>
+
+      <ng-template #statusColTemplate let-status>
+        <span cmmStatusBadge [status]="statusBadge(status)" [statusText]="statusLabel(status)"></span>
+      </ng-template>
+
+      <!-- BA: Từ chối / Hủy hiện lý do, xuống dòng khi dài, di chuột xem đầy đủ; trạng thái khác "—". -->
+      <ng-template #reasonColTemplate let-reason>
+        <span class="quality-report__reason" [attr.title]="reason || null">{{ reason || '—' }}</span>
+      </ng-template>
+
+      <ng-template #actionColTemplate let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="false"
+          [showEdit]="false"
+          [showDelete]="false"
+          [menuItems]="rowMenuItems(rowData)"
+          (menuAction)="handleRowAction($event, rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+
+  <!-- Popup Lập báo cáo: Đơn vị là đơn vị của người dùng và bị khóa; có Đợt nhập, không có Cấp đơn vị (FR-050, FR-051) -->
+  <p-dialog
+    [visible]="createDialogVisible()"
+    (visibleChange)="createDialogVisible.set($event)"
+    [header]="'qualityReport.create.title' | translate"
+    [modal]="true"
+    [style]="{ width: '640px' }"
+    [breakpoints]="{ '768px': '95vw' }"
+  >
+    <!-- Lập báo cáo chỉ chạy khi bấm nút, không chạy khi nhấn Enter trong ô (AgentFE.md). -->
+    <form [formGroup]="createForm" class="quality-report">
+      <div class="quality-report__grid">
+        <div class="quality-report__field quality-report__field--full">
+          <label for="rice-receipt-create-org"><span cmmText size="small">{{ 'qualityReport.field.org' | translate }}</span></label>
+          <input
+            id="rice-receipt-create-org"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            [value]="facade.userUnit()?.label ?? ''"
+            disabled
+          />
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-create-period"><span cmmText size="small">{{ 'qualityReport.field.period' | translate }}</span></label>
+          <cmm-select
+            formControlName="periodType"
+            [props]="{
+              inputId: 'rice-receipt-create-period',
+              options: periodOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-create-year"><span cmmText size="small">{{ 'qualityReport.field.year' | translate }}</span></label>
+          <p-datepicker
+            inputId="rice-receipt-create-year"
+            formControlName="year"
+            view="year"
+            dateFormat="yy"
+            [showIcon]="true"
+            appendTo="body"
+            styleClass="w-full"
+          ></p-datepicker>
+        </div>
+
+        <div class="quality-report__field">
+          <label for="rice-receipt-create-batch"><span cmmText size="small">{{ 'qualityReport.field.batch' | translate }}</span></label>
+          <cmm-select
+            formControlName="batch"
+            [props]="{
+              inputId: 'rice-receipt-create-batch',
+              options: batchOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true,
+              placeholder: 'qualityReport.field.batchPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+      </div>
+
+      <div class="quality-report__dialog-actions">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'common.cancel' | translate"
+          (onClick)="handleCancelCreate()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-file-excel"
+          [label]="'qualityReport.action.exportExcel' | translate"
+          [disabled]="facade.busy()"
+          (onClick)="handleExportCreateExcel()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          icon="pi pi-file-plus"
+          [label]="'qualityReport.action.createConfirm' | translate"
+          [loading]="facade.busy()"
+          (onClick)="handleStartCreate()"
+        ></cmm-button>
+      </div>
+    </form>
+  </p-dialog>
+
+  <cdtnn-quality-report-pdf-dialog
+    [viewer]="facade.viewer()"
+    [reportName]="reportName"
+    [permission]="reportCode"
+    [busy]="facade.busy()"
+    (closed)="facade.closeViewer()"
+    (save)="facade.save()"
+    (saveSubmit)="facade.saveAndSubmit()"
+    (submitReport)="facade.viewer()?.row && facade.submitReport(facade.viewer()!.row!)"
+    (approveReport)="facade.viewer()?.row && facade.approveReport(facade.viewer()!.row!)"
+    (rejectReport)="facade.viewer()?.row && facade.rejectReport(facade.viewer()!.row!)"
+    (cancelReport)="facade.viewer()?.row && facade.cancelReport(facade.viewer()!.row!)"
+    (exportPdf)="facade.downloadViewerPdf()"
+    (exportExcel)="facade.exportViewerExcel()"
+  ></cdtnn-quality-report-pdf-dialog>
+</div>

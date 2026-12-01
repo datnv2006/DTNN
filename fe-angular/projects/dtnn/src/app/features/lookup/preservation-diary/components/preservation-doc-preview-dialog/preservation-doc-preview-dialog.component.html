@@ -1,0 +1,194 @@
+<div class="preservation-doc-preview-dialog">
+  @if (doc(); as d) {
+    <div class="preservation-doc-preview-dialog__header doc-print-hide">
+      <h4 cmmHeading class="m-0">{{ 'qualityPreservationDiary.docPreview.title' | translate }} — {{ d.docType }} ({{ d.docNo }})</h4>
+      <cmm-button
+        type="button"
+        [text]="true"
+        severity="secondary"
+        icon="pi pi-times"
+        ariaLabel="close"
+        (onClick)="handleClose()"
+      ></cmm-button>
+    </div>
+
+    <div class="preservation-doc-preview-dialog__body doc-print-area">
+      @if (lot(); as l) {
+        <div class="doc-preview__paper">
+          <!-- Header 2 cột: Cơ quan & Quốc hiệu -->
+          <div class="doc-preview__head-row">
+            <div class="doc-preview__head-left">
+              <strong>{{ l.branchName | uppercase }}</strong>
+              <div>{{ 'qualityPreservationDiary.lotTable.colSite' | translate | uppercase }}: {{ l.siteName }}</div>
+              <div class="doc-preview__divider">-------</div>
+            </div>
+            <div class="doc-preview__head-right">
+              <div class="doc-preview__motto">
+                <strong>{{ 'qualityPreservationDiary.docPreview.republicMotto1' | translate }}</strong>
+                <div>{{ 'qualityPreservationDiary.docPreview.republicMotto2' | translate }}</div>
+              </div>
+              @if (formCode()) {
+                <div class="doc-preview__form-no">
+                  {{ 'qualityPreservationDiary.docPreview.formNo' | translate }}: {{ formCode() }}
+                </div>
+              }
+            </div>
+          </div>
+
+          <!-- Tiêu đề văn bản + Số -->
+          <div class="doc-preview__title-block">
+            <div class="doc-preview__doc-title">{{ d.docType | uppercase }}</div>
+            <div class="doc-preview__doc-no">
+              {{ 'qualityPreservationDiary.docPreview.docNo' | translate }}: {{ d.docNo }}
+            </div>
+          </div>
+
+          <!-- Đoạn mở đầu -->
+          <p class="doc-preview__intro">
+            {{
+              'qualityPreservationDiary.docPreview.intro'
+                | translate
+                  : {
+                      day: dateParts().day,
+                      month: dateParts().month,
+                      year: dateParts().year,
+                      building: l.buildingName,
+                      site: l.siteName,
+                      docType: (d.docType | lowercase)
+                    }
+            }}
+          </p>
+
+          <!-- Khối thông tin gạch chấm -->
+          <div class="doc-preview__info-block">
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldGoodsCategory' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ l.goodsCategoryName }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldGoodsName' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ l.goodsName }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldBin' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ l.lotName }} - {{ l.buildingName }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldSite' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ l.siteName }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldQty' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ l.qty }} {{ l.uom }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldImportDate' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ formatDisplayDate(l.importDate) }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldContractNo' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ d.contractNo || '—' }}</span>
+            </div>
+            <div class="doc-preview__info-line">
+              <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldInspectionKind' | translate }}:</span>
+              <span class="doc-preview__info-value filled">{{ d.inspectionKind }}</span>
+            </div>
+            @if (d.logPeriod) {
+              <div class="doc-preview__info-line">
+                <span class="doc-preview__info-label">{{ 'qualityPreservationDiary.docPreview.fieldLogPeriod' | translate }}:</span>
+                <span class="doc-preview__info-value filled">{{ d.logPeriod }}</span>
+              </div>
+            }
+          </div>
+
+      <!-- Nội dung kiểm tra -->
+      @if (d.content) {
+        <div class="doc-preview__section-title">
+          {{ (d.subsystem === 'Sổ theo dõi bảo quản'
+            ? 'qualityPreservationDiary.docPreview.sectionDiaryContent'
+            : 'qualityPreservationDiary.docPreview.sectionInspectionContent') | translate }}
+        </div>
+        <p class="doc-preview__para">{{ d.content }}</p>
+      }
+
+      <!-- Bảng chỉ tiêu theo dõi -->
+      @if (d.criteria && d.criteria.length) {
+        <div class="doc-preview__section-title">{{ 'qualityPreservationDiary.docPreview.sectionCriteria' | translate }}</div>
+        <table class="doc-preview__criteria-table">
+          <thead>
+            <tr>
+              <th>{{ 'qualityPreservationDiary.docPreview.criteriaName' | translate }}</th>
+              <th>{{ 'qualityPreservationDiary.docPreview.criteriaStandard' | translate }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (c of d.criteria; track c.name) {
+              <tr>
+                <td>{{ c.name }}</td>
+                <td>{{ c.standard }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+
+      <!-- Kết luận nếu có -->
+      @if (d.result) {
+        <p class="doc-preview__para doc-preview__conclusion">
+          <strong>{{ 'qualityPreservationDiary.docPreview.conclusion' | translate }}:</strong>
+          <span [class.is-pass]="d.result === 'Đạt'" [class.is-fail]="d.result !== 'Đạt'">
+            {{ d.result }}
+          </span>
+          @if (d.incidentHandling) {
+            <span> ({{ d.incidentHandling }})</span>
+          }
+        </p>
+      }
+
+      <!-- Điều khoản kết thúc -->
+      <p class="doc-preview__para">
+        {{ 'qualityPreservationDiary.docPreview.closingClause' | translate }}
+      </p>
+
+      <!-- Dải chữ ký -->
+      <div
+        class="doc-preview__sign-row"
+        [style.grid-template-columns]="'repeat(' + signRoles().length + ', 1fr)'"
+      >
+        @for (role of signRoles(); track role; let i = $index) {
+          <div class="doc-preview__sign-box">
+            <div class="doc-preview__sign-role">{{ role }}</div>
+            <div class="doc-preview__sign-hint">{{ 'qualityPreservationDiary.docPreview.signHint' | translate }}</div>
+            @if (i === 0 && d.creator) {
+              <div class="doc-preview__sign-name">{{ d.creator }}</div>
+            }
+          </div>
+        }
+      </div>
+
+        <!-- Ghi chú cuối văn bản -->
+        <p class="doc-preview__footer-note">
+          {{ 'qualityPreservationDiary.docPreview.footerNote' | translate: { status: d.approvalStatus } }}
+        </p>
+      </div>
+      }
+    </div>
+
+    <div class="preservation-doc-preview-dialog__footer doc-print-hide">
+      <cmm-button
+        type="button"
+        severity="secondary"
+        [label]="'qualityPreservationDiary.docPreview.close' | translate"
+        (onClick)="handleClose()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-print"
+        [label]="'qualityPreservationDiary.docPreview.print' | translate"
+        (onClick)="handlePrint()"
+      ></cmm-button>
+    </div>
+  }
+</div>

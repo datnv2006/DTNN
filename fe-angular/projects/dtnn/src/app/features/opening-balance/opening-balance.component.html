@@ -1,0 +1,85 @@
+<section class="opening-balance">
+  <div class="opening-balance__header">
+    <h4 cmmHeading fontSize="20px" weight="bold" class="opening-balance__title">{{ 'openingBalance.title' | translate }}</h4>
+    <cmm-tag
+      class="opening-balance__status"
+      [class.opening-balance__status--locked]="locked()"
+      [rounded]="true"
+      [value]="(locked() ? 'openingBalance.status.locked' : 'openingBalance.status.open') | translate"
+    ></cmm-tag>
+  </div>
+
+  <section class="opening-balance__card">
+    <div class="opening-balance__date">
+      <label for="opening-balance-date">
+        <span cmmText size="small">{{ 'openingBalance.field.openingDate' | translate }}</span>
+        @if (!locked()) { <span cmmText size="small" class="text-red-500">*</span> }
+      </label>
+      <cmm-datepicker
+        [(ngModel)]="openingDate"
+        (ngModelChange)="onDateChange()"
+        [disabled]="locked()"
+        [props]="{ inputId: 'opening-balance-date', dateFormat: 'dd/mm/yy', showIcon: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+      ></cmm-datepicker>
+      <span cmmText size="small" class="opening-balance__hint">{{ 'openingBalance.message.openingDateHint' | translate }}</span>
+    </div>
+
+    @if (locked()) {
+      <p cmmText size="small" class="opening-balance__locked">
+        <i class="pi pi-lock"></i> {{ 'openingBalance.message.lockedInfo' | translate: { info: lockedInfo() } }}
+      </p>
+    } @else {
+      <div class="opening-balance__actions">
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-download"
+          [label]="'openingBalance.action.template' | translate" (onClick)="downloadTemplate()"></cmm-button>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-upload"
+          [label]="'openingBalance.action.import' | translate" [disabled]="busy()" (onClick)="chooseFile()"></cmm-button>
+        <input #fileInput type="file" accept=".xlsx,.xls" class="opening-balance__file" (change)="importFile($event)" />
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus"
+          [label]="'openingBalance.action.addLine' | translate" [disabled]="busy()" (onClick)="addLine()"></cmm-button>
+        <cmm-button type="button" size="small" icon="pi pi-save" [label]="'common.save' | translate"
+          [loading]="busy()" [disabled]="busy()" (onClick)="save()"></cmm-button>
+        <cmm-button type="button" size="small" severity="success" icon="pi pi-lock"
+          [label]="'openingBalance.action.lock' | translate" [disabled]="!canLock()" (onClick)="lock()"></cmm-button>
+      </div>
+      @if (dirty()) {
+        <p cmmText size="small" class="opening-balance__dirty">{{ 'openingBalance.message.dirty' | translate }}</p>
+      }
+    }
+
+    @if (errors().length) {
+      <ul class="opening-balance__errors" role="alert">
+        @for (error of errors(); track $index) {
+          <li>{{ error }}</li>
+        }
+      </ul>
+    }
+
+    <cdtnn-table
+      [columns]="columns()"
+      [dataSources]="rows()"
+      [currentPage]="0"
+      [itemPerPage]="rows().length || 1"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        rowHover: true,
+        scrollable: true,
+        loading: loading(),
+        paginator: false,
+        emptyMessage: 'openingBalance.message.empty' | translate
+      }"
+    >
+      <ng-template #numberColTemplate let-value>{{ displayNumber(value) }}</ng-template>
+      <ng-template #actionColTemplate let-rowData="rowData">
+        @if (canModify(rowData)) {
+          <cdtnn-row-actions [showEdit]="true" [showDelete]="true" (edit)="editLine(rowData)" (remove)="removeLine(rowData)"></cdtnn-row-actions>
+        } @else if (rowData.consumed && !locked()) {
+          <i class="pi pi-lock" [title]="'openingBalance.message.consumed' | translate"></i>
+        }
+      </ng-template>
+    </cdtnn-table>
+
+    <p cmmText size="small" class="opening-balance__hint">{{ 'openingBalance.message.hint' | translate }}</p>
+  </section>
+</section>

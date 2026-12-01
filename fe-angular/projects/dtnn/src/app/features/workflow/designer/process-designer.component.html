@@ -1,0 +1,25 @@
+<div class="process-designer p-4">
+  <div class="process-designer__header">
+    <h4 cmmHeading class="process-designer__title">
+      {{ titleKey | translate }}
+      @if (processKey && mode !== 'create') {
+        <span class="process-designer__key">{{ processKey }}</span>
+      }
+    </h4>
+    <cmm-button
+      type="button"
+      size="small"
+      severity="secondary"
+      [outlined]="true"
+      icon="pi pi-arrow-left"
+      [label]="'workflow.designer.back' | translate"
+      (onClick)="handleBack()"
+    ></cmm-button>
+  </div>
+
+  <p class="process-designer__note">{{ 'workflow.designer.noDeployHint' | translate }}</p>
+
+  <div class="process-designer__body">
+    <cdtnn-bpmn-modeler [processKey]="processKey" [readOnly]="readOnly"></cdtnn-bpmn-modeler>
+  </div>
+</div>

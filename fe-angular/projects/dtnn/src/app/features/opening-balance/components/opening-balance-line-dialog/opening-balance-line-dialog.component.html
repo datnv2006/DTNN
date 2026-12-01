@@ -1,0 +1,97 @@
+<div class="opening-balance-line-dialog">
+  <div class="opening-balance-line-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()">
+    <div class="opening-balance-line-dialog__grid">
+      <div class="field">
+        <label for="ob-site">
+          <span cmmText size="small">{{ 'openingBalance.field.site' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="siteId" cmmValidation [fieldName]="'openingBalance.field.site' | translate"
+          [props]="{ inputId: 'ob-site', options: siteOptions, optionLabel: 'label', optionValue: 'value', filter: true, fluid: true, appendTo: 'body' }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="ob-building">
+          <span cmmText size="small">{{ 'openingBalance.field.building' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="buildingId" cmmValidation [fieldName]="'openingBalance.field.building' | translate"
+          [props]="{ inputId: 'ob-building', options: buildingOptions(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true, appendTo: 'body' }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="ob-compartment">
+          <span cmmText size="small">{{ 'openingBalance.field.compartment' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="compartmentId" cmmValidation [fieldName]="'openingBalance.field.compartment' | translate"
+          [props]="{ inputId: 'ob-compartment', options: compartmentOptions(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true, appendTo: 'body' }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="ob-lot">
+          <span cmmText size="small">{{ 'openingBalance.field.lot' | translate }}</span>
+          @if (lotOptions().length) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="lotId" cmmValidation [fieldName]="'openingBalance.field.lot' | translate"
+          [props]="{ inputId: 'ob-lot', options: lotOptions(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true, showClear: true, appendTo: 'body' }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="ob-goods">
+          <span cmmText size="small">{{ 'openingBalance.field.goods' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="goodsId" cmmValidation [fieldName]="'openingBalance.field.goods' | translate"
+          [props]="{ inputId: 'ob-goods', options: goodsOptions, optionLabel: 'label', optionValue: 'value', filter: true, fluid: true, appendTo: 'body' }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="ob-uom"><span cmmText size="small">{{ 'openingBalance.field.uom' | translate }}</span></label>
+        <input id="ob-uom" type="text" cmmInputText [fluid]="true" [value]="uomText()" [readonly]="true" [disabled]="true" />
+      </div>
+
+      <div class="field">
+        <label for="ob-price">
+          <span cmmText size="small">{{ 'openingBalance.field.unitPrice' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-inputnumber inputId="ob-price" formControlName="unitPrice" cmmValidation locale="vi-VN"
+          [fieldName]="'openingBalance.field.unitPrice' | translate" [fluid]="true" [min]="0" [max]="numberMax"
+          [maxFractionDigits]="2"></cmm-inputnumber>
+      </div>
+
+      <div class="field">
+        <label for="ob-qty">
+          <span cmmText size="small">{{ 'openingBalance.field.qty' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-inputnumber inputId="ob-qty" formControlName="qty" cmmValidation locale="vi-VN"
+          [fieldName]="'openingBalance.field.qty' | translate" [fluid]="true" [min]="0" [max]="numberMax"
+          [maxFractionDigits]="3"></cmm-inputnumber>
+      </div>
+
+      @if (requireArea()) {
+        <div class="field">
+          <label for="ob-area">
+            <span cmmText size="small">{{ 'openingBalance.field.usedArea' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <cmm-inputnumber inputId="ob-area" formControlName="usedArea" cmmValidation locale="vi-VN"
+            [fieldName]="'openingBalance.field.usedArea' | translate" [fluid]="true" [min]="0" [max]="numberMax"
+            [maxFractionDigits]="2"></cmm-inputnumber>
+        </div>
+      }
+    </div>
+
+    <div class="opening-balance-line-dialog__footer">
+      <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'common.confirm' | translate"></cmm-button>
+    </div>
+  </form>
+</div>

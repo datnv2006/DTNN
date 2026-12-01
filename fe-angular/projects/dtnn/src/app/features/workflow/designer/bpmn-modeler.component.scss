@@ -1,0 +1,95 @@
+/*
+ * Layout cho modeler. CSS engine của bpmn-js + properties-panel import ở styles.scss (global) —
+ * KHÔNG import được ở đây vì component có style encapsulation, CSS của bpmn-js nhắm vào DOM do
+ * chính nó tạo ra nên bị scope làm cho vô hiệu.
+ */
+
+// Ẩn watermark "powered by bpmn.io" (lưu ý điều khoản license của bpmn.io).
+:host ::ng-deep .bjs-powered-by {
+  display: none;
+}
+
+.bpmn-modeler {
+  display: flex;
+  flex-direction: column;
+  // Chiếm hết chiều cao container. Sàn chiều cao để màn hình thấp thì cho scroll thay vì bóp bẹp canvas.
+  height: 100%;
+  min-height: 480px;
+  overflow: hidden;
+  border: 1px solid var(--p-content-border-color, #E2E8F0);
+  border-radius: 0.5rem;
+  background: var(--p-content-background, #fff);
+
+  &__toolbar {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-bottom: 1px solid var(--p-content-border-color, #E2E8F0);
+  }
+
+  &__readonly-title {
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--p-text-muted-color, #64748b);
+  }
+
+  &__toolbar-spacer {
+    flex: 1;
+  }
+
+  &__body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
+  &__canvas {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  &__panel {
+    width: 320px;
+    flex-shrink: 0;
+    overflow: auto;
+    border-left: 1px solid var(--p-content-border-color, #E2E8F0);
+  }
+
+  // Chế độ Xem: ẩn công cụ chỉnh sửa, vẫn xem diagram + cấu hình + zoom.
+  &--readonly ::ng-deep .djs-palette,
+  &--readonly ::ng-deep .djs-context-pad {
+    display: none;
+  }
+
+  /*
+   * Properties panel: bpmn-io mặc định đẩy nút + của ListGroup vào trong 69px khi group rỗng
+   * (hover mới trượt ra + hiện chữ "Create"). Ghi đè: đưa + sát mép phải, thẳng hàng chevron các
+   * group; bỏ nhãn "Create".
+   */
+  ::ng-deep .bio-properties-panel-group-header.empty .bio-properties-panel-add-entry,
+  ::ng-deep .bio-properties-panel-group-header.empty .bio-properties-panel-add-entry:hover {
+    margin-right: 5px;
+  }
+
+  ::ng-deep .bio-properties-panel-add-entry-label {
+    display: none;
+  }
+
+  // Chế độ Xem: khoá chỉnh sửa trên panel thuộc tính (vẫn xem + mở/đóng group được).
+  &--readonly ::ng-deep .bio-properties-panel-input,
+  &--readonly ::ng-deep .bio-properties-panel input,
+  &--readonly ::ng-deep .bio-properties-panel textarea,
+  &--readonly ::ng-deep .bio-properties-panel select {
+    pointer-events: none;
+    opacity: 0.7;
+  }
+
+  &--readonly ::ng-deep .bio-properties-panel-add-entry,
+  &--readonly ::ng-deep .bio-properties-panel-remove-entry {
+    display: none;
+  }
+}

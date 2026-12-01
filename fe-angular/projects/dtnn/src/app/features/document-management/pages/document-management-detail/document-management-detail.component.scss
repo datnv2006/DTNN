@@ -1,0 +1,22 @@
+/* Giống form động (dynamic-document-workspace): host cũng chiếm hết chiều cao để nền #f8fafc liền mạch. */
+:host {
+  display: block;
+  height: 100%;
+}
+
+/* Nhãn cùng kiểu nhãn trường của form động: .75rem / 600 / #334155, cách ô 4px. */
+.document-management-detail {
+  &__field {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  &__label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #334155;
+  }
+}

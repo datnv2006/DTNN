@@ -1,0 +1,41 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.goods-component-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: calc(100vh - 210px); // chỉ cây cuộn, bảng hiển thị đủ
+  overflow: auto;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius, 8px);
+  background: var(--p-content-background);
+  scrollbar-width: thin;
+
+  &__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--p-text-color);
+    background: var(--p-content-background);
+  }
+
+  &__search {
+    padding: 0.25rem 0.5rem;
+  }
+
+  &__body {
+    padding: 0.5rem 0.375rem;
+  }
+}
+
+@media (max-width: 1024px) {
+  .goods-component-tree {
+    max-height: none;
+  }
+}

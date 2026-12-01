@@ -1,0 +1,139 @@
+### Server Configuration ###
+server:
+  port: 8098
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    context-path: /api
+  shutdown: graceful
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      min-spare: 10
+      max: 100
+    max-connections: 5000
+    accept-count: 500
+    max-keep-alive-requests: 1000
+
+### Spring Configuration ###
+spring:
+  # Vẫn cần Oracle: fis-audit khai @EntityScan/@EnableJpaRepositories cho bảng AUDIT_CONFIG
+  # (bật/tắt audit theo entity) KHÔNG điều kiện, và :common cũng kéo JPA. Không có datasource
+  # là service không khởi động được.
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_business}
+    password: ${DB_PASSWORD:ENC(v2:UXxeLu/oYq1lf5EOy6u+YTTK4X3KVe8gNPIBnRXVrE5RjQ8NlTWs1Twi0idZTRCe)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # PHẢI khác mọi service khác — pool-name trùng thì metric/JMX của 2 service đè nhau.
+      pool-name: LogServiceDBPool
+      # Nhỏ hơn service nghiệp vụ: log-service chỉ đọc AUDIT_CONFIG, tải Oracle rất nhẹ.
+      minimum-idle: 2
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 60000
+      connection-test-query: SELECT 1 FROM DUAL
+      leak-detection-threshold: 0
+      validation-timeout: 15000
+      read-only: false
+      allow-pool-suspension: true
+  data:
+    jdbc:
+      repositories:
+        enabled: false
+    mongodb:
+      uri: ${MONGODB_URI:ENC(v2:wcrY21X4ALW90M3H3XwgqSWKWmctoJo1X9ljc3e0+r00eECgIAJMnlwmAUzOoe1evFrKWvqWp8wKR25Aa8bHM4fe/2I1rLC+kG3xyt1HWaCFwLqbSsceeyZuoU6aDOYdvFYdzkl/ZxmaJdm5uehrKA==)}
+      # BẮT BUỘC ở service GHI Mongo. Spring Data Mongo 3.0+ mặc định TẮT, nên nếu để mặc định thì
+      # mọi @Indexed/@CompoundIndex của audit log + http log bị bỏ qua IM LẶNG (collection chỉ có
+      # _id_) -> tra theo requestId là quét toàn collection.
+      # Trước 2026-09-07 cờ này bật ở category-service; đã chuyển sang đây cùng vai trò consumer.
+      auto-index-creation: true
+  sql:
+    init:
+      continue-on-error: true
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+        highlight_sql: true
+        jdbc:
+          batch_size: 100
+          fetch_size: 500
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 100
+        generate_statistics: false
+        current_session_context_class: org.hibernate.context.internal.ThreadLocalSessionContext
+
+  ### Other Spring Configurations ###
+  application:
+    name: log-service
+  banner.location: default
+  jackson:
+    time-zone: GMT+7
+  freemarker:
+    check-template-location: false
+  main:
+    allow-bean-definition-overriding: true
+  task:
+    scheduling:
+      pool:
+        size: 5
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+
+### MyBatis ###
+mybatis:
+  enabled: false
+
+### Actuators ###
+management:
+  # ⚠️ BẮT BUỘC với log-service: nó là service DUY NHẤT không khai `messaging.rabbit`
+  # (không publish/consume RabbitMQ). Nhưng `spring-boot-starter-amqp` vẫn có trên classpath
+  # qua fis-messaging, nên actuator tự bật RabbitHealthContributorAutoConfiguration; auto-config
+  # đó gom mọi bean RabbitTemplate/ConnectionFactory rồi Assert.notEmpty — không có config Rabbit
+  # thì list rỗng và service SẬP LÚC KHỞI ĐỘNG:
+  #     IllegalArgumentException: 'beans' must not be empty
+  #     at RabbitHealthContributorAutoConfiguration.rabbitHealthContributor
+  #
+  # Đã dính thật 2026-09-08 (deploy đầu tiên, RestartCount=1, crash-loop).
+  # `./gradlew build` KHÔNG bắt được: unit test không dựng Spring context.
+  #
+  # Nếu sau này log-service cần Rabbit thì khai `messaging.rabbit.main` rồi BỎ dòng này.
+  health:
+    rabbit:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  show-actuator: true
+
+### Logging ###
+logging:
+  level:
+    com.fis: info
+    com.fis.audit: debug
+    com.fis.logging.processor: debug
+    com.business.common: info
+    org.hibernate.SQL: info
+    org.hibernate.orm.jdbc.bind: info
+    org.hibernate.orm.connections.pooling: warn
+    com.zaxxer.hikari: info
+    org.hibernate.dialect.Dialect: error
+    org.springdoc.core.events: error
+    org.springframework.security: info

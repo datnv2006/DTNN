@@ -1,0 +1,120 @@
+<div class="tab-note">
+  {{ 'docType.sections.hint' | translate }}
+</div>
+
+@if (!isView()) {
+  <div class="tab-toolbar">
+    <cdtnn-config-select class="tab-picker" [value]="presetValue()" (valueChange)="presetValue.set($event || '')"
+      [options]="presetOptions()" [codeLabel]="true" [searchable]="true"
+      [placeholder]="'docType.sections.pickPlaceholder' | translate"
+    ></cdtnn-config-select>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addSection' | translate"
+      [disabled]="!presetValue()" (pressed)="addPreset()"></cdtnn-action-icon-button>
+    <span class="spacer"></span>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addBlankSection' | translate"
+      (pressed)="addBlank()"></cdtnn-action-icon-button>
+  </div>
+}
+
+<div class="tab-table-wrapper" cdkScrollable>
+  <table class="tab-table" style="min-width: 1180px">
+    <thead>
+      <tr>
+        <th style="width:48px">#</th>
+        <th style="width:150px">{{ 'docType.column.sectionCode' | translate }}</th>
+        <th style="width:200px">{{ 'docType.column.sectionName' | translate }}</th>
+        <th style="width:140px">{{ 'docType.column.sectionColCount' | translate }}</th>
+        <th style="width:80px">{{ 'docType.column.sectionCollapsible' | translate }}</th>
+        <th style="width:80px">{{ 'docType.column.sectionDefaultOpen' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.sectionVisibleWhen' | translate }}</th>
+        <th style="width:90px">{{ 'docType.column.sectionContent' | translate }}</th>
+        <th class="col-actions" style="width:152px">{{ 'common.action' | translate }}</th>
+      </tr>
+    </thead>
+    <tbody cdkDropList [cdkDropListDisabled]="isView()" [cdkDropListAutoScrollStep]="8"
+      (cdkDropListDropped)="onDrop($event)">
+      @if (!draft().sections?.length) {
+        <tr class="empty-row"><td colspan="9">{{ 'docType.sections.empty' | translate }}</td></tr>
+      }
+      @for (section of draft().sections; track $index) {
+        <tr cdkDrag [cdkDragDisabled]="isView()">
+          <td>{{ $index + 1 }}</td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="section.sectionCode || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="section.sectionCode"
+                (change)="renameCode($index, $any($event.target))" [attr.aria-label]="'docType.column.sectionCode' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="section.name || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="section.name"
+                (change)="update($index, { name: $any($event.target).value })" [attr.aria-label]="'docType.column.sectionName' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(colCountOptions, section.colCount)" />
+            } @else {
+              <cdtnn-config-select [value]="section.colCount" (valueChange)="update($index, { colCount: +($event || 0) })"
+                [options]="colCountSelectOptions"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td style="text-align:center">
+            @if (isView()) {
+              <span class="tab-static-text">{{ (section.collapsible ? 'common.yes' : 'common.no') | translate }}</span>
+            } @else {
+              <cmm-checkbox [value]="!!section.collapsible" [binary]="true"
+                (valueChange)="update($index, { collapsible: $event ? 1 : 0 })"></cmm-checkbox>
+            }
+          </td>
+          <td style="text-align:center">
+            @if (section.collapsible) {
+              @if (isView()) {
+                <span class="tab-static-text">{{ (section.defaultOpen !== 0 ? 'common.yes' : 'common.no') | translate }}</span>
+              } @else {
+                <cmm-checkbox [value]="section.defaultOpen !== 0" [binary]="true"
+                  (valueChange)="update($index, { defaultOpen: $event ? 1 : 0 })"></cmm-checkbox>
+              }
+            } @else {
+              <span class="tab-hint">—</span>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="section.visibleWhen || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="section.visibleWhen ?? ''"
+                placeholder="METHOD='BID'"
+                (change)="update($index, { visibleWhen: $any($event.target).value })" [attr.aria-label]="'docType.column.sectionVisibleWhen' | translate" />
+            }
+          </td>
+          <td>
+            @let content = contentOf(section);
+            <span class="tab-chip">{{ 'docType.sections.fieldCount' | translate: { count: content.fields } }}</span>
+            @if (content.grids) {
+              <span class="tab-chip">{{ 'docType.sections.gridCount' | translate: { count: content.grids } }}</span>
+            }
+          </td>
+          <td class="col-actions">
+            <div class="row-actions">
+              @if (!isView()) {
+                <cdtnn-reorder-controls [index]="$index" [count]="sectionCount()"
+                  (moveUp)="moveUp($index)" (moveDown)="moveDown($index)"></cdtnn-reorder-controls>
+                <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                  (pressed)="remove($index)"></cdtnn-action-icon-button>
+              }
+            </div>
+          </td>
+          <ng-template cdkDragPreview>
+            <cdtnn-reorder-preview [index]="$index" [text]="section.sectionCode + (section.name ? ' — ' + section.name : '')" />
+          </ng-template>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

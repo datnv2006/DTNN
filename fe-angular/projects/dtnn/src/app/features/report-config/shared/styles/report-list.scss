@@ -1,0 +1,88 @@
+// Bố cục dùng CHUNG cho 6 màn danh sách của phân hệ Báo cáo động.
+// Component nào cũng trỏ `styleUrl` thẳng vào file này -> sửa 1 chỗ, 6 màn theo (DRY).
+// Màu sắc lấy từ biến theme, KHÔNG hardcode mã hex (Rule/frontend-angular.md §10).
+//
+// Theo Figma khung `First page` (24/09, đã áp cho `ap-domain-list`): MỘT card (nền
+// surface/default, viền border/subtle, bo 12, pad 20, gap 12) chứa header (tiêu đề + nút hành
+// động) + lọc + bảng, có đường kẻ ngăn phần lọc với bảng. 6 màn ở đây không có ô tìm nhanh /
+// nút "Lọc nâng cao" thu-gọn như `ap-domain-list` — form lọc luôn hiện — nên header chỉ còn
+// tiêu đề + các nút hành động cấp trang (Thêm mới/Làm mới…), KHÔNG chứa Đặt lại/Tìm kiếm (2 nút
+// đó ở lại trong `__filter-actions`, thuộc về form lọc).
+.report-list {
+  // Figma: fill surface/default · viền 1px border/subtle · bo 12 · pad 20 · gap 12 (dọc)
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  // Đường kẻ giữa phần lọc và bảng danh sách
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // Figma Heading/Medium/Bold: Inter 700 24/28 — size/weight đi qua input của `cmmHeading`
+  // (`fontSize="24px" weight="bold"`, set bằng inline style trong directive nên khai lại ở đây
+  // là code chết); line-height directive không set nên khai ở đây.
+  &__title {
+    color: var(--p-text-color);
+    line-height: 28px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__header-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    // font-size của chữ nằm ở <span cmmText> con (core tự set inline); ở đây chỉ set phần core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  // Trường số căn PHẢI, trường ký tự căn TRÁI (Rule §11.4).
+  &__numeric {
+    display: block;
+    text-align: right;
+  }
+}

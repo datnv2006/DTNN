@@ -1,0 +1,23 @@
+// Không đặt tên khối `*-dialog__header / __body / __footer`: theme chung tự thêm viền + padding cho các tên đó.
+.preservation-notice-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+
+  &__icon {
+    color: var(--p-orange-500, #f97316);
+    margin-right: 0.375rem;
+  }
+
+  &__group {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  &__list {
+    margin: 0;
+    padding-left: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+}

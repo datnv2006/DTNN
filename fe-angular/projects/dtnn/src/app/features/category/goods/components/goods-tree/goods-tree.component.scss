@@ -1,0 +1,46 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+.goods-tree__toolbar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+  padding: 0.75rem;
+}
+
+.goods-tree__filters,
+.goods-tree__search-row,
+.goods-tree__actions,
+.goods-tree__inactive {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.goods-tree__filters {
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.goods-tree__search-row input {
+  min-width: 0;
+  flex: 1;
+}
+
+.goods-tree__actions cmm-button {
+  flex: 1;
+}
+
+.goods-tree__list {
+  padding: 0.25rem 0.5rem 1rem;
+}
+
+.goods-tree__name {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

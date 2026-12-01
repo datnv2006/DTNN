@@ -1,0 +1,105 @@
+@use '../../../shared/styles/report-form-dialog.scss';
+
+.param-config {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 1.5rem;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  // Track grid là minmax(0, 5fr) nên co được nhỏ hơn bề rộng tối thiểu của bảng;
+  // không chặn thì bảng tràn sang đè lên form bên phải. Cuộn ngang do `cdtnn-table`
+  // (`scrollable: true`) lo, ở đây chỉ cần cho phép ô grid co lại.
+  &__list {
+    min-width: 0;
+  }
+
+  &__title {
+    margin: 0 0 0.75rem;
+    font-weight: 600;
+  }
+
+  &__form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+
+      label,
+      .field-caption {
+        font-weight: 500;
+      }
+    }
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  &__flags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.5rem;
+  }
+
+  &__flag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__config-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  &__config-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+
+  &__config-row {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 3fr) minmax(0, 4fr) auto;
+    align-items: center;
+    gap: 0.5rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+}

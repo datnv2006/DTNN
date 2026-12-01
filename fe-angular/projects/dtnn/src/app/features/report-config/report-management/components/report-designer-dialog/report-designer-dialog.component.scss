@@ -1,0 +1,43 @@
+@use '../../../shared/styles/report-form-dialog.scss';
+
+.report-designer {
+  &__flags {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  &__flag {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  &__template-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  // Ô soạn .jrxml: chữ đều để nhìn được thụt dòng XML.
+  &__xml {
+    width: 100%;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+  }
+
+  &__script-validate {
+    border-radius: var(--border-radius-md, 8px) !important;
+    border-bottom-left-radius: var(--border-radius-md, 8px) !important;
+    margin-bottom: 15px;
+  }
+
+  &__hidden-input {
+    display: none;
+  }
+}

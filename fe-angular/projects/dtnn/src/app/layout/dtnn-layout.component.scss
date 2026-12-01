@@ -1,0 +1,35 @@
+
+.app-shell {
+  display: flex;
+  align-items: stretch;
+  min-height: 100vh;
+  background: var(--cdtnn-page-bg, #f3f4f6);
+}
+
+.app-shell cdtnn-shell-sidebar {
+  position: sticky;
+  top: 0;
+  align-self: flex-start;
+  height: 100vh;
+  flex: none;
+}
+
+.app-shell__wrap {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.app-shell__cont {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  padding: var(--cdtnn-shell-cont-padding, 16px);
+}
+
+.app-shell__page {
+  min-width: 0;
+  flex: 1 1 auto;
+}

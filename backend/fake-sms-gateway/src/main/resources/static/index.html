@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gateway SMS giả lập — DTNN DEV</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2433; --muted:#667085; --line:#e4e7ec; --ok:#067647; --bad:#b42318; --warn:#b54708; }
+  body { margin:0; font:14px/1.45 system-ui, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 20px; background:#0b2a4a; color:#fff; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:4px 0 0; opacity:.85; font-size:13px; }
+  main { padding:16px 20px; }
+  form { display:flex; flex-wrap:wrap; gap:8px; align-items:end; margin-bottom:12px; }
+  label { display:flex; flex-direction:column; font-size:12px; color:var(--muted); gap:2px; }
+  input, button { font:inherit; padding:6px 8px; border:1px solid var(--line); border-radius:6px; }
+  button { background:#0b2a4a; color:#fff; border-color:#0b2a4a; cursor:pointer; }
+  a.btn { padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--text); text-decoration:none; }
+  .meta { color:var(--muted); margin-bottom:8px; }
+  .wrap { overflow-x:auto; background:var(--card); border:1px solid var(--line); border-radius:8px; }
+  table { border-collapse:collapse; width:100%; min-width:900px; }
+  th, td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { background:#f2f4f7; font-weight:600; font-size:12px; }
+  td.msg { white-space:pre-wrap; max-width:420px; }
+  .st { font-weight:600; }
+  .ACCEPTED { color:var(--ok); } .FAILED, .REJECTED { color:var(--bad); } .UNAVAILABLE { color:var(--warn); }
+  code { font-size:12px; }
+  details summary { cursor:pointer; color:var(--muted); }
+  pre { margin:4px 0 0; white-space:pre-wrap; font-size:12px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Gateway SMS giả lập — DTNN DEV</h1>
+  <p>Không gửi tin thật. Mỗi tin nhận được ghi vào file <code>sms-yyyy-MM-dd.jsonl</code>.
+     Số kết thúc <b>0000</b> ⇒ lỗi nghiệp vụ (code=1) · kết thúc <b>9999</b> ⇒ HTTP 503.</p>
+</header>
+<main>
+  <form id="f">
+    <label>Ngày <input type="date" name="date" id="date"></label>
+    <label>Số điện thoại <input name="phone" placeholder="0912..."></label>
+    <label>X-Request-Id <input name="requestId"></label>
+    <label>Nội dung chứa <input name="q"></label>
+    <button type="submit">Lọc</button>
+    <a class="btn" id="dl" href="#">Tải file JSONL</a>
+    <label style="flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="auto" checked> Tự làm mới 5 giây</label>
+  </form>
+  <div class="meta" id="meta"></div>
+  <div class="wrap">
+    <table>
+      <thead><tr><th>Thời điểm</th><th>Trạng thái</th><th>Số điện thoại</th><th>Brandname</th><th>Nội dung</th><th>Mã tin / X-Request-Id</th><th>Body gốc</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</main>
+<script>
+  const f = document.getElementById('f');
+  const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  document.getElementById('date').value = today;
+
+  function cell(tr, text, cls) {
+    const td = document.createElement('td');
+    if (cls) td.className = cls;
+    td.textContent = text == null ? '' : String(text);
+    tr.appendChild(td);
+    return td;
+  }
+
+  async function load() {
+    const qs = new URLSearchParams(new FormData(f));
+    for (const [k, v] of [...qs]) if (!v) qs.delete(k);
+    document.getElementById('dl').href = 'api/v1/messages/file?date=' + encodeURIComponent(qs.get('date') || today);
+    try {
+      const r = await fetch('api/v1/messages?' + qs.toString());
+      const d = await r.json();
+      document.getElementById('meta').textContent = `${d.count} tin · file ${d.file}`;
+      const tb = document.getElementById('rows');
+      tb.replaceChildren();
+      for (const m of d.items) {
+        const tr = document.createElement('tr');
+        cell(tr, (m.receivedAt || '').replace('T', ' ').slice(0, 19));
+        cell(tr, `${m.status} (${m.httpStatus})`, 'st ' + m.status);
+        cell(tr, m.phone);
+        cell(tr, m.brandname);
+        cell(tr, `${m.message ?? ''}\n— ${m.length} ký tự`, 'msg');
+        cell(tr, `${m.messageId}\n${m.requestId || ''}`, 'msg');
+        const td = cell(tr, '');
+        const det = document.createElement('details');
+        const sum = document.createElement('summary');
+        sum.textContent = 'xem · auth: ' + (m.auth || '');
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify(m.body, null, 2);
+        det.append(sum, pre);
+        td.appendChild(det);
+        tb.appendChild(tr);
+      }
+    } catch (e) {
+      document.getElementById('meta').textContent = 'Không tải được danh sách: ' + e;
+    }
+  }
+
+  f.addEventListener('submit', e => { e.preventDefault(); load(); });
+  setInterval(() => { if (document.getElementById('auto').checked && !document.querySelector('details[open]')) load(); }, 5000);
+  load();
+</script>
+</body>
+</html>

@@ -1,0 +1,114 @@
+<div class="thread-tree-panel">
+  <!-- Header Card -->
+  <div class="thread-tree-panel__header">
+    <h4 cmmHeading fontSize="18px" weight="bold" class="thread-tree-panel__title">{{ 'monitoring.tree.title' | translate }}</h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      [rounded]="true"
+      icon="pi pi-plus"
+      [pTooltip]="'monitoring.tree.addHost' | translate"
+      [ariaLabel]="'monitoring.tree.addHost' | translate"
+      (onClick)="openAddHostDialog()"
+    ></cmm-button>
+  </div>
+
+  <!--
+    Bảng cây chuẩn core: `props.tree` tự làm phẳng cây theo thu/mở và phân trang trên danh sách đã
+    làm phẳng; `props.columnToggleAdvanced` cho popup chọn cột (Tất cả cột · Đặt lại · nhóm Chưa ghim /
+    Cố định bên phải theo `isFrozen`). Dòng đang chọn tô qua `rowHighlightCondition`.
+  -->
+  <div class="thread-tree-inner-box">
+    <cdtnn-table
+      [columns]="columns"
+      [dataSources]="facade.visibleTreeNodes()"
+      [props]="{
+        tree: treeOptions,
+        columnToggleAdvanced: true,
+        scrollable: true,
+        paginator: true,
+        rows: defaultPageSize,
+        rowsPerPageOptions: pageSizeOptions,
+        loading: facade.loadingTree(),
+        emptyMessage: 'monitoring.state.empty' | translate,
+        rowHighlightCondition: isSelectedRow(),
+        rowHighlightStyle: selectedRowStyle
+      }"
+    >
+      <ng-template #nameColTemplate let-name let-node="rowData">
+        <span class="thread-node-name">
+          <i
+            class="thread-node-icon pi"
+            aria-hidden="true"
+            [class.pi-folder]="node.type === 'APP'"
+            [class.pi-file]="node.type === 'GROUP'"
+            [class.pi-cog]="node.type === 'THREAD'"
+            [class.thread-node-icon--app]="node.type === 'APP'"
+            [class.thread-node-icon--group]="node.type === 'GROUP'"
+            [class.thread-node-icon--thread]="node.type === 'THREAD'"
+          ></i>
+
+          @if (node.type === 'THREAD') {
+            <!-- Hết hiệu lực: chữ xám (text + secondary) thay vì link màu chủ đạo -->
+            <cmm-button
+              type="button"
+              [link]="isActiveThread(node)"
+              [text]="!isActiveThread(node)"
+              [severity]="isActiveThread(node) ? null : 'secondary'"
+              size="small"
+              [label]="name"
+              [style]="{ padding: '0' }"
+              (onClick)="handleSelectThread(node)"
+            ></cmm-button>
+          } @else {
+            <span class="thread-text">{{ name }}</span>
+          }
+        </span>
+      </ng-template>
+
+      <ng-template #statusColTemplate let-node="rowData">
+        @if (node.type === 'THREAD') {
+          @if (isActiveThread(node)) {
+            <i
+              class="pi pi-check-circle status-icon status-icon--active"
+              [pTooltip]="'monitoring.tree.statusActive' | translate"
+              [attr.aria-label]="'monitoring.tree.statusActive' | translate"
+            ></i>
+          } @else {
+            <i
+              class="pi pi-times-circle status-icon status-icon--inactive"
+              [pTooltip]="'monitoring.tree.statusInactive' | translate"
+              [attr.aria-label]="'monitoring.tree.statusInactive' | translate"
+            ></i>
+          }
+        }
+      </ng-template>
+
+      <ng-template #nextRunColTemplate let-nextRun let-node="rowData">
+        @if (node.type === 'THREAD' && nextRun) {
+          <span class="next-run-badge">
+            <i class="pi pi-refresh" aria-hidden="true"></i>
+            <span>{{ nextRun }}</span>
+          </span>
+        } @else if (node.type === 'THREAD') {
+          <span class="next-run-empty">-</span>
+        }
+      </ng-template>
+
+      <!-- Cột Thao tác — cdtnn-row-actions (Rule §11.1); 4 thao tác đều là nghiệp vụ riêng (Chạy 1
+           lần/Chạy tất cả, Định kỳ, Đặt lịch, Xóa), không khớp bộ Xem/Sửa/Xóa chuẩn nên đẩy hết qua
+           `menuItems` + `inlineKeys`, nới `maxInlineActions=4` để không rơi vào menu ⋮. -->
+      <ng-template #actionColTemplate let-node="rowData">
+        <cdtnn-row-actions
+          [showView]="false"
+          [showEdit]="false"
+          [showDelete]="false"
+          [menuItems]="getRowActions(node)"
+          [inlineKeys]="rowActionInlineKeys"
+          [maxInlineActions]="4"
+          (menuAction)="handleRowAction($event, node)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+  </div>
+</div>

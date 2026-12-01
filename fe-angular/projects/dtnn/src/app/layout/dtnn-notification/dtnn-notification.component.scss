@@ -1,0 +1,149 @@
+:host {
+  position: absolute;
+  top: calc(100% - 2px);
+  right: 190px;
+  z-index: 60;
+  display: block;
+  width: min(400px, calc(100vw - 24px));
+}
+
+.notification-panel {
+  overflow: hidden;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 12px 32px rgb(15 23 42 / 18%);
+  color: #1f2937;
+}
+
+.notification-panel__header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 12px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.notification-panel__header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.notification-panel__unread {
+  display: inline-block;
+  margin-top: 3px;
+  color: #64748b;
+  font-size: 12px;
+}
+
+.notification-panel__list {
+  max-height: min(65vh, 560px);
+  overflow-y: auto;
+}
+
+.notification-panel__state {
+  margin: 0;
+  padding: 28px 18px;
+  color: #64748b;
+  font-size: 14px;
+  text-align: center;
+}
+
+.notification-panel__state--error {
+  color: #b91c1c;
+}
+
+.notification-item {
+  position: relative; // giữ nút .sr-only (điểm dừng bàn phím) nằm trong vùng cuộn của danh sách
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid #edf0f3;
+}
+
+.notification-item--unread {
+  background: #fffaf9;
+}
+
+.notification-item--clickable {
+  cursor: pointer;
+}
+
+/* Thẻ không tự nhận focus — focus nằm ở nút ẩn `.notification-item__open` bên trong; viền vẽ lên cả thẻ như cũ. */
+.notification-item--clickable:hover,
+.notification-item:has(> .notification-item__open:focus-visible) {
+  background: #f8fafc;
+}
+
+.notification-item:has(> .notification-item__open:focus-visible) {
+  outline: 2px solid #94a3b8;
+  outline-offset: -2px;
+}
+
+.notification-item__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notification-item__top h3 {
+  margin: 0;
+  color: #1f2937;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.notification-item__dot {
+  flex: 0 0 auto;
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: #d90b1c;
+}
+
+.notification-item__body {
+  margin: 7px 0 10px;
+  color: #475569;
+  font-size: 13px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.notification-item__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #94a3b8;
+  font-size: 11px;
+}
+
+.notification-panel__sync-error {
+  display: block;
+  margin: 0;
+  padding: 8px 18px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 12px;
+}
+
+.notification-panel__footer {
+  display: flex;
+  justify-content: center;
+  padding: 8px;
+  border-top: 1px solid #e5e7eb;
+}
+
+:host(.notification-panel-anchor--main-header) {
+  right: 72px;
+}
+
+@media (max-width: 640px) {
+  :host,
+  :host(.notification-panel-anchor--main-header) {
+    right: 48px;
+  }
+}

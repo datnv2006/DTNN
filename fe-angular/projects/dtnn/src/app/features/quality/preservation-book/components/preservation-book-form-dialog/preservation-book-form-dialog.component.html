@@ -1,0 +1,428 @@
+<div class="preservation-book-form p-4">
+  <form [formGroup]="form" (ngSubmit)="handleSave()">
+    <!-- Đầu trang: nút quay lại + tiêu đề + badge trạng thái + cụm nút thao tác -->
+    <dtnn-quality-page-header [title]="title" (back)="handleBack()">
+      <!-- md dòng 92: badge trạng thái duyệt + "Trạng thái sổ" ẨN khi Thêm mới, chỉ hiện ở Xem/Sửa sổ đã lưu (tester
+           TC_QLCL_STDBQ_0103). `cmmStatusBadge` chỉ ghi nội dung ở ngOnInit nên phải cho dựng lại khi trạng thái đổi. -->
+      <span headerBadge class="inline-flex gap-2">
+        @if (isEdit()) {
+        @for (badgeStatus of [approvalStatus()]; track badgeStatus) {
+        <span cmmStatusBadge [status]="approvalBadge" [statusText]="approvalLabel"></span>
+        }
+        @for (badgeLogStatus of [logStatus()]; track badgeLogStatus) {
+        <span cmmStatusBadge [status]="logStatusBadge"
+          [statusText]="'qualityPreservationBook.logs.bookStatus' | translate: { status: logStatusLabel }"></span>
+        }
+        }
+      </span>
+
+      @if (isView()) {
+      <!-- Thứ tự nút theo md dòng 144-148: Dự thảo "Xem văn bản · Gửi duyệt · Xóa · Chỉnh sửa"; Chờ duyệt "Phê duyệt · Từ chối
+           · Xem văn bản"; Đã duyệt "Xem văn bản · Đóng sổ / Mở lại sổ"; Từ chối "Xem văn bản". -->
+      @if (canApprove()) {
+      <cmm-button type="button" size="small" icon="pi pi-check-circle"
+        [label]="'qualityWorkflow.action.approve' | translate" (onClick)="handleRequestApprove()"></cmm-button>
+      <cmm-button type="button" size="small" severity="danger" [outlined]="true" icon="pi pi-times-circle"
+        [label]="'qualityWorkflow.action.reject' | translate" (onClick)="handleRequestReject()"></cmm-button>
+      }
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-eye"
+        [label]="'qualityPreservationBook.action.preview' | translate" (onClick)="handlePreview()"></cmm-button>
+      @if (canSubmit()) {
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-send"
+        [label]="'qualityWorkflow.action.submit' | translate" (onClick)="handleRequestSubmit()"></cmm-button>
+      }
+      @if (canDelete()) {
+      <cmm-button type="button" size="small" severity="danger" [outlined]="true" icon="pi pi-trash"
+        [label]="'common.delete' | translate" (onClick)="handleRequestDelete()"></cmm-button>
+      }
+      @if (canEdit()) {
+      <cmm-button type="button" size="small" icon="pi pi-pencil" [label]="'common.edit' | translate"
+        (onClick)="handleSwitchToEdit()"></cmm-button>
+      }
+      <!-- md dòng 146-147: Đã duyệt + Đã mở → Đóng sổ; Đã đóng → Mở lại sổ (ẩn nếu đã có sổ hiệu lực khác). Hỏi xác nhận ở facade. -->
+      @if (canCloseBook()) {
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-lock"
+        [label]="'qualityPreservationBook.action.closeBook' | translate" (onClick)="handleRequestClose()"></cmm-button>
+      }
+      @if (canReopenBook()) {
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-lock-open"
+        [label]="'qualityPreservationBook.action.reopenBook' | translate" (onClick)="handleRequestReopen()"></cmm-button>
+      }
+      } @else {
+      <!-- Xem văn bản ở Thêm mới / Chỉnh sửa: không validate, không lưu (md dòng 129). -->
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-eye"
+        [label]="'qualityPreservationBook.action.preview' | translate" [disabled]="submitting()"
+        (onClick)="handlePreview()"></cmm-button>
+      @if (canDelete()) {
+      <cmm-button type="button" size="small" severity="danger" [outlined]="true" icon="pi pi-trash"
+        [label]="'common.delete' | translate" (onClick)="handleRequestDelete()"></cmm-button>
+      }
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-send"
+        [label]="'qualityPreservationBook.action.saveAndSubmit' | translate" [loading]="submitting()"
+        (onClick)="handleSaveAndSubmit()"></cmm-button>
+      <cmm-button type="submit" size="small" icon="pi pi-save" [label]="'common.save' | translate"
+        [loading]="submitting()"></cmm-button>
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+        [label]="'common.cancel' | translate" (onClick)="handleCancel()"></cmm-button>
+      }
+    </dtnn-quality-page-header>
+
+    @if (rejectReason()) {
+    <div class="preservation-book-form__reject" role="alert">
+      <i class="pi pi-exclamation-triangle"></i>
+      <span><strong>{{ 'qualityWorkflow.reject.reason' | translate }}:</strong> {{ rejectReason() }}</span>
+    </div>
+    }
+
+    <!-- Dải thông báo đầu form (md dòng 134): lỗi đầu tiên khi Lưu / Lưu và gửi duyệt, hoặc lỗi backend (vd trùng sổ hiệu lực). -->
+    @if (formError(); as error) {
+    <cmm-message class="preservation-book-form__alert" severity="error" [text]="error" />
+    }
+
+    <!-- ===== Trang 1: TRANG BÌA SỔ THEO DÕI BẢO QUẢN ===== -->
+    <div class="preservation-book-form__section">
+      {{ 'qualityPreservationBook.form.coverSection' | translate }}
+    </div>
+
+    <div class="preservation-book-form__grid">
+      <!-- BA 14/10 (câu 16): nguồn của sổ là Số hợp đồng, CÙNG DÒNG với vị trí lưu kho. Mỗi dòng hàng của hợp đồng là
+           một lựa chọn; chọn xong tự điền + khóa Loại hàng, Tên hàng và 4 ô tách. -->
+      <div class="field">
+        <label for="contractKey">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.contractNo' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="contractKey" [props]="{
+            inputId: 'contractKey',
+            options: contractOptions(),
+            optionLabel: 'label',
+            optionValue: 'key',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: ('qualityPreservationBook.field.contractPlaceholder' | translate)
+          }"></cmm-select>
+      </div>
+
+      <!-- Đặc tả 01/10: MỘT cây "Đơn vị / vị trí lưu kho" Chi cục → Điểm kho → Nhà kho → Ngăn/Lô, có
+           ô tìm, bấm nút cha tự bung, chỉ chọn được Ngăn/Lô. Nút được chọn là `warehouseId` lưu DB. -->
+      <div class="field">
+        <label for="locationId">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.location' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-treeselect inputId="locationId" [options]="locationNodes()" [value]="locationNode()"
+          [disabled]="isView()" [filter]="true" filterMode="lenient" [showClear]="!isView()" [fluid]="true"
+          appendTo="body" panelStyleClass="preservation-location-panel" scrollHeight="360px"
+          [placeholder]="'qualityPreservationBook.field.locationPlaceholder' | translate"
+          [filterPlaceholder]="'qualityPreservationBook.field.locationSearch' | translate"
+          [emptyMessage]="'qualityPreservationBook.field.locationEmpty' | translate"
+          (onNodeSelect)="handleLocationSelect($event.node)" (onClear)="handleLocationClear()">
+          <!-- md dòng 95: ô hiển thị đường dẫn "Điểm kho / Nhà kho / Ngăn / Lô" (tester TC_QLCL_STDBQ_0127). -->
+          <ng-template #value let-placeholder="placeholder">
+            <span>{{ locationLabel() || locationNode()?.label || placeholder }}</span>
+          </ng-template>
+        </cmm-treeselect>
+        <!-- md dòng 95: nút "Bỏ chọn" xóa vị trí đã chọn. -->
+        @if (!isView() && locationNode()) {
+        <div class="preservation-book-form__field-action">
+          <cmm-button type="button" size="small" [text]="true" severity="secondary" icon="pi pi-times-circle"
+            [label]="'qualityPreservationBook.action.clearLocation' | translate" (onClick)="handleLocationClear()"></cmm-button>
+        </div>
+        }
+      </div>
+
+      <!-- Sổ lập trước 14/10 theo Số quyết định nhập (chưa có Số hợp đồng): vẫn đọc được số QĐ cũ, chỉ xem. -->
+      @if (record()?.decisionNo && !record()?.contractNo) {
+      <div class="field">
+        <label for="legacyDecisionNo">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.legacyDecisionNo' | translate }}</span>
+        </label>
+        <input id="legacyDecisionNo" type="text" cmmInputText [fluid]="true" [disabled]="true"
+          [value]="record()?.decisionNo ?? ''" />
+      </div>
+      }
+
+      <div class="field">
+        <label for="bookNo"><span cmmText size="small">{{ 'qualityPreservationBook.field.bookNo' | translate }}</span></label>
+        <input id="bookNo" type="text" cmmInputText [fluid]="true" formControlName="bookNo"
+          [placeholder]="'qualityPreservationBook.field.bookNoAuto' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="keeper">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.keeper' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <!-- Tự điền theo Nhà kho trên cây vị trí, luôn khóa (đặc tả 01/10). -->
+        <input id="keeper" type="text" cmmInputText [fluid]="true" formControlName="keeper"
+          [placeholder]="'qualityPreservationBook.field.keeperAuto' | translate" />
+        <!-- Không phải lỗi validate (validate báo ở dải đầu form): báo ngay khi chọn Nhà kho mà Danh mục kho chưa khai thủ kho. -->
+        @if (!isView() && keeperMissing()) {
+        <small class="preservation-book-form__error">
+          {{ 'qualityPreservationBook.message.keeperMissing' | translate }}
+        </small>
+        }
+      </div>
+
+      <!-- Đặc tả 12/10: Cán bộ kiểm tra tự điền theo tài khoản lập sổ (backend ghi khi Lưu), chỉ đọc. -->
+      <div class="field">
+        <label for="inspector">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.inspector' | translate }}</span>
+        </label>
+        <input id="inspector" type="text" cmmInputText [fluid]="true" [value]="record()?.inspector ?? ''" disabled
+          [placeholder]="'qualityPreservationBook.field.inspectorAuto' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="goodsCategoryId">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.goodsCategory' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="goodsCategoryId" [props]="{
+            inputId: 'goodsCategoryId',
+            options: goodsCategoryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '— Chọn loại hàng —'
+          }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="goodsId">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.goodsName' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="goodsId" [props]="{
+            inputId: 'goodsId',
+            options: goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: goodsOptions().length ? '— Chọn tên hàng —' : 'Chọn Loại hàng trước'
+          }"></cmm-select>
+      </div>
+
+      <!-- 4 ô "tách từ Tên hàng" (md dòng 100-103), chỉ đọc, placeholder "Tự động tách": Tỷ lệ tấm chỉ khi Loại hàng = Gạo;
+           Mùa vụ khi Gạo hoặc Thóc; Năm sản xuất / Xuất xứ khi đã có Tên hàng (tester TC_QLCL_STDBQ_0114). -->
+      @if (goodsKind() === 'GAO') {
+      <div class="field">
+        <label for="brokenRatio"><span cmmText size="small">{{ 'qualityPreservationBook.field.brokenRatio' | translate }}</span></label>
+        <input id="brokenRatio" type="text" cmmInputText [fluid]="true" [disabled]="true"
+          [value]="goodsDetailInfo().brokenRatio ?? ''"
+          [placeholder]="'qualityPreservationBook.field.splitAuto' | translate" />
+      </div>
+      }
+      @if (goodsKind() !== null) {
+      <div class="field">
+        <label for="cropSeason"><span cmmText size="small">{{ 'qualityPreservationBook.field.cropSeason' | translate }}</span></label>
+        <input id="cropSeason" type="text" cmmInputText [fluid]="true" [disabled]="true"
+          [value]="goodsDetailInfo().cropSeason ?? ''"
+          [placeholder]="'qualityPreservationBook.field.splitAuto' | translate" />
+      </div>
+      }
+      @if (hasGoodsName()) {
+      <div class="field">
+        <label for="manufactureYear"><span cmmText size="small">{{ 'qualityPreservationBook.field.manufactureYear' | translate }}</span></label>
+        <input id="manufactureYear" type="text" cmmInputText [fluid]="true" [disabled]="true"
+          [value]="goodsDetailInfo().manufactureYear ?? ''"
+          [placeholder]="'qualityPreservationBook.field.splitAuto' | translate" />
+      </div>
+      <div class="field">
+        <label for="origin"><span cmmText size="small">{{ 'qualityPreservationBook.field.origin' | translate }}</span></label>
+        <input id="origin" type="text" cmmInputText [fluid]="true" [disabled]="true"
+          [value]="goodsDetailInfo().origin ?? ''"
+          [placeholder]="'qualityPreservationBook.field.splitAuto' | translate" />
+      </div>
+      }
+
+      <div class="field">
+        <label for="qty">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.qty' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <!-- Bắt buộc và > 0 (báo ở dải đầu form). Không đặt `min` tĩnh — attribute `min` tự thêm validator `min` song song.
+             `[attr.min]` chỉ gắn thuộc tính HTML để mũi tên không hạ xuống dưới 0; keydown chặn gõ "-" (tester 21/10). -->
+        <input id="qty" type="number" step="any" [attr.min]="0" cmmInputText [fluid]="true"
+          formControlName="qty" (keydown)="handleQtyKeydown($event)"
+          [placeholder]="'qualityPreservationBook.field.qtyPlaceholder' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="uom"><span cmmText size="small">{{ 'qualityPreservationBook.field.uom' | translate }}</span></label>
+        <!-- Tự điền theo hợp đồng / Danh mục mặt hàng (tester 16/10: trước đây luôn trống); khóa khi đã tự điền,
+             mở cho nhập tay khi hợp đồng + danh mục không có đơn vị. -->
+        <input id="uom" type="text" cmmInputText [fluid]="true" formControlName="uom" [maxlength]="maxLength.uom"
+          [placeholder]="'qualityPreservationBook.field.uomAuto' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="importFromDate"><span cmmText size="small">{{ 'qualityPreservationBook.field.importFrom' | translate }}</span></label>
+        <cmm-datepicker formControlName="importFromDate"
+          [props]="{ inputId: 'importFromDate', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', maxDate: form.value.importToDate ?? undefined }"></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="importToDate"><span cmmText size="small">{{ 'qualityPreservationBook.field.importTo' | translate }}</span></label>
+        <cmm-datepicker formControlName="importToDate"
+          [props]="{ inputId: 'importToDate', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', minDate: form.value.importFromDate ?? undefined }"></cmm-datepicker>
+      </div>
+
+      <!-- Ô TEXT chứ không phải select 5 mã: giá trị tự điền lấy từ WAREHOUSE.PRESERVATION_CONDITION. -->
+      <div class="field">
+        <label for="preservationMethod"><span cmmText size="small">{{ 'qualityPreservationBook.field.preservationMethod' | translate }}</span></label>
+        <input id="preservationMethod" type="text" cmmInputText [fluid]="true"
+          formControlName="preservationMethod" [maxlength]="maxLength.preservationMethod"
+          [placeholder]="'qualityPreservationBook.field.autoFillHint' | translate" />
+      </div>
+
+      <!-- md "Ngày mở sổ / Ngày đóng sổ / Ngày mở lại": ô khóa, backend ghi khi duyệt bìa / Đóng sổ / Mở lại sổ. -->
+      <div class="field">
+        <label for="openedDate"><span cmmText size="small">{{ 'qualityPreservationBook.field.openedDate' | translate }}</span></label>
+        <input id="openedDate" type="text" cmmInputText [fluid]="true" disabled [value]="coverDate(record()?.openedDate)"
+          [placeholder]="'qualityPreservationBook.field.openedDateAuto' | translate" />
+      </div>
+      <div class="field">
+        <label for="closedDate"><span cmmText size="small">{{ 'qualityPreservationBook.field.closedDate' | translate }}</span></label>
+        <input id="closedDate" type="text" cmmInputText [fluid]="true" disabled [value]="coverDate(record()?.closedAt)"
+          [placeholder]="'qualityPreservationBook.field.closedDateAuto' | translate" />
+      </div>
+      <div class="field">
+        <label for="reopenedDate"><span cmmText size="small">{{ 'qualityPreservationBook.field.reopenedDate' | translate }}</span></label>
+        <input id="reopenedDate" type="text" cmmInputText [fluid]="true" disabled [value]="coverDate(record()?.reopenedAt)"
+          [placeholder]="'qualityPreservationBook.field.reopenedDateAuto' | translate" />
+      </div>
+
+    </div>
+
+    <!-- ===== Trang 2–3: CHI TIẾT SỔ BẢO QUẢN (nhật ký) ===== -->
+    <div class="preservation-book-form__section preservation-book-form__section--with-action">
+      <span>{{ 'qualityPreservationBook.form.logSection' | translate }}</span>
+      @if (canAddLog()) {
+      <cmm-button type="button" size="small" icon="pi pi-plus"
+        [label]="'qualityPreservationBook.action.addLog' | translate" (onClick)="handleAddLog()"></cmm-button>
+      } @else if (!isView()) {
+      <!-- Thêm mới / Sửa: nút hiện nhưng khóa (So-bao-quan.md). Nút disabled không bắt chuột nên tooltip gắn ở span bọc. -->
+      <span [pTooltip]="'qualityPreservationBook.message.addLogNeedsOpen' | translate" tooltipPosition="top">
+        <cmm-button type="button" size="small" icon="pi pi-plus" [disabled]="true"
+          [label]="'qualityPreservationBook.action.addLog' | translate"></cmm-button>
+      </span>
+      }
+    </div>
+
+    <!-- Bảng ghi chép dựng bằng cdtnn-table của core (anh Hà 20/10: không dùng bảng HTML thô); ô vẽ qua customTemplate
+         ở cuối file. -->
+    <cdtnn-table [columns]="logColumns()" [dataSources]="logs()" [currentPage]="0" [itemPerPage]="1000" [props]="{
+        paginator: false,
+        columnToggle: false,
+        rowTrackBy: logKey,
+        emptyMessage: 'qualityPreservationBook.logs.empty' | translate
+      }"></cdtnn-table>
+  </form>
+</div>
+
+<!-- Ô của bảng CHI TIẾT SỔ BẢO QUẢN (cdtnn-table). Đặt ngoài form để viewChild lấy được. -->
+<ng-template #logOrderCol let-rowData="rowData">{{ logs().indexOf(rowData) + 1 }}</ng-template>
+
+<ng-template #logDateCol let-rowData="rowData">{{ displayDateTime(rowData.logDate) }}</ng-template>
+
+<ng-template #logCheckTypeCol let-rowData="rowData">{{ checkTypeLabel(rowData.checkType) }}</ng-template>
+
+<ng-template #logPerformerCol let-rowData="rowData">
+  <div>{{ displayText(rowData.performer) }}</div>
+  @if (rowData.performerPosition) { <small class="preservation-book-form__muted">{{ rowData.performerPosition }}</small> }
+  @if (rowData.signed) {
+  <div class="preservation-book-form__signed">
+    <i class="pi pi-check-circle"></i>
+    {{ 'qualityPreservationBook.log.signedBy' | translate: { name: rowData.signerName || '' } }}
+  </div>
+  }
+</ng-template>
+
+<ng-template #logTextCol let-value>{{ displayText(value) }}</ng-template>
+
+<!-- Đặc tả 12/10: chỉ 2 trạng thái — Đã duyệt (đã ký = đã lưu) / Đã hủy (kèm lý do). Dòng mới chưa lưu thì để trống.
+     Dòng Đã hủy hiển thị bình thường, không gạch ngang. -->
+<ng-template #logStatusCol let-rowData="rowData">
+  @if (rowData.id || rowData.signed) {
+  <!-- cmmStatusBadge của core; @for theo trạng thái để badge dựng lại khi dòng bị hủy. -->
+  @for (status of [rowData.status]; track status) {
+  <span cmmStatusBadge [status]="status === 'DA_HUY' ? 'danger' : 'active'"
+    [statusText]="logRowStatusKey(rowData) | translate"></span>
+  }
+  }
+</ng-template>
+
+<!-- Cột nhật ký mới (đặc tả 21/10). Badge bằng cmmStatusBadge của core; @for theo giá trị để badge dựng lại khi đổi. -->
+<ng-template #logContentCol let-rowData="rowData">
+  <div class="preservation-book-form__badges">
+    @for (badge of logContentBadges(rowData.items); track badge.group) {
+    <span cmmStatusBadge status="blue" [statusText]="badge.label + ' (' + badge.count + ')'"></span>
+    } @empty { {{ displayText(rowData.content) }} }
+  </div>
+</ng-template>
+
+<ng-template #logResultCol let-rowData="rowData">
+  @for (passed of [logPassed(rowData.items)]; track passed) {
+  @if (passed !== null) {
+  <span cmmStatusBadge [status]="passed ? 'active' : 'danger'"
+    [statusText]="(passed ? 'qualityPreservationBook.logForm.pass' : 'qualityPreservationBook.logForm.fail') | translate"></span>
+  } @else { — }
+  }
+</ng-template>
+
+<ng-template #logIncidentCol let-rowData="rowData">
+  <!-- Sổ Vật tư - thiết bị: dòng có sự cố đã nhập kết quả hiện thêm dòng chữ nhỏ tóm tắt đối tượng (và tooltip). -->
+  <div class="preservation-book-form__incident-cell" [attr.title]="incidentSummary(rowData)">
+    <cmm-checkbox [binary]="true" [value]="!!rowData.hasIncident" [disabled]="true"
+      [ariaLabel]="'qualityPreservationBook.column.incident' | translate"></cmm-checkbox>
+    @if (incidentSummary(rowData); as summary) {
+    <small class="preservation-book-form__incident-summary">{{ summary }}</small>
+    }
+  </div>
+</ng-template>
+
+<ng-template #logIncidentStatusCol let-rowData="rowData">
+  @for (key of [incidentStatusKey(rowData.incidentStatus)]; track key) {
+  @if (key) {
+  <span cmmStatusBadge [status]="rowData.incidentStatus === 'DA_XU_LY' ? 'active' : 'blue'" [statusText]="key | translate"></span>
+  } @else { — }
+  }
+</ng-template>
+
+<ng-template #logIncidentScopeCol let-rowData="rowData">
+  {{ incidentScopeKey(rowData.incidentScope) ? (incidentScopeKey(rowData.incidentScope)! | translate) : '—' }}
+</ng-template>
+
+<ng-template #logCancelReasonCol let-rowData="rowData">{{ rowData.status === 'DA_HUY' ? displayText(rowData.cancelReason) : '' }}</ng-template>
+
+<ng-template #logActionCol let-rowData="rowData">
+  <div class="preservation-book-form__row-actions">
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-eye"
+      [ariaLabel]="'common.view' | translate" (onClick)="handleViewLog(rowData)"></cmm-button>
+    @if (canSignLog(rowData)) {
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-verified"
+      [ariaLabel]="'qualityPreservationBook.action.signLog' | translate"
+      [disabled]="submitting()"
+      (onClick)="handleSignLog(rowData)"></cmm-button>
+    }
+    @if (canHandleIncident(rowData)) {
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-file-edit"
+      [ariaLabel]="'qualityPreservationBook.incident.title' | translate"
+      [disabled]="submitting()" (onClick)="handleIncidentRow(rowData)"></cmm-button>
+    }
+    @if (canCancelLog(rowData)) {
+    <cmm-button type="button" size="small" [text]="true" severity="warn" icon="pi pi-ban"
+      [ariaLabel]="'qualityPreservationBook.logForm.cancelLog' | translate"
+      [disabled]="submitting()" (onClick)="handleCancelLogRow(rowData)"></cmm-button>
+    }
+  </div>
+</ng-template>

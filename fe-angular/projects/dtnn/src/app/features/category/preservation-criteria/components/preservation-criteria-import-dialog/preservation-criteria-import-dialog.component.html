@@ -1,0 +1,23 @@
+<div class="import-dialog">
+    <!-- Header: Title -->
+    <div class="import-dialog__header">
+        <h3 class="import-dialog__title">
+            {{ 'preservationCriteria.import.title' | translate }}
+        </h3>
+    </div>
+
+    <!-- Vùng tải tệp dùng chung: kéo-thả, chọn tệp, kiểm định dạng / dung lượng, danh sách tệp đã chọn và liên kết tải file mẫu -->
+    <cdtnn-file-upload accept=".xlsx,.xls" [maxSizeMb]="maxSizeMb" [maxFiles]="1" [showTemplate]="true"
+        [disabled]="isUploading()" [files]="files()" (filesChange)="onFilesChange($event)"
+        (templateDownload)="downloadTemplate()"></cdtnn-file-upload>
+
+    <!-- Bottom Actions -->
+    <div class="import-dialog__actions">
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+            (onClick)="handleCancel()"></cmm-button>
+
+        <cmm-button type="button" [label]="'preservationCriteria.import.importFile' | translate" icon="pi pi-upload"
+            [disabled]="!selectedFile() || isUploading()" [loading]="isUploading()"
+            (onClick)="handleImport()"></cmm-button>
+    </div>
+</div>

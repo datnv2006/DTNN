@@ -1,0 +1,60 @@
+// Khung cây: đầu khối chọn loại hàng / hình thức + thân cây.
+:host {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ptp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px 16px 12px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ptp-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #1f2937;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+
+  .pi {
+    color: #cb2127;
+    font-size: 14px;
+  }
+}
+
+.ptp-body {
+  padding: 16px 8px 20px;
+}
+
+.ptp-empty {
+  margin: 0;
+  padding: 32px 16px;
+  text-align: center;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+.ptp-notice {
+  margin: 12px 8px 0;
+  padding: 8px 12px;
+  border: 1px solid #fde68a;
+  border-radius: 6px;
+  background: #fffbeb;
+  font-size: 11px;
+  color: #b45309;
+}
+
+// Nhánh xuất quá hạn thực hiện: thanh cảnh báo đỏ chỉ có dòng thông báo (quyet-dinh-xuat-giao-nhiem-vu.md §6.4)
+.ptp-notice--overdue {
+  border-color: #fed7df;
+  background: #fff4f7;
+  color: #c61f1b;
+  font-weight: 600;
+}

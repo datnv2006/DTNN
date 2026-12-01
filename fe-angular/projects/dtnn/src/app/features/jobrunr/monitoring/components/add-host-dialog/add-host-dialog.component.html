@@ -1,0 +1,46 @@
+<!-- Khung header/body/footer theo BEM `add-host-dialog__*` — theme dtnn_v1 của core vẽ padding/viền
+     theo đúng tên lớp này (xem `ap-domain-form-dialog`), component KHÔNG tự vẽ lại khung. -->
+<div class="add-host-dialog">
+  <div class="add-host-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'monitoring.dialog.addHostTitle' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="add-host-dialog__body">
+    <div class="field">
+      <label for="host-name">
+        <span cmmText size="small">{{ 'monitoring.dialog.hostName' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="host-name" type="text" cmmInputText cmmValidation
+        [fieldName]="'monitoring.dialog.hostName' | translate" [fluid]="true" formControlName="name"
+        [placeholder]="'monitoring.dialog.hostNamePlaceholder' | translate" />
+    </div>
+
+    <div class="field">
+      <label for="host-ip-domain">
+        <span cmmText size="small">{{ 'monitoring.dialog.ipDomain' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="host-ip-domain" type="text" cmmInputText cmmValidation
+        [fieldName]="'monitoring.dialog.ipDomain' | translate" [fluid]="true" formControlName="ipDomain"
+        [placeholder]="'monitoring.dialog.ipDomainPlaceholder' | translate" />
+    </div>
+
+    <div class="field">
+      <label for="host-port">
+        <span cmmText size="small">{{ 'monitoring.dialog.port' | translate }}</span>
+      </label>
+      <input id="host-port" type="text" cmmInputText [fluid]="true" formControlName="port"
+        [placeholder]="'monitoring.dialog.portPlaceholder' | translate" />
+    </div>
+
+    <!-- Thứ tự nút: độ nổi bật tăng dần trái→phải (Rule §11.11) — Hủy = Secondary, Lưu = Primary. -->
+    <div class="add-host-dialog__footer">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'common.save' | translate" icon="pi pi-check"></cmm-button>
+    </div>
+  </form>
+</div>

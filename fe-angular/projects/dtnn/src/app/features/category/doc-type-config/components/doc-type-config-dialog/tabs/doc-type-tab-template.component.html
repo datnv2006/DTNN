@@ -1,0 +1,144 @@
+@if (!draft().templatePath) {
+  <div class="tab-note">{{ 'docType.template.missingHint' | translate }}</div>
+}
+
+<div class="tab-section-grid">
+  <div class="tab-section-field" style="grid-column: span 2">
+    <label [for]="'doc-type-tab-template-1216'" >{{ 'docType.column.templatePath' | translate }}</label>
+    @if (isView()) {
+      <cdtnn-truncated-text class="tab-static-line" [text]="draft().templatePath || '—'" />
+    } @else {
+      <input cmmInputText [fluid]="true" [value]="draft().templatePath ?? ''"
+        placeholder="minio://dtnn-template/mau.docx"
+        (change)="patchHeader({ templatePath: $any($event.target).value })" [attr.aria-label]="'docType.column.templatePath' | translate" [id]="'doc-type-tab-template-1216'" />
+    }
+  </div>
+  <div class="tab-section-field">
+    <label [for]="'doc-type-tab-template-1217'" >{{ 'docType.column.templateEngine' | translate }}</label>
+    @if (isView()) {
+      <span class="tab-static-text">{{ optionLabel(templateEngineOptions, draft().templateEngine) }}</span>
+    } @else {
+      <cdtnn-config-select [value]="draft().templateEngine" (valueChange)="patchHeader({ templateEngine: $event })"
+        [options]="templateEngineOptions" [inputId]="'doc-type-tab-template-1217'" ></cdtnn-config-select>
+    }
+  </div>
+  <div class="tab-section-field">
+    <label [for]="'doc-type-tab-template-1218'" >{{ 'docType.column.outputFormat' | translate }}</label>
+    @if (isView()) {
+      <span class="tab-static-text">{{ optionLabel(outputFormatOptions, draft().outputFormat) }}</span>
+    } @else {
+      <cdtnn-config-select [value]="draft().outputFormat" (valueChange)="patchHeader({ outputFormat: $event })"
+        [options]="outputFormatOptions" [inputId]="'doc-type-tab-template-1218'" ></cdtnn-config-select>
+    }
+  </div>
+</div>
+
+<div class="tab-toolbar">
+  <strong class="tab-hint">{{ 'docType.section.templateMap' | translate }}</strong>
+  <span class="spacer"></span>
+  @if (!isView()) {
+    <cdtnn-action-icon-button icon="pi pi-sparkles" [label]="'docType.action.scanTemplate' | translate"
+      [disabled]="scanning()" (pressed)="scan()"></cdtnn-action-icon-button>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addTemplateField' | translate"
+      (pressed)="add()"></cdtnn-action-icon-button>
+  }
+</div>
+
+<div class="tab-table-wrapper" cdkScrollable>
+  <table class="tab-table" style="min-width: 1400px">
+    <thead>
+      <tr>
+        <th style="width:48px">#</th>
+        <th style="width:190px">{{ 'docType.column.placeholder' | translate }}</th>
+        <th style="width:190px">{{ 'docType.column.templateSourceKind' | translate }}</th>
+        <th style="width:250px">{{ 'docType.column.templateFieldKey' | translate }}</th>
+        <th style="width:190px">{{ 'docType.column.templateGridKey' | translate }}</th>
+        <th style="width:120px">{{ 'docType.column.formatPattern' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.transform' | translate }}</th>
+        <th style="width:170px">{{ 'docType.column.defaultText' | translate }}</th>
+        <th class="col-actions" style="width:64px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (!draft().templateFields?.length) {
+        <tr class="empty-row"><td colspan="9">{{ 'docType.template.empty' | translate }}</td></tr>
+      }
+      @for (row of draft().templateFields; track $index; let rowIndex = $index) {
+        <tr>
+          <td>{{ rowIndex + 1 }}</td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="row.placeholder || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="row.placeholder" placeholder="&#36;{TEN_BIEN}"
+                (change)="update(rowIndex, { placeholder: $any($event.target).value })" [attr.aria-label]="'docType.column.placeholder' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(templateSourceKindOptions, row.sourceKind)" />
+            } @else {
+              <cdtnn-config-select [value]="row.sourceKind" (valueChange)="update(rowIndex, { sourceKind: $event })"
+                [options]="templateSourceKindSelectOptions"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (row.sourceKind !== 'SYSTEM') {
+              @if (isView()) {
+                <cdtnn-truncated-text class="tab-static-line" [text]="row.fieldKey ? optionLabel(keyOptions(), row.fieldKey) : '—'" [codeLabel]="true" />
+              } @else {
+                <cdtnn-config-select [value]="row.fieldKey || ''" (valueChange)="update(rowIndex, { fieldKey: $event })"
+                  [options]="keyOptions()" [codeLabel]="true" [searchable]="true" [showClear]="true" placeholder="—"
+                ></cdtnn-config-select>
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line"
+                [text]="row.gridKey ? optionLabel(gridOptions(), row.gridKey) : ('docType.template.notRepeating' | translate)" />
+            } @else {
+              <cdtnn-config-select [value]="row.gridKey || ''" (valueChange)="update(rowIndex, { gridKey: $event || null })"
+                [options]="gridOptions()" [showClear]="true" [placeholder]="'docType.template.notRepeating' | translate"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="row.formatPattern || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="row.formatPattern ?? ''" placeholder="dd/MM/yyyy"
+                (change)="update(rowIndex, { formatPattern: $any($event.target).value })" [attr.aria-label]="'docType.column.formatPattern' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="row.transform ? optionLabel(transformOptions, row.transform) : '—'" />
+            } @else {
+              <cdtnn-config-select [value]="row.transform || ''" (valueChange)="update(rowIndex, { transform: $event || null })"
+                [options]="transformSelectOptions" [showClear]="true" placeholder="—"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="row.defaultText || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="row.defaultText ?? ''"
+                (change)="update(rowIndex, { defaultText: $any($event.target).value || null })" [attr.aria-label]="'docType.column.defaultText' | translate" />
+            }
+          </td>
+          <td class="col-actions">
+            @if (!isView()) {
+              <div class="row-actions">
+                <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                  (pressed)="remove(rowIndex)"></cdtnn-action-icon-button>
+              </div>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>

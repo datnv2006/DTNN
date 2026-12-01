@@ -1,0 +1,343 @@
+<div class="regulation-type-form-dialog">
+    <div class="regulation-type-form-dialog__header">
+        <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+        <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()">
+        </cmm-button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="regulation-type-form-dialog__body">
+        <div class="regulation-type-form-dialog__grid">
+
+            <!-- Hàng 1: Mã tài liệu + Loại tài liệu -->
+            <div class="field">
+                <label for="docCode">
+                    <span cmmText size="small">{{ 'regulationType.field.docCode' | translate }}</span>
+                    @if (isAddOrCopy()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <input id="docCode" type="text" cmmInputText cmmValidation
+                    [fieldName]="'regulationType.field.docCode' | translate"
+                    [customMessages]="docCodeCustomMessages()"
+                    [fluid]="true" formControlName="docCode"
+                    class="uppercase"
+                    (input)="onDocCodeInput($event)"
+                    [maxlength]="maxLength.docCode" [attr.maxlength]="maxLength.docCode"
+                    placeholder="{{ 'regulationType.field.docCodePlaceHolder' | translate }}" />
+            </div>
+
+            <div class="field">
+                <label for="standardType">
+                    <span cmmText size="small">{{ 'regulationType.field.standardType' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <cmm-select formControlName="standardType" cmmValidation
+                    [fieldName]="'regulationType.field.standardType' | translate" [props]="{
+                    inputId: 'standardType',
+                    options: standardTypeOptions(),
+                    loading: loadingStandardType(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: false,
+                    filter: true,
+                    filterBy: 'label',
+                    filterPlaceholder: 'regulationType.form.search' | translate,
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: 'regulationType.form.choose' | translate
+                }">
+                </cmm-select>
+            </div>
+
+            @if (form.get('standardType')?.value === 'OTHER') {
+            <div class="field regulation-type-form-dialog__field--full">
+                <label for="standardTypeOther">
+                    <span cmmText size="small">{{ 'regulationType.field.standardTypeOther' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <input id="standardTypeOther" type="text" cmmInputText cmmValidation
+                    [fieldName]="'regulationType.field.standardTypeOther' | translate" [fluid]="true"
+                    formControlName="standardTypeOther" [maxlength]="maxLength.standardTypeOther"
+                    [attr.maxlength]="maxLength.standardTypeOther"
+                    placeholder="{{ 'regulationType.field.standardTypeOtherPlaceHolder' | translate }}" />
+            </div>
+            }
+
+            <!-- Hàng 2: Số/ký hiệu + Cơ quan ban hành (cùng 1 hàng 2 cột theo đặc tả) -->
+            <div class="field">
+                <label for="symbol">
+                    <span cmmText size="small">{{ 'regulationType.field.symbol' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <input id="symbol" type="text" cmmInputText cmmValidation
+                    [fieldName]="'regulationType.field.symbol' | translate"
+                    [customMessages]="symbolCustomMessages()"
+                    [fluid]="true" formControlName="symbol"
+                    [maxlength]="maxLength.symbol" [attr.maxlength]="maxLength.symbol"
+                    placeholder="{{ 'regulationType.field.symbolPlaceHolder' | translate }}" />
+            </div>
+
+            <div class="field">
+                <label for="issuerCode">
+                    <span cmmText size="small">{{ 'regulationType.field.issuerCode' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <cmm-select formControlName="issuerCode" cmmValidation
+                    [fieldName]="'regulationType.field.issuerCode' | translate" [props]="{
+                        inputId: 'issuerCode',
+                        options: issuerCodeOptions(),
+                        loading: loadingIssuerCode(),
+                        optionLabel: 'label',
+                        optionValue: 'value',
+                        showClear: false,
+                        filter: true,
+                        filterBy: 'label',
+                        filterPlaceholder: 'regulationType.form.search' | translate,
+                        appendTo: 'body',
+                        fluid: true,
+                        placeholder: 'regulationType.form.choose' | translate
+                    }">
+                </cmm-select>
+            </div>
+
+            <!-- Hàng 3: Tên văn bản (span 2 cột) -->
+            <div class="field regulation-type-form-dialog__field--full">
+                <label for="docName">
+                    <span cmmText size="small">{{ 'regulationType.field.docName' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <input id="docName" type="text" cmmInputText cmmValidation
+                    [fieldName]="'regulationType.field.docName' | translate" [fluid]="true" formControlName="docName"
+                    [maxlength]="maxLength.docName" [attr.maxlength]="maxLength.docName"
+                    placeholder="{{ 'regulationType.field.docNamePlaceHolder' | translate }}" />
+            </div>
+
+            <!-- Hàng 4: Ngày ban hành + Ngày có hiệu lực -->
+            <div class="field">
+                <label for="issuedDate">
+                    <span cmmText size="small">{{ 'regulationType.field.issuedDate' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <cmm-datepicker formControlName="issuedDate" cmmValidation
+                    [fieldName]="'regulationType.field.issuedDate' | translate"
+                    [props]="{
+                        inputId: 'issuedDate',
+                        dateFormat: 'dd/mm/yy',
+                        showIcon: true,
+                        iconDisplay: 'input',
+                        styleClass: 'w-full',
+                        placeholder: ('regulationType.field.dateFormat' | translate)
+                    }">
+                </cmm-datepicker>
+            </div>
+
+            <div class="field">
+                <label for="effectiveDate">
+                    <span cmmText size="small">{{ 'regulationType.field.effectiveDate' | translate }}</span>
+                    @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+                </label>
+                <cmm-datepicker formControlName="effectiveDate" cmmValidation
+                    [fieldName]="'regulationType.field.effectiveDate' | translate"
+                    [props]="{
+                        inputId: 'effectiveDate',
+                        dateFormat: 'dd/mm/yy',
+                        showIcon: true,
+                        iconDisplay: 'input',
+                        styleClass: 'w-full',
+                        placeholder: ('regulationType.field.dateFormat' | translate)
+                    }">
+                </cmm-datepicker>
+                @if (form.hasError('effectiveDateBeforeIssuedDate') && form.get('effectiveDate')?.touched) {
+                <small class="text-red-500">{{ 'regulationType.validation.effectiveDate.beforeIssuedDate' | translate
+                    }}</small>
+                }
+            </div>
+
+            <!-- Thông tin thông tư — Section title bar & 3 trường tự nhập theo layout prototype -->
+            <div class="regulation-type-form-dialog__section-title">
+                {{ 'regulationType.field.circularSection' | translate }}
+            </div>
+
+            <div class="field">
+                <label for="circularNo">
+                    <span cmmText size="small">{{ 'regulationType.field.circularNo' | translate }}</span>
+                </label>
+                <input id="circularNo" type="text" cmmInputText cmmValidation
+                    [fieldName]="'regulationType.field.circularNo' | translate" [fluid]="true"
+                    formControlName="circularNo" [maxlength]="maxLength.circularNo"
+                    [attr.maxlength]="maxLength.circularNo"
+                    placeholder="{{ 'regulationType.field.circularNoPlaceHolder' | translate }}" />
+            </div>
+
+            <div class="field">
+                <label for="circularEffectiveDate">
+                    <span cmmText size="small">{{ 'regulationType.field.circularEffectiveDate' | translate }}</span>
+                </label>
+                <cmm-datepicker formControlName="circularEffectiveDate"
+                    [props]="{
+                        inputId: 'circularEffectiveDate',
+                        dateFormat: 'dd/mm/yy',
+                        showIcon: true,
+                        iconDisplay: 'input',
+                        styleClass: 'w-full',
+                        placeholder: ('regulationType.field.dateFormat' | translate)
+                    }">
+                </cmm-datepicker>
+            </div>
+
+            <div class="field regulation-type-form-dialog__field--full">
+                <label for="circularIssuerCode">
+                    <span cmmText size="small">{{ 'regulationType.field.circularIssuerCode' | translate }}</span>
+                </label>
+                <cmm-select formControlName="circularIssuerCode" [props]="{
+                    inputId: 'circularIssuerCode',
+                    options: circularIssuerCodeOptions(),
+                    loading: loadingCircularIssuerCode(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: true,
+                    filter: true,
+                    filterBy: 'label',
+                    filterPlaceholder: 'regulationType.form.search' | translate,
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: 'regulationType.form.choose' | translate
+                }">
+                </cmm-select>
+            </div>
+
+            <!-- Hàng 6: Trạng thái (full width) -->
+            <div class="field regulation-type-form-dialog__field--full">
+                <label for="status">
+                    <span cmmText size="small">{{ 'regulationType.field.status' | translate }}</span>
+                </label>
+                <input id="status" type="text" cmmInputText [fluid]="true"
+                    [value]="form.get('status')?.value === 1 ? ('common.active' | translate) : ('common.inactive' | translate)"
+                    disabled />
+            </div>
+
+            <!-- Hàng 7: Ghi chú (full width, textarea) -->
+            <div class="field regulation-type-form-dialog__field--full">
+                <label for="note">
+                    <span cmmText size="small">{{ 'regulationType.field.note' | translate }}</span>
+                </label>
+                <textarea id="note" cmmValidation [fieldName]="'regulationType.field.note' | translate" cmmTextarea formControlName="note" [fluid]="true"
+                    [maxlength]="maxLength.note" [attr.maxlength]="maxLength.note" [rows]="3"
+                    placeholder="{{ 'regulationType.field.note' | translate }}"></textarea>
+            </div>
+
+            <!-- Hàng 8: Tài liệu đính kèm -->
+            <div class="field regulation-type-form-dialog__field--full">
+                <div class="mb-2 block">
+                    <span cmmText size="small">{{ 'regulationType.field.documentLink' | translate }}</span>
+                </div>
+
+                <cdtnn-table
+                    [columns]="documentColumns()"
+                    [dataSources]="documentRows()"
+                    [currentPage]="0"
+                    [itemPerPage]="1000"
+                    [props]="{
+                        paginator: false,
+                        columnToggle: false,
+                        rowHover: false,
+                        emptyMessage: (isView() ? 'regulationType.import.noDocumentLink' : 'regulationType.import.addFile') | translate
+                    }">
+                </cdtnn-table>
+
+                @if (!isView()) {
+                <cmm-button type="button" severity="danger" [outlined]="true" icon="pi pi-plus"
+                    (onClick)="addDocumentRow()">
+                </cmm-button>
+                }
+            </div>
+
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="regulation-type-form-dialog__footer">
+            @if (isView()) {
+            @if (isActive()) {
+            <cmm-button type="button" [label]="'common.delete' | translate" icon="pi pi-trash" severity="secondary"
+                [outlined]="true" (onClick)="handleRequestDelete()">
+            </cmm-button>
+            }
+
+            <cmm-button type="button" [label]="'common.close' | translate" severity="secondary"
+                (onClick)="handleCancel()">
+            </cmm-button>
+
+            @if (isActive()) {
+            <cmm-button type="button" [label]="'common.edit' | translate" icon="pi pi-pencil"
+                (onClick)="handleSwitchToEdit()">
+            </cmm-button>
+            }
+            } @else {
+            <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+                (onClick)="handleCancel()">
+            </cmm-button>
+            <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+            }
+        </div>
+    </form>
+</div>
+
+<!-- Ô của bảng đính kèm (cdtnn-table). Đặt ngoài form để viewChild bắt được template. -->
+<ng-template #docActionCol let-row="rowData">
+    <cmm-button type="button" icon="pi pi-times" [text]="true" severity="secondary"
+        (onClick)="removeDocumentRow(indexOfRow(row))"></cmm-button>
+</ng-template>
+
+<ng-template #docOrderCol let-row="rowData">
+    {{ indexOfRow(row) + 1 }}
+</ng-template>
+
+<ng-template #docContentCol let-row="rowData">
+    @if (isView()) {
+        <span cmmText size="small">{{ row.get('content')?.value || '—' }}</span>
+    } @else {
+        <input type="text" cmmInputText [formControl]="$any(row.get('content'))" [fluid]="true"
+            aria-label="{{ 'regulationType.field.content' | translate }}"
+            placeholder="{{ 'regulationType.field.content' | translate }}" />
+    }
+</ng-template>
+
+<ng-template #docFileCol let-row="rowData">
+    @if (isView()) {
+        <div *ngIf="row.get('fileName')?.value; else noFileView" class="flex align-items-center gap-2">
+            <a href="javascript:void(0)" (click)="downloadAttachment(indexOfRow(row))"
+                class="text-primary hover:underline cursor-pointer flex align-items-center gap-1 font-medium"
+                [title]="'regulationType.field.download' | translate">
+                <span>{{ row.get('fileName')?.value }}</span>
+                <span *ngIf="formatFileSize(row.get('fileSize')?.value)" class="text-color-secondary font-normal text-xs">
+                    ({{ formatFileSize(row.get('fileSize')?.value) }})
+                </span>
+            </a>
+        </div>
+        <ng-template #noFileView>
+            <span cmmText size="small">—</span>
+        </ng-template>
+    } @else {
+        <div class="flex gap-2 align-items-center w-full">
+            <div class="relative flex-1 min-w-0 flex align-items-center">
+                <input type="text" cmmInputText [formControl]="$any(row.get('fileName'))" [fluid]="true"
+                    class="min-w-0 w-full"
+                    aria-label="{{ 'regulationType.field.fileName' | translate }}"
+                    readonly [placeholder]="'regulationType.import.noFile' | translate" />
+                <span *ngIf="formatFileSize(row.get('fileSize')?.value)"
+                    class="absolute right-0 mr-3 text-color-secondary font-normal text-xs pointer-events-none">
+                    {{ formatFileSize(row.get('fileSize')?.value) }}
+                </span>
+            </div>
+            <cmm-button *ngIf="row.get('fileName')?.value" type="button"
+                class="flex-shrink-0"
+                icon="pi pi-download" severity="secondary" [outlined]="true"
+                (onClick)="downloadAttachment(indexOfRow(row))"
+                [title]="'regulationType.field.download' | translate"></cmm-button>
+            <cmm-button type="button" class="flex-shrink-0" icon="pi pi-paperclip" severity="secondary"
+                [outlined]="true" (onClick)="handleFileUpload(indexOfRow(row))"></cmm-button>
+            <input type="file" [id]="'fileInput_' + indexOfRow(row)" class="hidden"
+                aria-label="{{ 'regulationType.field.fileName' | translate }}"
+                accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.zip,.rar"
+                (change)="onFileSelected($event, indexOfRow(row))" />
+        </div>
+    }
+</ng-template>

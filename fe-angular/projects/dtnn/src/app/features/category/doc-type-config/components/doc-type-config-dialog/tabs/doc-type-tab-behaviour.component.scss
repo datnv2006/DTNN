@@ -1,0 +1,18 @@
+@use './tab-table';
+
+.tab-checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8125rem;
+  color: var(--p-text-color);
+  cursor: pointer;
+}
+
+// Tiêu đề ô "Ký qua QLVB": `cdtnn-config-select` không nhận inputId nên <label> không gắn được với ô chọn
+// (Sonar Web:S6853) ⇒ dùng span.field-caption, chép y kiểu `.tab-section-field label` của _tab-table.
+.tab-section-field .field-caption {
+  font-size: 0.75rem;
+  color: var(--p-text-muted-color);
+  cursor: default;
+}

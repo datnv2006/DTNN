@@ -1,0 +1,29 @@
+<div class="reject-dialog">
+  <div class="reject-dialog__header">
+    <h4 cmmHeading class="m-0">{{ titleKey | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="reject-dialog__body">
+    <div class="field">
+      <label for="reason">
+        <span cmmText size="small">{{ reasonKey | translate }}</span>
+        @if (required) {
+        <span cmmText size="small" class="text-red-500">*</span>
+        }
+      </label>
+      <textarea id="reason" cmmTextarea cmmValidation
+        [fieldName]="reasonKey | translate" formControlName="reason"
+        [customMessages]="requiredMessageKey ? { required: (requiredMessageKey | translate) } : {}"
+        [fluid]="true" [rows]="rows" [maxlength]="1000"
+        placeholder="{{ placeholderKey | translate }}"></textarea>
+    </div>
+
+    <div class="reject-dialog__footer">
+      <cmm-button type="button" [label]="closeKey | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="confirmKey | translate" [severity]="confirmSeverity"
+        [icon]="confirmIcon"></cmm-button>
+    </div>
+  </form>
+</div>

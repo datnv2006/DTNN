@@ -1,0 +1,37 @@
+.ministry-attachment {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 6px 8px;
+    border: 1px solid var(--p-content-border-color);
+    text-align: left;
+    vertical-align: middle;
+  }
+
+  th {
+    font-weight: 500;
+    background: var(--p-content-hover-background);
+  }
+
+  &__col-action {
+    width: 56px;
+    text-align: center;
+  }
+
+  &__file {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__picker {
+    display: none;
+  }
+
+  &__empty {
+    text-align: center;
+    color: var(--p-text-muted-color);
+  }
+}

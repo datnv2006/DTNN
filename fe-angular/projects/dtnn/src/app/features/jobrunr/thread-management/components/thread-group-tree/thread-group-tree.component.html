@@ -1,0 +1,66 @@
+<div class="thread-group-tree">
+  <ng-template #nodeTemplate let-node let-level="level">
+    <div class="thread-group-tree__node">
+      <div class="thread-group-tree__row" [class.thread-group-tree__row--selected]="selectedNodeId === node.id"
+        [style.padding-left.px]="level * 18 + 8">
+        @if (hasChildren(node)) {
+          <cmm-button type="button" class="thread-group-tree__toggle" size="small" [text]="true"
+            [icon]="isExpanded(node) ? 'pi pi-chevron-down' : 'pi pi-chevron-right'"
+            [ariaLabel]="(isExpanded(node) ? 'threadManagement.action.collapse' : 'threadManagement.action.expand') | translate"
+            (onClick)="toggleNode($event, node)"></cmm-button>
+        } @else {
+          <span class="thread-group-tree__toggle-spacer"></span>
+        }
+
+        <cmm-button type="button" class="thread-group-tree__select" severity="secondary" [text]="true" [fluid]="true"
+          [class.thread-group-tree__select--selected]="selectedNodeId === node.id"
+          [ariaLabel]="node.name" (onClick)="selectNode(node)">
+          <span class="thread-group-tree__select-content">
+            <i class="pi thread-group-tree__icon" [class.pi-folder]="level === 0" [class.pi-file]="level !== 0"></i>
+            <span class="thread-group-tree__name" [title]="node.name">{{ node.name }}</span>
+          </span>
+        </cmm-button>
+
+        <div class="thread-group-tree__actions">
+          <cmm-button type="button" size="small" [text]="true" icon="pi pi-plus"
+            [disabled]="isEditingAnyNode()" [ariaLabel]="'threadManagement.action.addChild' | translate"
+            (onClick)="startAdd(node, $event)"></cmm-button>
+          <cmm-button type="button" size="small" [text]="true" icon="pi pi-pencil"
+            [disabled]="isEditingAnyNode()" [ariaLabel]="'threadManagement.action.editGroup' | translate"
+            (onClick)="startEdit(node, $event)"></cmm-button>
+          <cmm-button type="button" size="small" severity="danger" [text]="true" icon="pi pi-trash"
+            [disabled]="isEditingAnyNode()" [ariaLabel]="'threadManagement.action.deleteGroup' | translate"
+            (onClick)="requestDelete(node, $event)"></cmm-button>
+        </div>
+      </div>
+
+      @if (isEditing(node)) {
+        <form class="thread-group-tree__inline-form" [style.margin-left.px]="level * 18 + 32"
+          (submit)="submitEditing($event, node)">
+          <label class="sr-only" for="thread-group-tree-name">{{ 'threadManagement.field.groupName' | translate }}</label>
+          <input id="thread-group-tree-name" cmmInputText cmmValidation [fluid]="true" [formControl]="nameControl"
+            [fieldName]="'threadManagement.field.groupName' | translate"
+            [placeholder]="'threadManagement.placeholder.groupName' | translate" />
+          <div class="thread-group-tree__inline-actions">
+            <cmm-button type="submit" size="small" icon="pi pi-check"
+              [ariaLabel]="'common.save' | translate"></cmm-button>
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-times"
+              [ariaLabel]="'common.cancel' | translate" (onClick)="cancelEditing($event)"></cmm-button>
+          </div>
+        </form>
+      }
+
+      @if (hasChildren(node) && isExpanded(node)) {
+        <div class="thread-group-tree__children">
+          @for (child of node.children; track child.id) {
+            <ng-container [ngTemplateOutlet]="nodeTemplate" [ngTemplateOutletContext]="{ $implicit: child, level: level + 1 }"></ng-container>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  @for (node of nodes; track node.id) {
+    <ng-container [ngTemplateOutlet]="nodeTemplate" [ngTemplateOutletContext]="{ $implicit: node, level: 0 }"></ng-container>
+  }
+</div>

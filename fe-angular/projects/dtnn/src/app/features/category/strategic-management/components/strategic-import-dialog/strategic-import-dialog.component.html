@@ -1,0 +1,63 @@
+<div class="strategic-import-dialog">
+  <div class="dialog-header">
+    <div class="header-left">
+      <h4 cmmHeading class="m-0">{{ 'strategic.import.title' | translate }}</h4>
+      <cmm-button
+        type="button"
+        size="small"
+        [text]="true"
+        [link]="true"
+        icon="pi pi-download"
+        [label]="'strategic.import.downloadTemplate' | translate"
+        (onClick)="downloadTemplate()"
+      ></cmm-button>
+    </div>
+  </div>
+
+  <div class="dialog-body">
+    @if (!importSummary()) {
+      <cdtnn-file-upload
+        accept=".xlsx,.xls,.csv"
+        [maxSizeMb]="maxSizeMb"
+        [maxFiles]="1"
+        [files]="files()"
+        (filesChange)="onFilesChange($event)"
+      ></cdtnn-file-upload>
+    }
+
+    @if (importSummary(); as result) {
+      <div class="result-card">
+        <div class="result-stats">
+          <div class="stat-badge stat-total"><span>{{ 'strategic.import.totalRows' | translate }}</span><strong>{{ result.totalRows }}</strong></div>
+          <div class="stat-badge stat-success"><span>{{ 'strategic.import.success' | translate }}</span><strong>{{ result.successCount }}</strong></div>
+          <div class="stat-badge stat-error"><span>{{ 'strategic.import.error' | translate }}</span><strong>{{ result.errorCount }}</strong></div>
+        </div>
+        @if (result.errorDetails.length) {
+          <div class="error-details-box">
+            <strong><i class="pi pi-exclamation-triangle"></i> {{ 'strategic.import.errorDetailsTitle' | translate }}</strong>
+            <ul>
+              @for (detail of result.errorDetails; track $index) {
+                <li>{{ detail }}</li>
+              }
+            </ul>
+          </div>
+        }
+        <div class="log-info-box"><i class="pi pi-info-circle"></i><span>{{ 'strategic.import.autoLogDownloadedHint' | translate }}</span></div>
+      </div>
+    }
+
+    @if (errorMessage(); as message) {
+      <div class="error-box"><i class="pi pi-exclamation-triangle"></i><span>{{ message }}</span></div>
+    }
+  </div>
+
+  <div class="dialog-footer">
+    @if (!importSummary()) {
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="button" [label]="'strategic.import.btnImport' | translate" icon="pi pi-check" [disabled]="!selectedFile() || importing()" [loading]="importing()" (onClick)="handleImport()"></cmm-button>
+    } @else {
+      <cmm-button type="button" [label]="'strategic.import.btnChooseOther' | translate" severity="secondary" [outlined]="true" (onClick)="clearFile()"></cmm-button>
+      <cmm-button type="button" [label]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+    }
+  </div>
+</div>

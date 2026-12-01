@@ -1,0 +1,16 @@
+@if (view() === 'list') {
+  <cdtnn-process-list></cdtnn-process-list>
+} @else {
+  <!-- @defer: bpmn-js + properties-panel nặng (~1.7MB), chỉ tải khi thực sự mở designer.
+       Bản gốc React dùng `lazy(() => import(...))` cho đúng lý do này — bỏ defer đi thì
+       vào màn danh sách cũng phải tải toàn bộ engine vẽ sơ đồ. -->
+  @defer (on immediate) {
+    <cdtnn-process-designer
+      [mode]="designerMode()"
+      [processKey]="processKey()"
+      (closed)="handleClose()"
+    ></cdtnn-process-designer>
+  } @placeholder {
+    <div class="p-4"></div>
+  }
+}

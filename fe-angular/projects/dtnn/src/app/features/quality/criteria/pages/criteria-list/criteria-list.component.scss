@@ -1,0 +1,119 @@
+@use '../../../shared/styles/quality-list' as *;
+
+.criteria-list {
+  @include quality-list;
+
+  // Mã bộ chỉ tiêu là chỗ bấm để mở trang Xem chi tiết.
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Ô tìm nhanh có thêm nút × khi đang có từ khóa — chừa chỗ cho cả × lẫn kính lúp.
+  &__quick-wrap--clearable &__quick-input {
+    padding-right: 64px;
+  }
+
+  // Dòng đang mở panel chỉ tiêu con — prototype `tr.is-row-selected td` (nền nhạt màu chủ đạo,
+  // giữ nguyên khi rê chuột). Dùng biến ngữ nghĩa "đang chọn" của theme, không gõ mã màu. Ô nằm
+  // trong `cdtnn-table` nên phải xuyên encapsulation; phạm vi vẫn gói trong `.criteria-list`.
+  // Tô theo DÒNG (`tr:has`) chứ không theo ô: ô checkbox và ô TT do thư viện vẽ bằng template
+  // riêng, không nhận `tdCustomClasses` — tô theo ô thì hở 2 ô đầu dòng.
+  ::ng-deep tr:has(> td.criteria-list__row--selected) > td {
+    background: var(--p-highlight-background);
+  }
+
+  // Khung giữa. Bọc trong <div> nên khoảng cách `& + &` của mixin (giữa hai thẻ `__block` liền kề) không còn áp cho nó
+  // và cho panel chỉ tiêu con ngay dưới — khai lại tường minh để màn Chỉ tiêu chất lượng không bị dính sát nhau.
+  &__body {
+    margin-top: 1rem;
+  }
+
+  &__items-panel {
+    margin-top: 1rem;
+  }
+
+  // Màn có cây: cây hẹp bên trái, bảng chiếm phần còn lại. `minmax(0, 1fr)` để bảng cuộn ngang trong khung của nó thay
+  // vì kéo giãn cả trang.
+  &__body--with-tree {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  // Hai khung trong khung giữa không chồng margin (đã có `gap` / chỉ một thẻ).
+  &__body > &__block + &__block {
+    margin-top: 0;
+  }
+
+  // Cột phải (bảng + panel chỉ tiêu con). `min-width: 0` để bảng cuộn ngang trong cột thay vì giãn lưới.
+  &__main-col {
+    min-width: 0;
+  }
+
+  // Prototype 13/10: cây CỐ ĐỊNH (sticky) khi cuộn trang, cao tối đa = màn hình, cây dài thì cuộn trong khung.
+  &__tree {
+    padding: 0;
+    position: sticky;
+    top: 0.5rem;
+    max-height: calc(100vh - 1.5rem);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  // Tiêu đề trang đỏ, cỡ lớn (prototype `.list-page-title`).
+  &__title {
+    font-size: 20px;
+    line-height: 28px;
+    color: var(--p-primary-color);
+  }
+
+  // Ô tìm nhanh đứng sát nút Lọc nâng cao, cả cụm căn phải (prototype `.list-toolbar-main`).
+  &__search-quick-container {
+    flex: 0 1 auto;
+    margin-left: auto;
+
+    // Nút "Lọc nâng cao" không được gãy 2 dòng khi ô tìm chiếm chỗ.
+    cmm-button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  &__quick {
+    flex: 0 1 300px;
+  }
+
+  &__list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+
+    .criteria-list__table-toolbar {
+      margin-bottom: 0;
+    }
+  }
+
+  &__list-title {
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--p-primary-color);
+    margin: 0;
+  }
+
+  &__detail-subtitle {
+    font-weight: 500;
+    color: var(--p-text-muted-color);
+  }
+}

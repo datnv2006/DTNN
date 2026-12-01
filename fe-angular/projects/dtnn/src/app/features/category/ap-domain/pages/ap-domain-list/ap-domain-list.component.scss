@@ -1,0 +1,121 @@
+// Bố cục theo Figma khung `First page` (24/09): MỘT card chứa header + lọc + bảng, kẻ ngăn giữa.
+// (Trước đây 2 khối SEARCH / TABLE border riêng theo Rule §11.10 — hanx đổi theo Figma.)
+// Màu lấy từ biến theme, KHÔNG hardcode mã hex (Rule §10).
+.ap-domain-list {
+  &__breadcrumb {
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  // Figma: fill surface/default · viền 1px border/subtle · bo 12 · pad 20 · gap 12 (dọc)
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  // Đường kẻ giữa phần tìm kiếm và bảng danh sách
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  // Header theo Figma: tiêu đề trái — ô tìm + Lọc nâng cao phải.
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // Trước 23/09 màn này viết `<h4 cmmHeading>` mà KHÔNG import `CmmHeadingDirective` ⇒ attribute
+  // chết, tiêu đề ăn theo `font-size: 16px` dưới đây, nhỏ hơn mọi màn danh sách khác. Nay đã
+  // import (46/48 file trong repo đều import).
+  //
+  // Directive set THẲNG `font-size: 20px` + `font-weight: 600` bằng inline style trong ngOnInit
+  // ⇒ khai font-size/font-weight ở đây là CODE CHẾT, inline luôn thắng class. Muốn đổi có 2
+  // đường: `<h4 cmmHeading fontSize="16px" weight="bold">` hoặc
+  // `CmmTypographyConfigService.setHeadingSizes()`. Dưới đây chỉ giữ thứ directive KHÔNG đụng tới.
+  // Figma Heading/Medium/Bold: Inter 700 24/28 — size/weight đi qua input của cmmHeading (inline),
+  // line-height directive không set nên khai ở đây.
+  &__title {
+    color: var(--p-text-color);
+    line-height: 28px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__search-quick-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 760px; // thêm nút Thêm mới vào hàng này
+    justify-content: flex-end;
+  }
+
+  // Neo icon, chừa chỗ cho icon, nút × — đều nằm trong `cmm-search-input` của core. Màn chỉ
+  // còn lo bề rộng. (Trước 23/09 chỗ này tự dựng bằng `position: absolute`, rồi qua một đời
+  // `cmm-iconfield` kèm dòng vá `:first-child`; bỏ cả hai.)
+  &__quick {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  &__quick-search {
+    display: block;
+    width: 100%;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set những gì core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+
+  // 2 cột NGÀY khai `noEllipsis: true` nên KHÔNG có class `.cdtnn-cell--ellipsis` của core —
+  // mất luôn `white-space: nowrap` mà class đó mang theo, ngày sẽ rớt xuống 2 dòng
+  // (`min-content` của `23/09/2026 14:51:00` là đoạn dài nhất giữa 2 dấu cách = `23/09/2026`).
+  // Khai nowrap ở đây bù vào; `white-space` là thuộc tính KẾ THỪA nên đặt trên `<td>` là ăn
+  // xuống `.cdtnn-cell` bên trong.
+  //
+  // Bề rộng cột KHÔNG do đây quyết — do `width` trong `.const.ts` (xem giải thích ở file đó).
+  //
+  // `::ng-deep` là bắt buộc: `<th>`/`<td>` do core dựng nên nằm ngoài phạm vi style của component
+  // này, và 2 component đó khai `encapsulation: ViewEncapsulation.None`. Bám vào class riêng
+  // `.ap-col-nowrap` (gắn qua `tdClassName`/`thClassName`) chứ KHÔNG bám `.p-datatable-*` —
+  // chọn theo lớp của thư viện là đè lên mọi bảng khác lọt vào màn này.
+  ::ng-deep .ap-col-nowrap {
+    white-space: nowrap;
+  }
+}

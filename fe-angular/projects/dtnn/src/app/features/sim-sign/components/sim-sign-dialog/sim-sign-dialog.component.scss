@@ -1,0 +1,48 @@
+@use '../../../quality/shared/styles/quality-dialog' as *;
+
+.sim-sign-dialog {
+  position: relative;
+  @include quality-dialog;
+
+  // Trang PDF cao: thân cuộn, đầu/chân luôn thấy.
+  &__body {
+    background: var(--p-content-hover-background, #f3f4f6);
+    padding: 0.75rem;
+  }
+
+  &__status {
+    min-height: 1.5rem;
+    padding: 0.5rem 0;
+  }
+
+  &__link {
+    font-size: 13px;
+    color: var(--p-primary-color);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  // Hộp chờ phủ lên cả màn: chặn thao tác khác trong lúc đang ký.
+  &__overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 255, 255, 0.85);
+  }
+
+  &__overlay-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    max-width: 520px;
+    padding: 1.5rem;
+    text-align: center;
+    background: var(--p-content-background, #fff);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+  }
+}

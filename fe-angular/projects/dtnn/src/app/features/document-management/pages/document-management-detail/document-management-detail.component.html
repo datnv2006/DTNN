@@ -1,0 +1,80 @@
+<!-- Cùng nền + lớp tiện ích với form động (DynamicDocumentWorkspace) để đường nối giữa thanh 3 ô và form không lộ.
+     KHÔNG đặt p-*, cmm-card hay overflow ở đây: header form động dùng sticky nên mọi tổ tiên phải để overflow visible. -->
+<div class="document-management-detail h-full flex flex-col bg-[#f8fafc] text-gray-800">
+  <!-- Tiêu đề: cùng khuôn TOP HEADER của form động -->
+  <div class="bg-white border-b border-gray-200 px-6 py-3 flex items-center justify-between shadow-xs flex-shrink-0">
+    <div class="flex items-center gap-3 text-sm">
+      <cmm-button type="button" icon="pi pi-angle-double-left" [text]="true" [rounded]="true" size="small"
+        [ariaLabel]="'common.back' | translate" (onClick)="goBack()"></cmm-button>
+      <span class="text-[#CB2127] text-base font-bold">{{ titleKey() | translate }}</span>
+    </div>
+  </div>
+
+  <!-- 3 ô cố định: Nhập/Xuất · Loại hàng · Hình thức. Lề ngang = lề trong của thẻ form bên dưới (1px viền + 24px). -->
+  <div class="document-management-detail__bar bg-white border-b border-gray-200 px-[25px] py-3 flex-shrink-0">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-x-5 gap-y-4">
+      <div class="document-management-detail__field">
+        <label class="document-management-detail__label" for="dmNhapXuat">
+          {{ 'documentManagement.field.nhapXuat' | translate }}
+          @if (!locked()) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-select [value]="nx()" (valueChange)="onNhapXuatChange($event)" [props]="{
+            inputId: 'dmNhapXuat',
+            options: nhapXuatOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            fluid: true,
+            appendTo: 'body',
+            disabled: locked()
+          }"></cmm-select>
+      </div>
+
+      <div class="document-management-detail__field">
+        <label class="document-management-detail__label" for="dmLoaiHang">
+          {{ 'documentManagement.field.loaiHang' | translate }}
+          @if (!locked()) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-select [value]="loaiHang()" (valueChange)="onLoaiHangChange($event)" [props]="{
+            inputId: 'dmLoaiHang',
+            options: loaiHangOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            fluid: true,
+            appendTo: 'body',
+            disabled: locked(),
+            placeholder: 'documentManagement.form.chooseLoaiHang' | translate
+          }"></cmm-select>
+      </div>
+
+      <div class="document-management-detail__field">
+        <label class="document-management-detail__label" for="dmHinhThuc">
+          {{ 'documentManagement.field.hinhThuc' | translate }}
+          @if (!locked()) { <span class="text-red-500">*</span> }
+        </label>
+        <cmm-select [value]="hinhThuc()" (valueChange)="onHinhThucChange($event)" [props]="{
+            inputId: 'dmHinhThuc',
+            options: hinhThucOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            fluid: true,
+            appendTo: 'body',
+            disabled: locked(),
+            placeholder: 'documentManagement.form.chooseHinhThuc' | translate
+          }"></cmm-select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Form chứng từ động: đổi Nhập/Xuất ⇒ dựng lại component (docCode chỉ được đọc lúc khởi tạo). -->
+  @if (ready()) {
+  @for (key of [formKey()]; track key) {
+  <app-dynamic-document-workspace class="flex-1" [embedded]="true" [directionInput]="direction()"
+    [docCodeInput]="docCode()" [menuCodeInput]="menuCode()" [goodsInput]="loaiHang()" [methodInput]="hinhThuc()"
+    [modeInput]="workspaceMode()" [idInput]="routeId() ?? ''" [returnUrlInput]="'/document-management'"
+    [saveGuard]="saveGuard" (saved)="onSaved($event)"></app-dynamic-document-workspace>
+  }
+  }
+</div>

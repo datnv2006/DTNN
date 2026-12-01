@@ -1,0 +1,69 @@
+<div class="qc-import">
+  <div class="qc-import__head">
+    <span class="qc-import__title">{{ 'qualityCriteria.import.title' | translate }}</span>
+    <div class="qc-import__head-actions">
+      <button type="button" class="qc-import__tpl" (click)="handleDownloadTemplate()" [disabled]="downloadingTemplate()">
+        <i class="pi pi-download"></i> {{ 'qualityCriteria.import.downloadTemplate' | translate }}
+      </button>
+      <button type="button" class="qc-import__close" [attr.aria-label]="'common.close' | translate"
+        (click)="handleCancel()">
+        <i class="pi pi-times"></i>
+      </button>
+    </div>
+  </div>
+
+  <div class="qc-import__body">
+    <!-- Vùng kéo-thả / Chọn file — input file THẬT nằm ẩn, không bao giờ lộ "Chọn tệp / Không có tệp" -->
+    <button type="button" class="qc-import__drop" [class.qc-import__drop--over]="isDragOver()" (dragover)="onDragOver($event)"
+      (dragleave)="onDragLeave($event)" (drop)="onDrop($event)" (click)="fileInput.click()">
+      <span class="qc-import__cloud"><i class="pi pi-cloud-upload" aria-hidden="true"></i></span>
+      <span class="qc-import__drop-main">
+        {{ 'qualityCriteria.import.dropText' | translate }}<br />
+        <span class="qc-import__choose">
+          {{ 'qualityCriteria.import.chooseFile' | translate }}
+        </span>
+      </span>
+      <span class="qc-import__exts">.xlsx, .xls, .csv</span>
+    </button>
+    <input #fileInput id="criteria-import-file" type="file" accept=".xlsx,.xls,.csv"
+      [attr.aria-label]="'qualityCriteria.import.chooseFile' | translate" (change)="onFileSelected($event)" hidden />
+
+    <!-- Chip file đã chọn -->
+    @if (selectedFile(); as file) {
+    <div class="qc-import__chip">
+      <span class="qc-import__chip-ic"><i class="pi pi-file-excel"></i></span>
+      <span class="qc-import__chip-meta">
+        <span class="qc-import__chip-name" [title]="file.name">{{ file.name }}</span>
+        <span class="qc-import__chip-size">{{ formattedFileSize }}</span>
+      </span>
+      <button type="button" class="qc-import__chip-x" (click)="removeFile($event)"
+        [attr.aria-label]="'common.delete' | translate">&times;</button>
+    </div>
+    }
+
+    <!-- Khung lỗi inline: định dạng sai, không chọn file, hoặc lý do bỏ qua từng dòng -->
+    @if (errorMessage()) {
+    <div class="qc-import__error">
+      <div class="qc-import__error-head">
+        <i class="pi pi-exclamation-circle"></i> {{ 'common.error' | translate }}
+      </div>
+      <div class="qc-import__error-msg">{{ errorMessage() }}</div>
+      @if (rowErrors().length) {
+      <ul class="qc-import__error-rows">
+        @for (row of rowErrors(); track $index) {
+        <li>{{ row }}</li>
+        }
+      </ul>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="qc-import__foot">
+    <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+      (onClick)="handleCancel()"></cmm-button>
+    <!-- md: nút Nhập dữ liệu chỉ bật khi đã chọn file -->
+    <cmm-button type="button" [label]="'qualityCriteria.import.submit' | translate" icon="pi pi-upload"
+      [disabled]="uploading() || !selectedFile()" [loading]="uploading()" (onClick)="handleImport()"></cmm-button>
+  </div>
+</div>

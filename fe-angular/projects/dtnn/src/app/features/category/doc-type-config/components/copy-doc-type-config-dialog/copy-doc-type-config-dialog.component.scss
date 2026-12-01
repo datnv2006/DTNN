@@ -1,0 +1,105 @@
+// Popup nhỏ đè lên danh sách: header → nội dung → footer (cùng khuôn với popup cấu hình 9 tab).
+.copy-config-dialog {
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  max-width: 100%;
+
+  box-sizing: border-box;
+
+  &__header {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: space-between;
+
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--p-content-border-color);
+
+    box-sizing: border-box;
+
+    h4 {
+      margin: 0;
+    }
+
+    cmm-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      flex: 0 0 auto;
+
+      width: 36px;
+      height: 36px;
+
+      margin-left: auto;
+    }
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+
+    padding: 20px 24px;
+
+    box-sizing: border-box;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+
+    gap: 6px;
+    min-width: 0;
+  }
+
+  &__label {
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--p-text-muted-color, #6b7280);
+  }
+
+  &__value {
+    font-family: var(--p-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 13px;
+    line-height: 20px;
+    overflow-wrap: anywhere;
+  }
+
+  &__hint {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--p-text-muted-color, #6b7280);
+  }
+
+  &__error {
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--p-red-500, #ef4444);
+  }
+
+  &__note {
+    margin: 0;
+
+    font-size: 13px;
+    line-height: 20px;
+    color: var(--p-text-muted-color, #6b7280);
+  }
+
+  &__footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: flex-end;
+
+    gap: 10px;
+
+    padding: 16px 24px;
+    border-top: 1px solid var(--p-content-border-color);
+
+    box-sizing: border-box;
+  }
+}

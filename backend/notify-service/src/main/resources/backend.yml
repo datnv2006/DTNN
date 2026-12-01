@@ -1,0 +1,419 @@
+### Backend ###
+backend:
+  message-basenames: classpath:messages/messages
+  cors:
+    enabled: true
+    # PHAI khai tuong minh: mac dinh la ["*"], va "*" + setAllowCredentials(true) lam
+    # CorsConfiguration.checkOrigin() nem IllegalArgumentException voi MOI request co header Origin.
+    # 4402 = app FE `notify`; DTNN dung 4400 khi dev va 8095 khi deploy.
+    allowed-origins:
+      - ${FE_NOTIFY_ORIGIN_DEV:http://localhost:4402}
+      - ${FE_NOTIFY_ORIGIN_PRD:http://10.15.24.72:8100}
+      - ${FE_ORIGIN_DEV:http://localhost:4400}
+      - ${FE_ORIGIN_PRD:http://10.15.24.72:8095}
+      # 4401/8101 = app FE `log`: tu 15/10/2026 co hop thu thong bao rieng (app WEB DTNN_LOG_WEB).
+      - ${FE_LOG_ORIGIN_DEV:http://localhost:4401}
+      - ${FE_LOG_ORIGIN_PRD:http://10.15.24.72:8101}
+  security:
+    # ⚠️ CO Y KHAC cac service nghiep vu khac (chung dat `false` voi ly do "authorization la viec
+    # cua gateway"). Bat o day vi:
+    #   1. api-gateway hien KHONG kiem token — no chi StripPrefix roi forward. Ca hai ben cung
+    #      nhuong viec cho ben kia thi khong ai lam.
+    #   2. Service nay tra NOI DUNG THONG BAO: ho ten, so ho so, so dien thoai, email. Man
+    #      /notify-send-log/search tra log gui cua MOI nguoi.
+    #   3. `/notification/send` (den tu common qua BcaCommonScanConfig) la duong PHAT thong bao
+    #      that — email qua hop thu Microsoft Graph cua don vi, SMS qua gateway TINH TIEN. De mo
+    #      la mot relay gui thu/tin nhan khong can dang nhap.
+    # FE app `notify` da gan Bearer o AppInterceptor nen bat co nay khong lam vo man nao.
+    #
+    # ⚠️ CON NO NGOAI PHAM VI: 5 service khac (admin/category/import/export/control-quality) van
+    # host `/notification/send` voi require-authentication=false. Ke tu khi co consumer thi moi
+    # duong do la mot relay gui thuc. Phai chot: siet o gateway, hoac bat co nay o ca 5 service.
+    require-authentication: true
+    whitelist:
+      - /actuator/**
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /swagger-ui.html
+      # SSE: trinh duyet KHONG gan duoc header Authorization vao EventSource, nen endpoint nay
+      # tu xac thuc bang VE DUNG-MOT-LAN lay tu POST /inbox/stream-ticket (TTL 30s, luu Redis).
+      # Tieu ve bang GET roi DEL (fis-cache chua boc lenh GETDEL) — `del` la chot: chi ai xoa duoc
+      # moi la nguoi dung ve. Xem InboxStreamService.
+      # ⚠️ Whitelist sai la ai cung doc duoc thong bao cua nguoi khac.
+      - /inbox/stream
+    basic-users:
+      - username: admin_dvdl
+        password: ${BUSINESS_BASIC_PASSWORD}
+
+### Keycloak ###
+keycloak:
+  resolver: token
+  issuer-uri: ${KEYCLOAK_ISSUER_URI:http://10.15.24.36:7080/realms/dtnn}
+  client-credentials:
+    enabled: true
+    client-id: ${KEYCLOAK_CLIENT_ID:dtnn-client-id}
+    client-secret: ${KEYCLOAK_CLIENT_SECRET:ENC(v2:VFPcF+nSZKkjHSOJGprWkQJMv9WFsarShsXtF/gp0G2szi298S4I6J+5VXiQH9StMGsvKMR4P0CtiTArQjUdE2IZigGoLn55tPLcIpkm5dc=)}
+
+# KHONG khai `sso.api.enabled` — luong dang nhap chi mo o category-service.
+# KHONG khai `bpm.client` — khong khai :bpm-client trong build.gradle.kts.
+# KHONG khai `ap-domain.api.enabled` — CRUD AP_DOMAIN chi mo o category-service. notify-service
+#   chi DOC AP_DOMAIN (3 danh muc NOTIFY_ORG_UNIT / NOTIFY_MODULE / NOTIFY_CHANNEL).
+
+### Che credential trong log HTTP (token, cookie, mat khau...) — xem library/fis-logging SensitiveDataMasking ###
+# true (mac dinh) = che. false = chi de debug: credential hien ro; PIN ky so (pin, X-Sim-Pin) LUON che.
+# Viet dang khoa phang de khong dung `fis:` (nhieu service da co khoi `fis:` rieng, trung khoa YAML la loi).
+fis.logging.mask-sensitive.enabled: ${LOG_MASK_SENSITIVE:true}
+
+### Logbook ###
+logbook:
+  format:
+    style: http
+  obfuscate:
+    json-body-fields:
+      - access_token
+      - refresh_token
+      - id_token
+      # Body gui SMS/FCM co the mang khoa API cua nha cung cap trong header template.
+      - apiKey
+      - api_key
+      - secret
+      - password
+      # FCM registration token (POST /inbox/device-tokens + body goi FCM): lot log la chiem duoc
+      # token cua nguoi khac (dang ky lai token -> chuyen chu).
+      - token
+      # File service account Firebase (POST/PUT /notify-client-app): khoa rieng tu ro.
+      - credentialJson
+    parameters:
+      - access_token
+      - code
+      - state
+    headers:
+      - Authorization
+      - Cookie
+      - Set-Cookie
+      - X-Api-Key
+  # ⚠️ Logbook so path DAY DU, KE CA context-path `/api` (do 2026-10-13 tren http_exchange_log: 7 ngay
+  # ghi 82 dong /api/notify-send-log/** + ca swagger, du da "exclude"). Thieu `/api` la exclude chet im lang.
+  predicate:
+    exclude:
+      - path: /api
+      - path: /api/v3/api-docs/**
+      - path: /api/swagger-ui/**
+      - path: /api/swagger-ui.html
+      # SSE la ket noi DAI (heartbeat 20s, giu hang gio). Logbook giu body trong bo nho cho
+      # den khi response ket thuc -> khong loai ra la phinh heap va sinh 1 ban ghi khong lo.
+      - path: /api/inbox/stream
+      # Man tra log gui: moi lan tra cuu tra ve chinh noi dung log (ke ca body: email/SDT) -> log sinh log.
+      - path: /api/notify-send-log/**
+      # Body chua NOI DUNG file service account Firebase: khong ghi vao http_exchange_log du da obfuscate
+      # (phong truong hop doi ten truong / body gui kem dang khac).
+      - path: /api/notify-client-app/create
+      - path: /api/notify-client-app/update/**
+
+### Logging ###
+logging:
+  bus:
+    enabled: true
+  http:
+    capture-enabled: true
+  processor:
+    db:
+      # Chi co tac dung o service consumer -> tat (consumer o log-service).
+      batch-enabled: false
+    kafka:
+      # Publish log HTTP cua chinh service nay len topic (nhu moi service khac).
+      # ⚠️ QUAN TRONG voi notify-service: day la duong ghi lai HTTP THO cua loi goi SMS/FCM
+      # (origin=CLIENT), noi voi notify_send_log qua requestId.
+      enabled: true
+      connection: httplog
+      topic: dtnn.log.http-exchange
+      consumer:
+        # Consumer log HTTP CHI chay o log-service.
+        enabled: false
+    api:
+      # API tra log HTTP CHI mo o log-service.
+      enabled: false
+
+### Audit ###
+audit:
+  # Audit thay doi NTF_TEMPLATE (cau hinh thong bao — dang can vet ai sua gi).
+  # LUU Y: enabled=true chua du — AUDIT_CONFIG phai co dong ENABLED='Y' cho entity tuong ung.
+  enabled: true
+  app-code: FPT                # AUDIT_CLIENT_APP.APP_CODE - moi service noi bo dung chung (16/10/2026)
+  kafka:
+    connection: audit
+    topic: dtnn.audit.entity-change
+  fallback-file-enabled: true
+  consumer:
+    # Consumer audit CHI chay o log-service.
+    enabled: false
+  api:
+    # API tra audit CHI mo o log-service.
+    enabled: false
+
+### Messaging ###
+messaging:
+  rabbit-default: main
+  kafka-default: main
+  kafka:
+    main:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}
+    audit:
+      bootstrap-servers: ${AUDIT_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.audit.entity-change]":
+          partitions: 3
+          retention: 7d
+    httplog:
+      bootstrap-servers: ${LOG_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.log.http-exchange]":
+          partitions: 3
+          retention: 7d
+    # Su kien thong bao (producer + consumer cua notify-service). JSON thuan, khong header __TypeId__.
+    # Topic tao boi create-topics-on-startup (service phat cung khai nen ai len truoc cung duoc). Co the khong chay
+    # tren mot so moi truong — kiem tra so partition thuc te bang kafka-topics --describe.
+    notify:
+      bootstrap-servers: ${NOTIFY_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: true
+        # group-id PHAI khai tuong minh (mac dinh library la `fis-default`).
+        group-id: dtnn-notify
+        auto-offset-reset: earliest
+        # Commit theo tung record (ack-mode RECORD) -> tat auto-commit.
+        enable-auto-commit: false
+        # Moi lo <=5 ban tin; moi ban tin co the gui ~500 nguoi nhan (EMAIL dong bo) -> poll interval 30' = consumer_timeout
+        # cu cua Rabbit. Vuot nguong nay thi consumer bi duoi khoi group va ban tin gui lai.
+        max-poll-records: 5
+        max-poll-interval-ms: 1800000
+      listener:
+        ack-mode: RECORD
+        concurrency: 3
+        # Consumer CHI chay trong container deploy (docker-compose dat BACKGROUND_WORKERS_ENABLED=true). Chay local
+        # mac dinh KHONG tham gia group -> khong gianh partition cua ban DEV (14/10/2026: 2 may LAN dang gianh).
+        auto-startup: ${BACKGROUND_WORKERS_ENABLED:false}
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.notify.outbound-event]":
+          partitions: 3
+          retention: 7d
+        "[dtnn.notify.outbound-event.dlq]":
+          partitions: 1
+          retention: 14d
+    # DLQ: giu NGUYEN van chuoi JSON loi -> value serializer = String (connection `notify` bo them dau nhay vao chuoi).
+    notifydlq:
+      bootstrap-servers: ${NOTIFY_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        value-serializer: org.apache.kafka.common.serialization.StringSerializer
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false
+  rabbit:
+    main:
+      host: ${RABBITMQ_HOST:10.15.24.72}
+      port: 5672
+      username: ${RABBITMQ_USERNAME:dtnn}
+      password: ${RABBITMQ_PASSWORD:ENC(v2:nQJdjezq6rBGxVbtNaMWDkIawAB3t5BQkzVlClFdW4uHnrvTh30RTYTtaZf7e96w)}
+      virtual-host: /
+      create-on-startup: true
+      exchanges:
+        notification-topic:
+          durable: true
+          type: topic
+      queues:
+        bca-notification:
+          durable: true
+        task-event:
+          durable: true
+        outbound-notify-event:
+          durable: true
+        audit-log-queue:
+          durable: true
+
+### Notification ###
+notification:
+  # Ten hien thi / reply-to cua kenh EMAIL khi notify.mail.provider=SMTP (EmailServiceImpl).
+  # From = tai khoan dang nhap SMTP (prefer-auth-user-as-from mac dinh true) — Gmail cung ep From ve
+  # tai khoan dang nhap. Nhanh Graph KHONG doc khoi nay, dung `mail-graph.sender` / `reply-to`.
+  mail:
+    personal: ${NOTIFY_MAIL_PERSONAL:He thong quan ly kho DTNN}
+    reply-to: ${NOTIFY_MAIL_REPLY_TO:}
+  outbound:
+    # Kenh nhan su kien thong bao = KAFKA (chuyen tu RabbitMQ 2026-10-13). Producer (POST /notification/send,
+    # SignRequestNotifier) va consumer cung doc 2 khoa nay.
+    kafka-topic: dtnn.notify.outbound-event
+    kafka-connection: notify
+  listener:
+    # ⭐ CO QUYET DINH: day la CONSUMER CON THIEU cua he thong bao. Truoc 2026-09-07 co nay la
+    # `false` o MOI service, nen producer (POST /notification/send o common) publish vao queue
+    # `outbound-notify-event` roi khong ai doc — thong bao phat ra nam lai trong queue.
+    # Bat o DAY va CHI o day: bat nhieu noi thi nhieu worker cung gui 1 thong bao -> nguoi nhan
+    # nhan trung.
+    outbound:
+      # Consumer Kafka (group dtnn-notify, messaging.kafka.notify). Bat CHI o notify-service.
+      # ⚠️ May dev chay notify-service local tro vao Kafka DEV voi cung group se gianh partition cua ban da deploy.
+      enabled: true
+      dlq-topic: dtnn.notify.outbound-event.dlq
+      dlq-connection: notifydlq
+      # DRAIN tam: doc not ban tin con sot trong RabbitMQ queue `queue-name`. XOA o ban phat hanh ke tiep.
+      # Drain RabbitMQ cung chi chay trong container deploy (xem BACKGROUND_WORKERS_ENABLED).
+      rabbit-drain-enabled: ${BACKGROUND_WORKERS_ENABLED:false}
+      queue-name: outbound-notify-event
+    # Queue BPM task event — chua lam (cho Flowable chot luong nhap/xuat). Xem phase 7 muc no #7.
+    task-event:
+      enabled: false
+      queue-name: task-event
+  logging:
+    enabled: true
+
+### Email qua Microsoft Graph (notify.mail.provider=GRAPH) ###
+# Truoc 14/10/2026 tenant/client-id/sender la cua du an BCA (dichvudienluc@bca.com.vn) — da bo, DTNN
+# chua co app Graph. Thieu gia tri thi bean van tao (tenant-id rong van tinh la "co khai"), chi no
+# EmailException luc acquireToken() — log gui ghi FAILED, khong fail-fast.
+mail-graph:
+  tenant-id: ${MAIL_GRAPH_TENANT_ID:}
+  client-id: ${MAIL_GRAPH_CLIENT_ID:}
+  client-secret: ${MAIL_GRAPH_CLIENT_SECRET:}
+  sender: ${MAIL_GRAPH_SENDER:}
+  reply-to: ${MAIL_GRAPH_REPLY_TO:}
+
+### Notify service — cau hinh rieng ###
+notify:
+  retry:
+    # Job gui lai (NotifyRetryJob): so luot + khoang cach lay tu NTF_TEMPLATE.RETRY_NUMBER / RETRY_INTERVAL_SEC.
+    # Mac dinh theo BACKGROUND_WORKERS_ENABLED: chi chay trong container deploy, local tat.
+    enabled: ${NOTIFY_RETRY_ENABLED:${BACKGROUND_WORKERS_ENABLED:false}}
+    poll-interval-ms: 10000
+    batch-size: 50
+    lease: 10m
+  mail:
+    # GRAPH = Microsoft Graph (mail-graph.*) · SMTP = spring.mail.* trong application.yml (vd Gmail de thu).
+    provider: ${NOTIFY_MAIL_PROVIDER:GRAPH}
+  sms:
+    # Dung khi NTF_TEMPLATE.SENDER_CODE de NULL. Phai la mot ITG_ENDPOINT.CODE co trong
+    # AP_DOMAIN TYPE='NOTIFY_SMS_ENDPOINT'.
+    default-endpoint: ${NOTIFY_SMS_DEFAULT_ENDPOINT:FAKE_FPT_SMS}
+  template:
+    # Cache ket qua resolve template (org x module x su kien -> CA CUM kenh). Engine gui tra rat
+    # nhieu lan cho cung mot bo khoa, moi lan mot query Oracle la khong can thiet.
+    # NtfTemplateServiceImpl goi evict() sau moi lan tao/sua/ngung dung -> sua template co hieu
+    # luc NGAY. ttl chi con la chan tren cho duong doi du lieu KHONG qua service do (sua bang SQL
+    # tay, hoac mot ban notify-service khac cung ghi).
+    cache:
+      enabled: true
+      ttl: 5m
+      key-prefix: "notify:tpl:"
+  resolve:
+    # NotifyRequest KHONG mang orgUnitCode/moduleCode. Engine lay theo thu tu:
+    #   orgUnitCode: extra.orgUnitCode -> tenantId -> default-org-unit
+    #   moduleCode : extra.moduleCode  -> default-module
+    # ⚠️ NTF_TEMPLATE khoa cung 4 truc, KHONG co dong wildcard. Nen 2 gia tri duoi day phai tro
+    # toi don vi/phan he CO template that; khong thi moi su kien thieu extra deu roi vao
+    # trang thai NO_TEMPLATE (co ghi log, khong im lang, nhung cung khong gui duoc gi).
+    # 'DEFAULT' la dong AP_DOMAIN NOTIFY_ORG_UNIT ghi ro "Mac dinh (dung khi don vi chua cau
+    # hinh rieng)", va la don vi cua MOI template mau trong db/ntf-seed.sql -> phai khop.
+    default-org-unit: ${NOTIFY_DEFAULT_ORG_UNIT:DEFAULT}
+    # ⚠️ KHONG co phan he nao dung nghia la "mac dinh": module la thu ben phat su kien BIET con
+    # engine thi khong. 'SYSTEM' la ma co that trong AP_DOMAIN nhung ntf-seed.sql KHONG co template
+    # nao cho no -> su kien thieu extra.moduleCode se roi vao NO_TEMPLATE. Do la co y: bao on ao
+    # o man tra log con hon doan sang mot phan he khac roi gui noi dung sai nguoi.
+    default-module: ${NOTIFY_DEFAULT_MODULE:SYSTEM}
+    # true = channelCodes rong thi gui tren MOI kenh co template hieu luc cho su kien do.
+    # Cau hinh quyet dinh kenh, ben phat su kien khong phai biet. Tat di thi channelCodes rong
+    # nghia la khong gui gi.
+    fan-out-when-no-channel: true
+  send-log:
+    # false = KHONG dat TTL, notify_send_log tang vo han. Moi thong bao sinh 1 document cho MOI
+    # (nguoi nhan x kenh) va moi document chua noi dung da render -> to nhanh hon http_exchange_log
+    # (da len 444k document tren DEV vi khong ai don).
+    retention-enabled: true
+    # ⚠️ Mac dinh KY THUAT. Neu nghiep vu coi log gui la chung cu phap ly thi con so nay phai do
+    # nghiep vu chot. PHAI co hau to don vi (d/h/m), thieu la Spring parse ra giay.
+    retention: 90d
+  # Kenh MOBILE (FCM HTTP v1) va link mo man: KHONG cau hinh o day. Moi app (web/di dong) khai o bang
+  # NTF_CLIENT_APP (man "Ung dung nhan thong bao"): BASE_URL ghep truoc duong dan tuong doi cua template,
+  # credential Firebase rieng tung app luu MA HOA o FCM_CREDENTIAL_ENC (khoa MASTER_PASSWORD).
+
+### Integration (fis-integration) — duong goi SMS ###
+# Kenh SMS KHONG co HTTP client rieng: moi nha cung cap la MOT dong ITG_ENDPOINT
+# (baseUrl/path/method/headerTemplate/requestTemplate FreeMarker/responseExtract JsonPath/
+# auth/credentialEnc/retry). Them FPT hay Viettel = them 1 dong DB, khong sua code.
+# Danh sach endpoint nao la gateway SMS: AP_DOMAIN TYPE='NOTIFY_SMS_ENDPOINT' (khong sinh bang
+# provider rieng — ITG_ENDPOINT da la bang provider va da co CRUD san /integration/endpoints).
+integration:
+  idempotency:
+    enabled: true
+    ttl-seconds: 86400
+    key-prefix: "itg:idem:"
+  retry:
+    max-attempts: 3
+    backoff-ms: 500
+    multiplier: 2
+    jitter-ms: 100
+  signing:
+    enabled: false
+    header: X-Signature
+    algorithm: HmacSHA256
+  deadletter:
+    enabled: true
+    engine: kafka
+    destination: integration.dlq
+  cache:
+    endpoint-ttl-seconds: 300
+    key-prefix: "itg:ep:"
+
+### Cache ###
+cache:
+  admin:
+    enabled: true
+  redis:
+    host: ${REDIS_HOST:10.15.24.72}
+    password: ${REDIS_PASSWORD:ENC(v2:XdI1KyX3cWHxlknfZbf3bhrp/5ZSMm0OuqFFz/g+J0ljh8Ae92p6L6JoBXJUCQHE)}
+    port: 6379
+    # database 4 = dung chung voi cac service nghiep vu (key da co prefix rieng).
+    database: 4
+    pubsub:
+      enabled: true
+    cache-null-values: true
+  inmem:
+    cache-null-values: true
+
+### Http Client ###
+http:
+  client:
+    idle-monitor-enabled: true
+
+### Rest Client ###
+rest:
+  client:
+    interceptors:
+      # ⚠️ BAT BUOC cho man "log gui thong bao": interceptor nay la thu ghi HTTP THO cua loi goi
+      # sang ben thu 3 (SMS/FCM) vao Kafka -> Mongo http_exchange_log. Thieu no thi cot
+      # "du lieu gui sang ben thu 3" chi co phan ta tu ghi, khong co HTTP that de doi soat.
+      # Da tung im lang khong ghi gi vi thieu chinh dong nay o service khac.
+      - org.zalando.logbook.spring.LogbookClientHttpRequestInterceptor
+    # Logbook can doc lai body sau khi gui -> phai buffer. Thieu co nay thi requestBody/
+    # responseBody trong log rong.
+    buffering-enabled: true
+    default-status-handler-class: com.fis.core.handler.GlobalRestClientErrorHandler
+    default-headers:
+      X-Client: notify-service

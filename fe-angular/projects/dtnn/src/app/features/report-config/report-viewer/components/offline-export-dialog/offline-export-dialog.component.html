@@ -1,0 +1,36 @@
+<div class="report-form-dialog">
+  <div class="report-form-dialog__header">
+    <h4 cmmHeading class="m-0">
+      {{ 'reportViewer.offline.title' | translate }} ({{ format | uppercase }})
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="report-form-dialog__body">
+    <span cmmText size="small">{{ 'reportViewer.offline.hint' | translate }}</span>
+
+    <div class="field">
+      <label for="offline-note"><span cmmText size="small">{{ 'reportViewer.offline.note' | translate }}</span></label>
+      <textarea
+        id="offline-note"
+        cmmTextarea
+        rows="3"
+        class="w-full"
+        formControlName="note"
+        [maxlength]="maxLength"
+        [placeholder]="'reportViewer.offline.notePlaceholder' | translate"
+      ></textarea>
+    </div>
+
+    <div class="report-form-dialog__footer">
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      <cmm-button type="submit" [label]="'reportViewer.offline.submit' | translate"></cmm-button>
+    </div>
+  </form>
+</div>

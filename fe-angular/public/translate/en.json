@@ -1,0 +1,126 @@
+{
+  "LOGIN.STATUS.FAILED": "Login failed. Please try again.",
+  "LOGIN.STATUS.SUCCESS": "Login successful.",
+  "login": {
+    "title": "CDTNN",
+    "subtitle": "OPERATION DATA PLATFORM",
+    "subtitle2": "Please enter your information to log in",
+    "username": "Username",
+    "usernamePlaceholder": "Enter username",
+    "password": "Password",
+    "passwordPlaceholder": "Enter password",
+    "remember": "Remember login",
+    "button": "Login",
+    "forgot": "Forgot password?",
+    "language": "English",
+    "languageFlag": "/icons/flag-en.svg",
+    "formErrors": {
+      "username": {
+        "required": "Username is required",
+        "pattern": "Only letters, numbers, dots, underscores, and hyphens are allowed",
+        "maxlength": "Maximum 255 characters"
+      },
+      "password": {
+        "required": "Password is required"
+      }
+    }
+  },
+  "dashboard": {
+    "title": "Flight Operations Documentation & Information Management System",
+    "applications": "Applications"
+  },
+  "USER_CHANGEPWD": {
+    "HEADER": {
+      "TITLE": "Change Password",
+      "SUBTITLE": "You will be signed out of the system once your password is updated"
+    },
+    "OLD_PASSWORD": "Current password",
+    "ENTER_OLD_PASSWORD": "Enter current password",
+    "NEW_PASSWORD": "New password",
+    "ENTER_NEW_PASSWORD": "Enter new password",
+    "CONFIRM_PASSWORD": "Confirm password",
+    "ENTER_CONFIRM_PASSWORD": "Confirm new password",
+    "RESET_PASSWORD": "Reset Password",
+    "REQUIRED": " is required",
+    "PASSWORD_VALIDATION": "Invalid password. Please check again!",
+    "PASSWORD_COMPLEXITY": "Password must include uppercase, lowercase, numbers and special characters",
+    "CONFIRM_PASSWORD_MISMATCH": "Confirm password does not match new password",
+    "CONFIRM_PASS": "New password must meet the following criteria:",
+    "MIN_MAX_LENGTH": "Minimum 8 characters, Maximum 30 characters.",
+    "PASS_VALIDATION": "At least 1 uppercase letter, lowercase letter, and number.",
+    "PASS_COMPLEXITY": "At least 1 special character (Characters other than 0-9, a-z, A-Z, dot, underscore).",
+    "NO_USERNAME": "Must not match username.",
+    "NO_OLD_PASSWORD": "Must not be identical to old password."
+  },
+
+  "EMPTY_RECORD": "No records found",
+  "PAGINATION.TOTAL": "Total records",
+  "PAGINATOR.SHOW": "Show",
+  "PAGINATION.OPTION_RECORDS": "{{amount}} records",
+  "PAGINATOR.OUTOF": "out of",
+
+  "VALIDATION.maxlength": "Invalid password. Please check again!",
+  "VALIDATION.required": "{{0}} is required",
+  "VALIDATION.minlength": "Minimum 8 characters, Maximum 30 characters.",
+  "VALIDATION.pattern": "Password must include uppercase, lowercase, numbers and special characters",
+  "VALIDATION.passwordMismatch": "Passwords do not match",
+  "VALIDATION.sameAsOldPassword": "New password must be different from old password",
+  "VALIDATION.containsUsername": "Password must not contain username",
+  "VALIDATION.passwordComplexity": "Password must include uppercase, lowercase, numbers and special characters",
+  "VALIDATION.passwordValidation": "Password is invalid. Please check again!",
+  "USERPW_CHANGE.SUCCESS_MESSAGE": "Password reset successful. Please login again",
+  "USERPW_CHANGE.ERROR_MESSAGE": "Password change failed. Please try again.",
+  
+  "PERSONAL_INFORMATION": "Personal Information",
+  "COMMONSUCCESS": "Success",
+  "COMMON.ERROR": "Error",
+
+  "BUTTON_COMMON.CANCEL": "Cancel",
+  "BUTTON_COMMON.SAVE": "Save",
+  "BUTTON_COMMON.ACTIVE": "Active",
+  "BUTTON_COMMON.DELETE": "Delete",
+
+  "ADD_NEW_COUNTRY.TITLE_ADD": "Add New Country",
+  "ADD_NEW_COUNTRY.TITLE_EDIT": "Edit Country",
+  "ADD_NEW_COUNTRY.DETAILS": "Details",
+  "ADD_NEW_COUNTRY.COUNTRY_CODE": "Country Code",
+  "ADD_NEW_COUNTRY.ENTER_COUNTRY_CODE": "Nhập mã quốc gia",
+  "ADD_NEW_COUNTRY.COUNTRY_NAME": "Country Name",
+  "ADD_NEW_COUNTRY.ENTER_COUNTRY_NAME": "Nhập tên quốc gia",
+  "ADD_NEW_COUNTRY.COUNTRY_ABBREVIATION": "Abbreviation",
+  "ADD_NEW_COUNTRY.ENTER_COUNTRY_ABBREVIATION": "Nhập tên viết tắt",
+
+  "COUNTRY.TITLE": "Country List",
+
+  "DIALOG_DELETE.TITLE": "Delete Country",
+  "DIALOG_DELETE.CONFIRM_MESSAGE": "Are you sure you want to delete the Country",
+  "DIALOG_DELETE.REASON_LABEL": "Reason",
+  "DIALOG_DELETE.REASON_PLACEHOLDER": "Please enter reason...",
+  "USER_CHANGEPWD.HEADER.SUBTITLE": "You will be signed out of the system once your password is updated",
+
+  "CREATE_EDIT_FIR.TITLE_ADD": "Add New FIR",
+  "CREATE_EDIT_FIR.TITLE_EDIT": "Edit FIR",
+  "CREATE_EDIT_FIR.TITLE_DETAIL": "Details",
+  "CREATE_EDIT_FIR.FIR_CODE": "FIR Code",
+  "CREATE_EDIT_FIR.ENTER_FIR_CODE": "Enter FIR code",
+  "CREATE_EDIT_FIR.FIR_NAME": "FIR Name",
+  "CREATE_EDIT_FIR.ENTER_FIR_NAME": "Enter FIR name",
+  "CREATE_EDIT_FIR.COUNTRY": "Country",
+  "CREATE_EDIT_FIR.SELECT_COUNTRY": "Select country",
+  "CREATE_EDIT_FIR.ACC_CENTER": "ACC Center",
+  "CREATE_EDIT_FIR.ENTER_ACC_CENTER": "Enter ACC Center",
+  "CREATE_EDIT_FIR.IACAO": "IACAO",
+  "CREATE_EDIT_FIR.SELECT_IACAO": "Select IACAO",
+  "CREATE_EDIT_FIR.NOTE": "Note",
+  "CREATE_EDIT_FIR.ENTER_NOTE": "Enter note",
+
+  "DELETE_FIR.TITLE": "Delete FIR",
+  "DELETE_FIR.CONFIRM_MESSAGE": "Are you sure you want to delete the FIR",
+  "DELETE_FIR.REASON_LABEL": "Reason",
+  "DELETE_FIR.REASON_PLACEHOLDER": "Please enter reason...",
+
+  "DETAILS_VIEW.EDIT": "Edit thông tin",
+  "DETAILS_VIEW.DELETE": "Delete",
+  "DETAILS_VIEW.TITLE": "Details ",
+  "DETAILS_VIEW.STATUS": "Status"
+}

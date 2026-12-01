@@ -1,0 +1,161 @@
+<div class="stock-card-detail p-4">
+  <form [formGroup]="form" (ngSubmit)="handleSave()">
+    <!-- Đầu trang: quay lại + tiêu đề + badge (cạnh tiêu đề) + cụm nút theo chế độ (prototype: góc phải màn chi tiết).
+         Thứ tự nút theo prototype (`reorderDetailToolbarByType`): chế độ xem = Xóa · Xem văn bản · Từ chối · Hủy văn bản
+         · Phê duyệt · Gửi duyệt · Chỉnh sửa; chế độ thêm/sửa = Hủy · Xem văn bản · Lưu và gửi duyệt · Lưu. -->
+    <dtnn-stock-card-page-header [title]="title()" (back)="handleCancel()">
+      <span stock-card-page-header-badge dtnnApprovalBadge [approvalStatus]="approvalStatus()"
+        [statusText]="approvalLabel()"></span>
+
+      @if (isView()) {
+      @if (canDeleteRecord()) {
+      <cmm-button type="button" size="small" severity="danger" [outlined]="true" icon="pi pi-trash"
+        [label]="'common.delete' | translate" (onClick)="handleDelete()"></cmm-button>
+      }
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-eye"
+        [label]="label.preview" (onClick)="handlePreview()"></cmm-button>
+      @if (isPendingRecord()) {
+      <cmm-button type="button" size="small" severity="danger" icon="pi pi-ban"
+        [label]="'qualityWorkflow.action.reject' | translate" (onClick)="handleReject()"></cmm-button>
+      }
+      @if (canCancelRecord()) {
+      <cmm-button type="button" size="small" severity="danger" icon="pi pi-times-circle"
+        [label]="'qualityWorkflow.action.cancelDoc' | translate" (onClick)="handleCancelApproved()"></cmm-button>
+      }
+      @if (isPendingRecord()) {
+      <cmm-button type="button" size="small" icon="pi pi-check"
+        [label]="'qualityWorkflow.action.approve' | translate" (onClick)="handleApprove()"></cmm-button>
+      }
+      @if (canSubmitRecord()) {
+      <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-send"
+        [label]="'qualityWorkflow.action.submit' | translate" (onClick)="handleSubmit()"></cmm-button>
+      }
+      @if (canEditRecord()) {
+      <cmm-button type="button" size="small" icon="pi pi-pencil" [label]="label.edit"
+        (onClick)="handleEdit()"></cmm-button>
+      }
+      } @else {
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-times"
+        [label]="'common.cancel' | translate" [disabled]="submitting()" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-eye"
+        [label]="label.preview" (onClick)="handlePreview()"></cmm-button>
+      <cmm-button type="button" size="small" icon="pi pi-send" [loading]="submitting()"
+        [label]="label.saveAndSubmit" (onClick)="handleSave(true)"></cmm-button>
+      <cmm-button type="submit" size="small" icon="pi pi-save" [label]="'common.save' | translate"
+        [loading]="submitting()"></cmm-button>
+      }
+    </dtnn-stock-card-page-header>
+
+    <!-- ===== Thông tin chung ===== -->
+    <h5 class="stock-card-detail__section">{{ label.sectionGeneral }}</h5>
+    <!-- Bố cục lưới 2 cột theo prototype (`#viewForm .form-row`): [Thời điểm kiểm kê · Ngày lập thẻ]
+         [Vị trí · Đơn giá] [Diễn giải]. -->
+    <div class="stock-card-detail__grid">
+      <div class="field">
+        <label for="cutoffTime">
+          <span cmmText size="small">{{ label.cutoffTime }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-datepicker formControlName="cutoffTime" cmmValidation [fieldName]="label.cutoffTime" [props]="{
+            inputId: 'cutoffTime', dateFormat: 'dd/mm/yy', showTime: true, hourFormat: '24',
+            showIcon: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: 'dd/mm/yyyy hh:mm' }"></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="cardDate"><span cmmText size="small">{{ label.cardDate }}</span></label>
+        <input id="cardDate" type="text" cmmInputText [attr.aria-label]="label.cardDate" [fluid]="true" [value]="cardDate()" disabled />
+      </div>
+
+      <!-- the-kiem-ke.md: MỘT cây Danh mục kho Điểm kho → Nhà kho → Ngăn → Lô. Điểm kho khóa theo user đăng nhập
+           (cây chỉ còn nhánh Điểm kho đó). Chọn được nút ở MỌI cấp (bấm nút cha giữ panel mở, bấm nút lá mới đóng)
+           nhưng chỉ lưu được từ Ngăn trở xuống (lỗi inline hiện khi bấm Lưu); Lô không bắt buộc — bỏ trống = kiểm kê cả ngăn (gộp mọi lô). Nút được chọn
+           là `warehouseId` lưu DB. -->
+      <div class="field">
+        <label for="locationId">
+          <span cmmText size="small">{{ label.location }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <!-- KHÔNG truyền `[value]`: PrimeNG coi nút trùng giá trị là "đã chọn" nên bấm lại sẽ BỎ chọn (không đóng panel),
+             và mỗi lần đổi value nó thu lại các nút đang bung. Nhãn ô lấy từ `locationPath()` qua template `value`;
+             bỏ chọn bằng nút ở chân panel (prototype: "Bỏ chọn"). -->
+        <cmm-treeselect inputId="locationId" [options]="locationNodes()"
+          [disabled]="isView()" [filter]="true" filterMode="lenient" [fluid]="true"
+          appendTo="body" [panelStyleClass]="locationPanelClass" scrollHeight="360px"
+          [placeholder]="label.locationPlaceholder" [filterPlaceholder]="label.locationSearch"
+          [emptyMessage]="'common.select.noData' | translate"
+          (onNodeSelect)="handleLocationSelect($event.node)">
+          <!-- Thay nhãn mặc định (chỉ tên nút, vd "Lô 03-1") bằng đường dẫn đầy đủ như prototype. Template `value`
+               thay hẳn nội dung nhãn nên tự in placeholder khi chưa chọn; tooltip cho trường hợp ô hẹp bị cắt. -->
+          <ng-template #value let-placeholder="placeholder">
+            @if (locationPath(); as path) {
+            <span [attr.title]="path">{{ path }}</span>
+            } @else {
+            {{ placeholder }}
+            }
+          </ng-template>
+          <ng-template #footer>
+            @if (locationNode()) {
+            <div class="flex justify-end px-3 py-2">
+              <cmm-button type="button" size="small" severity="secondary" [text]="true" icon="pi pi-times"
+                [label]="label.locationClear" (onClick)="handleLocationClear()"></cmm-button>
+            </div>
+            }
+          </ng-template>
+        </cmm-treeselect>
+        @if (!isView() && form.controls.warehouseId.touched && form.controls.warehouseId.invalid) {
+        <app-validation-error [message]="label.locationRequired" />
+        }
+      </div>
+
+      <!-- the-kiem-ke.md: chọn 1 hoặc nhiều đơn giá đang có tồn tại Ngăn/Lô (1 thẻ = 1 hàng × 1 hoặc nhiều đơn giá). -->
+      <div class="field">
+        <label>
+          <span cmmText size="small">{{ label.unitPrice }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-multiselect formControlName="unitPrices" cmmValidation [fieldName]="label.unitPrice" [props]="{
+            options: priceOptions(), optionLabel: 'label', optionValue: 'value',
+            appendTo: 'body', styleClass: 'w-full', display: 'chip',
+            placeholder: priceOptions().length ? label.selectUnitPrice : label.noUnitPrice }"></cmm-multiselect>
+      </div>
+
+      <div class="field stock-card-detail__field--full">
+        <label for="description"><span cmmText size="small">{{ label.description }}</span></label>
+        <textarea id="description" cmmTextarea formControlName="description" [fluid]="true" [rows]="3"
+          [maxlength]="maxLength.description" [placeholder]="label.descriptionPlaceholder"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== Bảng chi tiết — hệ thống sinh theo Ngăn/Lô + các Đơn giá (mỗi đơn giá một dòng); chỉ cột thực tế được nhập ===== -->
+    <div class="stock-card-detail__section stock-card-detail__section--toolbar">
+      <span>{{ label.sectionLines }}</span>
+    </div>
+    <cdtnn-table [columns]="lineColumns" [dataSources]="lines()" [props]="{
+        isShowOrder: true,
+        dataKey: 'rowKey',
+        scrollable: true,
+        loading: linesLoading(),
+        paginator: false,
+        emptyMessage: linesEmptyMessage() | translate
+      }">
+    </cdtnn-table>
+  </form>
+
+  <!-- Template cột — `@ViewChild(..., { static: true })` không phân giải được template nằm trong khối điều kiện. -->
+  <ng-template #uomColTemplate let-value>{{ uomLabel(value) }}</ng-template>
+  <ng-template #unitPriceColTemplate let-value>{{ formatQty(value) }}</ng-template>
+  <ng-template #qtyColTemplate let-value>{{ formatQty(value) }}</ng-template>
+  <ng-template #actualQtyHeaderTemplate>
+    {{ label.actualQty }}
+    @if (!isView()) {<span class="text-red-500">*</span>}
+  </ng-template>
+  <ng-template #actualQtyColTemplate let-value let-rowData="rowData">
+    @if (isView()) {
+    {{ formatQty(value) }}
+    } @else {
+    <input type="number" cmmInputText class="text-right" [attr.aria-label]="label.actualQty" [fluid]="true" min="0" step="0.01"
+      [value]="value ?? ''" placeholder="0"
+      (input)="handleActualQtyChange(rowData, $any($event.target).value)" />
+    }
+  </ng-template>
+</div>

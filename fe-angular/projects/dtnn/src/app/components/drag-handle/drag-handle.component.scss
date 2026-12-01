@@ -1,0 +1,28 @@
+.cdtnn-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  // Vùng bấm đủ lớn (28×32) dù chấm nhỏ.
+  width: 1.75rem;
+  height: 2rem;
+  border-radius: 6px;
+  color: var(--p-text-muted-color);
+  cursor: grab;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+
+  svg {
+    fill: currentColor;
+    pointer-events: none;
+  }
+
+  &:hover {
+    background: var(--p-content-hover-background);
+    color: var(--p-text-color);
+  }
+
+  &:active {
+    cursor: grabbing;
+  }
+}

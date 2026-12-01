@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Log JSON theo chuan lien danh (sheet dung chung, tab gid=0 dong 23).
+
+  TEN FILE: phai la logback-spring.xml, KHONG phai logback.xml. Cac the <springProfile> va
+  <springProperty> ben duoi chi duoc Spring Boot xu ly voi ten nay; de ten logback.xml thi logback
+  tu doc file va bo qua chung -> khong loi, chi la profile khong an va SERVICE_NAME rong.
+
+  Profile local/dev  -> log text mau, de doc khi phat trien.
+  Profile con lai    -> log JSON 15 truong, gop duoc vao Elasticsearch tap trung.
+-->
+<configuration>
+    <property name="LOG_FOLDER" value="logs"/>
+
+    <springProperty scope="context" name="SERVICE_NAME" source="spring.application.name" defaultValue="unknown"/>
+    <!-- SERVICE_VERSION do phia trien khai truyen vao (bien moi truong / K8s env), mac dinh 1.0.0 -->
+    <property name="SERVICE_VERSION" value="${SERVICE_VERSION:-1.0.0}"/>
+
+    <property name="CONSOLE_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %highlight(%-5level) %yellow([%t]) %green(%logger{36}.%M){}%yellow(%replace(%X{requestId}){'^(.+)$',' $1'}): %msg%n%throwable"/>
+    <property name="PLAIN_PATTERN"
+              value="%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] %logger{36}.%M{}%replace(%X{requestId}){'^(.+)$',' $1'}: %msg%n%throwable"/>
+
+    <!--
+      Log JSON — dung cho moi profile khac.
+      timestamp cua LogstashEncoder mac dinh ra dang 2026-05-29T17:18:41.648+07:00, dung khop mau sheet.
+      Cac truong traceId / spanId / actor / user_id / http_method / request_uri / client_ip / user_agent
+      lay tu MDC do LoggingFilter va MdcUserFilter dien (xem library/fis-logging/.../filter/).
+      requestId bi loai vi trung gia tri voi traceId.
+    -->
+    <appender name="CONSOLE_JSON" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+            <timeZone>Asia/Ho_Chi_Minh</timeZone>
+            <timestampPattern>yyyy-MM-dd'T'HH:mm:ss.SSSXXX</timestampPattern>
+            <!-- Tat context: springProperty scope=context bi encoder do ra JSON thanh field
+                 SERVICE_NAME/HOSTNAME, trung voi service_name/host_name o customFields. -->
+            <includeContext>false</includeContext>
+            <fieldNames>
+                <timestamp>timestamp</timestamp>
+                <level>log_level</level>
+                <logger>logger_name</logger>
+                <message>message</message>
+                <thread>thread_name</thread>
+                <levelValue>[ignore]</levelValue>
+                <version>[ignore]</version>
+            </fieldNames>
+            <customFields>{"service_name":"${SERVICE_NAME}","service_version":"${SERVICE_VERSION}","host_name":"${HOSTNAME}"}</customFields>
+            <excludeMdcKeyName>requestId</excludeMdcKeyName>
+        </encoder>
+    </appender>
+
+    <springProfile name="local,dev">
+        <!-- Dinh nghia TRONG profile: de ngoai thi profile khac khong dung se bao
+             WARN "Appender named [CONSOLE] not referenced" moi lan khoi dong. -->
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>${CONSOLE_PATTERN}</pattern>
+            </encoder>
+        </appender>
+        <root level="INFO">
+            <appender-ref ref="CONSOLE"/>
+        </root>
+    </springProfile>
+
+    <springProfile name="!local &amp; !dev">
+        <root level="INFO">
+            <appender-ref ref="CONSOLE_JSON"/>
+        </root>
+    </springProfile>
+</configuration>

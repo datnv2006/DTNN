@@ -1,0 +1,187 @@
+<!-- Bố cục như màn Quản lý tổ chức đánh giá sự phù hợp: tiêu đề · thẻ TÌM KIẾM · thẻ BẢNG (cmm-card của core). -->
+<div class="document-management-list p-4 flex flex-col gap-4">
+  <h4 cmmHeading class="document-management-list__title">{{ 'documentManagement.title' | translate }}</h4>
+
+  <cmm-card>
+    <div class="document-management-list__header">
+      <div class="document-management-list__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="document-management-list__quick">
+          <cmm-search-input class="document-management-list__quick-search" formControlName="keyword" [showClear]="true"
+            [maxlength]="maxLength.search" [placeholder]="'documentManagement.filter.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate" [searchAriaLabel]="'common.search' | translate"
+            (click)="handleQuickSearchClick()" (keydown)="handleQuickSearchClick()"
+            (focusin)="handleQuickSearchClick()" (onClear)="handleSearch()"
+            (onSearch)="handleSearch()" />
+        </form>
+
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'documentManagement.filter.hideAdvanced' : 'documentManagement.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"></cmm-button>
+      </div>
+    </div>
+
+    @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="document-management-list__filter">
+      <div class="document-management-list__filter-fields">
+        <div class="document-management-list__filter-field">
+          <label for="filterNhapXuat"><span cmmText size="small">{{ 'documentManagement.field.nhapXuat' | translate }}</span></label>
+          <cmm-select formControlName="nhapXuat" [props]="{
+              inputId: 'filterNhapXuat',
+              options: nhapXuatOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceholder()
+            }"></cmm-select>
+        </div>
+
+        <div class="document-management-list__filter-field">
+          <label for="filterLoaiHang"><span cmmText size="small">{{ 'documentManagement.field.loaiHang' | translate }}</span></label>
+          <cmm-select formControlName="loaiHang" [props]="{
+              inputId: 'filterLoaiHang',
+              options: loaiHangOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceholder()
+            }"></cmm-select>
+        </div>
+
+        <div class="document-management-list__filter-field">
+          <label for="filterHinhThuc"><span cmmText size="small">{{ 'documentManagement.field.hinhThuc' | translate }}</span></label>
+          <cmm-select formControlName="hinhThuc" [props]="{
+              inputId: 'filterHinhThuc',
+              options: hinhThucFilterOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceholder()
+            }"></cmm-select>
+        </div>
+
+        <div class="document-management-list__filter-field">
+          <label for="filterDocumentNo"><span cmmText size="small">{{ 'documentManagement.field.documentNo' | translate }}</span></label>
+          <input id="filterDocumentNo" type="text" cmmInputText [fluid]="true" formControlName="documentNo"
+            [maxlength]="maxLength.documentNo" [placeholder]="'documentManagement.filter.documentNoPlaceholder' | translate" />
+        </div>
+      </div>
+
+      <div class="document-management-list__filter-fields">
+        <div class="document-management-list__filter-field">
+          <label for="filterNgayTu"><span cmmText size="small">{{ 'documentManagement.filter.ngayTu' | translate }}</span></label>
+          <p-datepicker inputId="filterNgayTu" formControlName="ngayTu" dateFormat="dd/mm/yy" [showIcon]="true"
+            iconDisplay="input" [fluid]="true" [showClear]="true" [maxDate]="filterForm.controls.ngayDen.value"
+            [placeholder]="'documentManagement.field.dateFormat' | translate" />
+        </div>
+
+        <div class="document-management-list__filter-field">
+          <label for="filterNgayDen"><span cmmText size="small">{{ 'documentManagement.filter.ngayDen' | translate }}</span></label>
+          <p-datepicker inputId="filterNgayDen" formControlName="ngayDen" dateFormat="dd/mm/yy" [showIcon]="true"
+            iconDisplay="input" [fluid]="true" [showClear]="true" [minDate]="filterForm.controls.ngayTu.value"
+            [placeholder]="'documentManagement.field.dateFormat' | translate" />
+        </div>
+
+        <div class="document-management-list__filter-field">
+          <label for="filterDonVi"><span cmmText size="small">{{ 'documentManagement.field.donViBanHanh' | translate }}</span></label>
+          <cmm-select formControlName="donViBanHanh" [props]="{
+              inputId: 'filterDonVi',
+              options: facade.donViOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              filterBy: 'label',
+              fluid: true,
+              placeholder: allPlaceholder()
+            }"></cmm-select>
+        </div>
+
+        <div class="document-management-list__filter-field">
+          <label for="filterTrangThai"><span cmmText size="small">{{ 'documentManagement.field.trangThai' | translate }}</span></label>
+          <cmm-select formControlName="trangThai" [props]="{
+              inputId: 'filterTrangThai',
+              options: trangThaiOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: allPlaceholder()
+            }"></cmm-select>
+        </div>
+      </div>
+
+      <div class="document-management-list__filter-actions">
+        <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+          [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+      </div>
+    </form>
+    }
+  </cmm-card>
+
+  <cmm-card>
+    <div class="document-management-list__table-toolbar">
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+        [label]="'common.exportFile' | translate" icon="pi pi-download" (onClick)="handleExport()"></cmm-button>
+      <cmm-button type="button" size="small" [label]="'common.addNew' | translate" icon="pi pi-plus"
+        (onClick)="handleAdd()"></cmm-button>
+    </div>
+
+    <cdtnn-table [columns]="columns" [dataSources]="facade.list()" [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()" [props]="{
+        colOrderName: 'common.order' | translate,
+        isShowOrder: true,
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }">
+      <ng-template #nhapXuatColTemplate let-value>
+        <span cmmStatusBadge [status]="value === nhapXuat.NHAP ? 'blue' : 'active'"
+          [statusText]="(value === nhapXuat.NHAP ? 'documentManagement.nhapXuat.nhap' : 'documentManagement.nhapXuat.xuat') | translate"></span>
+      </ng-template>
+
+      <!-- Loại hàng / Hình thức lưu MÃ; hiện tên từ danh mục đã nạp (không có thì hiện chính mã). -->
+      <ng-template #loaiHangColTemplate let-value>{{ facade.labelOfLoaiHang(value) }}</ng-template>
+      <ng-template #hinhThucColTemplate let-value>{{ facade.labelOfHinhThuc(value) }}</ng-template>
+
+      <!-- Số văn bản chỉ có khi Đã duyệt / Hủy (documentNoOf); bấm để xem chi tiết. -->
+      <ng-template #documentNoColTemplate let-value let-rowData="rowData">
+        @if (documentNo(rowData); as so) {
+        <a href="javascript:void(0)" class="document-management-list__code-link" (click)="handleView(rowData)">{{ so }}</a>
+        }
+      </ng-template>
+
+      <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+
+      <ng-template #statusColTemplate let-value>
+        <span cmmStatusBadge [status]="statusBadge(value)" [statusText]="statusLabelKey(value) | translate"></span>
+      </ng-template>
+
+      <ng-template #execStatusColTemplate let-value>
+        <span cmmStatusBadge [status]="execBadge(value)" [statusText]="execLabelKey(value) | translate"></span>
+      </ng-template>
+
+      <ng-template #lyDoColTemplate let-value let-rowData="rowData">{{ lyDo(rowData) }}</ng-template>
+
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cdtnn-row-actions [showView]="true" [showEdit]="canEdit(rowData)" [showDelete]="canEdit(rowData)"
+          (view)="handleView(rowData)" (edit)="handleEdit(rowData)" (remove)="handleDelete(rowData)">
+        </cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div class="mt-4">
+      <cdtnn-paginator [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }" (onPageChange)="handlePageChange($event)">
+      </cdtnn-paginator>
+    </div>
+  </cmm-card>
+</div>

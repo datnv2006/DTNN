@@ -1,0 +1,136 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+// Bản in M05-HD. KHÔNG đặt mã màu: chỉ dùng token của theme + viền để ra khung giấy,
+// còn lúc in thì trình duyệt tự cho nền trắng chữ đen (xem @media print ở styles.scss).
+.preservation-book-print {
+  @include quality-dialog;
+
+  display: flex;
+  flex-direction: column;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+  }
+
+  // Bỏ overflow-y để không bị lặp 2 thanh cuộn (đã có thanh cuộn chính của dialog).
+  &__paper {
+    padding: 1.25rem 1.5rem;
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  // 2 nút footer căn về bên trái theo yêu cầu.
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    padding: 1rem 1rem;
+  }
+
+  // Trang bìa 1 trang có khung viền (đặc tả 01/10, theo prototype `.sotd-cover-frame`).
+  &__cover {
+    border: 2px solid var(--p-content-border-color);
+    padding: 1.5rem 1.75rem 1rem;
+  }
+
+  &__org {
+    text-align: center;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-decoration: underline;
+  }
+
+  &__logo {
+    text-align: center;
+    margin: 0.5rem 0 0.875rem;
+
+    // Tailwind preflight đặt <img> là block → text-align không căn được, phải margin auto.
+    img {
+      display: block;
+      margin: 0 auto;
+      height: 84px;
+      width: auto;
+    }
+  }
+
+  &__doc-title {
+    text-align: center;
+    font-size: 16px;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.4;
+  }
+
+  &__doc-no {
+    text-align: center;
+    text-decoration: underline;
+    margin: 0.25rem 0 1.25rem;
+  }
+
+  // Nhật ký sang trang mới khi in — trang bìa đứng riêng 1 trang.
+  &__page-break {
+    @media print {
+      break-before: page;
+      page-break-before: always;
+    }
+  }
+
+  &__section {
+    margin: 1.25rem 0 0.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  &__table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-bottom: 1rem;
+
+    th,
+    td {
+      border: 1px solid var(--p-content-border-color);
+      padding: 6px 8px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+  }
+
+  &__sign th {
+    text-align: center;
+    white-space: normal;
+  }
+
+  // Ô để ký tay trên bản in — cần chiều cao, không cần màu.
+  &__sign-cell {
+    height: 72px;
+  }
+
+  // Dòng "(Ký, ghi rõ họ tên)" dưới tên chân ký — chữ thường, nhỏ, không đậm.
+  &__sign-hint {
+    font-weight: 400;
+    font-style: italic;
+    font-size: 0.85em;
+  }
+
+  &__signed {
+    color: var(--p-green-700, #15803d);
+  }
+
+  &__rejected {
+    color: var(--p-red-600, #dc2626);
+  }
+}

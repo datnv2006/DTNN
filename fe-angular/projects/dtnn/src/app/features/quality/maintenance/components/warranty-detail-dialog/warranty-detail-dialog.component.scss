@@ -1,0 +1,119 @@
+.warranty-detail-dialog {
+  display: flex;
+  flex-direction: column;
+  max-height: 85vh;
+  overflow: hidden;
+  padding: 0;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+    background: var(--p-content-background);
+  }
+
+  &__body {
+    padding: 1.25rem 1.5rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+
+  &__section {
+    background: var(--p-surface-50);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    padding: 1rem 1.25rem;
+  }
+
+  &__section-title {
+    margin: 0 0 1rem 0;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--p-primary-color);
+    text-transform: uppercase;
+    letter-spacing: 0.025em;
+    border-bottom: 1px dashed var(--p-content-border-color);
+    padding-bottom: 0.5rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  &__item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+
+    &.span-half {
+      grid-column: span 2;
+    }
+
+    &.span-full {
+      grid-column: span 4;
+    }
+  }
+
+  &__label {
+    display: flex;
+    align-items: center;
+  }
+
+  &__value {
+    font-size: 0.875rem;
+    color: var(--p-text-color);
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    padding: 0.5rem 0.75rem;
+    min-height: 2.25rem;
+    overflow-wrap: break-word;
+  }
+
+  &__table-wrap {
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    overflow: hidden;
+    background: var(--p-content-background);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 1.5rem;
+    border-top: 1px solid var(--p-content-border-color);
+    background: var(--p-content-background);
+  }
+}
+
+@media (max-width: 900px) {
+  .warranty-detail-dialog {
+    &__grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    &__item.span-half,
+    &__item.span-full {
+      grid-column: span 2;
+    }
+  }
+}
+
+@media (max-width: 600px) {
+  .warranty-detail-dialog {
+    &__grid {
+      grid-template-columns: 1fr;
+    }
+    &__item.span-half,
+    &__item.span-full {
+      grid-column: span 1;
+    }
+  }
+}

@@ -1,0 +1,119 @@
+[versions]
+caffeine = "3.2.3"
+flowable = "7.2.0"
+mapstruct = "1.6.3"
+mapstructBinding = "0.2.0"
+mybatisSpring = "3.0.5"
+openapi = "2.8.14"
+poi = "5.4.1"
+docx4j = "11.5.14"
+jaxb = "4.0.2"
+jakartaActivation = "2.1.1"
+jsonPath = "2.9.0"
+jasper = "7.0.7"
+mvel = "2.5.2.Final"
+orgJson = "20240303"
+commonsIo = "2.18.0"
+commonsLang3 = "3.18.0"
+fop = "2.10"
+zxing = "3.5.3"
+jsoup = "1.18.1"
+googleAuth = "1.54.0"
+jobrunr = "8.0.2"
+shedlock = "5.16.0"
+pdfbox = "2.0.30"
+
+[libraries]
+# --- Caching -------------------------------------------------------------------------------------
+caffeine = { group = "com.github.ben-manes.caffeine", name = "caffeine", version.ref = "caffeine" }
+
+# --- Mapping / Annotation processing -------------------------------------------------------------
+lombok = { group = "org.projectlombok", name = "lombok" }
+mapstruct = { group = "org.mapstruct", name = "mapstruct", version.ref = "mapstruct" }
+mapstruct-processor = { group = "org.mapstruct", name = "mapstruct-processor", version.ref = "mapstruct" }
+mapstruct-binding = { group = "org.projectlombok", name = "lombok-mapstruct-binding", version.ref = "mapstructBinding" }
+hibernate-jpamodelgen = { group = "org.hibernate.orm", name = "hibernate-jpamodelgen" }
+
+# --- JSON / Jackson ------------------------------------------------------------------------------
+jackson-databind = { group = "com.fasterxml.jackson.core", name = "jackson-databind" }
+jackson-module-parameter-names = { group = "com.fasterxml.jackson.module", name = "jackson-module-parameter-names" }
+jackson-datatype-jsr310 = { group = "com.fasterxml.jackson.datatype", name = "jackson-datatype-jsr310" }
+jackson-datatype-jdk8 = { group = "com.fasterxml.jackson.datatype", name = "jackson-datatype-jdk8" }
+
+# --- Spring Boot ---------------------------------------------------------------------------------
+spring-boot-configuration-processor = { group = "org.springframework.boot", name = "spring-boot-configuration-processor" }
+
+# --- Job scheduling ------------------------------------------------------------------------------
+jobrunr-starter = { group = "org.jobrunr", name = "jobrunr-spring-boot-3-starter", version.ref = "jobrunr" }
+shedlock-spring = { group = "net.javacrumbs.shedlock", name = "shedlock-spring", version.ref = "shedlock" }
+shedlock-provider-jdbc-template = { group = "net.javacrumbs.shedlock", name = "shedlock-provider-jdbc-template", version.ref = "shedlock" }
+
+# --- Persistence / Data Access -------------------------------------------------------------------
+mybatis-spring-boot = { group = "org.mybatis.spring.boot", name = "mybatis-spring-boot-starter", version.ref = "mybatisSpring" }
+
+# --- Flowable (BPM engine — CHỈ bpm-service dùng) ------------------------------------------------
+# starter-process, KHÔNG phải starter-rest: bpm-service tự phơi facade /bpm/**, không mở /engine-rest.
+#
+# KHÔNG kèm Flyway: schema dtnn_bpm chỉ có 45 bảng ACT_*/FLW_* do chính engine tạo qua
+# `flowable.database-schema-update: true`. Bản BCA có Flyway vì nuôi thêm NOTIFICATION_OUTBOX +
+# SHEDLOCK cho gói notify/ — gói đó không bê sang (DTNN dùng fis-notification). Không migration nào
+# để chạy thì đừng kéo thêm công cụ quản schema thứ hai vào repo; dtnn_business đi qua
+# Document/database/_gen_ddl.py, thêm Flyway chỉ tạo nhầm lẫn về nguồn sự thật.
+flowable-spring-boot-starter-process = { group = "org.flowable", name = "flowable-spring-boot-starter-process", version.ref = "flowable" }
+
+# --- JSON path (dynamic response extraction — fis-integration) -----------------------------------
+json-path = { group = "com.jayway.jsonpath", name = "json-path", version.ref = "jsonPath" }
+
+# --- OpenAPI / Documentation ---------------------------------------------------------------------
+openapi = { group = "org.springdoc", name = "springdoc-openapi-starter-webmvc-ui", version.ref = "openapi" }
+
+# --- Apache POI ----------------------------------------------------------------------------------
+apache-poi = { group = "org.apache.poi", name = "poi", version.ref = "poi" }
+apache-poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "poi" }
+
+# --- PDFBox (fis-approval: dò chữ mốc + xoay trang để đề xuất khung chữ ký) ----------------------
+pdfbox = { group = "org.apache.pdfbox", name = "pdfbox", version.ref = "pdfbox" }
+
+# --- Docx4j --------------------------------------------------------------------------------------
+docx4j-core = { group = "org.docx4j", name = "docx4j-core", version.ref = "docx4j" }
+docx4j-export-fo = { group = "org.docx4j", name = "docx4j-export-fo", version.ref = "docx4j" }
+docx4j-jaxb-ri = { group = "org.docx4j", name = "docx4j-JAXB-ReferenceImpl", version.ref = "docx4j" }
+
+# --- JAXB ----------------------------------------------------------------------------------------
+jaxb-api = { group = "jakarta.xml.bind", name = "jakarta.xml.bind-api", version.ref = "jaxb" }
+jaxb-runtime = { group = "org.glassfish.jaxb", name = "jaxb-runtime", version.ref = "jaxb" }
+jakarta-activation = { group = "jakarta.activation", name = "jakarta.activation-api", version.ref = "jakartaActivation" }
+
+# --- Others / Misc -------------------------------------------------------------------------------
+
+# --- JasperReports (báo cáo động) -----------------------------------------------------------------
+jasperreports = { group = "net.sf.jasperreports", name = "jasperreports", version.ref = "jasper" }
+jasperreports-fonts = { group = "net.sf.jasperreports", name = "jasperreports-fonts", version.ref = "jasper" }
+jasperreports-pdf = { group = "net.sf.jasperreports", name = "jasperreports-pdf", version.ref = "jasper" }
+jasperreports-jdt = { group = "net.sf.jasperreports", name = "jasperreports-jdt", version.ref = "jasper" }
+
+# --- Script / JSON dùng trong báo cáo động --------------------------------------------------------
+mvel2 = { group = "org.mvel", name = "mvel2", version.ref = "mvel" }
+gson = { group = "com.google.code.gson", name = "gson" }
+org-json = { group = "org.json", name = "json", version.ref = "orgJson" }
+commons-io = { group = "commons-io", name = "commons-io", version.ref = "commonsIo" }
+commons-lang3 = { group = "org.apache.commons", name = "commons-lang3", version.ref = "commonsLang3" }
+fop-core = { group = "org.apache.xmlgraphics", name = "fop-core", version.ref = "fop" }
+zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
+# Chi de lay access token OAuth2 tu service account (FCM HTTP v1) — notify-service.
+google-auth-oauth2 = { group = "com.google.auth", name = "google-auth-library-oauth2-http", version.ref = "googleAuth" }
+
+# --- Driver JDBC cho CSDL nguồn ĐỘNG của báo cáo (version do Spring Boot BOM quản lý) -------------
+jdbc-oracle = { group = "com.oracle.database.jdbc", name = "ojdbc11" }
+jdbc-mysql = { group = "com.mysql", name = "mysql-connector-j" }
+jdbc-postgresql = { group = "org.postgresql", name = "postgresql" }
+jdbc-mssql = { group = "com.microsoft.sqlserver", name = "mssql-jdbc" }
+
+[bundles]
+jackson = ["jackson-databind", "jackson-module-parameter-names", "jackson-datatype-jsr310", "jackson-datatype-jdk8"]
+apache-poi = ["apache-poi", "apache-poi-ooxml"]
+docx4j = ["docx4j-core", "docx4j-export-fo", "docx4j-jaxb-ri"]
+jaxb = ["jaxb-api", "jaxb-runtime", "jakarta-activation"]
+jasperreports = ["jasperreports", "jasperreports-fonts", "jasperreports-pdf", "jasperreports-jdt"]
+report-jdbc-drivers = ["jdbc-oracle", "jdbc-mysql", "jdbc-postgresql", "jdbc-mssql"]

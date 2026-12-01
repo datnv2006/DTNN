@@ -1,0 +1,90 @@
+.endpoint-config-form-dialog {
+  padding: 1.5rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+  }
+
+  &__span2 {
+    grid-column: 1 / -1;
+  }
+
+  // Mẫu JSON/FreeMarker: chữ đều cho dễ soát ngoặc.
+  &__code {
+    font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    font-size: 0.8125rem;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__note {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    border-left: 3px solid var(--p-primary-color);
+    background: var(--p-content-hover-background);
+
+    // Cảnh báo điểm Nội bộ: viền đỏ như prototype — khai xác thực riêng là mất phân quyền dữ liệu.
+    &--danger {
+      border: 1px solid var(--p-red-500);
+      border-left-width: 3px;
+      color: var(--p-red-600);
+    }
+  }
+
+  &__hint {
+    color: var(--p-text-muted-color);
+  }
+
+  &__usages {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  &__usage {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.25rem;
+    padding: 0.25rem 0.625rem;
+    border-radius: 999px;
+    background: var(--p-content-hover-background);
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    label {
+      font-weight: 500;
+    }
+  }
+}

@@ -1,0 +1,65 @@
+<div class="import-dialog">
+    <!-- Header: Title -->
+    <div class="import-dialog__header">
+        <h3 class="import-dialog__title">
+            {{ 'regulationType.import.title' | translate }}
+        </h3>
+    </div>
+
+    <!-- Vùng tải tệp dùng chung: kéo-thả, chọn tệp, kiểm định dạng / dung lượng, danh sách tệp đã chọn và tải file mẫu -->
+    <cdtnn-file-upload
+        accept=".xlsx,.xls"
+        [maxSizeMb]="maxSizeMb"
+        [maxFiles]="1"
+        [showTemplate]="true"
+        [disabled]="isUploading()"
+        [files]="files()"
+        (filesChange)="onFilesChange($event)"
+        (templateDownload)="downloadTemplate()">
+    </cdtnn-file-upload>
+
+    <!-- Upload progress -->
+    @if (isUploading()) {
+    <div class="import-dialog__progress">
+        <cmm-progressbar
+            [mode]="uploadProgress() < 100 ? 'indeterminate' : 'determinate'"
+            [value]="uploadProgress() < 100 ? undefined : 100">
+        </cmm-progressbar>
+    </div>
+    }
+
+    <!-- Import result -->
+    @if (importResult() && !isUploading()) {
+    <div class="import-dialog__result" [class.import-dialog__result--success]="importResult()!.failed === 0"
+        [class.import-dialog__result--warning]="importResult()!.failed > 0">
+
+        <h4>{{ 'regulationType.import.resultTitle' | translate }}</h4>
+        <p class="text-green-500">{{ 'regulationType.import.successCount' | translate }}: {{ importResult()!.success }}</p>
+        <span cmmText size="small" class="text-red-500">{{ 'regulationType.import.failedCount' | translate }}: {{ importResult()!.failed }}</span>
+
+        @if (importResult()!.failed > 0 && importResult()!.fileContent) {
+        <p class="import-dialog__log-hint">
+            {{ 'regulationType.import.logDownloaded' | translate }}
+        </p>
+        }
+
+        @if (importResult()!.errors && importResult()!.errors!.length > 0) {
+        <ul class="import-dialog__error-list">
+            @for (error of importResult()!.errors; track error.row) {
+            <li class="text-red-500">{{ 'regulationType.import.rowError' | translate:{ row: error.row, message: (error.message | translate) } }}</li>
+            }
+        </ul>
+        }
+    </div>
+    }
+
+    <!-- Bottom Actions -->
+    <div class="import-dialog__actions">
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+            (onClick)="handleCancel()"></cmm-button>
+
+        <cmm-button type="button" [label]="'regulationType.import.importFile' | translate" icon="pi pi-upload"
+            [disabled]="!selectedFile() || isUploading()" [loading]="isUploading()"
+            (onClick)="handleImport()"></cmm-button>
+    </div>
+</div>

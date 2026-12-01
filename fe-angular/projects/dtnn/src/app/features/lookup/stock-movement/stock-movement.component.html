@@ -1,0 +1,251 @@
+<!-- Bố cục theo khuôn màn mẫu ap-domain (Figma `First page` 24/09): MỘT card chứa header + lọc + bảng, kẻ ngăn giữa.
+     Màn này có thêm khối thứ 2 (bộ chứng từ của dòng đang chọn) — cùng kiểu card, xếp dọc (tra-cuu-lich-su-bien-dong-hang.md §1). -->
+<div class="stock-movement">
+  <section class="stock-movement__card">
+    <!-- Header: tiêu đề trái — ô tìm nhanh + Lọc nâng cao + Xuất danh sách dồn phải. -->
+    <div class="stock-movement__header">
+      <h1 cmmHeading fontSize="24px" weight="bold" class="stock-movement__title">{{ 'stockMovement.title' | translate }}</h1>
+      <div class="stock-movement__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="search()" class="quick-search stock-movement__quick">
+          <cmm-search-input
+            formControlName="keyword"
+            [showClear]="true"
+            [placeholder]="'stockMovement.quickSearch' | translate"
+            [clearAriaLabel]="'common.clearSelection' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onSearch)="search()"
+            (onClear)="search()"
+          />
+        </form>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedOpen() ? 'stockMovement.hideAdvancedFilter' : 'stockMovement.advancedFilter') | translate"
+          [attr.aria-expanded]="advancedOpen()"
+          (onClick)="advancedOpen.set(!advancedOpen())"
+        />
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-file-export"
+          [label]="'common.exportFile' | translate"
+          [disabled]="loading() || exporting() || !!error() || !total()"
+          (onClick)="exportList()"
+        />
+      </div>
+    </div>
+
+    <!-- md §1: dòng gợi ý dưới toolbar. -->
+    <p class="hint">{{ 'stockMovement.hint' | translate }}</p>
+
+    @if (optionsError()) {
+      <div class="error" role="alert">
+        {{ optionsError() | translate }}
+        <cmm-button type="button" [text]="true" [label]="'common.retry' | translate" (onClick)="loadOptions()" />
+      </div>
+    }
+
+    @if (advancedOpen()) {
+      <form [formGroup]="filterForm" (ngSubmit)="search(true)" class="filters stock-movement__filter">
+        <div class="fields stock-movement__filter-fields">
+          <div class="field location stock-movement__filter-field">
+            <label for="movement-warehouse"><span cmmText size="small">{{ 'stockMovement.location' | translate }}</span></label>
+            <cmm-treeselect
+              inputId="movement-warehouse"
+              [options]="warehouseOptions()"
+              [value]="warehouseSelection()"
+              selectionMode="single"
+              [filterPlaceholder]="'common.select.searchPlaceholder' | translate"
+              [emptyMessage]="'common.select.noData' | translate"
+              [metaKeySelection]="false"
+              [showClear]="true"
+              [filter]="true"
+              [fluid]="true"
+              [placeholder]="'common.all' | translate"
+              [ariaLabel]="'stockMovement.location' | translate"
+              (onNodeSelect)="selectLocation($event.node.data)"
+              (onNodeUnselect)="selectLocation(null)"
+              (onClear)="selectLocation(null)"
+            />
+          </div>
+          <div class="field stock-movement__filter-field">
+            <label for="stock-movement-category"><span cmmText size="small">{{ 'stockMovement.category' | translate }}</span></label>
+            <cmm-select
+              formControlName="goodsCategoryId"
+              (onChange)="loadGoods($event.value)"
+              [props]="{ inputId: 'stock-movement-category', options: categories(), optionLabel: 'label', optionValue: 'value', showClear: true, fluid: true, placeholder: ('common.all' | translate) }"
+            />
+          </div>
+          <div class="field stock-movement__filter-field">
+            <label for="stock-movement-goods"><span cmmText size="small">{{ 'stockMovement.goodsName' | translate }}</span></label>
+            <cmm-select
+              formControlName="goodsId"
+              [props]="{ inputId: 'stock-movement-goods', options: goods(), optionLabel: 'label', optionValue: 'value', showClear: true, filter: true, fluid: true, placeholder: ('common.all' | translate) }"
+            />
+          </div>
+          <div class="field stock-movement__filter-field">
+            <label for="stock-movement-direction"><span cmmText size="small">{{ 'stockMovement.direction' | translate }}</span></label>
+            <cmm-select
+              formControlName="movementType"
+              [props]="{ inputId: 'stock-movement-direction', options: directions(), optionLabel: 'label', optionValue: 'value', showClear: true, fluid: true, placeholder: ('common.all' | translate) }"
+            />
+          </div>
+          <div class="field stock-movement__filter-field">
+            <label for="stock-movement-from"><span cmmText size="small">{{ 'stockMovement.fromDate' | translate }}</span></label>
+            <cmm-datepicker
+              formControlName="fromDate"
+              [props]="{ inputId: 'stock-movement-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+            />
+          </div>
+          <div class="field stock-movement__filter-field">
+            <label for="stock-movement-to"><span cmmText size="small">{{ 'stockMovement.toDate' | translate }}</span></label>
+            <cmm-datepicker
+              formControlName="toDate"
+              [props]="{ inputId: 'stock-movement-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+            />
+          </div>
+        </div>
+
+        <!-- Như ap-domain: Làm mới (outlined) TRƯỚC — Tìm kiếm (primary) SAU, căn phải. -->
+        <div class="filter-actions stock-movement__filter-actions">
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-replay"
+            [label]="'common.resetFilter' | translate"
+            [ariaLabel]="'stockMovement.resetFilter' | translate"
+            (onClick)="reset()"
+          />
+          <cmm-button type="submit" size="small" icon="pi pi-search" [label]="'common.search' | translate" />
+        </div>
+      </form>
+    }
+
+    @if (error()) {
+      <div class="error" role="alert">
+        {{ error() | translate }}
+        <cmm-button type="button" [text]="true" [label]="'common.retry' | translate" (onClick)="loadPage()" />
+      </div>
+    }
+    @if (exportError()) {
+      <div class="error" role="alert">{{ exportError() | translate }}</div>
+    }
+
+    <hr class="stock-movement__divider" />
+
+    <cdtnn-table
+      [columns]="movementColumns"
+      [dataSources]="rows()"
+      [currentPage]="page()"
+      [itemPerPage]="size()"
+      [attr.aria-label]="'stockMovement.listAria' | translate"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        isShowCheckBox: false,
+        isSortColumn: false,
+        paginator: false,
+        scrollable: true,
+        rowHover: true,
+        loading: loading(),
+        dataKey: 'id',
+        emptyMessage: error() ? ('stockMovement.dataNotLoaded' | translate) : ('stockMovement.emptyList' | translate)
+      }"
+    >
+      <ng-template #customItem let-row let-i="index">
+        <tr
+          class="movement-row"
+          [class.selected]="selected()?.id === row.id"
+          tabindex="0"
+          [attr.aria-selected]="selected()?.id === row.id"
+          (click)="selectRow(row)"
+          (keydown.enter)="selectRow(row)"
+          (keydown.space)="$event.preventDefault(); selectRow(row)"
+        >
+          <td>{{ page() * size() + i + 1 }}</td>
+          <td>{{ row.goodsCategoryName || '—' }}</td>
+          <td>{{ row.goodsCode || '—' }}</td>
+          <td>{{ row.goodsName || '—' }}</td>
+          <td>{{ row.siteName || '—' }}</td>
+          <td>{{ row.buildingName || '—' }}</td>
+          <td>{{ row.compartmentName || '' }}{{ row.compartmentName && row.lotName ? ' / ' : '' }}{{ row.lotName || (row.compartmentName ? '' : '—') }}</td>
+          <td class="number">{{ row.quantity | number: '1.0-3' }}</td>
+          <td>{{ row.uom || '—' }}</td>
+          <td class="center">
+            <!-- Không dùng cmmStatusBadge: directive chỉ gán chữ lúc khởi tạo, đổi ngôn ngữ thì nhãn không đổi theo. -->
+            <span class="pill" [class.import]="row.movementType === 'IMPORT'" [class.export]="row.movementType === 'EXPORT'">{{
+              (row.movementType === 'IMPORT' ? 'stockMovement.import' : 'stockMovement.export') | translate
+            }}</span>
+          </td>
+          <td class="center">{{ displayDate(row.movementDate) }}</td>
+        </tr>
+      </ng-template>
+    </cdtnn-table>
+
+    <div class="pagination" [class.pagination-disabled]="loading()" [attr.inert]="loading() ? '' : null" [attr.aria-busy]="loading()">
+      <custom-cdtnn-paginator
+        [totalRecordsLabel]="'PAGINATION.TOTAL' | translate"
+        [showLabel]="'PAGINATOR.SHOW' | translate"
+        [props]="{ totalRecords: total(), recordPerPage: size(), currentPage: page() + 1, rowsPerPageOptions: pageSizeOptions }"
+        (onPageChange)="changePagination($event)"
+      />
+    </div>
+  </section>
+
+  <section class="stock-movement__card documents">
+    <div class="section-heading stock-movement__header">
+      <h2 cmmHeading fontSize="18px" weight="bold" class="stock-movement__title">{{ 'stockMovement.documentsTitle' | translate }}</h2>
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-file-export"
+        [label]="'common.exportFile' | translate"
+        [disabled]="!selected() || docsLoading() || exporting() || !!docsError() || !docs().length"
+        (onClick)="exportDocuments()"
+      />
+    </div>
+    @if (!selected()) {
+      <p class="empty guide">{{ 'stockMovement.documentsGuide' | translate }}</p>
+    } @else if (docsLoading()) {
+      <output class="empty">{{ 'stockMovement.loadingDocuments' | translate }}</output>
+    } @else if (docsError()) {
+      <div class="error" role="alert">
+        {{ docsError() | translate }}
+        <cmm-button type="button" [text]="true" [label]="'common.retry' | translate" (onClick)="selectRow(selected()!)" />
+      </div>
+    } @else {
+      <p class="selected-voucher">
+        {{ (selected()?.movementType === 'IMPORT' ? 'stockMovement.importVoucher' : 'stockMovement.exportVoucher') | translate }}
+        <strong>{{ selected()?.voucherNo }}</strong> · {{ selected()?.goodsName }}
+      </p>
+      <cdtnn-table
+        [columns]="documentColumns"
+        [dataSources]="docs()"
+        [attr.aria-label]="'stockMovement.documentsAria' | translate"
+        [props]="{ isShowOrder: true, colOrderName: 'common.order', isShowCheckBox: false, isSortColumn: false, paginator: false, scrollable: true, dataKey: 'id', emptyMessage: ('stockMovement.emptyDocuments' | translate) }"
+      >
+        <ng-template #customItem let-doc let-i="index">
+          <tr>
+            <td>{{ i + 1 }}</td>
+            <td>{{ doc.docTypeName }}</td>
+            <td>{{ doc.docNo }}</td>
+            <td class="center">{{ displayDate(doc.docDate) }}</td>
+            <td>{{ doc.creator || '—' }}</td>
+            <td>
+              <cmm-button type="button" [text]="true" icon="pi pi-eye" [label]="'stockMovement.viewDocument' | translate" (onClick)="preview(doc)" />
+            </td>
+          </tr>
+        </ng-template>
+      </cdtnn-table>
+    }
+  </section>
+</div>

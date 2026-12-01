@@ -1,0 +1,5 @@
+@use '../../styles/quality-dialog' as *;
+
+.reject-dialog {
+  @include quality-dialog;
+}

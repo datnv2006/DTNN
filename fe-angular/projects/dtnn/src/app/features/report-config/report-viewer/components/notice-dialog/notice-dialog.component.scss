@@ -1,0 +1,56 @@
+// Bố cục gọn theo demo: biểu tượng tròn, tiêu đề và nội dung căn giữa; nút Đóng bên phải. Màu lấy từ biến theme.
+// Không đặt tên khối `*-dialog__header / __body / __footer`: theme chung tự thêm viền + padding cho các tên đó.
+.notice-dialog {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.375rem;
+  // Khung p-dialog-content đã có padding: không cộng thêm, chỉ chừa chỗ cho nút ✕.
+  padding: 0.5rem 0 0;
+  text-align: center;
+
+  &__close {
+    position: absolute;
+    top: -0.5rem;
+    right: -0.5rem;
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    background: var(--p-red-50, #fef2f2);
+    color: var(--p-red-600, #dc2626);
+
+    .pi {
+      font-size: 1.5rem;
+    }
+  }
+
+  .notice-dialog__title {
+    margin: 0.375rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.4;
+    color: var(--p-text-color, #1f2937);
+  }
+
+  &__message {
+    margin: 0;
+    color: var(--p-text-color, #374151);
+    font-size: 1rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    margin-top: 0.75rem;
+  }
+}

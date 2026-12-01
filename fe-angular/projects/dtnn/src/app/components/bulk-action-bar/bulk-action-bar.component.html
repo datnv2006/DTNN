@@ -1,0 +1,28 @@
+@if (visible) {
+  <div class="cdtnn-bulk-action-bar">
+    <span cmmText size="small" class="cdtnn-bulk-action-bar__count">
+      {{ countKey | translate: { count: selectedCount } }}
+    </span>
+
+    <div class="cdtnn-bulk-action-bar__actions">
+      @for (item of actions; track item.key) {
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="item.labelKey | translate"
+          [icon]="item.icon ?? ''"
+          [severity]="item.severity ?? 'primary'"
+          [outlined]="item.outlined ?? false"
+          (onClick)="action.emit(item.key)"
+        ></cmm-button>
+      }
+      <cmm-button
+        type="button"
+        size="small"
+        [text]="true"
+        [label]="'common.clearSelection' | translate"
+        (onClick)="clearSelection.emit()"
+      ></cmm-button>
+    </div>
+  </div>
+}

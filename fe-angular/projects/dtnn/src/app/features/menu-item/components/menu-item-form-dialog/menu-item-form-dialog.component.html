@@ -1,0 +1,425 @@
+<div class="menu-item-form-dialog">
+  <div class="menu-item-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() }}</h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="menu-item-form-dialog__body">
+    <div class="menu-item-form-dialog__grid">
+      <div class="field">
+        <label for="menu-code">
+          <span cmmText size="small">{{ 'menuItem.field.code' | translate }}</span>
+          @if (!isView) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <input
+          id="menu-code"
+          type="text"
+          cmmInputText
+          [cmmAutoFocus]="!isView && !isEdit"
+          cmmValidation
+          [fieldName]="'menuItem.field.code' | translate"
+          [fluid]="true"
+          formControlName="code"
+          [placeholder]="'menuItem.field.codePlaceholder' | translate"
+          class="font-mono uppercase"
+        />
+        @if (isEdit) {
+          <span cmmText size="small" class="text-xs text-muted-color">
+            {{ 'menuItem.hint.codeImmutable' | translate }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="menu-parent">
+          <span cmmText size="small">{{ 'menuItem.field.parent' | translate }}</span>
+        </label>
+        <cmm-select
+          id="menu-parent"
+          formControlName="parentCode"
+          [props]="{
+            options: parentOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            fluid: true,
+            autofocus: isEdit
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field menu-item-form-dialog__span2">
+        <label for="menu-label">
+          <span cmmText size="small">{{ 'menuItem.field.label' | translate }}</span>
+          @if (!isView) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <input
+          id="menu-label"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'menuItem.field.label' | translate"
+          [fluid]="true"
+          formControlName="label"
+          [placeholder]="'menuItem.field.labelPlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="menu-module">
+          <span cmmText size="small">{{ 'menuItem.field.module' | translate }}</span>
+          @if (!isView) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <cmm-select
+          id="menu-module"
+          formControlName="moduleCode"
+          cmmValidation
+          [fieldName]="'menuItem.field.module' | translate"
+          [props]="{
+            options: moduleOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="menu-icon">
+          <span cmmText size="small">{{ 'menuItem.field.icon' | translate }}</span>
+        </label>
+        <input
+          id="menu-icon"
+          type="text"
+          cmmInputText
+          [fluid]="true"
+          formControlName="icon"
+          [placeholder]="'menuItem.field.iconPlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="menu-sort">
+          <span cmmText size="small">{{ 'menuItem.field.sort' | translate }}</span>
+          @if (!isView) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <input
+          id="menu-sort"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'menuItem.field.sort' | translate"
+          [customMessages]="sortCustomMessages()"
+          [fluid]="true"
+          formControlName="sortOrder"
+          (blur)="normalizeSortOrder()"
+        />
+      </div>
+
+      <div class="field">
+        <label for="menu-permission">
+          <span cmmText size="small">{{ 'menuItem.field.permission' | translate }}</span>
+        </label>
+        <input
+          id="menu-permission"
+          type="text"
+          cmmInputText
+          [fluid]="true"
+          formControlName="permission"
+          [placeholder]="'menuItem.field.permissionPlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="menu-status">
+          <span cmmText size="small">{{ 'menuItem.field.status' | translate }}</span>
+          @if (!isView) {
+            <span cmmText size="small" class="text-red-500">*</span>
+          }
+        </label>
+        <cmm-select
+          id="menu-status"
+          formControlName="status"
+          cmmValidation
+          [fieldName]="'menuItem.field.status' | translate"
+          [props]="{
+            options: statusOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true
+          }"
+        ></cmm-select>
+      </div>
+    </div>
+
+    @if (isRootGroup()) {
+      <div class="menu-item-form-dialog__group-box">
+        <div class="menu-item-form-dialog__note mb-3">
+          <span cmmText size="small" class="menu-item-form-dialog__hint">
+            <i class="pi pi-folder mr-1"></i>
+            <strong>Nhóm gốc — chỉ gom mục con, không mở màn nào.</strong>
+            Quy trình không khai ở đây mà khai ở từng mục con; đóng popup này rồi bấm biểu tượng sửa ở dòng mục con.
+          </span>
+        </div>
+
+        @if (childItems().length > 0) {
+          <div class="menu-item-form-dialog__table-wrapper">
+            <cdtnn-table
+              [columns]="childColumns()"
+              [dataSources]="childItems()"
+              [currentPage]="0"
+              [itemPerPage]="1000"
+              [props]="{
+                paginator: false,
+                columnToggle: false,
+                rowHover: false,
+                emptyMessage: ''
+              }"
+            ></cdtnn-table>
+          </div>
+        } @else {
+          <div class="text-sm menu-item-form-dialog__hint">
+            Nhóm này <strong>chưa có mục con nào</strong>.
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="menu-item-form-dialog__section">
+        <div class="flex flex-col gap-0.5 mb-2">
+          <h5 cmmHeading class="m-0">{{ 'menuItem.section.target' | translate }}</h5>
+          <span cmmText size="small" class="menu-item-form-dialog__hint">
+            {{ 'menuItem.hint.target' | translate }}
+          </span>
+        </div>
+
+        <div class="menu-item-form-dialog__grid">
+          <div class="field">
+            <label for="menu-doc-type">
+              <span cmmText size="small">{{ 'menuItem.field.docType' | translate }}</span>
+            </label>
+            <cmm-select
+              id="menu-doc-type"
+              formControlName="docTypeCode"
+              [props]="{
+                options: docTypeOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                fluid: true,
+                placeholder: 'menuItem.field.docTypePlaceholder' | translate,
+                disabled: isView || processDraft().length > 0
+              }"
+            ></cmm-select>
+          </div>
+
+          <div class="field">
+            <label for="menu-route">
+              <span cmmText size="small">{{ 'menuItem.field.route' | translate }}</span>
+            </label>
+            <input
+              id="menu-route"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="route"
+              [placeholder]="'menuItem.field.routePlaceholder' | translate"
+            />
+            @if (processDraft().length > 0) {
+              <span cmmText size="small" class="text-xs text-muted-color">
+                Đường dẫn cố định theo quy trình: <code>{{ form.get('route')?.value }}</code>
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="menu-item-form-dialog__process-section">
+          <div class="menu-item-form-dialog__process-header">
+            <div class="flex items-center gap-2">
+              <span cmmText size="small" class="font-semibold">
+                {{ 'menuItem.section.processes' | translate }}
+              </span>
+              <span class="menu-item-form-dialog__chip">
+                {{ processDraft().length }}
+              </span>
+            </div>
+            @if (!isView) {
+              <cmm-button
+                type="button"
+                size="small"
+                [label]="'menuItem.action.addProcess' | translate"
+                icon="pi pi-plus"
+                [disabled]="!!form.get('docTypeCode')?.value"
+                (onClick)="addProcess()"
+              ></cmm-button>
+            }
+          </div>
+          <span cmmText size="small" class="menu-item-form-dialog__hint">
+            {{ 'menuItem.hint.processes' | translate }}
+          </span>
+
+          <div class="menu-item-form-dialog__table-wrapper">
+            <cdtnn-table
+              [columns]="procColumns()"
+              [dataSources]="processDraft()"
+              [currentPage]="0"
+              [itemPerPage]="1000"
+              [props]="{
+                paginator: false,
+                columnToggle: false,
+                rowHover: false,
+                emptyMessage: 'menuItem.table.emptyProcess' | translate
+              }"
+            ></cdtnn-table>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="menu-item-form-dialog__footer">
+      <cmm-button
+        type="button"
+        size="small"
+        [label]="'common.close' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      @if (!isView) {
+        <cmm-button
+          type="submit"
+          size="small"
+          [label]="'common.save' | translate"
+          icon="pi pi-check"
+          [loading]="submitting()"
+        ></cmm-button>
+      }
+    </div>
+  </form>
+</div>
+
+<!-- Templates cho bảng mục con (cdtnn-table) -->
+<ng-template #childCodeCol let-row="rowData">
+  <span class="font-mono font-medium">{{ row.code }}</span>
+</ng-template>
+
+<ng-template #childLabelCol let-row="rowData">
+  <strong>{{ row.label }}</strong>
+</ng-template>
+
+<ng-template #childTargetCol let-row="rowData">
+  @if (row.procs && row.procs.length > 0) {
+    <span cmmText size="small" class="font-medium text-primary">
+      {{ row.procs.length }} quy trình
+    </span>
+  } @else if (row.docTypeCode) {
+    <span cmmText size="small">Chứng từ: <strong class="font-mono">{{ row.docTypeCode }}</strong></span>
+  } @else if (row.route) {
+    <span cmmText size="small">Màn hình: <span class="font-mono text-xs">{{ row.route }}</span></span>
+  } @else {
+    <span cmmText size="small" class="menu-item-form-dialog__hint italic">chưa khai gì</span>
+  }
+</ng-template>
+
+<!-- Templates cho bảng quy trình (cdtnn-table & cmm-select) -->
+<ng-template #procSttCol let-row="rowData">
+  <span cmmText size="small">{{ indexOfProc(row) + 1 }}</span>
+</ng-template>
+
+<ng-template #procGoodsClassCol let-row="rowData">
+  @let idx = indexOfProc(row);
+  <cmm-select
+    [ngModel]="row.categoryCode"
+    [ngModelOptions]="{ standalone: true }"
+    [disabled]="isView"
+    (onChange)="updateProcField(idx, 'categoryCode', $event.value)"
+    [props]="{
+      inputId: 'proc-category-' + idx,
+      options: getGoodsList(row),
+      optionLabel: 'label',
+      optionValue: 'value',
+      fluid: true,
+      appendTo: 'body',
+      disabled: isView
+    }"
+  ></cmm-select>
+</ng-template>
+
+<ng-template #procMethodCol let-row="rowData">
+  @let idx = indexOfProc(row);
+  <cmm-select
+    [ngModel]="row.method"
+    [ngModelOptions]="{ standalone: true }"
+    [disabled]="isView"
+    (onChange)="updateProcField(idx, 'method', $event.value)"
+    [props]="{
+      inputId: 'proc-method-' + idx,
+      options: getMethodList(row),
+      optionLabel: 'label',
+      optionValue: 'value',
+      placeholder: '— Chọn hình thức —',
+      showClear: true,
+      fluid: true,
+      appendTo: 'body',
+      disabled: isView
+    }"
+  ></cmm-select>
+</ng-template>
+
+<ng-template #procKeyCol let-row="rowData">
+  @let idx = indexOfProc(row);
+  <input
+    [id]="'proc-key-' + idx"
+    type="text"
+    cmmInputText
+    [disabled]="isView"
+    [fluid]="true"
+    class="font-mono text-xs"
+    [ngModel]="row.processKey"
+    [ngModelOptions]="{ standalone: true }"
+    placeholder="nh-lt-dau-thau"
+    (ngModelChange)="updateProcField(idx, 'processKey', $event)"
+  />
+</ng-template>
+
+<ng-template #procLabelCol let-row="rowData">
+  @let idx = indexOfProc(row);
+  <input
+    [id]="'proc-label-' + idx"
+    type="text"
+    cmmInputText
+    [disabled]="isView"
+    [fluid]="true"
+    class="text-xs"
+    [ngModel]="row.label"
+    [ngModelOptions]="{ standalone: true }"
+    [placeholder]="resolveProcessPlaceholder(row)"
+    (ngModelChange)="updateProcField(idx, 'label', $event)"
+    (blur)="onProcLabelBlur(idx)"
+  />
+</ng-template>
+
+<ng-template #procActionCol let-row="rowData">
+  @let idx = indexOfProc(row);
+  <cmm-button
+    type="button"
+    [text]="true"
+    severity="danger"
+    icon="pi pi-trash"
+    [ariaLabel]="'common.delete' | translate"
+    (onClick)="removeProcess(idx)"
+  ></cmm-button>
+</ng-template>

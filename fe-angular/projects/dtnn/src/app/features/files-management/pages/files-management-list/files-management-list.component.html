@@ -1,0 +1,117 @@
+<section class="files-list">
+  <div class="files-list__card">
+    <header class="files-list__header">
+      <div>
+        <h4 cmmHeading fontSize="24px" weight="bold" class="files-list__title">
+          {{ 'filesManagement.title' | translate }}
+        </h4>
+        <span cmmText size="small">{{ 'filesManagement.bucket' | translate }}: {{ bucket }}</span>
+      </div>
+
+      <div class="files-list__actions">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-refresh"
+          [label]="'filesManagement.action.refresh' | translate"
+          (onClick)="refresh()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          icon="pi pi-upload"
+          [label]="(facade.uploading() ? 'filesManagement.action.uploading' : 'filesManagement.action.upload') | translate"
+          [disabled]="facade.uploading()"
+          (onClick)="chooseFiles()"
+        ></cmm-button>
+      </div>
+    </header>
+
+    <label class="sr-only" for="files-management-file-input">
+      {{ 'filesManagement.action.upload' | translate }}
+    </label>
+    <input id="files-management-file-input" #fileInput type="file" multiple hidden (change)="upload($event)" />
+
+    <div class="files-list__search-row">
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-arrow-left"
+        [label]="'common.back' | translate"
+        [disabled]="!facade.folderPath()"
+        (onClick)="goToParentFolder()"
+      ></cmm-button>
+
+      <form [formGroup]="pathForm" (ngSubmit)="search()" class="files-list__search">
+        <cmm-search-input
+          formControlName="path"
+          [showClear]="true"
+          [placeholder]="'filesManagement.pathPlaceholder' | translate"
+          [clearAriaLabel]="'common.delete' | translate"
+          [searchAriaLabel]="'common.search' | translate"
+          (onClear)="search()"
+          (onSearch)="search()"
+        ></cmm-search-input>
+      </form>
+    </div>
+
+    <p class="files-list__hint">{{ 'filesManagement.uploadPathHint' | translate }}</p>
+
+    <cdtnn-table
+      [columns]="columns"
+      [dataSources]="facade.files()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'filesManagement.empty' | translate
+      }"
+    >
+      <ng-template #nameTemplate let-name let-rowData="rowData">
+        <button
+          type="button"
+          class="files-list__file-name"
+          [class.files-list__folder-name]="rowData.type === 'folder'"
+          [disabled]="rowData.type !== 'folder'"
+          (click)="openEntry(rowData)"
+        >
+          <i [class]="rowData.type === 'folder' ? 'pi pi-folder' : 'pi pi-file'" aria-hidden="true"></i>
+          {{ name }}
+        </button>
+      </ng-template>
+
+      <ng-template #actionsTemplate let-rowData="rowData">
+        @if (rowData.type === 'file') {
+          <div class="files-list__row-actions">
+            @if (facade.canPreview(rowData)) {
+              <cmm-button
+                type="button"
+                size="small"
+                severity="secondary"
+                [outlined]="true"
+                icon="pi pi-eye"
+                [ariaLabel]="'filesManagement.action.preview' | translate"
+                (onClick)="preview(rowData)"
+              ></cmm-button>
+            }
+            <cmm-button
+              type="button"
+              size="small"
+              severity="secondary"
+              [outlined]="true"
+              icon="pi pi-download"
+              [ariaLabel]="'filesManagement.action.download' | translate"
+              (onClick)="download(rowData)"
+            ></cmm-button>
+          </div>
+        }
+      </ng-template>
+    </cdtnn-table>
+  </div>
+</section>

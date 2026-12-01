@@ -1,0 +1,316 @@
+<div class="strategic-form-dialog">
+  <div class="strategic-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="strategic-form-dialog__body">
+    <div class="strategic-form-dialog__grid">
+      <!-- Mã chiến lược -->
+      <div class="field">
+        <label for="strategic-code">
+          <span cmmText size="small">{{ 'strategic.field.code' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input
+          id="strategic-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.code.required' | translate)
+  }"
+          [fieldName]="'strategic.field.code' | translate"
+          [fluid]="true"
+          formControlName="code"
+          [maxlength]="maxLength.CODE"
+          [placeholder]="'strategic.field.codePlaceholder' | translate"
+        />
+      </div>
+
+      <!-- Tên chiến lược -->
+      <div class="field">
+        <label for="strategic-name">
+          <span cmmText size="small">{{ 'strategic.field.name' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input
+          id="strategic-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.name.required' | translate)
+  }"
+          [fieldName]="'strategic.field.name' | translate"
+          [fluid]="true"
+          formControlName="name"
+          [maxlength]="maxLength.NAME"
+          [placeholder]="'strategic.field.namePlaceholder' | translate"
+        />
+      </div>
+
+      <!-- Loại hàng hóa -->
+       <div class="field">
+        <label for="strategic-categoryName">
+          <span cmmText size="small">{{ 'strategic.field.categoryName' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+         <cmm-select
+          formControlName="categoryCode"
+          cmmValidation
+          [fieldName]="'strategic.field.categoryCode' | translate"
+          [customMessages]="{
+    required: ('strategic.validation.categoryCode.required' | translate)
+  }"
+          [props]="{
+            inputId: 'strategic-categoryCode',
+            options: categoryCodeOptions(),
+            loading: loadingCategoryCode(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            filter: true,
+            filterBy: 'label',
+            filterPlaceholder: 'strategic.form.search' | translate,
+            appendTo: 'body',
+            scrollHeight: '300px',
+            fluid: true,
+            placeholder: 'strategic.field.categoryNamePlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- Tên hàng hóa -->
+      <div class="field">
+        <label for="strategic-goodsName">
+          <span cmmText size="small">{{ 'strategic.field.goodsName' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+         <cmm-select
+          formControlName="goodsId"
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.goodsId.required' | translate)
+  }"
+          [fieldName]="'strategic.field.goodsId' | translate"
+          [props]="{
+            inputId: 'strategic-goodsId',
+            options: goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            filter: true,
+            filterBy: 'label',
+            filterPlaceholder: 'strategic.form.search' | translate,
+            appendTo: 'body',
+            scrollHeight: '300px',
+            fluid: true,
+            placeholder: 'strategic.field.goodsNamePlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- Mã hàng hóa -->
+        <div class="field">
+        <label for="strategic-goodsCode">
+          <span cmmText size="small">{{ 'strategic.field.goodsCode' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input
+          id="strategic-goodsCode"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'strategic.field.goodsCode' | translate"
+          [fluid]="true"
+          formControlName="goodsCode"
+          readonly
+          [placeholder]="'strategic.field.goodsCodePlaceholder' | translate"
+        />
+      </div>
+
+      <!-- Năm kế hoạch -->
+       <div class="field">
+        <label for="strategic-planningYear">
+          <span cmmText size="small">{{ 'strategic.field.planningYear' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker
+            formControlName="planningYear"
+            cmmValidation
+            [customMessages]="{
+    required: ('strategic.validation.planningYear.required' | translate)
+  }"
+            [fieldName]="'strategic.field.planningYear' | translate"
+            [props]="{
+              inputId: 'strategic-planningYear',
+              dateFormat: 'yy',
+              viewMode: 'year',
+              showIcon: true,
+              readonlyInput: true,
+              placeholder: 'strategic.field.planningYearPlaceholder' | translate,
+              styleClass: 'w-full',
+            }"
+            >
+          </cmm-datepicker>
+      </div>
+
+      <!-- Thời hạn từ -->
+       <div class="field">
+        <label for="strategic-startingFrom">
+          <span cmmText size="small">{{ 'strategic.field.startingFrom' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker
+            formControlName="startingFrom"
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.startingFrom.required' | translate)
+  }"
+          [fieldName]="'strategic.field.startingFrom' | translate"
+            [props]="{
+              inputId: 'strategic-startingFrom',
+              dateFormat: 'dd/mm/yy',
+              viewMode: 'date',
+              showIcon: true,
+              readonlyInput: true,
+              placeholder: 'strategic.field.startingFromPlaceholder' | translate,
+              styleClass: 'w-full'
+            }">
+          </cmm-datepicker>
+      </div>
+
+      <!-- Thời hạn đến -->
+       <div class="field">
+        <label for="strategic-startingTo">
+          <span cmmText size="small">{{ 'strategic.field.startingTo' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker
+            formControlName="startingTo"
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.startingTo.required' | translate),
+    dateOrder: ('strategic.validation.startingTo.dateOrder' | translate)
+  }"
+          [fieldName]="'strategic.field.startingTo' | translate"
+            [props]="{
+              inputId: 'strategic-startingTo',
+              dateFormat: 'dd/mm/yy',
+              viewMode: 'date',
+              showIcon: true,
+              readonlyInput: true,
+              placeholder: 'strategic.field.startingToPlaceholder' | translate,
+              styleClass: 'w-full'
+            }">
+          </cmm-datepicker>
+      </div>
+
+      <!-- Đơn vị phụ trách -->
+       <div class="field">
+        <label for="strategic-responsibleUnit">
+          <span cmmText size="small">{{ 'strategic.field.responsibleUnit' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+         <cmm-select
+          formControlName="responsibleUnit"
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.responsibleUnit.required' | translate)
+  }"
+          [fieldName]="'strategic.field.responsibleUnit' | translate"
+          [props]="{
+            inputId: 'strategic-responsibleUnit',
+            options: responsibleUnitOptions(),
+            loading: loadingResponsibleUnit(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: false,
+            filter: true,
+            filterBy: 'label',
+            filterPlaceholder: 'strategic.form.search' | translate,
+            appendTo: 'body',
+            scrollHeight: '300px',
+            fluid: true,
+            placeholder: 'strategic.field.responsibleUnitPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+      
+      <!-- Mục tiêu dự trữ -->
+      <div class="field">
+        <label for="strategic-reserveTarget">
+          <span cmmText size="small">{{ 'strategic.field.reserveTarget' | translate }}{{ reserveTargetUnit() ? ' (' + reserveTargetUnit() + ')' : '' }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-inputnumber
+          id="strategic-reserveTarget"
+          cmmValidation
+          [customMessages]="{
+    required: ('strategic.validation.reserveTarget.required' | translate)
+  }"
+          [disabled]="isView()"
+          [fieldName]="'strategic.field.reserveTarget' | translate"
+          [fluid]="true"
+          formControlName="reserveTarget"
+          [maxlength]="maxLength.reserveTarget"
+          [min]="0"
+          [showButtons]="true"
+          [step]="1"
+          [placeholder]="'strategic.field.reserveTargetPlaceholder' | translate"
+        />
+      </div>
+
+      <!-- Nội dung -->
+      <div class="field strategic-form-dialog__field--full">
+        <label for="strategic-content">
+          <span cmmText size="small">{{ 'strategic.field.content' | translate }}</span>
+          
+        </label>
+       <textarea
+            id="strategic-content"
+            cmmTextarea
+            cmmValidation
+            formControlName="content"
+            [fluid]="true"
+            rows="4"
+            [maxlength]="maxLength.content"
+            [fieldName]="'strategic.field.content' | translate">
+        </textarea>
+      </div>
+    </div>
+
+    <!--
+      Thứ tự nút: độ nổi bật TĂNG dần từ trái sang phải (Rule §11.11) — Xóa = Secondary Outline,
+      Đóng/Hủy = Secondary, Sửa/Lưu = Primary. Bộ nút theo `danh-muc-dung-chung.md` §Nút thao tác:
+      Xem -> Xóa + Sửa; Thêm/Sửa -> Hủy + Lưu.
+      ⚠ Prototype xếp Đóng · Xóa · Sửa; đảo lại theo §11.11 vì xlsx thắng prototype.
+    -->
+    <div class="strategic-form-dialog__footer">
+      @if (isView()) {
+      
+        <cmm-button
+          type="button"
+          [label]="'common.close' | translate"
+          severity="secondary"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+      
+      } @else {
+        <cmm-button
+          type="button"
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+        <cmm-button
+         type="submit"
+         [label]="'common.save' | translate"
+         [loading]="submitting()"
+         icon="pi pi-save"
+         ></cmm-button>
+      }
+    </div>
+  </form>
+</div>

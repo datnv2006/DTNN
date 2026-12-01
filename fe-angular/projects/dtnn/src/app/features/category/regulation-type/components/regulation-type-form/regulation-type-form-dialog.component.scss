@@ -1,0 +1,79 @@
+.regulation-type-form-dialog {
+    &__header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.5rem;
+        border-bottom: 1px solid var(--surface-200, var(--p-content-border-color));
+    }
+
+    &__body {
+        padding: 1.5rem;
+        max-height: calc(100vh - 250px);
+        overflow-y: auto;
+    }
+
+    &__grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+
+            label {
+                font-weight: 500;
+                display: flex;
+                align-items: center;
+                gap: 0.25rem;
+            }
+        }
+    }
+
+    &__field--full {
+        grid-column: 1 / -1;
+    }
+
+    &__section-title {
+        grid-column: 1 / -1;
+        background: var(--surface-50, var(--p-surface-50));
+        padding: 0.625rem 1rem;
+        font-weight: 700;
+        font-size: 0.8125rem;
+        line-height: 1.25rem;
+        color: var(--primary-color, var(--p-primary-color));
+        border-bottom: 1px solid var(--surface-200, var(--p-content-border-color));
+        text-transform: uppercase;
+        letter-spacing: 0.025em;
+        margin: 0.25rem 0;
+    }
+
+    &__upload-placeholder {
+        border: 2px dashed var(--surface-200, var(--p-content-border-color));
+        border-radius: var(--border-radius-sm, 6px);
+        padding: 2rem;
+        text-align: center;
+        background-color: var(--surface-50, var(--p-surface-50));
+        min-height: 120px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    &__footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.5rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--surface-200, var(--p-content-border-color));
+        margin-top: 1.5rem;
+    }
+
+    .empty-table-cell {
+        text-align: center;
+        padding: 2rem;
+        color: var(--text-muted-color, var(--p-text-muted-color));
+    }
+}

@@ -1,0 +1,61 @@
+server:
+  port: ${JOBRUNR_PORT:8099}
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  shutdown: graceful
+
+spring:
+  application:
+    name: jobrunr-service
+  config:
+    import: classpath:backend.yml
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_business}
+    password: ${DB_PASSWORD:ENC(v2:b/F+++9fZy2I4TiQTxlFFG/YfTj4bnsfqj19haXzOR4gsOt2ynoekhbF+hWmsD6o)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    hikari:
+      pool-name: JobrunrServiceDBPool
+      maximum-pool-size: 20
+      minimum-idle: 2
+      connection-test-query: SELECT 1 FROM DUAL
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.OracleDialect
+  data:
+    jdbc:
+      repositories:
+        enabled: false
+
+jobrunr:
+  dashboard:
+    enabled: false
+  job-scheduler:
+    enabled: true
+  background-job-server:
+    enabled: true
+    worker-count: ${JOBRUNR_WORKER_COUNT:8}
+  database:
+    skip-create: false
+    table-prefix: jobrunr_
+    type: sql
+  miscellaneous:
+    allow-anonymous-data-usage: false
+
+fis:
+  jobrunr:
+    wait-background-job-server: 60000
+    # Thư mục gốc cho outputDir tương đối của tiến trình backup (vd "./backups" -> D:/dtnn-backups/backups)
+    backup-root: ${BACKUP_ROOT:D:/dtnn-backups}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

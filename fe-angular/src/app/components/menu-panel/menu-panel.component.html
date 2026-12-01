@@ -1,0 +1,47 @@
+@if(items()) {
+<p-panelmenu [model]="items()" styleClass="w-full" [multiple]="multiple">
+    <ng-template #item let-item>
+        <ng-container
+            *ngTemplateOutlet="menuItemTemplate || defaultTemplate; context: { $implicit: item }"></ng-container>
+    </ng-template>
+</p-panelmenu>
+
+}
+
+
+<ng-template #defaultTemplate let-item>
+
+    <a (click)="handleClickItem(item)" pRipple
+        class="flex text-[#475569] hover:text-[#CB2127] hover:bg-[#F8FAFC] items-center px-4 py-2 cursor-pointer group font-semibold leading-[20px] rounded-[6px] transition-colors" [ngClass]="{
+                'bg-[#FDE8E9] !text-[#CB2127]': item?.active,
+            }">
+        <ng-container *ngIf="item['choosed']">
+            <div class="pr-2">
+                <svg width="2" height="14" viewBox="0 0 2 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M0 0C1.10457 0 2 0.895431 2 2V12C2 13.1046 1.10457 14 0 14V0Z" fill="#CB2127" />
+                </svg>
+            </div>
+
+
+        </ng-container>
+        <i [class]="item?.icon + ' text-primary group-hover:text-inherit'" *ngIf="item?.icon; else imgTemplate"
+            [ngClass]="{
+                    'text-white': item?.active
+                }"></i>
+        <ng-template #imgTemplate>
+            <img [src]="item?.img.src" alt="icon" class="w-4 h-4" *ngIf="item?.img" [width]="item?.img.width"
+                [height]="item?.img.height" />
+        </ng-template>
+        <div *ngIf="item?.active"
+            class="circle w-[4px] h-[4px] rounded-full bg-white absolute start-2 top-1/2 transform -translate-y-1/2">
+        </div>
+        <span class="ml-2 break-words" *ngIf="item?.label">
+            {{ item?.label }}
+        </span>
+        <img src="/icons/icon-arrow-right.svg" [width]="16" [height]="16" alt="iocn" *ngIf="item?.arrow"
+            class="ml-auto transition-transform duration-200" [ngClass]="{
+                'rotate-90': item?.expanded
+            }" />
+
+    </a>
+</ng-template>

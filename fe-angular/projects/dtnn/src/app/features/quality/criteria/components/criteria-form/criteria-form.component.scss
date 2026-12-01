@@ -1,0 +1,70 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+// TRANG thêm/sửa (prototype `#viewForm`), không phải popup.
+.criteria-form {
+  @include quality-form-page;
+
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  padding: 1rem;
+
+  // Input file của lưới đính kèm — mở bằng code, không bao giờ hiện ra.
+  &__file-input {
+    display: none;
+  }
+
+  &__file-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    min-width: 0;
+  }
+
+  &__file-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--p-text-muted-color);
+  }
+
+  &__link {
+    flex: 1;
+    min-width: 0;
+    color: var(--p-primary-color);
+    text-decoration: none;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  &__hint {
+    margin: 0 0 0.5rem;
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  &__attach-actions {
+    margin-top: 0.5rem;
+  }
+
+  // Tiêu đề vùng Chỉ tiêu con + nút Thêm mới cùng một hàng (nút chỉ hiện khi bộ cha đã lưu).
+  &__items-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-top: 1.25rem;
+
+    .criteria-form__section {
+      flex: 1;
+      margin-top: 0;
+    }
+  }
+}

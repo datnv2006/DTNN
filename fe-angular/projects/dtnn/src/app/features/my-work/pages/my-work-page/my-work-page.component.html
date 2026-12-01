@@ -1,0 +1,109 @@
+<div class="my-work p-4">
+  <header class="my-work__header">
+    <h4 cmmHeading class="my-work__title">{{ 'myWork.title' | translate }}</h4>
+    @if (summary(); as s) {
+      <span cmmText size="small" type="muted" class="my-work__subtitle">
+        @for (part of subtitleParts(); track part) {
+          <span>{{ part }}</span>
+        }
+        <span><strong>{{ pendingTotal() }}</strong> {{ 'myWork.subtitlePending' | translate }}</span>
+      </span>
+    }
+  </header>
+
+  @if (loading()) {
+    <div class="my-work__empty">
+      <span cmmText type="muted">{{ 'myWork.loading' | translate }}</span>
+    </div>
+  } @else if (failed()) {
+    <div class="my-work__empty">
+      <span cmmText type="muted">{{ 'myWork.loadFailed' | translate }}</span>
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+        [label]="'myWork.retry' | translate" (onClick)="load()" />
+    </div>
+  } @else if (summary(); as s) {
+    <section class="my-work__kpis" [attr.aria-label]="'myWork.kpiLabel' | translate">
+      <cdtnn-metric-card
+        accent="blue"
+        [title]="'myWork.pendingTitle' | translate"
+        [value]="pendingTotal()"
+        [changeLabel]="s.dueSoonCount > 0
+          ? ('myWork.dueSoonHint' | translate: { count: s.dueSoonCount })
+          : ('myWork.noDueSoonHint' | translate)" />
+      <cdtnn-metric-card
+        accent="primary"
+        [title]="'myWork.doneTitle' | translate"
+        [value]="s.doneCount"
+        [changeLabel]="'myWork.doneHint' | translate: { days: s.doneDays }" />
+    </section>
+
+    <cmm-tabs class="my-work__tabs" [value]="filter()" (valueChange)="setFilter($event)">
+      <cmm-tablist [attr.aria-label]="'myWork.filterLabel' | translate">
+        <cmm-tab value="all">{{ 'myWork.tabAll' | translate }} ({{ pendingTotal() + s.doneCount }})</cmm-tab>
+        <cmm-tab value="pending">{{ 'myWork.tabPending' | translate }} ({{ pendingTotal() }})</cmm-tab>
+        <cmm-tab value="done">{{ 'myWork.tabDone' | translate }} ({{ s.doneCount }})</cmm-tab>
+      </cmm-tablist>
+    </cmm-tabs>
+
+    @if (showPending()) {
+      <section class="my-work__group">
+        <div class="my-work__group-head">
+          <i class="pi pi-user-edit my-work__group-icon"></i>
+          <span cmmText class="my-work__group-title">{{ 'myWork.pendingTitle' | translate }}</span>
+          <span cmmText size="small" type="muted">{{ 'myWork.count' | translate: { count: pendingTotal() } }}</span>
+        </div>
+        @if (s.pendingUnavailable) {
+          <div class="my-work__empty">
+            <span cmmText type="muted">{{ 'myWork.pendingUnavailable' | translate }}</span>
+            <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+              [label]="'myWork.retry' | translate" (onClick)="load()" />
+          </div>
+        } @else if (pendingTotal() > 0) {
+          <div class="my-work__list">
+            @for (item of extensionItems(); track item.ownerId) {
+              <dtnn-my-work-task-item [item]="item" [pending]="true" (open)="openExtension($event)" />
+            }
+            @for (item of pending(); track item.ownerTable + item.ownerId) {
+              <dtnn-my-work-task-item [item]="item" [pending]="true" (open)="open($event)" />
+            }
+          </div>
+        } @else {
+          <div class="my-work__empty">
+            <span cmmText type="muted">{{ 'myWork.emptyPending' | translate }}</span>
+          </div>
+        }
+      </section>
+    }
+
+    @if (showDone()) {
+      <section class="my-work__group">
+        <div class="my-work__group-head">
+          <i class="pi pi-check-circle my-work__group-icon my-work__group-icon--done"></i>
+          <span cmmText class="my-work__group-title">{{ 'myWork.doneTitle' | translate }}</span>
+          <span cmmText size="small" type="muted">{{ 'myWork.count' | translate: { count: s.doneCount } }}</span>
+        </div>
+        @if (done().length) {
+          <div class="my-work__list">
+            @for (item of done(); track item.ownerTable + item.ownerId) {
+              <dtnn-my-work-task-item [item]="item" [pending]="false" (open)="open($event)" />
+            }
+          </div>
+        } @else {
+          <div class="my-work__empty">
+            <span cmmText type="muted">{{ 'myWork.emptyDone' | translate: { days: s.doneDays } }}</span>
+          </div>
+        }
+      </section>
+    }
+  }
+</div>
+
+@if (activeExtension(); as request) {
+  <dtnn-extension-approve-dialog
+    [request]="request"
+    [busy]="extensionBusy()"
+    (approved)="decideExtension('approve', $event)"
+    (rejected)="decideExtension('reject', $event)"
+    (closed)="closeExtension()"
+  />
+}

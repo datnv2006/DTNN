@@ -1,0 +1,45 @@
+<div class="doc-register-tree">
+  <div class="doc-register-tree__head"><i class="pi pi-sitemap"></i>{{ 'qualityDocRegister.tree.title' | translate }}</div>
+
+  <!-- Ô tìm Loại hàng / Tên hàng: gần đúng, không phân biệt dấu/hoa thường, gõ tới đâu lọc tới đó; nút × xóa từ khóa -->
+  <div class="doc-register-tree__search">
+    <input type="text" cmmInputText [fluid]="true" [value]="keyword()"
+      [placeholder]="'qualityDocRegister.tree.searchPlaceholder' | translate"
+      [attr.aria-label]="'qualityDocRegister.tree.searchPlaceholder' | translate"
+      (input)="handleKeyword($any($event.target).value)" />
+    @if (searching()) {
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-times"
+      [ariaLabel]="'qualityDocRegister.tree.clearKeyword' | translate" (onClick)="clearKeyword()"></cmm-button>
+    }
+  </div>
+
+  <!-- Cây dựng bằng cmm-tree của core (anh Hà 20/10: không tự vẽ nút bằng thẻ HTML thô). Bàn phím ↑ ↓ → ← Enter do cây lo. -->
+  <div class="doc-register-tree__list">
+    <cmm-tree [value]="treeNodes()" selectionMode="single" [selection]="selectedNode()" [metaKeySelection]="true"
+      [ariaLabel]="'qualityDocRegister.tree.title' | translate" (onNodeSelect)="handleNodeSelect($event)"
+      (onNodeUnselect)="retainSelection()" (onNodeExpand)="handleNodeToggle($event)"
+      (onNodeCollapse)="handleNodeToggle($event)">
+      <ng-template #node let-node>
+        @if (node.data?.kind === 'empty') {
+        <span class="doc-register-tree__empty doc-register-tree__empty--leaf">{{ 'qualityDocRegister.tree.noGoods' | translate }}</span>
+        } @else {
+        <span class="doc-register-tree__node" [title]="node.label || ''">
+          @if (node.data?.kind === 'all') {
+          <i class="pi pi-th-large doc-register-tree__icon"></i>
+          }
+          <span class="doc-register-tree__name">{{ node.data?.kind === 'all' ? ('qualityDocRegister.tree.all' | translate) : node.label }}</span>
+          @if (node.data?.count != null) {
+          <span class="doc-register-tree__count">{{ node.data.count }}</span>
+          }
+        </span>
+        }
+      </ng-template>
+    </cmm-tree>
+
+    @if (loading()) {
+    <div class="doc-register-tree__empty">{{ 'common.loading' | translate }}</div>
+    } @else if (searching() && categories().length === 0) {
+    <div class="doc-register-tree__empty">{{ 'qualityDocRegister.tree.notFound' | translate }}</div>
+    }
+  </div>
+</div>

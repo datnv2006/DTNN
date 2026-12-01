@@ -1,0 +1,22 @@
+<app-toast />
+
+<h4 cmmHeading>Toast Basic</h4>
+<div class="flex items-center gap-4">
+    <cmm-button label="Show Success Toast" (onClick)="showSuccessToast('success')"></cmm-button>
+    <cmm-button label="Show ErrorToast" (onClick)="showSuccessToast('error')"></cmm-button>
+    <cmm-button label="Show Info Toast" (onClick)="showSuccessToast('info')"></cmm-button>
+    <cmm-button label="Show Warning Toast" (onClick)="showSuccessToast('warn')"></cmm-button>
+</div>
+
+<h4 class="!mt-4" cmmHeading>Show toast with avatar</h4>
+<div class="flex items-center gap-4">
+    
+    <cmm-button label="Show toast with avatar" (onClick)="showToastWithAvatar('info')"></cmm-button>
+</div>
+
+
+<h4 class="!mt-4" cmmHeading>Show toast with actions</h4>
+<div class="flex items-center gap-4">
+    
+    <cmm-button label="Show toast with avatar" (onClick)="showToastWithAction('info')"></cmm-button>
+</div>

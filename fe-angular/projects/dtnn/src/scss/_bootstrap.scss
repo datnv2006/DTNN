@@ -1,0 +1,25 @@
+/* [VENDORED tu base code doi tac] src/scss/_bootstrap.scss @ commit 2bf9f1e, copy 2026-08-21
+   KHONG sua tay. So voi ban goc: git diff 2bf9f1e -- src/scss/_bootstrap.scss
+   ⚠️ LỆCH CÓ CHỦ Ý so với bản đối tác (2026-09-17): dòng `@import './primeng-reset';` ở
+   CUỐI file đã đổi sang `@use` và dời LÊN ĐẦU. Lý do: Sass `@import` deprecated, Dart Sass
+   3.0 bỏ hẳn. Phải dời lên đầu vì `@use` bắt buộc đứng trước mọi rule khác, mà `@tailwind`
+   và `@layer` nằm dưới. Đã đo: CSS sinh ra GIỐNG HỆT TỪNG BYTE trước/sau.
+   Nhận bản mới từ đối tác => phải áp lại thay đổi này. */
+@use './primeng-reset';
+
+// for tailwindcss
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+// tailwindcss-primeui styles
+@layer tailwind-base, primeng, tailwind-utilities;
+
+@layer tailwind-base {
+  @tailwind base;
+}
+
+@layer tailwind-utilities {
+  @tailwind components;
+  @tailwind utilities;
+}

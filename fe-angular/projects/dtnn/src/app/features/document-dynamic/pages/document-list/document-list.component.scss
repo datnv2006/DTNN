@@ -1,0 +1,72 @@
+.document-list {
+  --list-radius: 10px;
+  --p-inputtext-border-radius: var(--list-radius);
+
+  width: 100%;
+  min-height: 100%;
+  padding: 1rem;
+
+  &__doc-no-link {
+    color: #cb2127;
+    font-weight: 600;
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}
+
+// Tab (cmm-tabs của core) dựng lại đúng thông số của bản tab tự viết trước đây: gạch chân 2px đè lên đường kẻ của khung, chữ 14px,
+// khoảng cách ngang 1.5rem, tab TỰ XUỐNG DÒNG khi hàng hẹp (PrimeNG Tabs vốn chỉ có một dòng cuộn ngang nên phải bỏ cuộn và thanh trượt
+// gạch chân — thanh trượt định vị theo toạ độ ngang, sai khi xuống dòng — rồi gạch chân ngay trên từng tab).
+.doc-list-tabs {
+  ::ng-deep .p-tablist-content {
+    overflow: visible;
+  }
+
+  ::ng-deep .p-tablist-tab-list {
+    flex-wrap: wrap;
+    gap: 0.25rem 1.5rem;
+    border-width: 0;
+    background: transparent;
+  }
+
+  ::ng-deep .p-tablist-active-bar {
+    display: none;
+  }
+
+  // <p-tab> mặc định display:inline ⇒ padding dọc không tăng chiều cao dòng, các dòng tab chồng lên nhau ⇒ phải là block
+  ::ng-deep .p-tab {
+    display: block;
+    padding: 0.75rem 0.25rem;
+    margin-bottom: -1px;
+    border-width: 0 0 2px;
+    border-style: solid;
+    border-color: transparent;
+    background: transparent;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    color: #4b5563;
+    white-space: nowrap;
+    transition: color 0.2s;
+  }
+
+  ::ng-deep .p-tab:not(.p-tab-active):not(.p-disabled):hover {
+    color: #111827;
+    background: transparent;
+  }
+
+  ::ng-deep .p-tab.p-tab-active {
+    color: #b91c1c;
+    font-weight: 700;
+    border-bottom-color: #b91c1c;
+  }
+
+  // Tab cấp 2 (nền xám, chữ nhỏ hơn một chút)
+  &--sub ::ng-deep .p-tab {
+    padding: 0.625rem 0.25rem;
+    font-size: 0.8125rem;
+  }
+}

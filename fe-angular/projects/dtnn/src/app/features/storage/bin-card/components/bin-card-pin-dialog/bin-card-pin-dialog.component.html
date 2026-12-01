@@ -1,0 +1,47 @@
+<div class="bin-card-pin-dialog">
+  <div class="bin-card-pin-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'qualityWorkflow.sign.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <!-- Thứ tự + nội dung theo prototype `modalQlNkKySo`: gợi ý → khung chứng từ → Loại chữ ký số → Chứng thư số → Mã PIN. -->
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="bin-card-pin-dialog__body flex flex-col gap-4">
+    <p cmmText size="small" class="bin-card-pin-dialog__hint m-0">{{ 'qualityWorkflow.sign.hint' | translate }}</p>
+
+    @if (documentNo) {
+    <p cmmText size="small" class="bin-card-pin-dialog__doc m-0">
+      {{ 'qualityWorkflow.sign.documentLine' | translate: { no: documentNo, label: documentLabel } }}
+    </p>
+    }
+
+    <div class="field flex flex-col gap-2">
+      <label for="bin-card-sign-type">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.type' | translate }}</span>
+      </label>
+      <cmm-select formControlName="signType" [props]="signTypeProps"></cmm-select>
+    </div>
+
+    <div class="field flex flex-col gap-2">
+      <label for="bin-card-sign-certificate">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.certificate' | translate }}</span>
+      </label>
+      <cmm-select formControlName="certificate" [props]="certificateProps"></cmm-select>
+    </div>
+
+    <div class="field flex flex-col gap-2">
+      <label for="pin">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.pin' | translate }}</span>
+      </label>
+      <input id="pin" type="password" cmmInputText cmmValidation
+        [fieldName]="'qualityWorkflow.sign.pin' | translate" formControlName="pin"
+        [fluid]="true" [maxlength]="50" autocomplete="off"
+        [placeholder]="'qualityWorkflow.sign.pinPlaceholder' | translate" />
+    </div>
+
+    <div class="bin-card-pin-dialog__footer">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'qualityWorkflow.sign.submit' | translate" icon="pi pi-file-edit"></cmm-button>
+    </div>
+  </form>
+</div>

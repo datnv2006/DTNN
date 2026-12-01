@@ -1,0 +1,35 @@
+<div class="stock-card-cancel-dialog">
+  <div class="stock-card-cancel-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'qualityWorkflow.cancelDocument.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="stock-card-cancel-dialog__body">
+    <!-- Thứ tự theo prototype `modalQlNkHuy`: khung chứng từ → câu xác nhận → lý do. -->
+    @if (documentSummary) {
+    <p cmmText size="small" class="stock-card-cancel-dialog__doc m-0">
+      {{ 'qualityWorkflow.sign.documentLine' | translate: { no: documentSummary, label: documentLabel } }}
+    </p>
+    }
+
+    <p cmmText class="m-0" [innerHTML]="'qualityWorkflow.cancelDocument.message' | translate"></p>
+
+    <div class="field">
+      <label for="cancelReason">
+        <span cmmText size="small">{{ 'qualityWorkflow.cancel.reason' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <textarea id="cancelReason" cmmTextarea cmmValidation
+        [fieldName]="'qualityWorkflow.cancel.reason' | translate" formControlName="reason"
+        [fluid]="true" [rows]="3" [maxlength]="1000"
+        placeholder="{{ 'qualityWorkflow.cancelDocument.reasonPlaceholder' | translate }}"></textarea>
+    </div>
+
+    <div class="stock-card-cancel-dialog__footer">
+      <cmm-button type="button" [label]="'common.close' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'qualityWorkflow.cancelDocument.confirm' | translate" severity="danger"
+        icon="pi pi-ban"></cmm-button>
+    </div>
+  </form>
+</div>

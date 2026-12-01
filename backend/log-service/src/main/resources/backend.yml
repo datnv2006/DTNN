@@ -1,0 +1,280 @@
+### Backend ###
+backend:
+  message-basenames: classpath:messages/messages
+  cors:
+    enabled: true
+    # PHAI khai tuong minh. Mac dinh cua BackendProperties.Cors la allowed-origins: ["*"], va
+    # "*" cong voi setAllowCredentials(true) lam CorsConfiguration.checkOrigin() nem
+    # IllegalArgumentException voi MOI request co header Origin (da do tren spring-web 6.2.10).
+    # 4401 = cong dev cua app FE `log`; 8101 = cong host cua app do khi deploy.
+    allowed-origins:
+      - ${FE_LOG_ORIGIN_DEV:http://localhost:4401}
+      - ${FE_LOG_ORIGIN_PRD:http://10.15.24.72:8101}
+  security:
+    # PHAI true (bat 2026-09-24). Gateway KHONG kiem auth (xem gateway-routes.yml) nen de false la
+    # mo thang ra ngoai: do tren inventory-service (copy tu inout) — GET /api/file/list khong token
+    # tra ca danh sach bucket MinIO. FE da gui token qua interceptor cho moi HttpClient request.
+    # Authorization (chi nhom quan tri) van la viec cua gateway/SecModule — xem duoi.
+    # ⚠ Rieng service nay du lieu nhay cam nhat he thong (log co header Authorization + body),
+    # nen route /log/** PHAI siet o gateway cho nhom quan tri. Xem canh bao gateway-routes.yml.
+    require-authentication: true
+    whitelist:
+      - /actuator/**
+      - /v3/api-docs/**
+      - /swagger-ui/**
+      - /swagger-ui.html
+    basic-users:
+      - username: admin_dvdl
+        password: ${BUSINESS_BASIC_PASSWORD}
+
+### Keycloak ###
+keycloak:
+  resolver: token
+  issuer-uri: ${KEYCLOAK_ISSUER_URI:http://10.15.24.36:7080/realms/dtnn}
+  client-credentials:
+    enabled: true
+    client-id: ${KEYCLOAK_CLIENT_ID:dtnn-client-id}
+    client-secret: ${KEYCLOAK_CLIENT_SECRET:ENC(v2:3/GrNv9TbsQokC9ACpOvFXSq47e5amzEmE5Nn1B9BzLtsiQDiaCs+drLQ9s419zpWErotaaBxgcR09n5aVTMl3fAQY86IgMqfO57iD2OQts=)}
+
+# KHONG khai `sso.api.enabled` — luong dang nhap chi mo o category-service (bat nhieu noi thanh
+# nhieu cua auth cho cung mot realm, va service nay khong co message key sso.*).
+# KHONG khai `bpm.client` — khong khai :bpm-client trong build.gradle.kts.
+# KHONG khai `ap-domain.api.enabled` — CRUD AP_DOMAIN chi mo o category-service.
+# KHONG khai `file`, `integration`, `file-convert`, `working-time` — khong dung.
+
+### Che credential trong log HTTP (token, cookie, mat khau...) — xem library/fis-logging SensitiveDataMasking ###
+# true (mac dinh) = che. false = chi de debug: credential hien ro; PIN ky so (pin, X-Sim-Pin) LUON che.
+# Viet dang khoa phang de khong dung `fis:` (nhieu service da co khoi `fis:` rieng, trung khoa YAML la loi).
+fis.logging.mask-sensitive.enabled: ${LOG_MASK_SENSITIVE:true}
+
+### Logbook ###
+logbook:
+  format:
+    style: http
+  # Logbook mac dinh CHI che header Authorization va 3 field form. JSON body thi KHONG che gi neu
+  # obfuscate.json-body-fields rong => bean jsonBodyFieldsFilter la BodyFilter.none().
+  obfuscate:
+    json-body-fields:
+      - access_token
+      - refresh_token
+      - id_token
+    parameters:
+      - access_token
+      - code
+      - state
+    headers:
+      - Authorization
+      - Cookie
+      - Set-Cookie
+  # Logbook so path DAY DU ke ca context-path /api (do 2026-10-13: exclude thieu /api khong co tac dung).
+  predicate:
+    exclude:
+      - path: /api
+      - path: /api/v3/api-docs/**
+      - path: /api/swagger-ui/**
+      - path: /api/swagger-ui.html
+      # Loai chinh cac API tra log ra khoi log HTTP: moi lan mo man tra cuu se sinh mot ban ghi
+      # chua nguyen ket qua tra cuu (gom ca header/body cua request khac) -> log sinh log,
+      # collection phinh theo binh phuong.
+      - path: /api/http-exchange-log/**
+      - path: /api/audit-log/**
+
+### Logging ###
+logging:
+  bus:
+    enabled: true
+  http:
+    capture-enabled: true
+  processor:
+    db:
+      # Gom nhieu ban ghi roi ghi Mongo mot luot. CHI co tac dung o service consumer -> dung o day.
+      batch-enabled: true
+    kafka:
+      # Publish log HTTP cua CHINH service nay len topic (nhu moi service khac).
+      enabled: true
+      connection: httplog      # khop messaging.kafka.httplog VA HttpLogKafkaConfig.CONNECTION
+      topic: dtnn.log.http-exchange
+      consumer:
+        # Service DUY NHAT nhan log HTTP tu Kafka roi ghi Mongo.
+        # ⚠ category-service PHAI la false — bat ca hai noi thi Kafka chia partition giua 2 writer,
+        # moi ben ghi mot phan ma KHONG bao loi.
+        enabled: true
+    api:
+      # POST /log/api/http-exchange-log/search + GET /log/api/http-exchange-log/{id}
+      enabled: true
+    retention:
+      # MongoDB tu xoa log qua han bang index TTL (LogRetentionConfig).
+      #
+      # ⚠ CHI co tac dung o service consumer (service dang ghi Mongo) — chinh la service nay.
+      #
+      # Truoc 2026-09-09 KHONG co gi don 2 collection nay: http_exchange_log da 444.398 document
+      # (91MB du lieu + 77MB index) va tang ~27k document/ngay. Moi document chua ca header
+      # (co Authorization) lan body nghiep vu.
+      #
+      # Khai TUONG MINH o day du da la mac dinh trong LoggingProcessorProperties.Retention:
+      # thoi han luu log la quyet dinh van hanh, phai doc thay ngay trong file cau hinh chu khong
+      # phai di tim trong ma nguon library.
+      enabled: true
+      http-exchange-log: 30d   # dieu tra su co + doi soat ben thu 3; qua 1 thang gan nhu khong ai tra
+      access-log: 90d          # vet truy cap, nhe (95k doc / 3.2MB) va hay bi hoi lai
+
+### Audit ###
+audit:
+  # Ghi audit cho thay doi entity CUA CHINH service nay (thuc te gan nhu khong co, vi log-service
+  # chi doc). Giu true cho nhat quan: neu sau nay them entity cau hinh thi tu dong co audit.
+  enabled: true
+  app-code: FPT                # AUDIT_CLIENT_APP.APP_CODE - moi service noi bo dung chung (16/10/2026)
+  kafka:
+    connection: audit          # khop messaging.kafka.audit VA AuditConsumerConfig.CONNECTION
+    topic: dtnn.audit.entity-change
+  fallback-file-enabled: true  # publish loi -> logs/audit-fallback.log (moi dong 1 JSON, replay duoc)
+  consumer:
+    # Service DUY NHAT nhan audit tu Kafka roi ghi Mongo (audit_log / table_log / column_log).
+    enabled: true
+    # 16/10/2026 (hanx chot "chan + DLQ"): ban tin appCode thieu / khong co trong AUDIT_CLIENT_APP / dang
+    # ngung, JSON hong, thieu eventId/tableName/rowid, action la, hoac loi ghi Mongo -> day NGUYEN VAN sang
+    # topic nay kem header x-error-reason. Connection rieng (value = String) de giu nguyen chuoi JSON hong.
+    dlq-topic: dtnn.audit.entity-change.dlq
+    dlq-connection: auditdlq   # khop messaging.kafka.auditdlq ben duoi
+  api:
+    # POST /log/api/audit-log/search + GET /{id}/detail  (S11)
+    # Kem theo /log/api/audit-config/* va /log/api/audit-client-app/* — cung mot co, di lien nhau.
+    enabled: true
+
+### Messaging ###
+messaging:
+  rabbit-default: main
+  kafka-default: main
+  kafka:
+    main:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}
+    audit:
+      bootstrap-servers: ${AUDIT_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false   # ban tin la JSON thuan, khong kem header __TypeId__
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: true
+        # group-id PHAI khai tuong minh: mac dinh cua library la `fis-default`, moi consumer quen
+        # khai se roi vao cung mot group va rebalance pha nhau.
+        # Giu NGUYEN ten group cu cua category-service de tiep tuc tu offset da commit,
+        # khong doc lai tu dau.
+        #
+        # ⚠️ CHO PHEP DOI BANG BIEN MOI TRUONG — doc ky truoc khi chay log-service o may ca nhan.
+        # Topic nay thuc te chi co 1 PARTITION (xem chu thich duoi), nen group chi nhan DUNG MOT
+        # thanh vien. Chay log-service o may ca nhan tro vao Kafka dung chung ma giu nguyen ten
+        # group thi rebalance dua partition cho MOT ben, ben con lai nhan 0 partition va KHONG
+        # ghi gi ca — im lang, ca 2 ben deu healthy. Da xay ra that (quan sat 2026-09-08:
+        # thanh vien group bao host /10.15.181.6, khong phai .72).
+        # Chay local thi dat AUDIT_CONSUMER_GROUP=dtnn-audit-log-local-<ten> de khong giat partition.
+        group-id: ${AUDIT_CONSUMER_GROUP:dtnn-audit-log}
+        auto-offset-reset: earliest
+      # Consumer CHI chay trong container deploy (docker-compose dat BACKGROUND_WORKERS_ENABLED=true). Chay local
+      # mac dinh KHONG tham gia group -> khong gianh partition cua ban DEV (14/10/2026: 2 may LAN dang gianh).
+      listener:
+        auto-startup: ${BACKGROUND_WORKERS_ENABLED:false}
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.audit.entity-change]":
+          # 14/10/2026: DA LEN 3 partition. Truoc do ten topic khai tran (khong "[...]") nen map topics
+          # rong va create-topics-on-startup khong chay; sua xong KafkaAdmin.createOrModifyTopics TANG
+          # 1 -> 3. Key = tableName#rowid: ban tin MOI cung key van vao cung partition (giu thu tu theo
+          # dong); chi ban tin dang do dang luc doi moi co the lech thu tu.
+          partitions: 3
+          retention: 7d
+    # DLQ cua audit (16/10/2026): giu NGUYEN VAN chuoi JSON loi -> value serializer = String (connection
+    # `audit` serialize JSON, se boc them dau nhay vao chuoi). Chi PHAT, khong co consumer — van hanh doc
+    # bang kafka-console-consumer, sua roi phat lai vao dtnn.audit.entity-change (eventId giu nguyen nen
+    # phat lai khong sinh ban ghi thua).
+    auditdlq:
+      bootstrap-servers: ${AUDIT_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        value-serializer: org.apache.kafka.common.serialization.StringSerializer
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.audit.entity-change.dlq]":
+          partitions: 1
+          retention: 14d
+    httplog:
+      bootstrap-servers: ${LOG_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: true
+        # Xem canh bao o group-id cua connection `audit` phia tren — cung mot cai bay.
+        # Chay local thi dat HTTP_LOG_CONSUMER_GROUP=dtnn-http-log-local-<ten>.
+        group-id: ${HTTP_LOG_CONSUMER_GROUP:dtnn-http-log}
+        auto-offset-reset: earliest
+      # Consumer CHI chay trong container deploy (docker-compose dat BACKGROUND_WORKERS_ENABLED=true). Chay local
+      # mac dinh KHONG tham gia group -> khong gianh partition cua ban DEV (14/10/2026: 2 may LAN dang gianh).
+      listener:
+        auto-startup: ${BACKGROUND_WORKERS_ENABLED:false}
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.log.http-exchange]":
+          # 14/10/2026: da len 3 partition — xem chu thich o topic dtnn.audit.entity-change.
+          # Voi topic nay tang partition it rui ro hon (key = requestId chi dung de gom cac luot
+          # goi cua CUNG mot request, khong co rang buoc thu tu lien topic), nhung van la quyet
+          # dinh van hanh: 1 partition = chi 1 consumer thread, va gioi han thong luong ghi Mongo.
+          partitions: 3
+          retention: 7d
+    # Su kien thong bao: PRODUCER only (log-service host POST /notification/send cua common), JSON thuan
+    # khong header __TypeId__. Tu tao topic (idempotent, cung cau hinh voi notify-service).
+    notify:
+      bootstrap-servers: ${NOTIFY_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.notify.outbound-event]":
+          partitions: 3
+          retention: 7d
+  # KHONG khai `rabbit` — log-service khong publish/consume RabbitMQ.
+
+### Notification ###
+notification:
+  outbound:
+    # Khop messaging.kafka.notify o tren. Consumer chi o notify-service.
+    kafka-topic: dtnn.notify.outbound-event
+    kafka-connection: notify
+
+### Cache ###
+cache:
+  admin:
+    enabled: true
+  redis:
+    host: ${REDIS_HOST:10.15.24.72}
+    password: ${REDIS_PASSWORD:ENC(v2:MLZRIOi2WljE8MbhyaSLW/PbVK6wucB+9GrQZljPNWpcXFhFrHitsE6tVo7DFJQK)}
+    port: 6379
+    # database 4 = dung chung voi cac service nghiep vu (key da co prefix rieng).
+    database: 4
+    pubsub:
+      enabled: true
+    cache-null-values: true
+  inmem:
+    cache-null-values: true
+
+### Http Client ###
+http:
+  client:
+    idle-monitor-enabled: true
+
+### Rest Client ###
+rest:
+  client:
+    interceptors:
+      - org.zalando.logbook.spring.LogbookClientHttpRequestInterceptor
+    default-status-handler-class: com.fis.core.handler.GlobalRestClientErrorHandler
+    default-headers:
+      X-Client: log-service

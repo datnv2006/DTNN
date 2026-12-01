@@ -1,0 +1,44 @@
+.ap-domain-form-dialog {
+  padding: 1.5rem;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set những gì core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+}

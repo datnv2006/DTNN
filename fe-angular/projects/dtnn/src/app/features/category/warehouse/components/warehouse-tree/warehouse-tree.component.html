@@ -1,0 +1,30 @@
+<cmm-tree
+    class="warehouse-tree"
+    [value]="coreNodes"
+    [selection]="selectedCoreNode"
+    selectionMode="single"
+    [metaKeySelection]="false"
+    [highlightOnSelect]="false"
+    [indentation]="1.125"
+    [ariaLabel]="'warehouse.title' | translate"
+    [togglerAriaLabel]="'warehouse.action.toggleTreeNode' | translate"
+    [emptyMessage]="'warehouse.state.emptyTree' | translate"
+    (onNodeSelect)="selectNode($event.node.data)"
+    (onNodeExpand)="setExpanded($event.node.data.id, true)"
+    (onNodeCollapse)="setExpanded($event.node.data.id, false)"
+>
+    <ng-template #node let-node>
+        <span
+            class="warehouse-tree__content"
+            [class.warehouse-tree__content--selected]="selectedNodeId === node.data.id"
+            [class.warehouse-tree__content--inactive]="node.data.status !== activeStatus"
+        >
+            <i [class]="'warehouse-tree__icon ' + getIcon(node.data.whLevel)" aria-hidden="true"></i>
+            <span class="warehouse-tree__name">{{ node.label }}</span>
+            <span class="warehouse-tree__level">{{ getLevelLabelKey(node.data.whLevel) | translate }}</span>
+            @if (node.data.status !== activeStatus) {
+                <span class="warehouse-tree__status">{{ 'warehouse.tree.inactive' | translate }}</span>
+            }
+        </span>
+    </ng-template>
+</cmm-tree>

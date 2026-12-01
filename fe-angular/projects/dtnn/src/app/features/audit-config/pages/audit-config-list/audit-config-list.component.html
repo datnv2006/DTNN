@@ -1,0 +1,168 @@
+<div class="p-4">
+  <h1 cmmText size="large" class="mb-4 block font-semibold">
+    {{ "auditConfig.title" | translate }}
+  </h1>
+
+  <!-- ===== KHỐI TÌM KIẾM ===== -->
+  <div class="mb-4 rounded border border-[#E2E8F0] bg-white p-4">
+    <form
+      [formGroup]="filterForm"
+      (ngSubmit)="handleSearch()"
+      class="flex flex-wrap items-end gap-3"
+    >
+      <div class="min-w-[260px] flex-1">
+        <label for="audit-config-keyword" class="mb-1 block"
+          ><span cmmText size="small">{{
+            "auditConfig.field.keyword" | translate
+          }}</span></label
+        >
+        <cmm-search-input
+          inputId="audit-config-keyword"
+          formControlName="keyword"
+          [showClear]="true"
+          [showSearchIcon]="false"
+          inputClass="w-full"
+          [placeholder]="'auditConfig.field.keywordPlaceholder' | translate"
+          [clearAriaLabel]="'common.reset' | translate"
+        />
+      </div>
+      <div class="min-w-[200px]">
+        <span class="mb-1 block"
+          ><span cmmText size="small">{{
+            "common.status" | translate
+          }}</span></span
+        >
+        <cmm-select
+          formControlName="enabled"
+          [props]="{
+            options: enabledOptionsTranslated(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            showClear: true,
+            placeholder: 'common.statusPlaceholder' | translate,
+          }"
+        ></cmm-select>
+      </div>
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="facade.loading()"
+        [label]="'auditConfig.action.bulkEnableAll' | translate"
+        (onClick)="handleBulkEnableAll()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="facade.loading()"
+        [label]="'auditConfig.action.bulkDisableAll' | translate"
+        (onClick)="handleBulkDisableAll()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="facade.loading()"
+        icon="pi pi-refresh"
+        [label]="'common.reset' | translate"
+        [pTooltip]="'auditConfig.action.resetAndRefresh' | translate"
+        (onClick)="handleResetAndRefresh()"
+      ></cmm-button>
+      <cmm-button
+        type="submit"
+        size="small"
+        icon="pi pi-search"
+        [loading]="facade.loading()"
+        [label]="'common.search' | translate"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        icon="pi pi-plus"
+        [disabled]="facade.loading()"
+        [label]="'common.addNew' | translate"
+        (onClick)="handleAdd()"
+      ></cmm-button>
+    </form>
+  </div>
+
+  <!-- ===== KHỐI BẢNG ===== -->
+  <div class="rounded border border-[#E2E8F0] bg-white p-4">
+    <div class="relative">
+      <cdtnn-table
+        [columns]="columns"
+        [currentPage]="facade.currentPage() - 1"
+        [itemPerPage]="facade.pageSize()"
+        [dataSources]="facade.list()"
+        [props]="{
+          isShowOrder: true,
+          scrollable: true,
+          loading: facade.loading(),
+          paginator: false,
+          emptyMessage: 'EMPTY_RECORD' | translate,
+        }"
+      >
+        <ng-template #enabledColTemplate let-value let-rowData="rowData">
+          <cmm-toggleswitch
+            [value]="value === flagYes"
+            [props]="{
+              trueValue: true,
+              falseValue: false,
+              disabled: rowData._loading || facade.loading(),
+            }"
+            (valueChange)="handleToggleEnabled(rowData)"
+          ></cmm-toggleswitch>
+        </ng-template>
+
+        <ng-template #flagColTemplate let-value let-rowData="rowData">
+          <button
+            type="button"
+            class="border-0 bg-transparent p-0 cursor-pointer"
+            [pTooltip]="'auditConfig.action.clickToEdit' | translate"
+            tooltipPosition="top"
+            (click)="handleEdit(rowData)"
+          >
+            <span
+              cmmStatusBadge
+              [status]="flagLogMeta(value, rowData.enabled).status"
+              [statusText]="flagLogMeta(value, rowData.enabled).label | translate"
+            ></span>
+          </button>
+        </ng-template>
+
+        <ng-template #actionColTemplate let-value let-rowData="rowData">
+          <cdtnn-row-actions
+            [editDisabled]="rowData._loading || facade.loading()"
+            [deleteDisabled]="rowData._loading || facade.loading()"
+            (edit)="handleEdit(rowData)"
+            (remove)="handleDelete(rowData)"
+          ></cdtnn-row-actions>
+        </ng-template>
+      </cdtnn-table>
+
+      <!-- Overlay loading riêng — không phụ thuộc overlay mặc định (nếu có) của p-table -->
+      @if (facade.loading()) {
+        <div class="absolute inset-0 z-10 flex items-center justify-center bg-white/70">
+          <cmm-progressspinner [strokeWidth]="'4'" [style]="{ width: '48px', height: '48px' }"></cmm-progressspinner>
+        </div>
+      }
+    </div>
+
+    <div class="mt-4">
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage(),
+          rowsPerPageOptions: pageSizeOptions,
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </div>
+</div>

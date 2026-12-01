@@ -1,0 +1,83 @@
+// Chỉ bố cục trang (khung, lưới KPI, khoảng cách nhóm). Chữ/nút/tab/badge do component thư viện tự lo,
+// màu đi qua token theme — không ghi cứng mã màu như CSS prototype.
+:host {
+  display: block;
+}
+
+.my-work {
+  max-width: 1280px;
+  margin: 0 auto;
+
+  &__header {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 20px;
+  }
+
+  &__title {
+    margin: 0;
+  }
+
+  // Các mẩu nối bằng " · " — không để dấu chấm thừa khi một mẩu trống.
+  &__subtitle > span + span::before {
+    content: ' · ';
+  }
+
+  &__kpis {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+    max-width: 640px;
+    margin-bottom: 20px;
+  }
+
+  &__tabs {
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  &__group {
+    margin-bottom: 20px;
+  }
+
+  &__group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+
+  &__group-icon {
+    color: var(--p-blue-500);
+
+    &--done {
+      color: var(--p-green-500);
+    }
+  }
+
+  &__group-title {
+    font-weight: 600;
+  }
+
+  &__list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 40px 16px;
+    text-align: center;
+  }
+}
+
+@media (max-width: 900px) {
+  .my-work__kpis {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,47 @@
+services:
+  app:
+    # Tận dụng luôn các biến môi trường có sẵn từ GitLab CI
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-bpm-service}:latest
+    container_name: ${IMAGE_NAME:-bpm-service}-api
+    restart: unless-stopped
+    # KHÔNG publish cổng ra host: bpm-service là dịch vụ NỘI BỘ. FE gọi facade /bpm/** do
+    # bpm-client mount trong category-service; api-gateway không có route nào trỏ tới đây.
+    # Cần soi trực tiếp lúc gỡ lỗi thì `docker compose exec`, đừng để mở sẵn.
+    expose:
+      - "8086"
+    # .env do job deploy sinh từ biến CI/CD (xem .deploy_template trong .gitlab-ci.yml).
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - TZ=Asia/Ho_Chi_Minh
+      # ─────────────────────────────────────────────────────────────────────────────────────
+      # ⚠️ TÁCH DATASOURCE — chỗ nguy hiểm nhất của service này.
+      #
+      # `.env` sinh từ danh sách biến DÙNG CHUNG cho mọi service, trong đó `DB_URL`/`DB_USERNAME`/
+      # `DB_PASSWORD` trỏ schema nghiệp vụ `dtnn_business`. bpm-service KHÔNG được dùng bộ đó: nó
+      # chạy engine Flowable với `database-schema-update: true`, nghĩa là khởi động lần đầu sẽ TỰ
+      # TẠO 45 bảng ACT_*/FLW_* vào đúng schema mà nó kết nối.
+      #
+      # Để nguyên thì engine đổ 45 bảng đó thẳng vào `dtnn_business`: KHÔNG có lỗi nào, service vẫn
+      # healthy, chỉ là 45 bảng lạ nằm lẫn trong schema nghiệp vụ và `_sync_db.py` báo "bảng dôi ra"
+      # mãi mãi. Gỡ ra rất phiền vì engine đã ghi dữ liệu vào đó.
+      #
+      # `environment` GHI ĐÈ `env_file` trong docker compose, nên 3 dòng dưới thắng `DB_*` của .env.
+      # Giá trị mặc định = hạ tầng DEV; STG/PROD phải đặt biến CI/CD `BPM_DB_*`.
+      # Mật khẩu mặc định để dạng ENC(v2:...) (jasypt giải cả biến môi trường) — giống application.yml,
+      # không để chữ rõ trong repo.
+      # Tạo schema: Document/database/create-dtnn-bpm-oracle.sql
+      # ─────────────────────────────────────────────────────────────────────────────────────
+      - DB_URL=${BPM_DB_URL:-jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+      - DB_USERNAME=${BPM_DB_USERNAME:-dtnn_bpm}
+      - DB_PASSWORD=${BPM_DB_PASSWORD:-ENC(v2:TasyC6OzD6wyTHhi6rXMs7Wu3clyTGWEH4byRVSaT8Wu6133ffH764KuKrF/Q7oU)}
+    networks:
+      - dtnn-net
+
+networks:
+  # Tạo một lần trên host: docker network create dtnn-net
+  # external => category-service phân giải được tên container bpm-service-api để gọi sang
+  dtnn-net:
+    external: true
+    name: dtnn-net

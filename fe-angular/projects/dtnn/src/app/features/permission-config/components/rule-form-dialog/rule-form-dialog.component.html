@@ -1,0 +1,130 @@
+<!--
+  Khung dialog (header/body/footer) do theme `dtnn_v1` lo — bắt theo quy ước tên
+  `rule-form-dialog__header|__body|__footer`, khớp `.p-dialog-content [class$="-dialog__header"]`
+  toàn cục (không cần scss riêng). Trước đây bọc thêm 1 lớp `<cmm-dialog>` bên trong — DynamicDialog
+  ngoài (mở qua CommonDialogService, xem permission-rule.facade.ts) ĐÃ `showHeader:false` + set
+  width/height (800px/90vh), nên `<cmm-dialog>` lồng bên trong tạo ra p-dialog THỨ HAI thừa — bỏ,
+  dùng div phẳng.
+-->
+<div class="rule-form-dialog">
+  <div class="rule-form-dialog__header">
+    <h4 class="m-0">
+      {{ (isEditMode ? 'permissionConfig.rule.editTitle' : 'permissionConfig.rule.addTitle') | translate }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" class="rule-form-dialog__body">
+      <!-- Bảng áp dụng -->
+      <div>
+        <span class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.rule.field.entityName' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </span>
+        <cmm-select formControlName="entityName" [props]="{
+            options: entityOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            scrollHeight: '300px',
+            placeholder: 'permissionConfig.rule.field.entityNamePlaceholder' | translate,
+            disabled: isEditMode
+          }"></cmm-select>
+        <small class="text-red-500" *ngIf="form.get('entityName')?.invalid && form.get('entityName')?.touched">
+          {{ 'permissionConfig.rule.validation.entityNameRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Mã quy tắc -->
+      <div>
+        <label for="rule-code" class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.rule.field.ruleCode' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </label>
+        <input id="rule-code" cmmInputText [fluid]="true" formControlName="ruleCode" class="w-full" maxlength="100"
+          [placeholder]="'permissionConfig.rule.field.ruleCodePlaceholder' | translate" />
+        <small class="text-red-500" *ngIf="form.get('ruleCode')?.invalid && form.get('ruleCode')?.touched">
+          {{ 'permissionConfig.rule.validation.ruleCodeRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Tên quy tắc -->
+      <div>
+        <label for="rule-name" class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.rule.field.ruleName' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </label>
+        <input id="rule-name" cmmInputText [fluid]="true" formControlName="ruleName" class="w-full" maxlength="200"
+          [placeholder]="'permissionConfig.rule.field.ruleNamePlaceholder' | translate" />
+        <small class="text-red-500" *ngIf="form.get('ruleName')?.invalid && form.get('ruleName')?.touched">
+          {{ 'permissionConfig.rule.validation.ruleNameRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Mô tả -->
+      <div>
+        <label for="rule-description" class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.rule.field.description' | translate }}</span>
+        </label>
+        <textarea id="rule-description" cmmTextarea [fluid]="true" rows="3" formControlName="description" maxlength="500"
+          [placeholder]="'permissionConfig.rule.field.descriptionPlaceholder' | translate"></textarea>
+      </div>
+      <!-- Trạng thái -->
+      <div class="flex items-center gap-2">
+        <label for="rule-status">
+          <span cmmText size="small">{{ 'common.status' | translate }}</span>
+        </label>
+        <cmm-toggleswitch formControlName="status" [props]="{
+                    inputId: 'rule-status',
+                    trueValue: 1,
+                    falseValue: 0
+                  }"></cmm-toggleswitch>
+        <span cmmText size="small" class="text-gray-600">
+          {{ (form.get('status')?.value === 1 ? 'common.active' : 'common.inactive') | translate }}
+        </span>
+      </div>
+
+      <!-- Rule Builder/Editor -->
+      <div>
+        <div class="flex items-center justify-between mb-2">
+          <label for="rule-json">
+            <span cmmText size="small">{{ 'permissionConfig.rule.field.ruleJson' | translate }}</span>
+            <span class="text-red-500"> *</span>
+          </label>
+          <cmm-button
+            [label]="(useAdvancedEditor ? 'permissionConfig.rule.switchToBuilder' : 'permissionConfig.rule.switchToAdvanced') | translate"
+            icon="pi pi-sync" severity="secondary" [text]="true" size="small"
+            [disabled]="!form.get('entityName')?.value"
+            (onClick)="toggleEditorMode()"></cmm-button>
+        </div>
+        <!-- Query Builder (Visual Mode) -->
+        <div *ngIf="!useAdvancedEditor" class="border border-[#E2E8F0] rounded p-4 bg-white">
+          <dtnn-query-builder #queryBuilder formControlName="ruleJson" [entityName]="form.get('entityName')?.value ?? null"
+            [availableFields]="fieldOptions"></dtnn-query-builder>
+        </div>
+
+        <!-- Advanced JSON Editor -->
+        <div *ngIf="useAdvancedEditor">
+          <textarea id="rule-json" cmmTextarea [fluid]="true" rows="10" formControlName="ruleJson"
+            [placeholder]="'permissionConfig.rule.field.ruleJsonPlaceholder' | translate"></textarea>
+          <small class="text-gray-500 block mt-1">
+            {{ 'permissionConfig.rule.hint.ruleJsonFormat' | translate }}
+          </small>
+        </div>
+
+        <small class="text-red-500"
+          *ngIf="useAdvancedEditor && form.get('ruleJson')?.invalid && form.get('ruleJson')?.touched">
+          {{ 'permissionConfig.rule.validation.ruleJsonRequired' | translate }}
+        </small>
+      </div>
+
+
+    <div class="rule-form-dialog__footer">
+      <cmm-button [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="loading"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button [label]="'common.save' | translate" icon="pi pi-save" [loading]="loading"
+        [disabled]="form.invalid" (onClick)="handleSave()"></cmm-button>
+    </div>
+  </form>
+</div>

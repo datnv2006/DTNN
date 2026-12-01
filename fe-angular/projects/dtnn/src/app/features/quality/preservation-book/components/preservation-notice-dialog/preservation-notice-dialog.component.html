@@ -1,0 +1,27 @@
+<div class="preservation-notice-dialog" role="alertdialog" aria-labelledby="preservationNoticeTitle">
+  <div class="preservation-notice-dialog__head flex flex-row justify-between items-center pb-3">
+    <h4 cmmHeading id="preservationNoticeTitle" class="m-0">
+      <i class="pi pi-exclamation-triangle preservation-notice-dialog__icon" aria-hidden="true"></i>
+      {{ 'qualityPreservationBook.logForm.notReadyTitle' | translate }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" severity="secondary"
+      [ariaLabel]="'common.close' | translate" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <p cmmText class="m-0">{{ message }}</p>
+  @for (group of groups; track group.title) {
+  <div class="preservation-notice-dialog__group">
+    <span cmmText size="small" class="font-semibold">{{ group.title }}</span>
+    <ul class="preservation-notice-dialog__list">
+      @for (item of group.items; track item.name) {
+      <li cmmText size="small">{{ item.name }} — {{ item.reason }}</li>
+      }
+    </ul>
+  </div>
+  }
+
+  <div class="preservation-notice-dialog__actions flex flex-row justify-end pt-4">
+    <cmm-button type="button" [label]="'qualityPreservationBook.logForm.understood' | translate"
+      (onClick)="handleClose()"></cmm-button>
+  </div>
+</div>

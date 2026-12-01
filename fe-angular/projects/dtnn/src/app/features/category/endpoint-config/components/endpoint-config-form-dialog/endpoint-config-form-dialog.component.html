@@ -1,0 +1,316 @@
+<div class="endpoint-config-form-dialog">
+  <div class="endpoint-config-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate: { code: editData?.code } }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="endpoint-config-form-dialog__body">
+    <div class="endpoint-config-form-dialog__grid">
+      <div class="field">
+        <label for="endpoint-code">
+          <span cmmText size="small">{{ 'endpointConfig.field.code' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input id="endpoint-code" type="text" cmmInputText cmmValidation
+          [fieldName]="'endpointConfig.field.code' | translate"
+          [customMessages]="{
+            required: 'endpointConfig.validation.codeRequired' | translate,
+            maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.code' | translate), max: limits.code }
+          }"
+          [fluid]="true" formControlName="code"
+          [placeholder]="'endpointConfig.field.codePlaceholder' | translate" />
+        @if (isEdit) {
+          <span cmmText size="small" class="endpoint-config-form-dialog__hint">
+            {{ 'endpointConfig.hint.codeImmutable' | translate }}
+          </span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="endpoint-name">
+          <span cmmText size="small">{{ 'endpointConfig.field.name' | translate }}</span>
+        </label>
+        <input id="endpoint-name" type="text" cmmInputText cmmValidation
+          [fieldName]="'endpointConfig.field.name' | translate"
+          [customMessages]="{ maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.name' | translate), max: limits.name } }"
+          [fluid]="true" formControlName="name" />
+      </div>
+
+      <div class="field endpoint-config-form-dialog__span2">
+        <label for="endpoint-type">
+          <span cmmText size="small">{{ 'endpointConfig.field.endpointType' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="endpointType"
+          [props]="{ inputId: 'endpoint-type', options: typeOptions(), optionLabel: 'label', optionValue: 'value', fluid: true }"></cmm-select>
+      </div>
+    </div>
+
+    <div class="endpoint-config-form-dialog__section">
+      <h5 cmmHeading class="m-0">{{ 'endpointConfig.section.address' | translate }}</h5>
+      <div class="endpoint-config-form-dialog__grid">
+        <div class="field endpoint-config-form-dialog__span2">
+          <label for="endpoint-base-url">
+            <span cmmText size="small">{{ 'endpointConfig.field.baseUrl' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <input id="endpoint-base-url" type="text" cmmInputText cmmValidation
+            [fieldName]="'endpointConfig.field.baseUrl' | translate"
+            [customMessages]="{
+              required: 'endpointConfig.validation.baseUrlRequired' | translate,
+              maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.baseUrl' | translate), max: limits.baseUrl }
+            }"
+            [fluid]="true" formControlName="baseUrl"
+            placeholder="http://category-service" />
+        </div>
+
+        <div class="field">
+          <label for="endpoint-path">
+            <span cmmText size="small">{{ 'endpointConfig.field.path' | translate }}</span>
+          </label>
+          <input id="endpoint-path" type="text" cmmInputText cmmValidation
+            [fieldName]="'endpointConfig.field.path' | translate"
+            [customMessages]="{ maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.path' | translate), max: limits.path } }"
+            [fluid]="true" formControlName="path"
+            placeholder="/api/warehouse/lookup" />
+        </div>
+
+        <div class="field">
+          <label for="endpoint-http-method">
+            <span cmmText size="small">{{ 'endpointConfig.field.httpMethod' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <cmm-select formControlName="httpMethod"
+            [props]="{ inputId: 'endpoint-http-method', options: methodOptions, optionLabel: 'label', optionValue: 'value', fluid: true }"></cmm-select>
+        </div>
+      </div>
+    </div>
+
+    <div class="endpoint-config-form-dialog__section">
+      <h5 cmmHeading class="m-0">{{ 'endpointConfig.section.auth' | translate }}</h5>
+
+      <!-- Kiểu xác thực luôn hiện; điểm Nội bộ thì ô bị khóa + cảnh báo đỏ (diem-ket-noi.md §4.3, §8).
+           Tài khoản / header / bí mật chỉ có nghĩa với điểm bên thứ 3, và hiện theo kiểu xác thực. -->
+      <div class="endpoint-config-form-dialog__grid">
+        <div class="field">
+          <label for="endpoint-auth-type">
+            <span cmmText size="small">{{ 'endpointConfig.field.authType' | translate }}</span>
+          </label>
+          <cmm-select formControlName="authType"
+            [props]="{ inputId: 'endpoint-auth-type', options: authTypeOptions(), optionLabel: 'label', optionValue: 'value', fluid: true }"></cmm-select>
+        </div>
+        <!-- Ô theo Kiểu xác thực (§4.3, PM-638): NONE không ô nào · BASIC Tài khoản + Bí mật · BEARER chỉ Bí mật ·
+             API_KEY Tên header khoá + Bí mật. Nội bộ: authFields() rỗng. -->
+        @if (authFields().username) {
+          <div class="field">
+            <label for="endpoint-auth-username">
+              <span cmmText size="small">{{ 'endpointConfig.field.authUsername' | translate }}</span>
+            </label>
+            <input id="endpoint-auth-username" type="text" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.authUsername' | translate"
+              [customMessages]="{ maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.authUsername' | translate), max: limits.authUsername } }"
+              [fluid]="true" formControlName="authUsername" />
+          </div>
+        }
+        @if (authFields().apiKeyHeader) {
+          <div class="field">
+            <label for="endpoint-api-key-header">
+              <span cmmText size="small">{{ 'endpointConfig.field.apiKeyHeader' | translate }}</span>
+            </label>
+            <input id="endpoint-api-key-header" type="text" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.apiKeyHeader' | translate"
+              [customMessages]="{ maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.apiKeyHeader' | translate), max: limits.apiKeyHeader } }"
+              [fluid]="true" formControlName="apiKeyHeader" />
+          </div>
+        }
+        @if (authFields().credential) {
+          <div class="field">
+            <label for="endpoint-credential">
+              <span cmmText size="small">{{ 'endpointConfig.field.credential' | translate }}</span>
+            </label>
+            <input id="endpoint-credential" type="password" autocomplete="new-password" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.credential' | translate"
+              [customMessages]="{ maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.credential' | translate), max: limits.credential } }"
+              [fluid]="true" formControlName="credentialEnc"
+              [placeholder]="'endpointConfig.field.credentialPlaceholder' | translate" />
+          </div>
+        }
+      </div>
+      <div class="endpoint-config-form-dialog__grid">
+        <div class="field">
+          <label for="endpoint-retry">
+            <span cmmText size="small">{{ 'endpointConfig.field.retry' | translate }}</span>
+          </label>
+          <!-- min/max chỉ để bộ tăng giảm của trình duyệt không vượt khoảng; kiểm tra thật nằm ở Validators
+               (Angular tự gắn MinValidator cho input[type=number][min] nhưng KHÔNG hiện lỗi — trước đây
+               nhập -1 rồi bấm Lưu là im lặng: form invalid mà không dòng đỏ nào). -->
+          <input id="endpoint-retry" type="number" min="0" [max]="limits.retryMax" cmmInputText cmmValidation
+            [fieldName]="'endpointConfig.field.retry' | translate"
+            [customMessages]="{
+              min: 'endpointConfig.validation.retryRange' | translate,
+              max: 'endpointConfig.validation.retryRange' | translate
+            }"
+            [fluid]="true" formControlName="retry" />
+        </div>
+      </div>
+      @if (isInternal()) {
+        <div class="endpoint-config-form-dialog__note endpoint-config-form-dialog__note--danger">
+          <span cmmText size="small">{{ 'endpointConfig.hint.internalAuth' | translate }}</span>
+        </div>
+      }
+    </div>
+
+    @if (!isInternal()) {
+      <!-- Phần tích hợp bên thứ 3 (diem-ket-noi.md §4): dựng request, đọc response, quyết định thành công.
+           Biến: ${input.<tên>} (FreeMarker) — gateway SMS có input.phone / input.content / input.requestId. -->
+      <div class="endpoint-config-form-dialog__section">
+        <h5 cmmHeading class="m-0">{{ 'endpointConfig.section.integration' | translate }}</h5>
+        <div class="endpoint-config-form-dialog__note">
+          <span cmmText size="small">{{ 'endpointConfig.hint.externalTemplates' | translate }}</span>
+        </div>
+        <div class="endpoint-config-form-dialog__grid">
+          <div class="field">
+            <label for="endpoint-content-type">
+              <span cmmText size="small">{{ 'endpointConfig.field.contentType' | translate }}</span>
+            </label>
+            <input id="endpoint-content-type" type="text" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.contentType' | translate"
+              [customMessages]="{ maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.contentType' | translate), max: limits.contentType } }"
+              [fluid]="true" formControlName="contentType" placeholder="application/json" />
+          </div>
+          <div class="field">
+            <label for="endpoint-result-check">
+              <span cmmText size="small">{{ 'endpointConfig.field.resultCheck' | translate }}</span>
+            </label>
+            <input id="endpoint-result-check" type="text" cmmInputText
+              [fluid]="true" formControlName="resultCheck" placeholder="$.data.messageId" />
+            <small cmmText size="small" class="text-gray-500">{{ 'endpointConfig.hint.resultCheck' | translate }}</small>
+          </div>
+          <div class="field endpoint-config-form-dialog__span2">
+            <label for="endpoint-header-template">
+              <span cmmText size="small">{{ 'endpointConfig.field.headerTemplate' | translate }}</span>
+            </label>
+            <textarea id="endpoint-header-template" cmmTextarea [fluid]="true" rows="2" formControlName="headerTemplate"
+              class="endpoint-config-form-dialog__code" placeholder='{"X-Request-Id":"${input.requestId}"}'></textarea>
+          </div>
+          <div class="field endpoint-config-form-dialog__span2">
+            <label for="endpoint-request-template">
+              <span cmmText size="small">{{ 'endpointConfig.field.requestTemplate' | translate }}</span>
+            </label>
+            <textarea id="endpoint-request-template" cmmTextarea [fluid]="true" rows="4" formControlName="requestTemplate"
+              class="endpoint-config-form-dialog__code"
+              placeholder='{"to":"${input.phone}","message":"${input.content?json_string}"}'></textarea>
+          </div>
+          <div class="field endpoint-config-form-dialog__span2">
+            <label for="endpoint-response-extract">
+              <span cmmText size="small">{{ 'endpointConfig.field.responseExtract' | translate }}</span>
+            </label>
+            <textarea id="endpoint-response-extract" cmmTextarea [fluid]="true" rows="2" formControlName="responseExtract"
+              class="endpoint-config-form-dialog__code"
+              placeholder='{"providerMessageId":"$.data.messageId","providerStatus":"$.data.status"}'></textarea>
+          </div>
+        </div>
+      </div>
+    }
+    @if (isLookupType()) {
+      <div class="endpoint-config-form-dialog__section">
+        <h5 cmmHeading class="m-0">{{ 'endpointConfig.section.lookup' | translate }}</h5>
+        <div class="endpoint-config-form-dialog__grid">
+          <div class="field">
+            <label for="endpoint-value-field">
+              <span cmmText size="small">{{ 'endpointConfig.field.valueField' | translate }}</span>
+              <span cmmText size="small" class="text-red-500">*</span>
+            </label>
+            <input id="endpoint-value-field" type="text" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.valueField' | translate"
+              [customMessages]="{
+                required: 'endpointConfig.validation.lookupFields' | translate,
+                maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.valueField' | translate), max: limits.valueField }
+              }"
+              [fluid]="true"
+              formControlName="valueField" placeholder="id" />
+          </div>
+
+          <div class="field">
+            <label for="endpoint-label-field">
+              <span cmmText size="small">{{ 'endpointConfig.field.labelField' | translate }}</span>
+              <span cmmText size="small" class="text-red-500">*</span>
+            </label>
+            <input id="endpoint-label-field" type="text" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.labelField' | translate"
+              [customMessages]="{
+                required: 'endpointConfig.validation.lookupFields' | translate,
+                maxlength: 'endpointConfig.validation.maxLength' | translate: { field: ('endpointConfig.field.labelField' | translate), max: limits.labelField }
+              }"
+              [fluid]="true"
+              formControlName="labelField" placeholder="name" />
+          </div>
+
+          <div class="field endpoint-config-form-dialog__span2">
+            <label for="endpoint-cache">
+              <span cmmText size="small">{{ 'endpointConfig.field.cacheTtlSec' | translate }}</span>
+            </label>
+            <input id="endpoint-cache" type="number" min="0" [max]="limits.cacheMax" cmmInputText cmmValidation
+              [fieldName]="'endpointConfig.field.cacheTtlSec' | translate"
+              [customMessages]="{
+                min: 'endpointConfig.validation.cacheRange' | translate,
+                max: 'endpointConfig.validation.cacheRange' | translate
+              }"
+              [fluid]="true" formControlName="cacheTtlSec" />
+            <span cmmText size="small" class="endpoint-config-form-dialog__hint">
+              {{ 'endpointConfig.hint.cache' | translate }}
+            </span>
+          </div>
+        </div>
+      </div>
+    }
+
+    <div class="endpoint-config-form-dialog__grid">
+      <div class="field">
+        <label for="endpoint-active">
+          <span cmmText size="small">{{ 'endpointConfig.field.active' | translate }}</span>
+        </label>
+        <cmm-select formControlName="active"
+          [props]="{ inputId: 'endpoint-active', options: activeOptions(), optionLabel: 'label', optionValue: 'value', fluid: true }"></cmm-select>
+      </div>
+    </div>
+
+    @if (hasRecord) {
+      <div class="endpoint-config-form-dialog__section">
+        <h5 cmmHeading class="m-0">
+          {{ 'endpointConfig.section.usedBy' | translate }}
+        </h5>
+        @if (usages().length) {
+          <div class="endpoint-config-form-dialog__usages">
+            @for (usage of usages(); track usage.usageType + usage.refCode) {
+              <span class="endpoint-config-form-dialog__usage">
+                <span cmmText size="small">{{ usageLabel(usage.usageType) | translate }}</span>
+                <strong>{{ usage.refCode }}</strong>
+                @if (usage.refName) {
+                  <span cmmText size="small">— {{ usage.refName }}</span>
+                }
+              </span>
+            }
+          </div>
+        } @else {
+          <span cmmText size="small" class="endpoint-config-form-dialog__hint">
+            {{ 'endpointConfig.usedBy.noneDetail' | translate }}
+          </span>
+        }
+      </div>
+    }
+
+    <div class="endpoint-config-form-dialog__footer">
+      @if (isView) {
+        <cmm-button type="button" size="small" [label]="'common.close' | translate"
+          (onClick)="handleCancel()"></cmm-button>
+      } @else {
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+          [label]="'common.cancel' | translate" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" size="small" [label]="'common.save' | translate"
+          [disabled]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

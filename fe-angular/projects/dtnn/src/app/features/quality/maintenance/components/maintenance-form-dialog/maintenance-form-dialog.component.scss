@@ -1,0 +1,61 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+// TRANG chi tiết (prototype `#viewForm`/`#viewDetail`), không phải popup — cùng khung với
+// trang "Thêm mới bộ chỉ tiêu chất lượng" để 6 màn nhìn như một.
+.maintenance-form {
+  @include quality-form-page;
+
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  padding: 1rem;
+
+  // Đặc tả 2-Chi-tiet.md "Style trường nhập": mọi ô nền trắng, viền xám — KỂ CẢ ô tự điền và ô
+  // khóa ở chế độ Xem. Chỉ đè token disabled của PrimeNG trong phạm vi trang này (biến CSS kế thừa
+  // xuống component con nên không cần ::ng-deep); viền giữ token mặc định.
+  --p-inputtext-disabled-background: var(--p-inputtext-background);
+  --p-inputtext-disabled-color: var(--p-inputtext-color);
+  --p-textarea-disabled-background: var(--p-textarea-background);
+  --p-textarea-disabled-color: var(--p-textarea-color);
+  --p-select-disabled-background: var(--p-select-background);
+  --p-select-disabled-color: var(--p-select-color);
+
+  // "Bảo hành (Từ ngày – Đến ngày)": 2 ô ngày trên cùng một dòng (prototype `.date-range`).
+  &__date-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    > cmm-datepicker {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  // Nhắc khi tồn kho chưa có ngày bảo hành (Thời hạn BH / Ngày bắt đầu BH tự điền).
+  &__hint {
+    color: var(--p-text-muted-color);
+  }
+}
+
+// Dưới bảng Bộ phận thiết bị / File tài liệu đính kèm: nút "+" và dòng gợi ý (md: "Bấm "+" để thêm …").
+.maintenance-form__table-footer {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.5rem;
+}
+
+// Khung 3 "File tài liệu đính kèm"
+.maintenance-form__file-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.maintenance-form__file-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

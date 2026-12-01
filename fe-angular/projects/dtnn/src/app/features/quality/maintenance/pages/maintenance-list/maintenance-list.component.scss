@@ -1,0 +1,244 @@
+@use '../../../shared/styles/quality-list' as *;
+
+// Bố cục theo prototype `Quan-ly-bao-hanh-bao-duong/index.html` (#viewList).
+// CHỈ bố cục — mentor 2026-09-14: không tự đặt màu; màu lấy từ theme / component core.
+.maintenance-list {
+  @include quality-list;
+
+  &__page {
+    background: var(--p-content-background);
+    border-radius: var(--p-content-border-radius);
+    padding: 1rem 1.25rem;
+  }
+
+  &__head {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-bottom: 0.75rem;
+  }
+
+  // Thanh tab (cmm-tabs) — gạch chân/viền do theme core vẽ, chỉ cần khoảng cách tới bảng.
+  &__tab-bar {
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  &__page-title {
+    margin: 0;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  // Thanh công cụ dồn phải: Tìm nhanh · Lọc nâng cao · Xuất danh sách · Thêm mới
+  &__toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  // Ô tìm nhanh nằm SÁT các nút (prototype): cmm-search-input tự giãn hết khung này.
+  &__quick {
+    flex: 0 1 420px;
+    min-width: 260px;
+  }
+
+  // Lọc nâng cao nằm dưới hàng tab, lưới 4 cột; khoảng ngày chiếm 2 cột.
+  &__filter {
+    margin-top: 0;
+    margin-bottom: 1rem;
+    padding-top: 1rem;
+    border-top: none;
+  }
+
+  &__filter-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  &__filter-field--span-2 {
+    grid-column: span 2;
+  }
+
+  &__date-range {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    > cmm-datepicker {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__footer {
+    margin-top: 1rem;
+  }
+
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: none;
+    font-weight: 500;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Panel "THÔNG TIN BẢO HÀNH" (tab Bảo hành) — bám prototype `.bh-panel-*`: tiêu đề + 3 mục có
+  // biểu tượng, hộp nền, lưới 4 cột nhãn-trên-giá-trị. Màu chỉ lấy từ token của theme.
+  &__info {
+    padding: 1.25rem 1.5rem;
+  }
+
+  &__info-title,
+  &__info-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--p-primary-color);
+  }
+
+  &__info-title {
+    font-size: 15px;
+    margin-bottom: 1rem;
+  }
+
+  &__info-section {
+    font-size: 13px;
+    margin-bottom: 0.625rem;
+  }
+
+  &__info-part + &__info-part {
+    margin-top: 1.25rem;
+  }
+
+  &__info-box {
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+    padding: 0.875rem 1rem;
+    background: var(--p-content-hover-background);
+
+    &--tight {
+      padding: 0.5rem;
+      background: var(--p-content-background);
+    }
+  }
+
+  &__info-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 0;
+
+    & + & {
+      margin-top: 0.875rem;
+    }
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      min-width: 0;
+    }
+
+    .maintenance-list__info-col--span-2 {
+      grid-column: span 2;
+    }
+
+    dt {
+      font-size: 12px;
+      color: var(--p-text-muted-color);
+    }
+
+    dd {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  &__info-date {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+
+    i {
+      font-size: 12px;
+      color: var(--p-primary-color);
+    }
+  }
+
+  &__info-sep {
+    height: 1px;
+    margin: 0.875rem 0;
+    background: var(--p-content-border-color);
+  }
+
+  // 4 dòng dài: "«biểu tượng» Nhãn : giá trị"
+  &__info-lines {
+    margin-top: 0.875rem;
+    padding-top: 0.375rem;
+    border-top: 1px dashed var(--p-content-border-color);
+
+    p {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+      margin: 0;
+      padding-top: 0.5rem;
+      font-size: 13px;
+    }
+
+    i {
+      flex-shrink: 0;
+      margin-top: 2px;
+      font-size: 12px;
+      color: var(--p-primary-color);
+    }
+
+    strong {
+      flex-shrink: 0;
+      font-weight: 600;
+      color: var(--p-text-muted-color);
+    }
+
+    span {
+      white-space: pre-line;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  // Cột "Số ngày còn lại" (tab Tra cứu): quá hạn đỏ, sắp hết hạn cam — cùng quy ước màu của prototype.
+  &__days--expired {
+    color: var(--p-red-500);
+    font-weight: 600;
+  }
+
+  &__days--warning {
+    color: var(--p-orange-500);
+    font-weight: 600;
+  }
+}
+
+@media (max-width: 1024px) {
+  .maintenance-list__filter-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .maintenance-list__info-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Bảng "Bộ phận" trong panel THÔNG TIN BẢO HÀNH (chỉ Kiểu quản lý serial = 3).
+.maintenance-list__info-parts {
+  margin: 0.5rem 0 0.25rem;
+}

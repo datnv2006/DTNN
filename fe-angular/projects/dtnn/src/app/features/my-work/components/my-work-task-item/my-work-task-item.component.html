@@ -1,0 +1,29 @@
+<div
+  class="task-item"
+  [class.task-item--disabled]="!canOpen()"
+  [attr.role]="canOpen() ? 'button' : null"
+  [attr.tabindex]="canOpen() ? 0 : null"
+  (click)="handleOpen()"
+  (keydown)="handleKey($event)">
+  <span class="task-item__icon" [class.task-item__icon--done]="!pending()">
+    <i [class]="icon()"></i>
+  </span>
+
+  <div class="task-item__body">
+    <span cmmText class="task-item__title">{{ title() }}</span>
+    <span cmmText size="small" type="muted" class="task-item__meta">
+      @for (part of meta(); track $index) {
+        <span>{{ part }}</span>
+      }
+      @if (ago(); as t) {
+        <span>{{ (pending() ? 'myWork.assigned' : 'myWork.acted') | translate }} {{ t.key | translate: { count: t.count } }}</span>
+      }
+    </span>
+  </div>
+
+  <div class="task-item__badges">
+    @for (b of badges(); track b.key) {
+      <span cmmStatusBadge [status]="b.status" [statusText]="b.key | translate"></span>
+    }
+  </div>
+</div>

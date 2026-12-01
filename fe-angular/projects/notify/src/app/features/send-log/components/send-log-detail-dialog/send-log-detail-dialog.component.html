@@ -1,0 +1,128 @@
+<!-- Khung header / body / footer do theme core vẽ theo quy ước tên `*-dialog__header|__body|__footer`
+     (CommonDialogService mở với `showHeader: false` nên dialog phải tự có header + nút ×).
+     `send-log-detail` đặt ở BODY: giới hạn chiều cao + cuộn chỉ phần thân, header/footer luôn thấy. -->
+<div class="send-log-detail-dialog">
+  <div class="send-log-detail-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'sendLog.detail.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="close()"></cmm-button>
+  </div>
+
+  <div class="send-log-detail-dialog__body send-log-detail">
+    <!-- ===== KHỐI LÝ DO — ngay đầu dialog, KHÔNG nằm trong tab =====
+         Đây là thứ người vận hành mở dialog để xem. Với RENDER_ERROR thì đó là nguyên văn lỗi
+         FreeMarker, đủ để người soạn template sửa mà không phải mở log service. -->
+    <div *ngIf="isFailure()" class="mb-4 rounded border border-red-200 bg-red-50 p-3">
+      <div class="mb-1 flex items-center gap-2">
+        <i class="pi pi-exclamation-triangle text-red-600"></i>
+        <span cmmText size="small" class="font-semibold text-red-700">
+          {{ 'sendLog.detail.notDelivered' | translate }}
+        </span>
+      </div>
+      <pre class="send-log-detail__reason">{{ detail?.errorMessage || ('sendLog.detail.noReason' | translate) }}</pre>
+      <p *ngIf="isRetrying()" cmmText size="small" class="mt-2 block text-gray-700">
+        {{ 'sendLog.detail.nextRetryHint' | translate: { time: displayDate(detail?.nextRetryAt) } }}
+      </p>
+    </div>
+
+    <!-- ===== KHỐI THÔNG TIN ===== -->
+    <div class="mb-4 grid grid-cols-1 gap-x-6 gap-y-2 md:grid-cols-2">
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.status' | translate }}</span>
+        <span cmmStatusBadge [status]="statusMeta().status" [statusText]="badgeText(statusMeta())"></span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.channelCode' | translate }}</span>
+        <span cmmStatusBadge [status]="channelMeta().status" [statusText]="badgeText(channelMeta())"></span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.recipient' | translate }}</span>
+        <span cmmText size="small">{{ detail?.recipient || '—' }}
+          <span *ngIf="detail?.recipientType" class="text-gray-400">({{ detail?.recipientType }})</span>
+        </span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.createdAt' | translate }}</span>
+        <span cmmText size="small">{{ displayDate(detail?.createdAt) }}</span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.eventCode' | translate }}</span>
+        <span cmmText size="small">{{ detail?.eventCode || '—' }}</span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.detail.scope' | translate }}</span>
+        <span cmmText size="small">{{ detail?.orgUnitCode || '—' }} / {{ detail?.moduleCode || '—' }}</span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.detail.template' | translate }}</span>
+        <span cmmText size="small">
+          {{ detail?.templateId ? '#' + detail?.templateId : ('sendLog.detail.noTemplateUsed' | translate) }}
+          <span *ngIf="detail?.senderCode" class="text-gray-400"> · {{ detail?.senderCode }}</span>
+        </span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.detail.attemptCount' | translate }}</span>
+        <span cmmText size="small">{{ displayAttemptOfMax() }}
+          <span *ngIf="detail?.retryIntervalSec" class="text-gray-400">
+            · {{ 'sendLog.detail.retryEvery' | translate: { sec: detail?.retryIntervalSec } }}
+          </span>
+        </span>
+      </div>
+      <div *ngIf="detail?.lastAttemptAt" class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.detail.lastAttemptAt' | translate }}</span>
+        <span cmmText size="small">{{ displayDate(detail?.lastAttemptAt) }} · {{ attemptBy(detail?.lastAttemptBy) }}</span>
+      </div>
+      <div class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.correlationId' | translate }}</span>
+        <span cmmText size="small" class="send-log-detail__mono">{{ detail?.correlationId || '—' }}</span>
+      </div>
+      <div class="send-log-detail__row">
+        <!-- requestId nối sang http_exchange_log của log-service — CHỈ có với kênh SMS, và chỉ khi
+             ITG_ENDPOINT.HEADER_TEMPLATE có khai X-Request-Id. Nói rõ ở tooltip để người dùng
+             không tưởng là mất log. -->
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.requestId' | translate }}</span>
+        <span cmmText size="small" class="send-log-detail__mono">{{ detail?.requestId || '—' }}</span>
+      </div>
+      <div class="send-log-detail__row md:col-span-2">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.column.renderedTitle' | translate }}</span>
+        <span cmmText size="small">{{ detail?.renderedTitle || '—' }}</span>
+      </div>
+      <div *ngIf="detail?.readAt" class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">{{ 'sendLog.detail.readAt' | translate }}</span>
+        <span cmmText size="small">{{ displayDate(detail?.readAt) }}</span>
+      </div>
+    </div>
+
+    <!-- ===== CÁC LƯỢT TRƯỚC — lượt gửi lại cập nhật CHÍNH dòng này, lỗi cũ giữ ở đây ===== -->
+    <div *ngIf="detail?.attemptHistory?.length" class="mb-4">
+      <span cmmText size="small" class="send-log-detail__label mb-1 block">{{ 'sendLog.detail.history' | translate }}</span>
+      <div *ngFor="let a of detail?.attemptHistory; let i = index" class="send-log-detail__row">
+        <span cmmText size="small" class="send-log-detail__label">#{{ i + 1 }} · {{ displayDate(a.at) }} · {{ attemptBy(a.by) }}</span>
+        <span cmmText size="small" class="send-log-detail__mono">{{ a.errorMessage || '—' }}</span>
+      </div>
+    </div>
+
+    <!-- ===== TAB NỘI DUNG ===== -->
+    <cmm-tabs class="mb-2 block" [value]="activeTab()" (valueChange)="setTab($event)">
+      <cmm-tablist>
+        <cmm-tab *ngFor="let t of tabs" [value]="t.key">{{ t.labelKey | translate }}</cmm-tab>
+      </cmm-tablist>
+    </cmm-tabs>
+
+    <!-- Chữ THUẦN, KHÔNG innerHTML: renderedBody có thể là HTML sống (phần markup của template
+         không bị escape, và không nên bị) — bơm vào DOM là mở đường XSS trong màn quản trị. -->
+    <pre class="send-log-detail__content">{{ tabContent() || ('sendLog.detail.empty' | translate) }}</pre>
+    <p *ngIf="activeTab() === 'body' && detail?.contentType" cmmText size="small" class="mt-1 block text-gray-500">
+      {{ 'sendLog.detail.contentTypeHint' | translate: { type: detail?.contentType } }}
+    </p>
+    <p *ngIf="activeTab() === 'provider'" cmmText size="small" class="mt-1 block text-gray-500">
+      {{ 'sendLog.detail.providerHint' | translate }}
+    </p>
+  </div>
+
+  <div class="send-log-detail-dialog__footer">
+    <cmm-button *ngIf="canResend()" type="button" icon="pi pi-refresh" [label]="'sendLog.action.resend' | translate"
+      [loading]="resending()" (onClick)="resend()"></cmm-button>
+    <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+      (onClick)="close()"></cmm-button>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<div class="preservation-book-print">
+  <div class="preservation-book-print__header doc-print-hide">
+    <h4 cmmHeading class="m-0">{{ 'qualityPreservationBook.print.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" severity="secondary" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <!-- Khối này là phần DUY NHẤT được in (xem @media print trong styles.scss). -->
+  <div class="preservation-book-print__paper doc-print-area">
+    <!-- ===== Trang bìa (1 trang, có khung viền) — đặc tả 01/10 ===== -->
+    <div class="preservation-book-print__cover">
+      <div class="preservation-book-print__org">{{ orgHeader }}</div>
+      <div class="preservation-book-print__logo">
+        <img [src]="logoSrc" alt="Dự trữ Nhà nước" />
+      </div>
+      <div class="preservation-book-print__doc-title">
+        <div>{{ 'qualityPreservationBook.print.docTitleLine1' | translate }}</div>
+        <div>{{ 'qualityPreservationBook.print.docTitleLine2' | translate }}</div>
+      </div>
+      <div class="preservation-book-print__doc-no">
+        {{ 'qualityPreservationBook.print.no' | translate }}: {{ text(book?.bookNo) }}
+      </div>
+      <table class="preservation-book-print__table">
+        <tbody>
+          <tr>
+            <th scope="row">{{ 'qualityPreservationBook.field.site' | translate }}</th>
+            <td>{{ text(book?.siteName) }}</td>
+            <th scope="row">{{ 'qualityPreservationBook.print.location' | translate }}</th>
+            <td>{{ locationLabel() }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'qualityPreservationBook.field.goodsCategory' | translate }}</th>
+            <td>{{ text(book?.goodsCategoryName) }}</td>
+            <th scope="row">{{ 'qualityPreservationBook.field.keeper' | translate }}</th>
+            <td>{{ text(book?.keeper) }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'qualityPreservationBook.field.qty' | translate }}</th>
+            <td>{{ qtyLabel() }}</td>
+            <th scope="row">{{ 'qualityPreservationBook.column.importPeriod' | translate }}</th>
+            <td>{{ importPeriodLabel() }}</td>
+          </tr>
+          <tr>
+            <th scope="row">{{ 'qualityPreservationBook.field.qualitySpec' | translate }}</th>
+            <!-- Đặc tả 30/09: ô "Quy cách phẩm chất" của mẫu M05-HD điền = Tên hàng. -->
+            <td>{{ text(book?.goodsName) }}</td>
+            <th scope="row">{{ 'qualityPreservationBook.field.preservationMethod' | translate }}</th>
+            <td>{{ text(book?.preservationMethod) }}</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- ===== Bảng ký 4 vai trò ===== -->
+      <table class="preservation-book-print__table preservation-book-print__sign">
+        <thead>
+          <tr>
+            @for (cell of signCells(); track cell.role) {
+            <th>{{ cell.role }}<br /><span class="preservation-book-print__sign-hint">{{ 'qualityPreservationBook.print.signHint' | translate }}</span></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            @for (cell of signCells(); track cell.role) {
+            <td class="preservation-book-print__sign-cell text-center">
+              <!-- Đã ký số: họ tên + "✓ Đã ký số" (sổ Đã duyệt từ trước: chỉ "✓ Đã ký số"); Từ chối: "✕ Từ chối"; chưa ký: trống. -->
+              @if (cell.slot?.status === 'SIGNED') {
+              @if (cell.slot?.signerName) {<div>{{ cell.slot?.signerName }}</div>}
+              <div class="preservation-book-print__signed">{{ 'qualityPreservationBook.print.signed' | translate }}</div>
+              } @else if (cell.slot?.status === 'REJECTED') {
+              @if (cell.slot?.signerName) {<div>{{ cell.slot?.signerName }}</div>}
+              <div class="preservation-book-print__rejected">{{ 'qualityPreservationBook.print.rejected' | translate }}</div>
+              }
+            </td>
+            }
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- ===== Bảng nhật ký — sang trang mới khi in ===== -->
+    <div class="preservation-book-print__section preservation-book-print__page-break">
+      {{ 'qualityPreservationBook.logs.title' | translate }}
+    </div>
+    <table class="preservation-book-print__table">
+      <thead>
+        <tr>
+          <th style="width: 44px">{{ 'common.order' | translate }}</th>
+          <th style="width: 110px">{{ 'qualityPreservationBook.column.logDate' | translate }}</th>
+          <th style="width: 150px">{{ 'qualityPreservationBook.column.performer' | translate }}</th>
+          <th>{{ 'qualityPreservationBook.column.logContent' | translate }}</th>
+          <th style="width: 170px">{{ 'qualityPreservationBook.column.logResult' | translate }}</th>
+          <th style="width: 140px">{{ 'qualityPreservationBook.print.signColumn' | translate }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of logs; track $index; let i = $index) {
+        <tr>
+          <td class="text-center">{{ i + 1 }}</td>
+          <td class="text-center">{{ dateTime(row.logDate) }}</td>
+          <td>{{ text(row.performer) }}</td>
+          <td>{{ text(row.content) }}</td>
+          <td>{{ text(row.note) }}</td>
+          <!-- Dòng đã ký số hiện tên người ký; chưa ký thì để trống cho ký tay. -->
+          <td class="preservation-book-print__sign-cell text-center">
+            @if (row.signed) {
+            {{ text(row.signerName) }}
+            }
+          </td>
+        </tr>
+        } @empty {
+        <tr>
+          <td colspan="6" class="text-center">{{ 'EMPTY_RECORD' | translate }}</td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="preservation-book-print__footer doc-print-hide">
+    @if (canApprove()) {
+    <cmm-button type="button" icon="pi pi-check-circle" [label]="'qualityWorkflow.action.approve' | translate"
+      (onClick)="handleApprove()"></cmm-button>
+    <cmm-button type="button" severity="danger" [outlined]="true" icon="pi pi-times-circle"
+      [label]="'qualityWorkflow.action.reject' | translate" (onClick)="handleReject()"></cmm-button>
+    }
+    <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-print"
+      [label]="'qualityPreservationBook.action.print' | translate" (onClick)="handlePrint()"></cmm-button>
+    <cmm-button type="button" severity="secondary" [label]="'common.close' | translate"
+      (onClick)="handleClose()"></cmm-button>
+  </div>
+</div>

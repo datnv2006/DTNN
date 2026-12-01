@@ -1,0 +1,59 @@
+<div class="signer-plan-dialog ">
+  <div class="signer-plan-dialog__header flex flex-row justify-between items-center">
+    <h4 cmmHeading class="m-0">Người ký</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="signer-plan-dialog__body">
+    @if (loading()) {
+    <span cmmText size="small">Đang tải các bước ký…</span>
+    } @else if (loadError()) {
+    <span cmmText size="small" class="text-red-500">{{ loadError() }}</span>
+    } @else if (plan(); as p) {
+    <form [formGroup]="form">
+      <cdtnn-table [columns]="columns" [dataSources]="p.steps" [currentPage]="0" [itemPerPage]="1000"
+        [props]="tableProps"></cdtnn-table>
+    </form>
+    }
+  </div>
+
+  <!-- Thứ tự nút: độ nổi bật TĂNG dần từ trái sang phải (Rule §11.11) — Hủy = Neutral Outlined, Xác nhận = Primary. -->
+  <div class="signer-plan-dialog__footer flex flex-row justify-end gap-2 w-full">
+    <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+      (onClick)="handleCancel()"></cmm-button>
+    <cmm-button type="button" [label]="'common.confirm' | translate" [loading]="saving()"
+      [disabled]="loading() || !!loadError()" (onClick)="handleConfirm()"></cmm-button>
+  </div>
+</div>
+
+<!-- Ô của bảng (cdtnn-table). Đặt ngoài @if để ViewChild static lấy được. -->
+<ng-template #stepNameCol let-rowData="rowData">
+  <span cmmText size="small">{{ rowData.stepName }}</span>
+</ng-template>
+
+<ng-template #signerCol let-rowData="rowData">
+  <div class="signer-plan-dialog__cell" [formGroup]="form">
+    @if (rowData.editable) {
+    <cmm-select [formControlName]="rowData.stepKey" [props]="{
+          inputId: 'signer-' + rowData.stepKey,
+          options: optionsByStep()[rowData.stepKey],
+          optionLabel: 'label',
+          optionValue: 'value',
+          filter: true,
+          fluid: true,
+          appendTo: 'body',
+          placeholder: 'Chọn người ký',
+        }"></cmm-select>
+    @if (submitted() && missing(rowData)) {
+    <span cmmText size="small" class="text-red-500">Vui lòng chọn người ký cho bước này.</span>
+    } @else if (!rowData.defaultUsername) {
+    <span cmmText size="small" class="signer-plan-dialog__default">{{ defaultLabel(rowData) }}</span>
+    } @else if (changed(rowData)) {
+    <span cmmText size="small" class="signer-plan-dialog__default">Mặc định: {{ defaultLabel(rowData) }}</span>
+    }
+    } @else {
+    <span cmmText size="small">{{ defaultLabel(rowData) }} (người lập)</span>
+    }
+  </div>
+</ng-template>

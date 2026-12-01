@@ -1,0 +1,439 @@
+<div class="param-config report-form-dialog">
+  <div class="param-config__header report-form-dialog__header">
+    <h4 cmmHeading class="m-0">
+      {{ 'reportParameter.title' | translate }} — {{ report.code }} · {{ report.name }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <div class="param-config__body report-form-dialog__body">
+    <div class="param-config__list">
+      <h5 cmmText size="small" class="param-config__title">{{ 'reportParameter.section.listTitle' | translate }}</h5>
+
+      <!-- Đặt ngoài khối @if để @ViewChild({ static: true }) lấy được ngay ở ngOnInit. -->
+      <ng-template #positionColTemplate let-value let-rowData="rowData">
+        {{ rowData.positionX ?? '' }} / {{ rowData.positionY ?? '' }}
+      </ng-template>
+
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cdtnn-row-actions
+          [showEdit]="true"
+          [showDelete]="true"
+          [deleteDisabled]="rowData.status !== activeStatus"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+
+      @if (loading()) {
+        <span cmmText size="small">{{ 'common.loading' | translate }}</span>
+      } @else if (!parameters().length) {
+        <span cmmText size="small">{{ 'EMPTY_RECORD' | translate }}</span>
+      } @else {
+        <cdtnn-table
+          [columns]="columns"
+          [dataSources]="parameters()"
+          [props]="{
+            isShowOrder: false,
+            colOrderName: 'STT',
+            scrollable: true,
+            paginator: false,
+            emptyMessage: 'EMPTY_RECORD' | translate
+          }"
+        ></cdtnn-table>
+      }
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="param-config__form">
+      <h5 cmmText size="small" class="param-config__title">
+        {{ (editingId() ? 'reportParameter.section.editTitle' : 'reportParameter.section.addTitle') | translate }}
+      </h5>
+
+      <div class="param-config__grid">
+        <div class="field">
+          <label for="pp-name">
+            <span cmmText size="small">{{ 'reportParameter.field.name' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <input
+            id="pp-name"
+            type="text"
+            cmmInputText
+            cmmValidation
+            [fieldName]="'reportParameter.field.name' | translate"
+            [fluid]="true"
+            formControlName="name"
+            [maxlength]="maxLength.NAME"
+            [placeholder]="'reportParameter.field.namePlaceholder' | translate"
+          />
+        </div>
+
+        <div class="field">
+          <label for="pp-hidden">
+            <span cmmText size="small">{{ 'reportParameter.field.hiddenName' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <input
+            id="pp-hidden"
+            type="text"
+            cmmInputText
+            cmmValidation
+            [fieldName]="'reportParameter.field.hiddenName' | translate"
+            [fluid]="true"
+            formControlName="hiddenName"
+            [maxlength]="maxLength.HIDDEN_NAME"
+            (input)="handleHiddenNameInput($event)"
+            [placeholder]="'reportParameter.field.hiddenNamePlaceholder' | translate"
+          />
+        </div>
+
+        <div class="field">
+          <label for="pp-type">
+            <span cmmText size="small">{{ 'reportParameter.field.type' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <cmm-select
+            formControlName="type"
+            cmmValidation
+            [fieldName]="'reportParameter.field.type' | translate"
+            [props]="{
+              inputId: 'pp-type',
+              options: dataTypeOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true,
+              placeholder: 'reportParameter.field.typePlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="pp-element">
+            <span cmmText size="small">{{ 'reportParameter.field.elementType' | translate }}</span>
+            <span cmmText size="small" class="text-red-500">*</span>
+          </label>
+          <cmm-select
+            formControlName="elementType"
+            cmmValidation
+            [fieldName]="'reportParameter.field.elementType' | translate"
+            [props]="{
+              inputId: 'pp-element',
+              options: elementTypeOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true,
+              placeholder: 'reportParameter.field.elementTypePlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="pp-pos-x"><span cmmText size="small">{{ 'reportParameter.field.positionX' | translate }}</span></label>
+          <cmm-inputnumber
+            inputId="pp-pos-x"
+            formControlName="positionX"
+            [min]="positionRow.MIN"
+            [max]="positionRow.MAX"
+            [showButtons]="true"
+            [useGrouping]="false"
+            [fluid]="true"
+            [maxFractionDigits]="0"
+            (onKeyDown)="handlePositionKeyDown($event, positionRow.MIN, positionRow.MAX)"
+          ></cmm-inputnumber>
+          @if (form.controls.positionX.invalid && form.controls.positionX.dirty) {
+            <small class="p-error">{{ 'reportParameter.field.positionRangeError' | translate: { min: positionRow.MIN, max: positionRow.MAX } }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="pp-pos-y"><span cmmText size="small">{{ 'reportParameter.field.positionY' | translate }}</span></label>
+          <cmm-inputnumber
+            inputId="pp-pos-y"
+            formControlName="positionY"
+            [min]="positionCol.MIN"
+            [max]="positionCol.MAX"
+            [showButtons]="true"
+            [useGrouping]="false"
+            [fluid]="true"
+            [maxFractionDigits]="0"
+            (onKeyDown)="handlePositionKeyDown($event, positionCol.MIN, positionCol.MAX)"
+          ></cmm-inputnumber>
+          @if (form.controls.positionY.invalid && form.controls.positionY.dirty) {
+            <small class="p-error">{{ 'reportParameter.field.positionRangeError' | translate: { min: positionCol.MIN, max: positionCol.MAX } }}</small>
+          }
+        </div>
+
+        <div class="field">
+          <label for="pp-default"><span cmmText size="small">{{ 'reportParameter.field.defaultValue' | translate }}</span></label>
+          <input
+            id="pp-default"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="defaultValue"
+            [maxlength]="maxLength.DEFAULT_VALUE"
+            [placeholder]="'reportParameter.field.defaultValuePlaceholder' | translate"
+          />
+        </div>
+
+        <div class="field">
+          <label for="pp-format"><span cmmText size="small">{{ 'reportParameter.field.format' | translate }}</span></label>
+          <input
+            id="pp-format"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="format"
+            [maxlength]="maxLength.FORMAT"
+            [placeholder]="'reportParameter.field.formatPlaceholder' | translate"
+          />
+        </div>
+
+        @if (showApiSource()) {
+          <div class="field">
+            <label for="pp-api"><span cmmText size="small">{{ 'reportParameter.field.apiSource' | translate }}</span></label>
+            <cmm-select
+              formControlName="reportApiId"
+              [props]="{
+                inputId: 'pp-api',
+                options: apiOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                showClear: true,
+                filter: true,
+                fluid: true,
+                placeholder: 'reportParameter.field.apiSourcePlaceholder' | translate
+              }"
+            ></cmm-select>
+          </div>
+
+          <div class="field">
+            <label for="pp-binding-value">
+              <span cmmText size="small">{{ 'reportParameter.field.bindingValue' | translate }}</span>
+            </label>
+            <input
+              id="pp-binding-value"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="bindingValue"
+              [maxlength]="maxLength.BINDING"
+              [placeholder]="'reportParameter.field.bindingValuePlaceholder' | translate"
+            />
+          </div>
+
+          <div class="field">
+            <label for="pp-binding-label">
+              <span cmmText size="small">{{ 'reportParameter.field.bindingLabel' | translate }}</span>
+            </label>
+            <input
+              id="pp-binding-label"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="bindingLabel"
+              [maxlength]="maxLength.BINDING"
+              [placeholder]="'reportParameter.field.bindingLabelPlaceholder' | translate"
+            />
+          </div>
+        }
+
+        @if (showApiSource()) {
+          <div class="field">
+            <label for="pp-columns"><span cmmText size="small">{{ 'reportParameter.field.columnsShow' | translate }}</span></label>
+            <input
+              id="pp-columns"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="columnsShow"
+              [maxlength]="maxLength.COLUMNS_SHOW"
+              [placeholder]="'reportParameter.field.columnsShowPlaceholder' | translate"
+            />
+          </div>
+
+          <div class="field">
+            <label for="pp-headers"><span cmmText size="small">{{ 'reportParameter.field.headersShow' | translate }}</span></label>
+            <input
+              id="pp-headers"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="headersShow"
+              [maxlength]="maxLength.HEADERS_SHOW"
+              [placeholder]="'reportParameter.field.headersShowPlaceholder' | translate"
+            />
+          </div>
+
+          <div class="field">
+            <label for="pp-sizes"><span cmmText size="small">{{ 'reportParameter.field.sizeColumnsShow' | translate }}</span></label>
+            <input
+              id="pp-sizes"
+              type="text"
+              cmmInputText
+              [fluid]="true"
+              formControlName="sizeColumnsShow"
+              [maxlength]="maxLength.SIZE_COLUMNS_SHOW"
+              [placeholder]="'reportParameter.field.sizeColumnsShowPlaceholder' | translate"
+            />
+          </div>
+        }
+
+        <div class="field">
+          <label for="pp-usage"><span cmmText size="small">{{ 'reportParameter.field.usage' | translate }}</span></label>
+          <cmm-select
+            formControlName="paramUsage"
+            [props]="{
+              inputId: 'pp-usage',
+              options: usageOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="field param-config__field--full">
+          <span class="field-caption"><span cmmText size="small">{{ 'reportParameter.field.flags' | translate }}</span></span>
+          <div class="param-config__flags">
+            <div class="param-config__flag">
+              <cmm-checkbox inputId="pp-required" formControlName="required" [binary]="true"></cmm-checkbox>
+              <label for="pp-required"><span cmmText size="small">{{ 'reportParameter.flag.required' | translate }}</span></label>
+            </div>
+            <div class="param-config__flag">
+              <cmm-checkbox inputId="pp-disable" formControlName="disable" [binary]="true"></cmm-checkbox>
+              <label for="pp-disable"><span cmmText size="small">{{ 'reportParameter.flag.disable' | translate }}</span></label>
+            </div>
+            <div class="param-config__flag">
+              <cmm-checkbox inputId="pp-hidden-flag" formControlName="hidden" [binary]="true"></cmm-checkbox>
+              <label for="pp-hidden-flag"><span cmmText size="small">{{ 'reportParameter.flag.hidden' | translate }}</span></label>
+            </div>
+            <div class="param-config__flag">
+              <cmm-checkbox inputId="pp-show-label" formControlName="showLabel" [binary]="true"></cmm-checkbox>
+              <label for="pp-show-label"><span cmmText size="small">{{ 'reportParameter.flag.showLabel' | translate }}</span></label>
+            </div>
+            <div class="param-config__flag">
+              <cmm-checkbox inputId="pp-org-unit" formControlName="isOrgUnit" [binary]="true"></cmm-checkbox>
+              <label for="pp-org-unit"><span cmmText size="small">{{ 'reportParameter.flag.isOrgUnit' | translate }}</span></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="field param-config__field--full">
+          <label for="pp-script"><span cmmText size="small">{{ 'reportParameter.field.scriptOnChange' | translate }}</span></label>
+          <textarea
+            id="pp-script"
+            cmmTextarea
+            rows="2"
+            [fluid]="true"
+            formControlName="scriptOnChange"
+            [maxlength]="maxLength.SCRIPT"
+            [placeholder]="'reportParameter.field.scriptOnChangePlaceholder' | translate"
+          ></textarea>
+        </div>
+
+        <div class="field param-config__field--full">
+          <div class="param-config__config-header">
+            <span class="field-caption"><span cmmText size="small">{{ 'reportParameter.section.paramConfigs' | translate }}</span></span>
+            <cmm-button
+              type="button"
+              size="small"
+              [text]="true"
+              icon="pi pi-plus"
+              [label]="'reportParameter.action.addConfig' | translate"
+              (onClick)="handleAddConfigRow()"
+            ></cmm-button>
+          </div>
+          <span cmmText size="small">{{ 'reportParameter.section.paramConfigsHint' | translate }}</span>
+
+          <div formArrayName="paramConfigs" class="param-config__config-rows">
+            @for (row of paramConfigs.controls; track $index) {
+              <div [formGroupName]="$index" class="param-config__config-row">
+                <input
+                  type="text"
+                  cmmInputText
+                  aria-label="{{ 'reportParameter.field.configCodePlaceholder' | translate }}"
+                  [fluid]="true"
+                  formControlName="code"
+                  (input)="handleConfigCodeInput($event, $index)"
+                  [placeholder]="'reportParameter.field.configCodePlaceholder' | translate"
+                />
+                <cmm-select
+                  formControlName="type"
+                  [props]="{
+                    options: configTypeOptions,
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    fluid: true
+                  }"
+                ></cmm-select>
+                @if (row.value.type === fixedConfigType) {
+                  <input
+                    type="text"
+                    cmmInputText
+                    aria-label="{{ 'reportParameter.field.configFixedPlaceholder' | translate }}"
+                    [fluid]="true"
+                    formControlName="value"
+                    [placeholder]="'reportParameter.field.configFixedPlaceholder' | translate"
+                  />
+                } @else {
+                  <cmm-select
+                    formControlName="value"
+                    [props]="{
+                      options: siblingOptions(),
+                      optionLabel: 'label',
+                      optionValue: 'value',
+                      showClear: true,
+                      fluid: true,
+                      placeholder: 'reportParameter.field.configFromParamPlaceholder' | translate
+                    }"
+                  ></cmm-select>
+                }
+                <cmm-button
+                  type="button"
+                  [text]="true"
+                  severity="danger"
+                  icon="pi pi-trash"
+                  [ariaLabel]="'common.delete' | translate"
+                  (onClick)="handleRemoveConfigRow($index)"
+                ></cmm-button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="field param-config__field--full">
+          <label for="pp-description">
+            <span cmmText size="small">{{ 'reportParameter.field.description' | translate }}</span>
+          </label>
+          <textarea
+            id="pp-description"
+            cmmTextarea
+            rows="2"
+            [fluid]="true"
+            formControlName="description"
+            [maxlength]="maxLength.DESCRIPTION"
+            [placeholder]="'reportParameter.field.descriptionPlaceholder' | translate"
+          ></textarea>
+        </div>
+      </div>
+
+      <div class="param-config__form-actions report-form-dialog__footer">
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'common.cancel' | translate"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancelEdit()"
+        ></cmm-button>
+        <cmm-button
+          type="submit"
+          size="small"
+          [label]="(editingId() ? 'common.update' : 'common.addNew') | translate"
+          [loading]="submitting()"
+        ></cmm-button>
+      </div>
+    </form>
+  </div>
+</div>

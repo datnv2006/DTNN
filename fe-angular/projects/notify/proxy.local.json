@@ -1,0 +1,23 @@
+{
+  "//": "Chay khi backend notify-service chay local: ng serve notify --proxy-config projects/notify/proxy.local.json",
+  "/notify/api/": {
+    "target": "http://localhost:8097",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": { "^/notify": "" },
+    "//rewrite": "Gateway boc /notify bang StripPrefix=1; goi truc tiep service thi phai tu boc."
+  },
+  "/category/api/": {
+    "//": "KHONG tro localhost: chi notify-service chay local, AP_DOMAIN van doc qua gateway.",
+    "//trong": "Thieu khoi nay thi 4 dropdown (don vi/phan he/kenh/gateway SMS) RONG ma khong co loi nao:",
+    "//trong2": "call roi vao SPA fallback cua dev-server va nhan index.html voi HTTP 200.",
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true
+  },
+  "/manager-service/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

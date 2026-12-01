@@ -1,0 +1,59 @@
+:host {
+  display: block;
+}
+
+.dm-import-container {
+  width: 100%;
+  background: var(--p-content-background);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.dm-import-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.dm-import-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--p-text-color);
+}
+
+.dm-import-body {
+  padding: 18px;
+}
+
+.dm-import-error {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+  background: var(--p-content-hover-background);
+  color: var(--p-primary-color);
+  font-size: 13px;
+}
+
+.dm-import-error-head {
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.dm-import-error-msg {
+  padding-left: 20px;
+  line-height: 1.5;
+}
+
+.dm-import-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 18px;
+  border-top: 1px solid var(--p-content-border-color);
+}

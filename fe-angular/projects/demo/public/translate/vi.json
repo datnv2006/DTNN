@@ -1,0 +1,6 @@
+{
+  "PAGINATOR.ALL_RECORDS": "Tất cả danh sách : {{count}}",
+  "PAGINATOR.SHOW": "Hiển thị",
+  "PAGINATOR.PAGE": "{{page}} Bản ghi",
+  "VALIDATION.required": "{{field}} là bắt buộc"
+}

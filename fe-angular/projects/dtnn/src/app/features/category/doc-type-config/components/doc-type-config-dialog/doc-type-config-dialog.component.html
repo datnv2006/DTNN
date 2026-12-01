@@ -1,0 +1,190 @@
+<div class="doc-type-form-dialog">
+  <div class="doc-type-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate: { name: editData?.name } }}</h4>
+    @if (editData?.code) {
+      <span class="doc-type-form-dialog__code-chip">{{ editData?.code }}</span>
+    }
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  @if (loadingOptions()) {
+    <div class="doc-type-form-dialog__loading">{{ 'common.loading' | translate }}</div>
+  } @else {
+    <p-tabs class="doc-type-form-dialog__tabs" [value]="activeTab()" (valueChange)="selectTab($any($event))">
+      <p-tablist>
+        @for (tab of tabs; track tab.id) {
+          <p-tab [value]="tab.id">
+            <i [class]="tab.icon"></i> {{ tab.labelKey | translate }}
+            @if (tabCount(tab.id) !== null) {
+              <span class="doc-type-form-dialog__tab-count">{{ tabCount(tab.id) }}</span>
+            }
+          </p-tab>
+        }
+      </p-tablist>
+
+      <p-tabpanels>
+        <!-- ============================================================
+             TAB 1 — THÔNG TIN CHUNG
+             ============================================================ -->
+        <p-tabpanel value="gen">
+          <div class="doc-type-form-dialog__pane">
+            @if (isView() || isEdit()) {
+              <!--
+                DETAIL VIEW — chỉ đọc: Label 12px xám phía trên + Value 13px thường phía dưới, không
+                input/select/textarea, không disabled/readonly. Đọc thẳng `editData`.
+
+                Áp dụng cho CẢ Xem lẫn Sửa — "Thông tin chung" khoá lại sau khi chứng từ đã tạo, chỉ
+                còn sửa được ở 8 tab cấu hình còn lại. Riêng Thêm mới vẫn là form nhập như cũ (nhánh
+                @else) vì lúc đó chưa có gì để "chỉ xem".
+              -->
+              <div class="doc-type-form-dialog__grid">
+                <div class="field">
+                  <span class="doc-type-form-dialog__label">{{ 'docType.form.code' | translate }}</span>
+                  <span class="doc-type-form-dialog__value font-mono">{{ displayText(editData?.code) }}</span>
+                </div>
+
+                <div class="field">
+                  <span class="doc-type-form-dialog__label">{{ 'docType.form.name' | translate }}</span>
+                  <span class="doc-type-form-dialog__value">{{ displayText(editData?.name) }}</span>
+                </div>
+              </div>
+
+              <div class="field doc-type-form-dialog__description">
+                <span class="doc-type-form-dialog__label">{{ 'docType.form.numberingRule' | translate }}</span>
+                <span class="doc-type-form-dialog__value">{{ numberingRulePreview || '—' }}</span>
+              </div>
+
+              <div class="field doc-type-form-dialog__description">
+                <span class="doc-type-form-dialog__label">{{ 'docType.form.description' | translate }}</span>
+                <span class="doc-type-form-dialog__value">{{ displayText(editData?.description) }}</span>
+              </div>
+
+              <div class="field" style="max-width:260px">
+                <span class="doc-type-form-dialog__label">{{ 'docType.field.status' | translate }}</span>
+                <span class="doc-type-form-dialog__value">
+                  <span
+                    cmmStatusBadge
+                    [status]="editData?.status === 1 ? 'active' : 'disabled'"
+                    [statusText]="(editData?.status === 1 ? 'common.active' : 'common.inactive') | translate"
+                  ></span>
+                </span>
+              </div>
+            } @else {
+              <form [formGroup]="form" class="doc-type-form-dialog__grid">
+                <div class="field">
+                  <label for="doc-type-code">
+                    <span cmmText size="small">{{ 'docType.form.code' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                  </label>
+                  <input id="doc-type-code" type="text" cmmInputText [fluid]="true" formControlName="code"
+                    [placeholder]="'docType.form.codePlaceholder' | translate"
+                    [class.doc-type-form-dialog__input-invalid]="isCodeDuplicate || isCodeRequiredError" />
+                  @if (isCodeRequiredError) {
+                    <div class="field-validation-error" role="alert">{{ 'docType.validation.code.required' | translate }}</div>
+                  }
+                  @if (isCodeDuplicate) {
+                    <div class="field-validation-error" role="alert">{{ 'docType.validation.duplicate' | translate: { code: duplicateCodeValue() } }}</div>
+                  }
+                </div>
+
+                <div class="field">
+                  <label for="doc-type-name">
+                    <span cmmText size="small">{{ 'docType.form.name' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                  </label>
+                  <input id="doc-type-name" type="text" cmmInputText [fluid]="true" formControlName="name"
+                    [placeholder]="'docType.form.namePlaceholder' | translate" />
+                </div>
+              </form>
+
+              <div class="numbering-section" [formGroup]="form">
+                <div class="numbering-section__title">
+                  <span cmmText size="small">{{ 'docType.form.numberingRule' | translate }}</span>
+                  <span cmmText size="small" class="text-red-500">*</span>
+                </div>
+
+                <div formArrayName="numberingRules">
+                  @if (numberingRules.length > 0) {
+                    <div class="numbering-section__header">
+                      <div class="numbering-section__component-title">{{ 'docType.form.component' | translate }}</div>
+                      <div class="numbering-section__order-title">{{ 'docType.form.order' | translate }}</div>
+                      <div class="numbering-section__action-title"></div>
+                    </div>
+                  }
+                  @for (control of numberingRules.controls; track $index; let i = $index) {
+                    <div class="numbering-row" [formGroupName]="i" [class.numbering-field-invalid]="isNumberingValueInvalid(i)">
+                      <div class="numbering-row__component">
+                        <cdtnn-config-select [id]="'doc-type-numbering-rule-' + i" formControlName="value"
+                          [options]="numberingRuleOptions()" [codeLabel]="true" [loading]="loadingNumberingOptions()"
+                          [placeholder]="'docType.form.selectPlaceholder' | translate"
+                        ></cdtnn-config-select>
+                      </div>
+                      <div class="numbering-row__order">
+                        <input type="number" cmmInputText formControlName="order" readonly [attr.aria-label]="'common.order' | translate" />
+                      </div>
+                      <div class="numbering-row__action">
+                        <cmm-button type="button" [text]="true" icon="pi pi-trash" severity="secondary"
+                          [pTooltip]="'docType.form.removeComponent' | translate" tooltipPosition="top"
+                          [ariaLabel]="'docType.form.removeComponent' | translate" (onClick)="handleRemoveNumberingComponent(i)"></cmm-button>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                @if (loadingNumberingOptions() && numberingExpanded()) {
+                  <div class="numbering-section__loading">{{ 'docType.form.loadingCatalog' | translate }}</div>
+                }
+
+                <div class="numbering-section__add">
+                  <cmm-button type="button" [text]="true" icon="pi pi-plus" [pTooltip]="'docType.form.addComponent' | translate" tooltipPosition="top"
+                    [ariaLabel]="'docType.form.addComponent' | translate" (onClick)="handleAddNumberingComponent()"></cmm-button>
+                </div>
+                @if (shouldShowNumberingRuleError) {
+                  <div class="numbering-validation-message" role="alert">
+                    <i class="pi pi-exclamation-triangle" aria-hidden="true"></i>
+                    <span>{{ 'docType.validation.numberingRuleRequired' | translate }}</span>
+                  </div>
+                }
+                @if (numberingRules.length > 0 && numberingRulePreview) {
+                  <div class="numbering-rule-preview">{{ numberingRulePreview }}</div>
+                }
+              </div>
+
+              <div class="field doc-type-form-dialog__description" [formGroup]="form">
+                <label for="doc-type-description"><span cmmText size="small">{{ 'docType.form.description' | translate }}</span></label>
+                <textarea id="doc-type-description" cmmTextarea [fluid]="true" formControlName="description"
+                  [placeholder]="'docType.form.descriptionPlaceholder' | translate" rows="3"></textarea>
+              </div>
+
+              <div class="field" style="max-width:260px" [formGroup]="form">
+                <label [for]="'doc-type-config-dialog-1185'" ><span cmmText size="small">{{ 'docType.field.status' | translate }}</span></label>
+                <cdtnn-config-select formControlName="status" [options]="statusOptions" [inputId]="'doc-type-config-dialog-1185'" ></cdtnn-config-select>
+              </div>
+            }
+          </div>
+        </p-tabpanel>
+
+        <!-- ============================================================
+             TAB 2-9 — CẤU HÌNH ĐỘNG (dùng chung DocTypeConfigDraftStore)
+             ============================================================ -->
+        <p-tabpanel value="beh"><cdtnn-doc-type-tab-behaviour /></p-tabpanel>
+        <p-tabpanel value="sec"><cdtnn-doc-type-tab-sections /></p-tabpanel>
+        <p-tabpanel value="fld"><cdtnn-doc-type-tab-fields /></p-tabpanel>
+        <p-tabpanel value="grd"><cdtnn-doc-type-tab-grids /></p-tabpanel>
+        <p-tabpanel value="rul"><cdtnn-doc-type-tab-rules /></p-tabpanel>
+        <p-tabpanel value="lkp"><cdtnn-doc-type-tab-lookups /></p-tabpanel>
+        <p-tabpanel value="tpl"><cdtnn-doc-type-tab-template /></p-tabpanel>
+        <p-tabpanel value="lst"><cdtnn-doc-type-tab-listcols /></p-tabpanel>
+      </p-tabpanels>
+    </p-tabs>
+  }
+
+  <div class="doc-type-form-dialog__footer">
+    @if (isView()) {
+      <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+    } @else {
+      <cmm-button type="button" [label]="(isEdit() ? 'common.close' : 'common.cancel') | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="button" [label]="(isEdit() ? 'docType.configForm.save' : 'common.save') | translate" icon="pi pi-save" [loading]="submitting()" (onClick)="handleSubmit()"></cmm-button>
+    }
+  </div>
+</div>

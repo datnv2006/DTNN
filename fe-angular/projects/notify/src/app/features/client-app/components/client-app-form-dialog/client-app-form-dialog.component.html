@@ -1,0 +1,179 @@
+<div class="ntf-client-app-dialog">
+  <div class="ntf-client-app-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="ntf-client-app-dialog__body">
+    <div class="ntf-client-app-dialog__grid">
+      <div class="field">
+        <label for="ntf-app-code">
+          <span cmmText size="small">{{ 'notifyClientApp.field.appCode' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input
+          id="ntf-app-code"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'notifyClientApp.field.appCode' | translate"
+          [customMessages]="{ pattern: 'notifyClientApp.form.appCodeInvalid' | translate }"
+          [fluid]="true"
+          formControlName="appCode"
+          [maxlength]="maxLength.appCode"
+          [placeholder]="'notifyClientApp.field.appCodePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="ntf-app-name">
+          <span cmmText size="small">{{ 'notifyClientApp.field.appName' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input
+          id="ntf-app-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'notifyClientApp.field.appName' | translate"
+          [fluid]="true"
+          formControlName="appName"
+          [maxlength]="maxLength.appName"
+          [placeholder]="'notifyClientApp.field.appNamePlaceholder' | translate"
+        />
+      </div>
+
+      <div class="field">
+        <label for="ntf-app-channel">
+          <span cmmText size="small">{{ 'notifyClientApp.field.channelCode' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="channelCode"
+          cmmValidation
+          [fieldName]="'notifyClientApp.field.channelCode' | translate"
+          [props]="{
+            inputId: 'ntf-app-channel',
+            options: channelOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'notifyClientApp.field.channelCodePlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="ntf-app-status">
+          <span cmmText size="small">{{ 'common.status' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="status"
+          [props]="{
+            inputId: 'ntf-app-status',
+            options: statusOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            placeholder: 'common.statusPlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="ntf-app-base-url">
+        <span cmmText size="small">{{ 'notifyClientApp.field.baseUrl' | translate }}</span>
+        @if (!isView() && isMobile()) { <span cmmText size="small" class="text-red-500">*</span> }
+      </label>
+      <input
+        id="ntf-app-base-url"
+        type="text"
+        cmmInputText
+        [fluid]="true"
+        formControlName="baseUrl"
+        [maxlength]="maxLength.baseUrl"
+        [placeholder]="baseUrlPlaceholder()"
+      />
+      @if (form.controls.baseUrl.touched || form.controls.baseUrl.dirty) {
+        @if (form.controls.baseUrl.errors?.['required']) {
+          <span cmmText size="small" class="text-red-500">{{ 'notifyClientApp.form.baseUrlRequiredMobile' | translate }}</span>
+        } @else if (form.controls.baseUrl.errors?.['baseUrlInvalid']) {
+          <span cmmText size="small" class="text-red-500">
+            {{ (form.controls.baseUrl.errors?.['baseUrlInvalid'] === 'mobile' ? 'notifyClientApp.form.baseUrlInvalidMobile' : 'notifyClientApp.form.baseUrlInvalidWeb') | translate }}
+          </span>
+        }
+      }
+    </div>
+
+    <div class="field">
+      <label for="ntf-app-modules">
+        <span cmmText size="small">{{ 'notifyClientApp.field.moduleCodes' | translate }}</span>
+        @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+      </label>
+      <cmm-multiselect
+        formControlName="moduleCodes"
+        cmmValidation
+        [fieldName]="'notifyClientApp.field.moduleCodes' | translate"
+        [props]="moduleProps()"
+      ></cmm-multiselect>
+    </div>
+
+    <!-- Khoá Firebase: chỉ kênh MOBILE. WRITE-ONLY — không bao giờ hiện nội dung file. -->
+    @if (isMobile()) {
+      <div class="field ntf-client-app-dialog__credential">
+        <span cmmText size="small">{{ 'notifyClientApp.field.credential' | translate }}</span>
+
+        @if (hasCredential) {
+          <div class="ntf-client-app-dialog__credential-row">
+            @if (clearing()) {
+              <span cmmText size="small" class="text-red-500">{{ 'notifyClientApp.credential.willClear' | translate }}</span>
+            } @else {
+              <span cmmText size="small">{{ 'notifyClientApp.credential.existing' | translate: { projectId: existingProjectId } }}</span>
+            }
+            @if (!isView()) {
+              @if (clearing() || replacing()) {
+                <cmm-button type="button" size="small" severity="secondary" [outlined]="true" [label]="'notifyClientApp.credential.undo' | translate" (onClick)="handleUndoCredentialChange()"></cmm-button>
+              } @else {
+                <cmm-button type="button" size="small" severity="secondary" [outlined]="true" [label]="'notifyClientApp.credential.replace' | translate" (onClick)="handleReplaceCredential()"></cmm-button>
+                <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-trash" [label]="'notifyClientApp.credential.clear' | translate" (onClick)="handleClearCredential()"></cmm-button>
+              }
+            }
+          </div>
+        } @else if (isView()) {
+          <span cmmText size="small" class="text-gray-500">{{ 'notifyClientApp.credential.none' | translate }}</span>
+        }
+
+        @if (showFilePicker()) {
+          <cdtnn-file-upload
+            accept=".json"
+            [maxFiles]="1"
+            [showList]="false"
+            (filesAdded)="handleCredentialFiles($event)"
+          ></cdtnn-file-upload>
+          @if (pickedProjectId(); as projectId) {
+            <span cmmText size="small">{{ 'notifyClientApp.credential.picked' | translate: { projectId } }}</span>
+          }
+          @if (credentialError(); as errorKey) {
+            <span cmmText size="small" class="text-red-500">{{ errorKey | translate }}</span>
+          }
+        }
+      </div>
+    }
+
+    @if (willClearBySwitch()) {
+      <span cmmText size="small" class="text-red-500">{{ 'notifyClientApp.credential.willClear' | translate }}</span>
+    }
+
+    <div class="ntf-client-app-dialog__footer">
+      <!-- Xem chỉ có nút Đóng, giống ap-domain (PM-691) — Sửa/Xoá làm từ cột Thao tác của lưới. -->
+      @if (isView()) {
+        <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+      } @else {
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

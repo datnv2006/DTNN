@@ -1,0 +1,16 @@
+.bpmn-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+
+  &__name {
+    // Tên quy trình thực tế khá dài; ô hẹp thì cắt mất gần hết, không biết đang sửa quy trình nào.
+    width: 18rem;
+    max-width: 100%;
+  }
+
+  &__file {
+    display: none;
+  }
+}

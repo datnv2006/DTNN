@@ -1,0 +1,29 @@
+<aside class="preservation-criteria-tree">
+  <div class="preservation-criteria-tree__head">{{ 'preservationCriteria.tree.title' | translate }}</div>
+
+  <div class="preservation-criteria-tree__search">
+    <cmm-search-input
+      [formControl]="searchCtrl"
+      [showClear]="true"
+      [maxlength]="100"
+      [placeholder]="'preservationCriteria.tree.searchPlaceholder' | translate"
+      [clearAriaLabel]="'preservationCriteria.tree.clearSearch' | translate"
+      [searchAriaLabel]="'common.search' | translate"
+    />
+  </div>
+
+  <div class="preservation-criteria-tree__body">
+    <cmm-tree
+      [value]="treeNodes()"
+      selectionMode="single"
+      [selection]="selection()"
+      [metaKeySelection]="true"
+      [emptyMessage]="searching() ? ('preservationCriteria.tree.empty' | translate) : ''"
+      [ariaLabel]="'preservationCriteria.tree.title' | translate"
+      (onNodeSelect)="onNodeSelect($event)"
+      (onNodeUnselect)="retainSelection()"
+      (onNodeExpand)="onNodeToggle($event)"
+      (onNodeCollapse)="onNodeToggle($event)"
+    />
+  </div>
+</aside>

@@ -1,0 +1,6 @@
+
+
+
+Dynamic form đa bao gom validation message, chỉ cần vất message vào translate public/translate/en.json hoặc vi.json  với key start:
+VALIDATION.{validationKey}
+ví dụ required: VALIDATION.required: 'noi dung message'

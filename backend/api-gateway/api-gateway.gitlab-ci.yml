@@ -1,0 +1,48 @@
+# ---- Variables ----
+variables:
+  GATEWAY_MODULE: "api-gateway"
+  GATEWAY_IMAGE: "$GATEWAY_MODULE"
+  GATEWAY_SERVICE: "$GATEWAY_MODULE"
+
+# Điều kiện chạy — build và deploy DÙNG CHUNG anchor này, không tách ra.
+# deploy khai `needs: [build]`; nếu 2 job lệch điều kiện, GitLab dựng pipeline có deploy mà
+# thiếu build rồi hỏng với lỗi "job needs job that does not exist". Một anchor => không lệch.
+#
+# Ngoài thư mục module còn phải bắt code dùng chung: jar của service NHÚNG code library/ +
+# common/ lúc build. Sửa chúng mà không rebuild thì container vẫn chạy code cũ trong khi CI
+# báo xanh — hỏng âm thầm, không ai biết.
+#
+# Lưu ý: anchor YAML KHÔNG đi xuyên file include. Mỗi file module phải tự khai anchor của mình,
+# không tham chiếu được sang file khác.
+.api_gateway_rules: &api_gateway_rules
+  - changes:
+      - api-gateway/**/*
+      - common/**/*
+      - library/**/*
+      - build.gradle.kts
+      - settings.gradle.kts
+      - libs.versions.toml
+      - lombok.config
+      - gradle/**/*
+      - gradlew
+      - .gitlab-ci.yml
+
+# ---- Jobs ----
+build_api_gateway:
+  extends: .build_template
+  rules: *api_gateway_rules
+  variables:
+    MODULE_DIR: "$GATEWAY_MODULE"
+    GRADLE_PROJECT: "$GATEWAY_MODULE"
+    GRADLE_TASK: "build -x test"
+    IMAGE_NAME: "$GATEWAY_IMAGE"
+    SERVICE_NAME: "$GATEWAY_SERVICE"
+
+deploy_api_gateway:
+  extends: .deploy_template
+  rules: *api_gateway_rules
+  variables:
+    IMAGE_NAME: "$GATEWAY_IMAGE"
+    SERVICE_NAME: "$GATEWAY_SERVICE"
+    MODULE_DIR: "$GATEWAY_MODULE"
+  needs: ["build_api_gateway"]

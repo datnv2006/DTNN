@@ -1,0 +1,144 @@
+<div class="flex flex-col gap-4 p-1">
+  <div class="flex items-center justify-between gap-4">
+    <h4 cmmText size="large" class="m-0 font-semibold">
+      {{ title | translate }}
+    </h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [disabled]="submitting()"
+      ariaLabel="close"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <form
+    [formGroup]="form"
+    (ngSubmit)="handleSubmit()"
+    class="flex flex-col gap-4"
+  >
+    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div class="field flex flex-col gap-1">
+        <label for="audit-config-entity-name">
+          <span cmmText size="small">{{
+            "auditConfig.field.entityName" | translate
+          }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="audit-config-entity-name"
+          type="text"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'auditConfig.field.entityName' | translate"
+          [customMessages]="{
+            maxlength: 'auditConfig.validation.maxLength' | translate: { field: ('auditConfig.field.entityName' | translate), max: entityNameMaxLength }
+          }"
+          [fluid]="true"
+          formControlName="entityName"
+          [placeholder]="'auditConfig.field.entityNamePlaceholder' | translate"
+        />
+        <span cmmText size="small" class="text-gray-500">{{
+          "auditConfig.form.entityNameHint" | translate
+        }}</span>
+      </div>
+
+      <div class="field flex flex-col gap-1">
+        <label for="audit-config-table-name">
+          <span cmmText size="small">{{
+            "auditConfig.field.tableName" | translate
+          }}</span>
+        </label>
+        <cmm-select
+          formControlName="tableName"
+          [props]="{
+            inputId: 'audit-config-table-name',
+            options: tableOptions(),
+            loading: loadingTables(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            scrollHeight: '300px',
+            placeholder: 'auditConfig.field.tableNamePlaceholder' | translate,
+          }"
+        ></cmm-select>
+      </div>
+    </div>
+
+    <div
+      class="grid grid-cols-2 gap-4 rounded border border-[#E2E8F0] p-4 md:grid-cols-4"
+    >
+      <div class="flex flex-col items-start gap-2">
+        <span cmmText size="small">{{
+          "auditConfig.field.enabled" | translate
+        }}</span>
+        <cmm-toggleswitch
+          formControlName="enabled"
+          [props]="{
+            trueValue: true,
+            falseValue: false,
+            disabled: submitting(),
+          }"
+        ></cmm-toggleswitch>
+      </div>
+      <div class="flex flex-col items-start gap-2">
+        <span cmmText size="small">{{
+          "auditConfig.column.logInsert" | translate
+        }}</span>
+        <cmm-toggleswitch
+          formControlName="logInsert"
+          [props]="{
+            trueValue: true,
+            falseValue: false,
+            disabled: submitting() || !enabled(),
+          }"
+        ></cmm-toggleswitch>
+      </div>
+      <div class="flex flex-col items-start gap-2">
+        <span cmmText size="small">{{
+          "auditConfig.column.logUpdate" | translate
+        }}</span>
+        <cmm-toggleswitch
+          formControlName="logUpdate"
+          [props]="{
+            trueValue: true,
+            falseValue: false,
+            disabled: submitting() || !enabled(),
+          }"
+        ></cmm-toggleswitch>
+      </div>
+      <div class="flex flex-col items-start gap-2">
+        <span cmmText size="small">{{
+          "auditConfig.column.logDelete" | translate
+        }}</span>
+        <cmm-toggleswitch
+          formControlName="logDelete"
+          [props]="{
+            trueValue: true,
+            falseValue: false,
+            disabled: submitting() || !enabled(),
+          }"
+        ></cmm-toggleswitch>
+      </div>
+    </div>
+
+    <div class="flex justify-end gap-3 pt-2">
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="submitting()"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      <cmm-button
+        type="submit"
+        [label]="'common.save' | translate"
+        [loading]="submitting()"
+      ></cmm-button>
+    </div>
+  </form>
+</div>

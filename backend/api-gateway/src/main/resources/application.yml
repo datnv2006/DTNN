@@ -1,0 +1,72 @@
+### Server Configuration ###
+server:
+  port: 8001
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  shutdown: graceful
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      min-spare: 30
+      max: 300
+    max-connections: 10000
+    accept-count: 1000
+    max-keep-alive-requests: 1000
+
+### Spring Configuration ###
+# Gateway KHÔNG có datasource/JPA (2026-08-06): tầng authorization dựa trên bảng SEC_* đã gỡ,
+# gateway chỉ định tuyến nên không được phép chết vì Oracle không sẵn sàng.
+# Autoconfig DataSource/JPA bị exclude cứng ở ApiGatewayApplication.
+spring:
+  ### Other Spring Configurations ###
+  application:
+    name: api-gateway
+  jackson:
+    time-zone: GMT+7
+  freemarker:
+    check-template-location: false
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  task:
+    scheduling:
+      pool:
+        size: 10
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+    - classpath:gateway-routes.yml
+
+### Actuators ###
+management:
+  health:
+    rabbit:
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+springdoc:
+  show-actuator: true
+
+### Logging ###
+logging:
+  level:
+    com.fis: debug
+    org.springframework.cloud.gateway: info
+    org.springdoc.core.events: error
+    com.fis.messaging.config: error
+    org.springframework.security: info

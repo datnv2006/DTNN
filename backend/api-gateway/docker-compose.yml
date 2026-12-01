@@ -1,0 +1,26 @@
+services:
+  app:
+    # Tận dụng luôn các biến môi trường có sẵn từ GitLab CI
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-api-gateway}:latest
+    container_name: ${IMAGE_NAME:-api-gateway}-api
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    # AUTH_SERVICE_URI (hệ QTDC/QTHT) + các *_SERVICE_URI override + REDIS_PASSWORD nằm trong .env
+    # — file này KHÔNG commit, tạo thủ công trên host deploy. Danh mục biến: backend/.env.example.
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - TZ=Asia/Ho_Chi_Minh
+    cap_drop:
+      - NET_RAW
+    networks:
+      - dtnn-net
+
+networks:
+  # Tạo một lần trên host: docker network create dtnn-net
+  # external => gateway phân giải được tên container của các service (category-service-api, ...)
+  dtnn-net:
+    external: true
+    name: dtnn-net

@@ -1,0 +1,11 @@
+<div class="flex h-[calc(100vh-64px)] overflow-hidden">
+  <cdtnn-sidebar
+    [items]="sidebarItems()"
+    [activeId]="activeMenuId()"
+    [(collapsed)]="isCollapsed"
+    (itemSelect)="handleItemSelect($event)"
+  ></cdtnn-sidebar>
+  <main class="flex-1 overflow-y-auto bg-[#F8FAFC]">
+    <ng-content></ng-content>
+  </main>
+</div>

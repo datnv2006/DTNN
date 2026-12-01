@@ -1,0 +1,201 @@
+<div class="query-builder" [formGroup]="form">
+  <!-- Header: Combinator selector -->
+  <div class="flex items-center gap-3 mb-4 p-3 bg-gray-50 rounded">
+    <span cmmText size="small" class="font-semibold">
+      {{ 'permissionConfig.rule.queryBuilder.combinator' | translate }}:
+    </span>
+    <cmm-select
+      formControlName="combinator"
+      [props]="{
+        options: combinatorOptions,
+        optionLabel: 'label',
+        optionValue: 'value',
+        fluid: false,
+        scrollHeight: '300px',
+        style: { width: '120px' }
+      }"
+    ></cmm-select>
+    <span cmmText size="small" class="text-gray-600">
+      {{ 'permissionConfig.rule.queryBuilder.combinatorHint' | translate }}
+    </span>
+  </div>
+
+  <!-- Conditions List -->
+  <div class="conditions-container" formArrayName="rules">
+    <div
+      *ngFor="let ruleControl of rules.controls; let i = index"
+      [formGroupName]="i"
+      class="condition-row mb-3 p-4 border border-[#E2E8F0] rounded hover:border-blue-400 transition-colors"
+    >
+      <div class="flex items-start gap-3">
+        <!-- Condition Number -->
+        <div class="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-700 rounded-full flex-shrink-0 font-semibold text-sm">
+          {{ i + 1 }}
+        </div>
+
+        <div class="flex-1 grid grid-cols-12 gap-3">
+          <!-- Field -->
+          <div class="col-span-4">
+            <span class="mb-1 block">
+              <span cmmText size="small" class="text-gray-700">
+                {{ 'permissionConfig.rule.queryBuilder.field' | translate }}
+              </span>
+              <span class="text-red-500"> *</span>
+            </span>
+            <cmm-select
+              formControlName="field"
+              [props]="{
+                options: fieldOptions,
+                optionLabel: 'label',
+                optionValue: 'value',
+                fluid: true,
+                scrollHeight: '300px',
+                placeholder: 'permissionConfig.rule.queryBuilder.selectField' | translate,
+                filter: true,
+                showClear: true
+              }"
+            ></cmm-select>
+          </div>
+
+          <!-- Operator -->
+          <div class="col-span-3">
+            <span class="mb-1 block">
+              <span cmmText size="small" class="text-gray-700">
+                {{ 'permissionConfig.rule.queryBuilder.operator' | translate }}
+              </span>
+              <span class="text-red-500"> *</span>
+            </span>
+            <cmm-select
+              formControlName="operator"
+              [props]="{
+                options: operatorOptionsFor(ruleControl.get('field')?.value),
+                optionLabel: 'label',
+                optionValue: 'value',
+                fluid: true,
+                scrollHeight: '300px',
+                showClear: false
+              }"
+            ></cmm-select>
+          </div>
+
+          <!-- Value -->
+          <div class="col-span-5">
+            <label for="qb-value-{{ i }}" class="mb-1 block">
+              <span cmmText size="small" class="text-gray-700">
+                {{ 'permissionConfig.rule.queryBuilder.value' | translate }}
+              </span>
+              <span class="text-red-500" *ngIf="needsValue(ruleControl.get('operator')?.value)"> *</span>
+            </label>
+            
+            <!-- Input value (nếu operator cần value) -->
+            <div *ngIf="needsValue(ruleControl.get('operator')?.value)" class="relative">
+              
+              <!-- Number Input -->
+              <input
+                id="qb-value-{{ i }}"
+                *ngIf="isNumberField(ruleControl.get('field')?.value) && !isReferenceOperator(ruleControl.get('operator')?.value)"
+                cmmInputText
+                type="number"
+                [fluid]="true"
+                formControlName="value"
+                [placeholder]="'permissionConfig.rule.queryBuilder.valuePlaceholderNumber' | translate"
+              />
+              
+              <!-- Date Input - chỉ chọn ngày, gửi BE dạng yyyy-MM-dd (parseValue) -->
+              <cmm-datepicker
+                *ngIf="usesDatePicker(ruleControl.get('field')?.value, ruleControl.get('operator')?.value)"
+                formControlName="value"
+                [props]="{
+                  inputId: 'qb-value-' + i,
+                  dateFormat: 'dd/mm/yy',
+                  viewMode: 'date',
+                  showIcon: true,
+                  styleClass: 'w-full',
+                  placeholder: 'permissionConfig.rule.queryBuilder.valuePlaceholderDate' | translate
+                }"
+              ></cmm-datepicker>
+              
+              <!-- Text Input (default) -->
+              <input
+                id="qb-value-{{ i }}"
+                *ngIf="isReferenceOperator(ruleControl.get('operator')?.value) || (!isNumberField(ruleControl.get('field')?.value) && !isDateField(ruleControl.get('field')?.value))"
+                cmmInputText
+                [fluid]="true"
+                formControlName="value"
+                [placeholder]="
+                  isReferenceOperator(ruleControl.get('operator')?.value)
+                    ? ('permissionConfig.rule.queryBuilder.valuePlaceholderReference' | translate)
+                    : isListOperator(ruleControl.get('operator')?.value)
+                      ? ('permissionConfig.rule.queryBuilder.valuePlaceholderList' | translate)
+                      : ('permissionConfig.rule.queryBuilder.valuePlaceholder' | translate)
+                "
+              />
+              
+              <!-- Validation Error -->
+              <small 
+                *ngIf="ruleControl.get('value')?.invalid && ruleControl.get('value')?.touched"
+                class="text-red-500 block mt-1"
+              >
+                <span *ngIf="isReferenceOperator(ruleControl.get('operator')?.value)">
+                  {{ 'permissionConfig.rule.queryBuilder.errorInvalidReference' | translate }}
+                </span>
+                <span *ngIf="isNumberField(ruleControl.get('field')?.value) && !isReferenceOperator(ruleControl.get('operator')?.value)">
+                  {{ 'permissionConfig.rule.queryBuilder.errorInvalidNumber' | translate }}
+                </span>
+                <span *ngIf="isDateField(ruleControl.get('field')?.value) && !isReferenceOperator(ruleControl.get('operator')?.value)">
+                  {{ 'permissionConfig.rule.queryBuilder.errorInvalidDate' | translate }}
+                </span>
+              </small>
+              
+              <!-- Hint for list operators -->
+              <small *ngIf="isListOperator(ruleControl.get('operator')?.value)" class="text-gray-500 block mt-1">
+                {{ 'permissionConfig.rule.queryBuilder.listHint' | translate }}
+              </small>
+              <!-- Hint for reference operator (inUserScope) -->
+              <small *ngIf="isReferenceOperator(ruleControl.get('operator')?.value)" class="text-gray-500 block mt-1">
+                {{ 'permissionConfig.rule.queryBuilder.referenceHint' | translate }}
+              </small>
+            </div>
+
+            <!-- No value needed -->
+            <div *ngIf="!needsValue(ruleControl.get('operator')?.value)" class="text-gray-400 italic text-sm pt-2">
+              {{ 'permissionConfig.rule.queryBuilder.noValueNeeded' | translate }}
+            </div>
+          </div>
+        </div>
+
+        <!-- Remove button -->
+        <div class="flex-shrink-0">
+          <cmm-button
+            icon="pi pi-trash"
+            severity="danger"
+            [text]="true"
+            [rounded]="true"
+            (onClick)="removeCondition(i)"
+          ></cmm-button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div *ngIf="rules.length === 0" class="text-center py-8 text-gray-400 border-2 border-dashed border-[#E2E8F0] rounded">
+      <i class="pi pi-info-circle text-4xl mb-2"></i>
+      <p cmmText size="small">{{ 'permissionConfig.rule.queryBuilder.noConditions' | translate }}</p>
+    </div>
+  </div>
+
+  <!-- Add Condition Button -->
+  <div class="mt-4">
+    <cmm-button
+      [label]="'permissionConfig.rule.queryBuilder.addCondition' | translate"
+      icon="pi pi-plus"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="!entityName"
+      (onClick)="addCondition()"
+    ></cmm-button>
+    <small *ngIf="!entityName" class="block text-gray-500 mt-2">
+      {{ 'permissionConfig.rule.queryBuilder.selectEntityFirst' | translate }}
+    </small>
+  </div>
+</div>

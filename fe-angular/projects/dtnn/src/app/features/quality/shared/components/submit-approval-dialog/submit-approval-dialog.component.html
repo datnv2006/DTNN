@@ -1,0 +1,104 @@
+<div class="submit-approval-dialog">
+  <div class="submit-approval-dialog__header flex flex-row align-middle items-center justify-between">
+    <h4 cmmHeading class="m-0">{{ 'qualityWorkflow.submit.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="submit-approval-dialog__body">
+    @if (blocked) {
+    <p class="submit-approval-dialog__error" role="alert">{{ noMethodMessage }}</p>
+    }
+    @if (!blocked && showModeChoice) {
+    <fieldset class="field py-6 submit-approval-dialog__mode-group">
+      <legend>
+        <span cmmText size="small">{{ 'qualityWorkflow.submit.mode' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </legend>
+      <div class="submit-approval-dialog__radios">
+        @if (showExtSystem) {
+        <label class="submit-approval-dialog__radio" [for]="'modeExtSystem'">
+          <p-radioButton formControlName="signSubmitMode" value="EXT_SYSTEM" inputId="modeExtSystem"
+            (onClick)="handleModeChange()"></p-radioButton>
+          <span cmmText size="small">Gửi Quản lý văn bản</span>
+        </label>
+        }
+        @if (showInternal) {
+        <label class="submit-approval-dialog__radio" [for]="'modeInternal'" >
+          <p-radioButton formControlName="signSubmitMode" value="INTERNAL" inputId="modeInternal"
+            (onClick)="handleModeChange()"></p-radioButton>
+          <span cmmText size="small">{{ 'qualityWorkflow.submit.internal' | translate }}</span>
+        </label>
+        }
+        @if (showExternal) {
+        <label class="submit-approval-dialog__radio" [for]="'modeExternal'" >
+          <p-radioButton formControlName="signSubmitMode" value="EXTERNAL" inputId="modeExternal"
+            (onClick)="handleModeChange()"></p-radioButton>
+          <span cmmText size="small">{{ 'qualityWorkflow.submit.external' | translate }}</span>
+        </label>
+        }
+      </div>
+    </fieldset>
+    }
+
+    @if (!blocked && showSignMethod()) {
+    <div class="field">
+      <label for="signMethod">
+        <span cmmText size="small">Loại chữ ký số</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <cdtnn-config-select formControlName="signMethod" [options]="signMethodOptions"></cdtnn-config-select>
+    </div>
+    }
+
+    @if (!blocked && isExternal()) {
+    <div class="field">
+      <label for="extApprovalNo">
+        <span cmmText size="small">{{ 'qualityWorkflow.submit.extApprovalNo' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="extApprovalNo" type="text" cmmInputText cmmValidation
+        [fieldName]="'qualityWorkflow.submit.extApprovalNo' | translate" [fluid]="true" formControlName="extApprovalNo"
+        [maxlength]="extApprovalNoMaxLength" [placeholder]="extApprovalNoPlaceholder" [suppressError]="silentErrors" />
+    </div>
+
+    <div class="field">
+      <label for="extApprovalDate">
+        <span cmmText size="small">{{ 'qualityWorkflow.submit.extApprovalDate' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <cmm-datepicker formControlName="extApprovalDate" cmmValidation [suppressError]="silentErrors"
+        [fieldName]="'qualityWorkflow.submit.extApprovalDate' | translate"
+        [props]="{ inputId: 'extApprovalDate', dateFormat: 'dd/mm/yy', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+    </div>
+
+    @if (allowFile) {
+    <div class="field">
+      <label for="extApprovalFile">
+        <span cmmText size="small">{{ 'qualityWorkflow.submit.uploadLabel' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <div [class.submit-approval-dialog__file--invalid]="fileError()">
+        <cdtnn-file-upload [accept]="fileAccept" [maxFiles]="1" [files]="fileList()"
+          (filesChange)="handleFilesChange($event)" />
+      </div>
+      @if (uploadHint) {
+      <small class="submit-approval-dialog__hint">{{ uploadHint }}</small>
+      }
+      @if (fileError() && !silentErrors) {
+      <small class="submit-approval-dialog__error" role="alert">{{ 'qualityWorkflow.submit.fileRequired' | translate }}</small>
+      }
+    </div>
+    } @else {
+    <p class="submit-approval-dialog__hint">{{ 'qualityWorkflow.submit.fileHint' | translate }}</p>
+    }
+    }
+
+
+    <div class="submit-approval-dialog__footer flex flex-row justify-end gap-2">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [icon]="cancelIcon"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'common.confirm' | translate" icon="pi pi-check" [disabled]="blocked"></cmm-button>
+    </div>
+  </form>
+</div>

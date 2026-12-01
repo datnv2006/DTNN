@@ -1,0 +1,88 @@
+<div class="wsr">
+  <p class="wsr__title">{{ 'workflow.taskConfig.warehouseRoles' | translate }}</p>
+
+  @for (row of rowList(); track $index; let i = $index) {
+    <div class="wsr__row" [class.wsr__row--error]="errors()[i]">
+      <div class="wsr__cell">
+        <span cmmText size="small">{{ 'workflow.taskConfig.warehouseCol' | translate }}</span>
+        @if (readOnly) {
+          <span class="wsr__readonly">{{ row.warehouseId === null ? '—' : (names().get(row.warehouseId) ?? row.warehouseId) }}</span>
+        } @else {
+          <dtnn-preservation-diary-tree-select
+            [warehouseRoots]="roots"
+            [selectedId]="row.warehouseId"
+            [inputId]="'wsr-warehouse-' + i"
+            placeholderKey="workflow.taskConfig.warehousePlaceholder"
+            (nodeSelect)="setWarehouse(i, $event)"
+          />
+        }
+        @if (isUnknown(row)) {
+          <span class="wsr__warn">{{ 'workflow.taskConfig.warehouseUnknown' | translate: { id: row.warehouseId } }}</span>
+        }
+      </div>
+
+      <div class="wsr__cell">
+        <span cmmText size="small">{{ 'workflow.taskConfig.warehouseRoleCol' | translate }}</span>
+        <cmm-select
+          [ngModel]="row.signRole"
+          (ngModelChange)="patch(i, { signRole: $event ?? '' })"
+          [props]="{
+            inputId: 'wsr-role-' + i,
+            options: roleOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            disabled: readOnly,
+            placeholder: 'workflow.taskConfig.warehouseRolePlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="wsr__cell">
+        <span cmmText size="small">{{ 'workflow.taskConfig.warehouseScopeCol' | translate }}</span>
+        <cmm-select
+          [ngModel]="row.scopeLevel"
+          (ngModelChange)="patch(i, { scopeLevel: $event ?? '' })"
+          [props]="{
+            inputId: 'wsr-scope-' + i,
+            options: scopeOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            disabled: readOnly
+          }"
+        ></cmm-select>
+      </div>
+
+      @if (!readOnly) {
+        <button
+          type="button"
+          class="wsr__remove pi pi-trash"
+          [attr.aria-label]="'workflow.taskConfig.warehouseRemove' | translate"
+          [title]="'workflow.taskConfig.warehouseRemove' | translate"
+          (click)="remove(i)"
+        ></button>
+      }
+
+      @if (errors()[i]; as err) {
+        <span class="wsr__error" role="alert">
+          @switch (err) {
+            @case ('warehouseRequired') { {{ 'workflow.taskConfig.warehouseErrWarehouseRequired' | translate }} }
+            @case ('warehouseDuplicate') { {{ 'workflow.taskConfig.warehouseErrWarehouseDuplicate' | translate }} }
+            @case ('signRoleRequired') { {{ 'workflow.taskConfig.warehouseErrSignRoleRequired' | translate }} }
+          }
+        </span>
+      }
+    </div>
+  } @empty {
+    <p class="wsr__empty">{{ 'workflow.taskConfig.warehouseEmpty' | translate }}</p>
+  }
+
+  @if (!readOnly) {
+    <button type="button" class="wsr__add" (click)="add()">
+      <i class="pi pi-plus"></i> {{ 'workflow.taskConfig.warehouseAdd' | translate }}
+    </button>
+  }
+
+  <p class="wsr__hint">{{ 'workflow.taskConfig.warehouseRolesHint' | translate }}</p>
+</div>

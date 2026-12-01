@@ -1,0 +1,72 @@
+@use '../../styles/quality-dialog' as *;
+
+.quality-file-preview-dialog {
+  @include quality-dialog;
+
+  &__title {
+    overflow-wrap: anywhere;
+  }
+
+  // Thân popup cao cố định để khung PDF / ảnh có chỗ vẽ; nội dung ngắn (thông tin dòng) tự cuộn nếu cần.
+  &__body {
+    display: flex;
+    height: min(70vh, 720px);
+    max-height: none;
+    background: var(--p-content-hover-background, rgba(0, 0, 0, 0.03));
+  }
+
+  &__frame {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #fff;
+  }
+
+  &__image {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
+    margin: auto;
+    object-fit: contain;
+    background: #fff;
+  }
+
+  &__message {
+    margin: auto;
+    color: var(--p-text-muted-color);
+    text-align: center;
+  }
+
+  // Thông tin dòng / tệp: nhãn bên trái, giá trị bên phải.
+  &__paper {
+    width: 100%;
+    margin: 1rem;
+    padding: 1.5rem 2rem;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+  }
+
+  &__hint {
+    margin: 0 0 1rem;
+    color: var(--p-text-muted-color);
+    font-style: italic;
+  }
+
+  &__info {
+    display: grid;
+    grid-template-columns: minmax(8rem, 30%) minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    margin: 0;
+
+    dt {
+      font-weight: 600;
+    }
+
+    dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+  }
+}

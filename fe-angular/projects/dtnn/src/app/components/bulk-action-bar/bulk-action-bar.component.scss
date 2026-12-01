@@ -1,0 +1,22 @@
+.cdtnn-bulk-action-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.625rem 1rem;
+  margin-bottom: 0.75rem;
+  border-radius: 0.5rem;
+  background: var(--p-surface-100);
+
+  &__count {
+    font-weight: 500;
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+}

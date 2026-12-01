@@ -1,0 +1,20 @@
+# Tắt chính sách "package phải đủ tuổi mới được cài" của pnpm.
+#
+# Vì sao cần: 4 package @cdtnn-core/* là thư viện nội bộ, publish lên Nexus rồi dùng NGAY trong
+# ngày. pnpm 11 mặc định chặn mọi entry trong lockfile publish trong vòng 24h ("supply-chain
+# policy check") và làm CẢ `pnpm install` LẪN `pnpm exec ng ...` fail — vì exec chạy kiểm lockfile
+# trước. Không tắt thì mỗi lệnh phải kèm `--config.minimumReleaseAge=0`.
+#
+# `minimum-release-age=0` trong .npmrc KHÔNG có tác dụng: pnpm 11 đọc setting từ file này, key
+# camelCase. Giữ dòng .npmrc cũng không sao nhưng nó không phải chỗ đang có hiệu lực.
+minimumReleaseAge: 0
+
+allowBuilds:
+  # Kéo vào theo bpmn-js-properties-panel. Chỉ là bộ icon SVG, build script không cần chạy —
+  # đã xác nhận build Angular xanh khi script này bị bỏ qua.
+  '@carbon/icons': false
+  '@parcel/watcher': true
+  '@scarf/scarf': false
+  esbuild: true
+  lmdb: true
+  msgpackr-extract: true

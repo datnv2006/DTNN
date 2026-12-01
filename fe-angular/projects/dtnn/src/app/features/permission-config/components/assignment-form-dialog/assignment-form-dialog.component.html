@@ -1,0 +1,165 @@
+<!--
+  Khung dialog (header/body/footer) do theme `dtnn_v1` lo — bắt theo quy ước tên
+  `assignment-form-dialog__header|__body|__footer`, khớp `.p-dialog-content [class$="-dialog__header"]`
+  toàn cục (không cần scss riêng). Trước đây bọc thêm 1 lớp `<cmm-dialog>` bên trong — DynamicDialog
+  ngoài (mở qua CommonDialogService, xem permission-assignment.facade.ts) ĐÃ `showHeader:false` + set
+  width/height, nên `<cmm-dialog>` lồng bên trong tạo ra p-dialog THỨ HAI thừa — bỏ, dùng div phẳng.
+-->
+<div class="assignment-form-dialog">
+  <div class="assignment-form-dialog__header">
+    <h4 class="m-0">
+      {{ (isEditMode ? 'permissionConfig.assignment.editTitle' : 'permissionConfig.assignment.addTitle') | translate }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" class="assignment-form-dialog__body">
+      <!-- Loại gán quyền -->
+      <div>
+        <span class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.assignment.field.subjectType' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </span>
+        <div class="flex flex-col gap-2">
+          <!-- Loại đối tượng lấy từ AP_DOMAIN DP_SUBJECT_TYPE: loại tắt (STATUS=0) không hiện, BE cũng chặn -->
+          <div *ngFor="let option of subjectTypeOptions" class="flex items-start gap-2">
+            <cmm-radiobutton formControlName="subjectType" name="subjectType" [optionValue]="option.value"
+              [inputId]="'subjectType-' + option.value" class="mt-1"></cmm-radiobutton>
+            <label [for]="'subjectType-' + option.value" class="flex-1 cursor-pointer">
+              <div cmmText size="small" class="font-semibold">{{ option.label }}</div>
+              <div cmmText size="xsmall" class="text-gray-600">{{ option.description }}</div>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Chọn GROUP -->
+      <div *ngIf="showSubjectDropdown && currentSubjectType === 'GROUP'">
+        <span class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.assignment.field.selectGroup' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </span>
+        <cmm-select formControlName="subjectId" [props]="{
+            options: groupOptions,
+            optionLabel: 'name',
+            optionValue: 'id',
+            fluid: true,
+            filter: true,
+            scrollHeight: '300px',
+            placeholder: 'permissionConfig.assignment.field.selectGroupPlaceholder' | translate
+          }">
+          <ng-template let-option cmmTemplate="item">
+            <div [style.padding-left.px]="(option.level || 0) * 20">
+              {{ option.name }} <span class="text-gray-500">({{ option.code }})</span>
+            </div>
+          </ng-template>
+        </cmm-select>
+        <small class="text-red-500" *ngIf="form.get('subjectId')?.invalid && form.get('subjectId')?.touched">
+          {{ 'permissionConfig.assignment.validation.subjectIdRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Chọn USER -->
+      <div *ngIf="showSubjectDropdown && currentSubjectType === 'USER'">
+        <label for="assignment-user-id" class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.assignment.field.selectUser' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </label>
+        <input id="assignment-user-id" cmmInputText [fluid]="true" formControlName="subjectId" class="w-full"
+          [placeholder]="'permissionConfig.assignment.field.selectUserPlaceholder' | translate" />
+        <small class="text-gray-500 block mt-1">
+          {{ 'permissionConfig.assignment.hint.enterUserId' | translate }}
+        </small>
+        <small class="text-red-500" *ngIf="form.get('subjectId')?.invalid && form.get('subjectId')?.touched">
+          {{ 'permissionConfig.assignment.validation.subjectIdRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Bảng áp dụng -->
+      <div>
+        <span class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.assignment.field.entityName' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </span>
+        <cmm-select formControlName="entityName" [props]="{
+            options: entityOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            fluid: true,
+            scrollHeight: '300px',
+            placeholder: 'permissionConfig.assignment.field.entityNamePlaceholder' | translate
+          }"></cmm-select>
+        <small class="text-red-500" *ngIf="form.get('entityName')?.invalid && form.get('entityName')?.touched">
+          {{ 'permissionConfig.assignment.validation.entityNameRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Quy tắc -->
+      <div>
+        <span class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.assignment.field.ruleId' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </span>
+        <cmm-select formControlName="ruleId" [props]="{
+            options: ruleOptions,
+            optionLabel: 'ruleName',
+            optionValue: 'id',
+            fluid: true,
+            scrollHeight: '300px',
+            placeholder: 'permissionConfig.assignment.field.ruleIdPlaceholder' | translate,
+            disabled: !form.get('entityName')?.value
+          }">
+          <ng-template let-option cmmTemplate="item">
+            <div>
+              <div class="font-semibold">{{ option.ruleName }}</div>
+              <div class="text-sm text-gray-500">{{ option.ruleCode }}</div>
+            </div>
+          </ng-template>
+        </cmm-select>
+        <small class="text-gray-500 block mt-1" *ngIf="!form.get('entityName')?.value">
+          {{ 'permissionConfig.assignment.hint.selectEntityFirst' | translate }}
+        </small>
+        <small class="text-red-500" *ngIf="form.get('ruleId')?.invalid && form.get('ruleId')?.touched">
+          {{ 'permissionConfig.assignment.validation.ruleIdRequired' | translate }}
+        </small>
+      </div>
+
+      <!-- Trạng thái -->
+      <div class="flex items-center gap-2">
+        <label for="assignment-status">
+          <span cmmText size="small">{{ 'common.status' | translate }}</span>
+        </label>
+        <cmm-toggleswitch formControlName="status" [props]="{
+                  inputId: 'assignment-status',
+                  trueValue: 1,
+                  falseValue: 0
+                }"></cmm-toggleswitch>
+        <span cmmText size="small" class="text-gray-600">
+          {{ (form.get('status')?.value === 1 ? 'common.active' : 'common.inactive') | translate }}
+        </span>
+      </div>
+
+      <!-- Độ ưu tiên -->
+      <div>
+        <label for="assignment-priority" class="mb-1 block">
+          <span cmmText size="small">{{ 'permissionConfig.assignment.field.priority' | translate }}</span>
+          <span class="text-red-500"> *</span>
+        </label>
+        <cmm-inputnumber inputId="assignment-priority" formControlName="priority" [fluid]="true" [min]="0" placeholder="100"></cmm-inputnumber>
+        <small class="text-gray-500 block mt-1">
+          {{ 'permissionConfig.assignment.hint.priority' | translate }}
+        </small>
+        <small class="text-red-500" *ngIf="form.get('priority')?.invalid && form.get('priority')?.touched">
+          {{ 'permissionConfig.assignment.validation.priorityRequired' | translate }}
+        </small>
+      </div>
+
+    <div class="assignment-form-dialog__footer">
+      <cmm-button [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="loading"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button [label]="'common.save' | translate" icon="pi pi-save" [loading]="loading"
+        (onClick)="handleSave()"></cmm-button>
+    </div>
+  </form>
+</div>

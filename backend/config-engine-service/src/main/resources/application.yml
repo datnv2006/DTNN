@@ -1,0 +1,161 @@
+### Server Configuration ###
+server:
+  port: 8104
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    context-path: /api
+  shutdown: graceful
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      min-spare: 30
+      max: 300
+    max-connections: 10000
+    accept-count: 1000
+    max-keep-alive-requests: 1000
+
+### Spring Configuration ###
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_business}
+    password: ${DB_PASSWORD:ENC(v2:tXrF5tT7hDgPKCLHnLnZR//zkEQnXL3lB2aW1kRO7WfE0Jtf1hfcEr50AxYiBFQf)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      pool-name: ConfigEngineServiceDBPool
+      minimum-idle: 3
+      maximum-pool-size: 30
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 60000
+      connection-test-query: SELECT 1 FROM DUAL
+      leak-detection-threshold: 0
+      validation-timeout: 15000
+      read-only: false
+      allow-pool-suspension: true
+  data:
+    jdbc:
+      repositories:
+        enabled: false
+    mongodb:
+      uri: ${MONGODB_URI:ENC(v2:8p0yXPcphXsS8zW96xkn36ISgff6gxWp3kV+Fp48TW3HMEflJUBNWQ3d4TMkKP0rq5/J4yvMYqo+KDQM3PqVjahfVIgbaIqPxAqPbocnbpKdITnHs6Yu8u6dWutRppdMlSp12KTfEDmZiJd98qvdKQ==)}
+  sql:
+    init:
+      continue-on-error: true
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        highlight_sql: true
+        jdbc:
+          batch_size: 100
+          fetch_size: 500
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 100
+        generate_statistics: false
+        current_session_context_class: org.hibernate.context.internal.ThreadLocalSessionContext
+        #session_factory.interceptor: com.fis.core.interceptor.CustomHibernateInterceptor
+
+  ### Other Spring Configurations ###
+  application:
+    name: config-engine-service
+  banner.location: default
+  jackson:
+    time-zone: GMT+7
+  freemarker:
+    check-template-location: false
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  task:
+    scheduling:
+      pool:
+        size: 10
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+
+### MyBatis ###
+mybatis:
+  enabled: false
+  mapper-locations: classpath:mapper/**/*.xml
+  type-handlers-package: com.fis.data.mybatis.type
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+    jdbc-type-for-null: null
+    default-fetch-size: 500
+
+### Actuators ###
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        # Thiếu seed AP_DOMAIN DOC_EXECUTION_CONFIG (hoặc khoá sai định dạng) ⇒ readiness DOWN ngay lúc deploy (DocExecutionConfigHealth)
+        readiness:
+          include: "readinessState,docExecutionConfig"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  show-actuator: true
+
+# Phân quyền dữ liệu: user trong mệnh đề luật (inUserScope, inPermittedWarehouse…) đi bằng CLIENT_IDENTIFIER của phiên
+# Oracle thay literal ⇒ một văn bản SQL cho mọi user (không hard parse riêng từng user). Tắt: false (về literal như cũ).
+data-permission:
+  bind-subject: ${DATA_PERMISSION_BIND_SUBJECT:true}
+  # P6: tập phạm vi inUserScope (V_NH_DOCUMENT_SCOPE) đọc qua Oracle RESULT_CACHE theo CLIENT_IDENTIFIER (Oracle tự bỏ đệm khi
+  # bảng phụ thuộc có commit). Tắt: false (về câu cũ).
+  user-scope-result-cache: ${DATA_PERMISSION_USER_SCOPE_RESULT_CACHE:true}
+
+# P6: Trạng thái thực hiện dùng chung giữa request (bỏ khi dấu MAX(ORA_ROWSCN) của bảng phụ thuộc đổi) + làm nóng lúc khởi động
+config-engine:
+  execution-status:
+    cross-request: ${CONFIG_ENGINE_EXEC_STATUS_CROSS_REQUEST:true}
+    cross-request-ttl-seconds: 60
+  warmup:
+    enabled: ${CONFIG_ENGINE_WARMUP:true}
+
+# TestHubController (/test-hub/seed-config) — dia chi Mountebank dung cho kiem thu tich hop.
+test-hub:
+  mountebank-base-url: ${TEST_HUB_MOUNTEBANK_BASE_URL:http://10.15.24.72:3000}
+
+sms:
+  whitelist: 0932888333
+
+# Cấu hình luồng thực hiện (cây tiến trình, kết thúc nhánh, serial, văn bản thay thế…) KHÔNG còn ở đây: AP_DOMAIN
+# TYPE = DOC_EXECUTION_CONFIG (CODE = tên khoá, VALUE = giá trị) — xem DocExecutionConfig.
+
+### Logging ###
+logging:
+  level:
+    com.fis: debug
+    com.business.common: debug
+    org.springframework.jdbc.core.JdbcTemplate: debug
+    org.springframework.jdbc.core.StatementCreatorUtils: trace
+    org.hibernate.SQL: info
+    org.hibernate.orm.jdbc.bind: info
+    org.hibernate.orm.connections.pooling: warn
+    com.zaxxer.hikari: debug
+    org.hibernate.dialect.Dialect: error
+    org.springdoc.core.events: error
+    org.mybatis.spring.mapper.ClassPathMapperScanner: error
+    org.springframework.security: info

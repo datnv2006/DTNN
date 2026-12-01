@@ -1,0 +1,248 @@
+<div class="stock-inventory">
+  <!-- Vùng A + B + C: một card như các màn danh sách khác (ap-domain-list) -->
+  <section class="stock-inventory__card">
+    <div class="stock-inventory__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="stock-inventory__title">{{ 'stockInventory.title' | translate }}</h4>
+
+      <div class="stock-inventory__toolbar">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="stock-inventory__quick">
+          <cmm-search-input
+            formControlName="keyword"
+            [showClear]="true"
+            [maxlength]="keywordMaxLength"
+            [placeholder]="'stockInventory.filter.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'stockInventory.filter.hideAdvanced' : 'stockInventory.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-file-export"
+          [label]="'stockInventory.export' | translate"
+          (onClick)="handleExport()"
+        ></cmm-button>
+      </div>
+    </div>
+
+    <!--
+      Vùng C — khuôn ap-domain-list: lưới trường lọc, hàng nút RIÊNG bên dưới căn phải
+      (Làm mới outlined TRƯỚC — Tra cứu primary SAU). md §5.1 chỉ có một trường: Tên hàng hóa.
+    -->
+    @if (advancedFilterVisible()) {
+      <div class="stock-inventory__filter">
+        <div class="stock-inventory__filter-fields">
+          <div class="stock-inventory__filter-field" [cmmTooltip]="goodsTooltip()" tooltipPosition="top">
+            <label for="stock-inventory-goods"><span cmmText size="small">{{ 'stockInventory.filter.goods' | translate }}</span></label>
+            <cmm-treeselect
+              inputId="stock-inventory-goods"
+              [(value)]="goodsSelection"
+              selectionMode="checkbox"
+              display="comma"
+              [options]="facade.goodsTree()"
+              [filter]="true"
+              filterMode="lenient"
+              [filterPlaceholder]="'stockInventory.filter.goodsSearch' | translate"
+              [propagateSelectionDown]="true"
+              [propagateSelectionUp]="true"
+              [metaKeySelection]="false"
+              [fluid]="true"
+              appendTo="body"
+              scrollHeight="360px"
+              [placeholder]="'stockInventory.filter.goodsPlaceholder' | translate"
+              [emptyMessage]="'EMPTY_RECORD' | translate"
+              [ariaLabel]="'stockInventory.filter.goods' | translate"
+            >
+              <ng-template #value let-placeholder="placeholder">
+                <span class="stock-inventory__goods-label">{{ goodsLabel() || placeholder }}</span>
+              </ng-template>
+              <!--
+                Nút Bỏ chọn (§5.2) đặt ở HEADER panel: PrimeNG 21 TreeSelect chỉ vẽ footer khai bằng `#footer`
+                trực tiếp, còn cmm-treeselect chuyển qua `pTemplate="footer"` nên footer không bao giờ hiện.
+                Header thì PrimeNG đọc cả hai đường nên dùng được wrapper của core.
+              -->
+              <ng-template #header>
+                <div class="stock-inventory__goods-panel-actions">
+                  <cmm-button
+                    type="button"
+                    size="small"
+                    severity="secondary"
+                    [outlined]="true"
+                    [label]="'stockInventory.filter.clearGoods' | translate"
+                    (onClick)="handleClearGoods()"
+                  ></cmm-button>
+                </div>
+              </ng-template>
+            </cmm-treeselect>
+          </div>
+        </div>
+
+        <div class="stock-inventory__filter-actions">
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-replay"
+            [label]="'common.resetFilter' | translate"
+            [cmmTooltip]="'stockInventory.filter.reset' | translate"
+            (onClick)="handleResetFilter()"
+          ></cmm-button>
+          <cmm-button
+            type="button"
+            size="small"
+            icon="pi pi-search"
+            [label]="'stockInventory.filter.apply' | translate"
+            (onClick)="handleApplyFilter()"
+          ></cmm-button>
+        </div>
+      </div>
+    }
+    <!-- Như ap-domain: MỘT card — header + lọc, kẻ ngăn, rồi [cây kho | bảng] (md §2: cây kho cố định bên trái). -->
+    <hr class="stock-inventory__divider" />
+
+    <div class="stock-inventory__body">
+      <!-- Vùng D — cây danh mục kho, đơn chọn, ghim khi cuộn -->
+      <aside class="stock-inventory__tree">
+        <h5 cmmHeading fontSize="14px" weight="bold" class="stock-inventory__tree-title">{{ 'stockInventory.tree.title' | translate }}</h5>
+        <cmm-tree
+          [value]="facade.warehouseTree()"
+          selectionMode="single"
+          [selection]="facade.selectedWarehouse()"
+          [metaKeySelection]="true"
+          [filter]="true"
+          filterMode="lenient"
+          [filterPlaceholder]="'stockInventory.tree.searchPlaceholder' | translate"
+          [emptyMessage]="'EMPTY_RECORD' | translate"
+          styleClass="stock-inventory__tree-inner"
+          (onNodeSelect)="handleWarehouseSelect($event)"
+        ></cmm-tree>
+      </aside>
+
+      <div class="stock-inventory__content">
+        <!-- Vùng E -->
+        <div class="stock-inventory__pane">
+          <cdtnn-table
+            [columns]="columns"
+            [dataSources]="facade.list()"
+            [currentPage]="facade.currentPage()"
+            [itemPerPage]="facade.pageSize()"
+            (onClickRecord)="handleRowClick($event)"
+            [props]="{
+              isShowOrder: true,
+              colOrderName: 'common.order',
+              isClickRecord: true,
+              dataKey: 'id',
+              scrollable: true,
+              rowHover: true,
+              paginator: false,
+              rowHighlightCondition: isSelectedRow,
+              rowHighlightStyle: {
+                'background-color': 'var(--p-red-50)',
+                'box-shadow': 'inset 3px 0 0 var(--p-red-500)'
+              },
+              emptyMessage: 'stockInventory.empty' | translate
+            }"
+          >
+            <ng-template #totalQtyTemplate let-value let-rowData="rowData">
+              @if (rowData.manageSerial) {
+                <a
+                  href="#"
+                  class="stock-inventory__serial-link"
+                  [cmmTooltip]="'stockInventory.serial.openHint' | translate"
+                  (click)="$event.preventDefault()"
+                  >{{ displayQty(value) }}</a
+                >
+              } @else {
+                {{ displayQty(value) }}
+              }
+            </ng-template>
+            <ng-template #numberTemplate let-value>{{ displayQty(value) }}</ng-template>
+          </cdtnn-table>
+
+          <cdtnn-paginator
+            [props]="{
+              totalRecords: facade.totalRecords(),
+              recordPerPage: facade.pageSize(),
+              currentPage: facade.currentPage() + 1,
+              rowsPerPageOptions: pageSizeOptions
+            }"
+            (onPageChange)="handlePageChange($event)"
+          ></cdtnn-paginator>
+        </div>
+
+        <!-- Vùng F — chỉ khi dòng đang chọn là hàng quản lý theo serial -->
+        @if (facade.serialPanelOpen()) {
+          <section class="stock-inventory__serial">
+            <div class="stock-inventory__serial-header">
+              <h5 cmmHeading fontSize="16px" weight="bold" class="stock-inventory__serial-title">{{ 'stockInventory.serial.title' | translate: serialTitleParams() }}</h5>
+              <cmm-button
+                type="button"
+                size="small"
+                severity="secondary"
+                [text]="true"
+                icon="pi pi-times"
+                [ariaLabel]="'common.close' | translate"
+                (onClick)="handleCloseSerial()"
+              ></cmm-button>
+            </div>
+
+            <cdtnn-table
+              [columns]="serialColumns"
+              [dataSources]="facade.serials()"
+              [currentPage]="facade.serialPage()"
+              [itemPerPage]="facade.serialPageSize()"
+              [props]="{
+                isShowOrder: true,
+                colOrderName: 'common.order',
+                scrollable: true,
+                paginator: false,
+                emptyMessage: 'stockInventory.serial.empty' | translate
+              }"
+            >
+            </cdtnn-table>
+
+            <cdtnn-paginator
+              [props]="{
+                totalRecords: facade.serialTotal(),
+                recordPerPage: facade.serialPageSize(),
+                currentPage: facade.serialPage() + 1,
+                rowsPerPageOptions: pageSizeOptions
+              }"
+              (onPageChange)="handleSerialPageChange($event)"
+            ></cdtnn-paginator>
+          </section>
+        }
+      </div>
+    </div>
+  </section>
+
+  <!--
+    Template cột của bảng serial (vùng F) đặt NGOÀI khối @if: @ViewChild({ static: true }) chỉ bắt được template
+    không nằm trong khối điều kiện — để bên trong thì cột ngày/trạng thái/lý do hiện giá trị thô (kiểm UI 14/10).
+  -->
+  <ng-template #dateTemplate let-value>{{ displayDate(value) }}</ng-template>
+  <ng-template #exportStatusTemplate let-value>
+    <span
+      cmmStatusBadge
+      [status]="value ? 'active' : 'danger'"
+      [statusText]="(value ? 'stockInventory.serial.yes' : 'stockInventory.serial.no') | translate"
+    ></span>
+  </ng-template>
+  <ng-template #reasonTemplate let-value let-rowData="rowData">{{
+    rowData.exportable ? '—' : value
+  }}</ng-template>
+</div>

@@ -1,0 +1,985 @@
+{
+  "common": {
+    "reset": "Reset",
+    "search": "Search",
+    "addNew": "Add new",
+    "cancel": "Cancel",
+    "save": "Save",
+    "update": "Update",
+    "copy": "Copy",
+    "delete": "Delete",
+    "active": "Active",
+    "inactive": "Inactive",
+    "status": "Status",
+    "createdBy": "Created by",
+    "createdDate": "Created date",
+    "updatedBy": "Updated by",
+    "updatedDate": "Updated date",
+    "createFailed": "Create failed",
+    "updateFailed": "Update failed",
+    "deleteFailed": "Delete failed",
+    "view": "View",
+    "confirm": "Confirm",
+    "loading": "Loading...",
+    "moreActions": "More actions",
+    "action": "Action",
+    "statusPlaceholder": "Select status",
+    "selectedCount": "{{count}} row(s) selected",
+    "clearSelection": "Clear selection",
+    "close": "Close",
+    "edit": "Edit",
+    "menuCatalog": "Catalog",
+    "importFile": "Import",
+    "exportFile": "Export",
+    "all": "All",
+    "back": "Back",
+    "deleteTitle": "Delete record",
+    "deleteConfirm": "The record will be set to {{status}}<br>Are you sure you want to delete this record?",
+    "tryAgain": "Please try again.",
+    "yes": "Yes",
+    "order": "No.",
+    "resetFilter": "Reset"
+  },
+  "EMPTY_RECORD": "No records found",
+  "PAGINATION.TOTAL": "Total records",
+  "PAGINATION.OPTION_RECORDS": "{{amount}} records",
+  "PAGINATOR.OUTOF": "out of",
+  "PAGINATOR.ALL_RECORDS": "{{count}} records total",
+  "PAGINATOR.SHOW": "Show",
+  "PAGINATOR.PAGE": "Page {{page}}",
+  "COMMON.ERROR": "Error",
+  "BUTTON_COMMON.CANCEL": "Cancel",
+  "BUTTON_COMMON.SAVE": "Save",
+  "BUTTON_COMMON.DELETE": "Delete",
+  "VALIDATION.maxlength": "{{field}} must not exceed {{requiredLength}} characters.",
+  "VALIDATION.required": "{{0}} is required",
+  "VALIDATION.minlength": "{{field}} must be at least {{requiredLength}} characters.",
+  "VALIDATION.pattern": "Password must include uppercase, lowercase, numbers and special characters",
+  "VALIDATION.passwordMismatch": "Passwords do not match",
+  "VALIDATION.sameAsOldPassword": "New password must be different from old password",
+  "VALIDATION.containsUsername": "Password must not contain username",
+  "VALIDATION.passwordComplexity": "Password must include uppercase, lowercase, numbers and special characters",
+  "VALIDATION.passwordValidation": "Password is invalid. Please check again!",
+  "apDomain": {
+    "title": "Common catalog",
+    "notFound": "Catalog entry not found",
+    "column": {
+      "type": "Catalog type",
+      "code": "Catalog code",
+      "name": "Catalog name",
+      "value": "Value"
+    },
+    "field": {
+      "type": "Type",
+      "typePlaceholder": "Enter type",
+      "code": "Code",
+      "codePlaceholder": "Enter code",
+      "name": "Name",
+      "namePlaceholder": "Enter name",
+      "value": "Value",
+      "valuePlaceholder": "Enter value",
+      "status": "Status",
+      "statusPlaceholder": "Select status"
+    },
+    "form": {
+      "addTitle": "Add new common catalog",
+      "editTitle": "Update common catalog",
+      "copyTitle": "Duplicate common catalog",
+      "viewTitle": "Common catalog details"
+    },
+    "message": {
+      "deleteTitle": "Delete catalog entry",
+      "deleteConfirm": "Are you sure you want to delete catalog entry \"{{name}}\"?",
+      "createSuccess": "Catalog entry created successfully",
+      "updateSuccess": "Catalog entry updated successfully",
+      "deleteSuccess": "Catalog entry deleted successfully"
+    },
+    "validation": {
+      "type": {
+        "required": "Type is required"
+      },
+      "code": {
+        "required": "Code is required"
+      },
+      "name": {
+        "required": "Name is required"
+      },
+      "value": {
+        "required": "Value is required"
+      },
+      "status": {
+        "invalid": "Invalid status"
+      },
+      "duplicate": "Type and code already exist",
+      "id": {
+        "required": "Missing catalog id"
+      }
+    },
+    "filter": {
+      "quickPlaceholder": "Search by catalog code or name...",
+      "showAdvanced": "Advanced filter",
+      "hideAdvanced": "Hide advanced filter"
+    }
+  },
+  "regulationType": {
+    "title": "QCVN - TCVN catalog",
+    "notFound": "Catalog entry not found",
+    "column": {
+      "docCode": "Document Code",
+      "standardType": "Document Type",
+      "symbol": "Symbol",
+      "docName": "Document Name",
+      "goodClassName": "Applicable Commodity Type",
+      "issuerCode": "Issuing Agency",
+      "issuedDate": "Issue Date",
+      "effectiveDate": "Effective Date"
+    },
+    "field": {
+      "docCode": "Document Code",
+      "standardType": "Document Type",
+      "symbol": "Symbol",
+      "docName": "Document Name",
+      "goodClassName": "Applicable Commodity Type",
+      "issuerCode": "Issuing Agency",
+      "issuedDate": "Issue Date",
+      "effectiveDate": "Effective Date",
+      "status": "Status",
+      "docCodePlaceHolder": "Autogenous system, VD: QCVN_0001",
+      "symbolPlaceHolder": "VD: QCVN 01:2024/BCT",
+      "docNamePlaceHolder": "VD: National technical standards on...",
+      "note": "Note",
+      "documentLink": "Attached documents",
+      "standardTypeOther": "Other document type",
+      "standardTypeOtherPlaceHolder": "Enter other document type"
+    },
+    "form": {
+      "addTitle": "Add new QCVN - TCVN catalog",
+      "editTitle": "Update QCVN - TCVN catalog",
+      "viewTitle": "QCVN - TCVN catalog details"
+    },
+    "filter": {
+      "quickPlaceholder": "Search by document code, name...",
+      "showAdvanced": "Advanced filter",
+      "hideAdvanced": "Hide advanced filter"
+    },
+    "message": {
+      "deleteConfirm": "Are you sure you want to delete the document code \"{{name}}\"?",
+      "deleteSuccess": "Deleted successfully",
+      "deleteSuccessDetail": "The record has been deleted",
+      "deleteTitle": "Delete category",
+      "updateSuccess": "Updated successfully",
+      "updateSuccessDetail": "The record has been updated",
+      "createSuccess": "Created successfully",
+      "createSuccessDetail": "The record has been created",
+      "uploadSuccess": "Uploaded successfully",
+      "uploadFailed": "Upload failed. Please try again.",
+      "exportSuccess": "Exported successfully"
+    },
+    "import": {
+      "title": "Import data from file",
+      "dragHint": "Drag and drop file here",
+      "chooseFile": "Choose file",
+      "downloadTemplate": "Download template",
+      "importFile": "Import data",
+      "invalidFormat": "Invalid file format. Accepted formats: {{formats}}",
+      "fileTooLarge": "File size exceeds limit (maximum {{maxSize}})",
+      "success": "Successfully imported {{count}} records",
+      "partialSuccess": "Successfully imported {{success}} records, {{failed}} records failed",
+      "failed": "Import failed. Please check your file and try again",
+      "templateDownloadFailed": "Failed to download template",
+      "resultTitle": "Import results",
+      "successCount": "Success",
+      "failedCount": "Failed",
+      "rowError": "Row {{row}}: {{message}}"
+    }
+  },
+  "workflow": {
+    "title": "Process Designer",
+    "list": {
+      "title": "Process list",
+      "addNew": "New process"
+    },
+    "column": {
+      "code": "Process key",
+      "name": "Process name",
+      "draftStatus": "Status"
+    },
+    "field": {
+      "code": "Process key",
+      "codePlaceholder": "Enter process key",
+      "name": "Process name",
+      "namePlaceholder": "Enter process name",
+      "draftStatus": "Status",
+      "draftStatusPlaceholder": "Select status"
+    },
+    "status": {
+      "DRAFT": "Draft",
+      "MODIFIED": "Modified",
+      "PUBLISHED": "Published"
+    },
+    "action": {
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "message": {
+      "deleteTitle": "Delete process",
+      "deleteConfirm": "Are you sure you want to delete process \"{{name}}\"?",
+      "deleteSuccess": "Process deleted successfully",
+      "saveSuccess": "Process {{key}} saved",
+      "loadError": "Could not open process",
+      "importError": "Could not read BPMN file",
+      "deploySuccess": "Process {{key}} deployed to the engine",
+      "deployFailed": "Deploy failed. The design was saved and is not lost."
+    },
+    "designer": {
+      "titleCreate": "New process",
+      "titleUpdate": "Edit process",
+      "titleDetail": "View process",
+      "back": "Back",
+      "namePlaceholder": "Process name",
+      "save": "Save",
+      "viewXml": "View XML",
+      "export": "Export",
+      "import": "Import",
+      "renameTitle": "Process key changed",
+      "renameDesc": "The current process key is \"{{key}}\", different from the one you opened. Saving will create a NEW process instead of updating this one. Continue?",
+      "continue": "Continue",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "fit": "Fit viewport",
+      "noDeployHint": "Processes are stored for design and reference. This system does not execute them on a BPM engine.",
+      "deploy": "Sync",
+      "keyTaken": "Key '{{key}}' already belongs to process \"{{name}}\" (version {{version}}). Continuing would overwrite that process instead of creating a new one. Choose a different key — consider a scope prefix: 'nhap.', 'xuat.', 'qlcl.'.",
+      "keyCheckFailed": "Could not verify whether the process key is already taken. Retry; if it persists the engine is not responding."
+    },
+    "taskConfig": {
+      "title": "Step configuration",
+      "panelGroup": "Who performs the step",
+      "businessGroup": "Business step",
+      "hint": "Select a User Task or Sub Process on the diagram to configure",
+      "noConstraint": "— No constraint —",
+      "signRole": "Signing role",
+      "scopeLevel": "Org level",
+      "dueTime": "Due",
+      "dueTimePlaceholder": "Enter a number",
+      "dueUnit": "Unit",
+      "unitHour": "Hours",
+      "unitDay": "Days",
+      "screenRef": "Screen",
+      "screenRefPlaceholder": "Screen key in the runner registry",
+      "docTable": "Document table",
+      "docType": "Document type",
+      "docTypePlaceholder": "e.g. WAREHOUSE_ACCEPTANCE",
+      "codeField": "Code field",
+      "codeFieldPlaceholder": "e.g. soKeHoach",
+      "subTabId": "Sub tab",
+      "subTabIdPlaceholder": "e.g. bang-ke",
+      "columnSet": "Column set",
+      "columnSetPlaceholder": "e.g. plan-import",
+      "repeatSource": "Repeat source",
+      "repeatSourcePlaceholder": "e.g. soLanNhap",
+      "repeatSourceHint": "Set = the runner clones this group per import round; empty = plain group.",
+      "treeLabel": "Tree label",
+      "treeLabelPlaceholder": "Empty = use the step name",
+      "icon": "Icon",
+      "iconPlaceholder": "e.g. clipboard-list",
+      "roleScopeHint": "Only role and org level are declared here. The concrete unit is resolved at runtime from the document's warehouse tree, so one process serves every branch.",
+      "emptyMeansAll": "Empty = not declared. Configuration is stored inside the BPMN, so it follows the exact saved process version."
+    },
+    "xml": {
+      "title": "BPMN XML",
+      "copy": "Copy",
+      "copied": "Copied",
+      "copiedToast": "XML copied to clipboard",
+      "copyFailed": "Copy failed",
+      "copyFailedDesc": "The browser denied clipboard access. Please select and copy manually.",
+      "download": "Download"
+    },
+    "signRole": {
+      "KEEPER": "Warehouse keeper",
+      "PRESERV_TECH": "Preservation technician",
+      "CHIEF_ACCOUNTANT": "Chief accountant",
+      "BRANCH_LEADER": "Branch leader",
+      "BUYER": "Buyer",
+      "TEST_ORG_REP": "Testing organisation rep",
+      "TEAM_LEAD": "Inspection team lead",
+      "DELIVERER": "Deliverer",
+      "RECEIVER": "Receiver"
+    },
+    "scopeLevel": {
+      "DEPT": "Department",
+      "BRANCH": "Branch",
+      "SITE": "Site",
+      "BUILDING": "Building",
+      "LOT": "Bin/Lot"
+    },
+    "docTable": {
+      "PLAN": "Plan",
+      "STOCK_ORDER": "Stock order",
+      "BUSINESS_MINUTES": "Minutes",
+      "TALLY_SHEET": "Tally sheet",
+      "STOCK_VOUCHER": "Stock voucher",
+      "QUALITY_INSPECTION": "Quality inspection"
+    }
+  },
+  "goodsCategory": {
+    "title": "Goods Categories",
+    "form": {
+      "addTitle": "Add Goods Category",
+      "editTitle": "Update Goods Category",
+      "viewTitle": "Goods Category Detail",
+      "copyTitle": "Copy Goods Category"
+    },
+    "field": {
+      "categoryCode": "Category Code",
+      "categoryCodePlaceholder": "Enter category code",
+      "goodsClassName": "Goods Category Name",
+      "goodsClassNamePlaceholder": "Enter goods category name",
+      "ministryCode": "Managing Ministry",
+      "ministryCodePlaceholder": "Select managing ministry",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "status": "Status",
+      "statusPlaceholder": "Select status",
+      "updatedAt": "Updated Date",
+      "updatedBy": "Updated By",
+      "attachments": "Attachments",
+      "fileDinhKem": "Attachments"
+    },
+    "message": {
+      "deleteTitle": "Delete Record",
+      "deleteConfirm": "The record will be deactivated. Are you sure you want to delete?",
+      "createSuccess": "Created successfully",
+      "updateSuccess": "Updated successfully",
+      "deleteSuccess": "Deleted successfully",
+      "exitConfirmTitle": "Confirm Exit",
+      "exitConfirmDesc": "You have unsaved changes. Exit anyway?"
+    }
+  },
+  "reportConnection": {
+    "title": "Database connections",
+    "column": {
+      "code": "Code",
+      "name": "Name",
+      "url": "URL",
+      "driver": "Driver",
+      "username": "User"
+    },
+    "field": {
+      "code": "Connection code",
+      "codePlaceholder": "Enter connection code",
+      "name": "Connection name",
+      "namePlaceholder": "Enter connection name",
+      "url": "Connection URL",
+      "urlPlaceholder": "jdbc:oracle:thin:@host:1521/service",
+      "driver": "JDBC driver",
+      "driverPlaceholder": "Select or type a driver class",
+      "username": "Database user",
+      "usernamePlaceholder": "Enter database user",
+      "password": "Password",
+      "passwordPlaceholder": "Enter password",
+      "passwordKeepHint": "Leave empty to keep the current password",
+      "properties": "Pool properties",
+      "propertiesPlaceholder": "One key==value pair per line, e.g. maxConnectionsPerPartition==10",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description"
+    },
+    "form": {
+      "addTitle": "Add database connection",
+      "editTitle": "Edit database connection"
+    },
+    "action": {
+      "testConnect": "Test connection"
+    },
+    "message": {
+      "createSuccess": "Connection created successfully",
+      "updateSuccess": "Connection updated successfully",
+      "deleteSuccess": "Connection deleted successfully",
+      "deleteTitle": "Delete database connection",
+      "deleteConfirm": "Are you sure you want to delete the connection \"{{name}}\"?",
+      "testConnectSuccess": "Connected to the database successfully",
+      "testConnectFailed": "Could not connect to the database"
+    }
+  },
+  "reportApi": {
+    "title": "API data sources",
+    "type": {
+      "json": "Static JSON",
+      "sql": "SQL statement",
+      "rest": "REST API"
+    },
+    "column": {
+      "code": "Code",
+      "name": "Name",
+      "type": "Source type",
+      "contents": "Content",
+      "paramCodes": "Parameters"
+    },
+    "field": {
+      "code": "Source code",
+      "codePlaceholder": "Enter source code",
+      "name": "Source name",
+      "namePlaceholder": "Enter source name",
+      "type": "Source type",
+      "typePlaceholder": "Select source type",
+      "connection": "Database connection",
+      "connectionPlaceholder": "Select database connection",
+      "contents": "Content (SQL / REST URL)",
+      "contentsPlaceholder": "SELECT code, name FROM catalog WHERE type = :type",
+      "contentsHint": "Write parameters as :name for SQL and {name} for REST",
+      "paramPreview": "Parameters detected in the content",
+      "paramPreviewEmpty": "No parameter detected",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description"
+    },
+    "form": {
+      "addTitle": "Add API source",
+      "editTitle": "Edit API source"
+    },
+    "message": {
+      "createSuccess": "API source created successfully",
+      "updateSuccess": "API source updated successfully",
+      "deleteSuccess": "API source deleted successfully",
+      "deleteTitle": "Delete API source",
+      "deleteConfirm": "Are you sure you want to delete the API source \"{{name}}\"?"
+    }
+  },
+  "reportGroup": {
+    "title": "Report groups",
+    "column": {
+      "code": "Code",
+      "name": "Name",
+      "parentName": "Parent group",
+      "description": "Description"
+    },
+    "field": {
+      "code": "Group code",
+      "codePlaceholder": "Enter group code",
+      "name": "Group name",
+      "namePlaceholder": "Enter group name",
+      "parent": "Parent group",
+      "parentPlaceholder": "Select a parent (leave empty for a root group)",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description"
+    },
+    "form": {
+      "addTitle": "Add report group",
+      "editTitle": "Edit report group"
+    },
+    "message": {
+      "createSuccess": "Report group created successfully",
+      "updateSuccess": "Report group updated successfully",
+      "deleteSuccess": "Report group deleted successfully",
+      "deleteTitle": "Delete report group",
+      "deleteConfirm": "Are you sure you want to delete the group \"{{name}}\"?"
+    }
+  },
+  "reportConfig": {
+    "title": "Reports",
+    "column": {
+      "code": "Report code",
+      "name": "Report name",
+      "group": "Group",
+      "formats": "Export formats",
+      "description": "Description"
+    },
+    "tab": {
+      "general": "General",
+      "template": "JRXML template",
+      "variant": "Variants"
+    },
+    "field": {
+      "code": "Report code",
+      "codePlaceholder": "Enter report code",
+      "name": "Report name",
+      "namePlaceholder": "Enter report name",
+      "group": "Report group",
+      "groupPlaceholder": "Select report group",
+      "connection": "Database connection",
+      "connectionPlaceholder": "Select database connection",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "labelWidth": "Label width",
+      "labelWidthPlaceholder": "e.g. 160px or 30%",
+      "exportFlags": "Allowed exports",
+      "designTemplate": ".jrxml content",
+      "designTemplatePlaceholder": "Paste the .jrxml content or upload a file",
+      "templateHint": "Leave empty when editing to keep the current template",
+      "scriptValidate": "Parameter validation expression (MVEL)",
+      "scriptValidatePlaceholder": "e.g. fromDate != null && toDate != null"
+    },
+    "flag": {
+      "viewExport": "View on screen",
+      "exportOnline": "Direct export",
+      "exportOffline": "Background export",
+      "apiCallable": "Callable by external systems",
+      "dataExportMode": "Stream data page by page"
+    },
+    "form": {
+      "addTitle": "Add report",
+      "editTitle": "Edit report",
+      "copyTitle": "Clone report"
+    },
+    "action": {
+      "parameters": "Configure parameters",
+      "uploadTemplate": "Upload template",
+      "downloadTemplate": "Download template"
+    },
+    "message": {
+      "createSuccess": "Report created successfully",
+      "updateSuccess": "Report updated successfully",
+      "deleteSuccess": "Report deleted successfully",
+      "deleteTitle": "Delete report",
+      "deleteConfirm": "Are you sure you want to delete the report \"{{name}}\"?",
+      "loadDetailFailed": "Could not load the report detail",
+      "readTemplateFailed": "Could not read the template file"
+    }
+  },
+  "reportTemplate": {
+    "section": {
+      "listTitle": "Variants",
+      "addTitle": "Add variant",
+      "editTitle": "Edit variant"
+    },
+    "column": {
+      "name": "Variant name",
+      "scriptApply": "Apply condition"
+    },
+    "field": {
+      "name": "Variant name",
+      "namePlaceholder": "Enter variant name",
+      "scriptApply": "Apply condition (MVEL)",
+      "scriptApplyPlaceholder": "e.g. goodsClass == \"FOOD\"",
+      "scriptApplyHint": "The variant is used when this expression evaluates to true",
+      "designTemplate": ".jrxml content",
+      "jrxmlKeepHint": "Leave empty to keep the current .jrxml file"
+    },
+    "message": {
+      "createSuccess": "Variant created successfully",
+      "updateSuccess": "Variant updated successfully",
+      "deleteSuccess": "Variant deleted successfully",
+      "deleteTitle": "Delete variant",
+      "deleteConfirm": "Are you sure you want to delete the variant \"{{name}}\"?",
+      "loadFailed": "Could not load the variant content",
+      "jrxmlRequired": "A .jrxml content is required when adding a variant",
+      "saveReportFirst": "Save the report first, then add variants"
+    }
+  },
+  "reportParameter": {
+    "title": "Parameter configuration",
+    "section": {
+      "listTitle": "Parameters",
+      "addTitle": "Add parameter",
+      "editTitle": "Edit parameter",
+      "paramConfigs": "Input value sources",
+      "paramConfigsHint": "Values passed to the API source: fixed, or taken from another parameter"
+    },
+    "column": {
+      "position": "Row / Column",
+      "hiddenName": "Variable",
+      "name": "Label",
+      "elementType": "Control type"
+    },
+    "configType": {
+      "fromParam": "From another parameter",
+      "fixed": "Fixed value"
+    },
+    "field": {
+      "name": "Display label",
+      "namePlaceholder": "Enter the display label",
+      "hiddenName": "Variable name (Jasper)",
+      "hiddenNamePlaceholder": "e.g. fromDate",
+      "type": "Data type",
+      "typePlaceholder": "Select data type",
+      "elementType": "Control type",
+      "elementTypePlaceholder": "Select control type",
+      "positionX": "Row",
+      "positionY": "Column",
+      "defaultValue": "Default value",
+      "defaultValuePlaceholder": "Enter default value",
+      "format": "Format",
+      "formatPlaceholder": "e.g. dd/MM/yyyy",
+      "apiSource": "Data source",
+      "apiSourcePlaceholder": "Select API source",
+      "bindingValue": "Value column",
+      "bindingValuePlaceholder": "Column name in the API result",
+      "bindingLabel": "Label column",
+      "bindingLabelPlaceholder": "Column name in the API result",
+      "columnsShow": "Displayed columns",
+      "columnsShowPlaceholder": "code,name",
+      "headersShow": "Column headers",
+      "headersShowPlaceholder": "Code,Name",
+      "sizeColumnsShow": "Column widths",
+      "sizeColumnsShowPlaceholder": "100,200",
+      "flags": "Options",
+      "scriptOnChange": "On-change expression (MVEL)",
+      "scriptOnChangePlaceholder": "Leave empty when no dependent parameter",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter description",
+      "configCodePlaceholder": "Parameter code of the API source",
+      "configFixedPlaceholder": "Fixed value",
+      "configFromParamPlaceholder": "Select the source parameter"
+    },
+    "flag": {
+      "required": "Required",
+      "disable": "Read only",
+      "hidden": "Hidden",
+      "showLabel": "Show label"
+    },
+    "action": {
+      "addConfig": "Add row"
+    },
+    "message": {
+      "createSuccess": "Parameter created successfully",
+      "updateSuccess": "Parameter updated successfully",
+      "deleteSuccess": "Parameter deleted successfully",
+      "deleteTitle": "Delete parameter",
+      "deleteConfirm": "Are you sure you want to delete the parameter \"{{name}}\"?",
+      "positionConflictTitle": "The cell is already taken",
+      "positionConflictConfirm": "Another parameter already occupies this cell. Continuing will move it elsewhere. Are you sure?"
+    }
+  },
+  "reportViewer": {
+    "title": "View / export reports",
+    "field": {
+      "catalogSearchPlaceholder": "Search by report code or name",
+      "selectPlaceholder": "Select a value",
+      "gridPlaceholder": "Pick from the list"
+    },
+    "action": {
+      "view": "View report",
+      "exportPdf": "Export PDF",
+      "exportXlsx": "Export XLSX",
+      "exportXls": "Export XLS",
+      "exportDocx": "Export DOCX",
+      "exportCsv": "Export CSV",
+      "exportOffline": "Background export"
+    },
+    "offline": {
+      "title": "Background export",
+      "hint": "The request goes into a queue. Check the result on the Export history screen.",
+      "note": "Note",
+      "notePlaceholder": "Enter a note for this export",
+      "submit": "Submit request"
+    },
+    "message": {
+      "selectReport": "Pick a report from the catalog on the left to start",
+      "loadCatalogFailed": "Could not load the report catalog",
+      "loadFormFailed": "Could not load the report parameters",
+      "paramInvalid": "Please fill in all required parameters",
+      "viewFailed": "Viewing the report failed",
+      "exportFailed": "Exporting the report failed",
+      "offlineQueued": "The export request has been queued",
+      "offlineFailed": "Could not queue the export request"
+    }
+  },
+  "exportHistory": {
+    "title": "Export history",
+    "status": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "done": "Completed",
+      "error": "Failed"
+    },
+    "column": {
+      "reportCode": "Report code",
+      "reportName": "Report name",
+      "docType": "Format",
+      "note": "Note",
+      "status": "Status",
+      "fileName": "File name",
+      "fileSize": "Size",
+      "userName": "Requested by",
+      "requestedDatetime": "Requested at",
+      "finishedDatetime": "Finished at"
+    },
+    "field": {
+      "reportCode": "Report code",
+      "reportCodePlaceholder": "Enter report code",
+      "reportName": "Report name",
+      "reportNamePlaceholder": "Enter report name",
+      "note": "Note",
+      "notePlaceholder": "Enter note",
+      "status": "Status",
+      "statusPlaceholder": "Select status"
+    },
+    "action": {
+      "refresh": "Refresh",
+      "download": "Download",
+      "downloadDisabled": "File is not ready yet"
+    },
+    "message": {
+      "downloadFailed": "Download failed"
+    }
+  },
+  "goodsAttribute": {
+    "title": "Goods Attribute Catalog",
+    "breadcrumb": "Goods Attribute",
+    "notFound": "No goods attribute found",
+    "quickSearchPlaceholder": "Search by attribute code, name",
+    "column": {
+      "code": "Attribute Code",
+      "name": "Attribute Name",
+      "dataType": "Data Type",
+      "appliedGoodsGroup": "Applied Goods Group",
+      "status": "Status",
+      "action": "Action"
+    },
+    "field": {
+      "code": "Attribute Code",
+      "codePlaceholder": "e.g. TT-DO-AM",
+      "name": "Attribute Name",
+      "namePlaceholder": "Enter attribute name",
+      "dataType": "Data Type",
+      "dataTypePlaceholder": "Select data type",
+      "measureUnit": "Measure Unit",
+      "measureUnitPlaceholder": "e.g. %, ppm, tons",
+      "appliedGoodsGroup": "Applied Goods Group",
+      "appliedGoodsGroupPlaceholder": "Select applied goods group",
+      "status": "Status",
+      "description": "Description",
+      "descriptionPlaceholder": "Enter attribute description",
+      "attachments": "Attachments",
+      "isRequired": "Required",
+      "manageSerial": "Serial Management",
+      "isSystem": "System Attribute",
+      "valuelist": "Value List"
+    },
+    "valuelist": {
+      "title": "Value List",
+      "addValue": "Add Value",
+      "code": "Code",
+      "label": "Display Value",
+      "codePlaceholder": "Enter code",
+      "labelPlaceholder": "Enter display value",
+      "empty": "No values. Click '+ Add Value' to create one."
+    },
+    "form": {
+      "addTitle": "Add Goods Attribute",
+      "editTitle": "Update Goods Attribute",
+      "viewTitle": "Goods Attribute Details"
+    },
+    "message": {
+      "deleteTitle": "Delete Record",
+      "deleteConfirm": "The record will be soft deleted (inactive). Are you sure?",
+      "createSuccess": "Created successfully",
+      "updateSuccess": "Updated successfully",
+      "deleteSuccess": "Deleted successfully",
+      "exitConfirmTitle": "Confirm Exit",
+      "exitConfirmDesc": "You have unsaved changes. Exit anyway?"
+    },
+    "validation": {
+      "codeRequired": "Please enter: Attribute Code",
+      "codeDuplicate": "Code already exists: {code}",
+      "codeMaxLength": "Attribute code cannot exceed 30 characters",
+      "nameRequired": "Please enter: Attribute Name",
+      "nameMaxLength": "Attribute name cannot exceed 100 characters",
+      "dataTypeRequired": "Please enter: Data Type",
+      "measureUnitMaxLength": "Measure unit cannot exceed 30 characters",
+      "descriptionMaxLength": "Description cannot exceed 1000 characters",
+      "valueListRequired": "Please provide at least one value for list data type"
+    }
+  },
+  "notifyTemplate": {
+    "title": "Notification template configuration",
+    "filter": {
+      "quick": "Quick search",
+      "quickPlaceholder": "Enter event code or title",
+      "showAdvanced": "Advanced filter",
+      "hideAdvanced": "Hide advanced filter"
+    },
+    "column": {
+      "orgUnitCode": "Org unit",
+      "moduleCode": "Module",
+      "channelCode": "Channel",
+      "eventCode": "Event code",
+      "senderCode": "Sender",
+      "contentType": "Content type",
+      "status": "Status",
+      "updatedAt": "Updated date"
+    },
+    "field": {
+      "orgUnitCode": "Org unit",
+      "orgUnitCodePlaceholder": "Select org unit",
+      "moduleCode": "Module",
+      "moduleCodePlaceholder": "Select module",
+      "channelCode": "Channel",
+      "channelCodePlaceholder": "Select channel",
+      "eventCode": "Event code",
+      "eventCodePlaceholder": "e.g. IMPORT_BATCH_APPROVED",
+      "senderCode": "Sender (SMS gateway)",
+      "senderCodePlaceholder": "Select SMS gateway",
+      "contentType": "Content type",
+      "retryNumber": "Retry count",
+      "titleTemplate": "Title",
+      "titleTemplatePlaceholder": "e.g. Batch ${docNo} has been approved",
+      "bodyTemplate": "Body",
+      "bodyTemplatePlaceholder": "Notification body, use ${varName} to insert a variable",
+      "sampleVariables": "Sample variables (JSON)",
+      "sampleVariablesPlaceholder": "{\"docNo\": \"NK-2026-001\", \"userName\": \"John Doe\"}",
+      "linkTemplate": "Open-screen link",
+      "status": "Status",
+      "retryIntervalSec": "Retry interval (seconds)"
+    },
+    "action": {
+      "copy": "Duplicate"
+    },
+    "form": {
+      "addTitle": "Add notification template",
+      "editTitle": "Edit notification template",
+      "viewTitle": "Notification template detail",
+      "copyTitle": "Duplicate notification template",
+      "previewTitle": "Preview",
+      "previewError": "The content has a syntax error:",
+      "syntaxHint": "Insert a variable with ${varName}. Variables missing from Sample variables are reported in the Preview panel.",
+      "linkHint": "Leave empty if clicking the notification should not open a screen. The rendered value appears in the Preview panel.",
+      "linkInvalidWeb": "WEB channel: the link must start with / (or a ${...} variable).",
+      "linkInvalidMobile": "MOBILE channel: the link must look like scheme://... (or a ${...} variable).",
+      "variablesInvalid": "Sample variables is not a JSON object - Preview is rendering with an empty variable set."
+    },
+    "message": {
+      "createSuccess": "Notification template created successfully",
+      "updateSuccess": "Notification template updated successfully",
+      "deleteSuccess": "Notification template deleted successfully"
+    }
+  },
+  "notifyClientApp": {
+    "title": "Notification client apps",
+    "filter": {
+      "quickPlaceholder": "Enter app code or name",
+      "showAdvanced": "Advanced filter",
+      "hideAdvanced": "Hide advanced filter"
+    },
+    "channel": {
+      "WEB": "Web",
+      "MOBILE": "Mobile"
+    },
+    "column": {
+      "appCode": "App code",
+      "appName": "App name",
+      "channelCode": "Channel",
+      "baseUrl": "Base URL",
+      "moduleCodes": "Modules",
+      "fcmProjectId": "Firebase project",
+      "status": "Status"
+    },
+    "field": {
+      "appCode": "App code",
+      "appCodePlaceholder": "e.g. DTNN_MOBILE",
+      "appName": "App name",
+      "appNamePlaceholder": "Enter app name",
+      "channelCode": "Channel",
+      "channelCodePlaceholder": "Select channel",
+      "baseUrl": "Base URL",
+      "moduleCodes": "Modules",
+      "credential": "Firebase key (service account)",
+      "status": "Status"
+    },
+    "credential": {
+      "existing": "Key of project {{projectId}} is on file",
+      "none": "No key",
+      "picked": "Key of project {{projectId}}",
+      "willClear": "The current key will be removed on save",
+      "replace": "Replace key",
+      "clear": "Remove key",
+      "undo": "Undo change",
+      "errorNotJson": "The file is not valid JSON",
+      "errorNotServiceAccount": "The file is not a Firebase service account key",
+      "errorNoProjectId": "The key file has no project_id",
+      "errorMissingField": "The key file is missing client_email, private_key, client_id or private_key_id",
+      "errorTooLarge": "The file is too large to be a service account key",
+      "errorRead": "Cannot read the file"
+    },
+    "form": {
+      "addTitle": "Add notification client app",
+      "editTitle": "Edit notification client app",
+      "viewTitle": "Notification client app details",
+      "appCodeInvalid": "App code must be 2-50 characters: uppercase A-Z, digits 0-9 and underscore",
+      "baseUrlRequiredMobile": "Base URL is required for the Mobile channel",
+      "baseUrlInvalidMobile": "Mobile: base URL must look like scheme://... (e.g. dtnn://)",
+      "baseUrlInvalidWeb": "Web: base URL must start with http:// or https://"
+    },
+    "message": {
+      "createSuccess": "Notification client app created successfully",
+      "updateSuccess": "Notification client app updated successfully",
+      "deleteSuccess": "Notification client app deleted successfully",
+      "exitConfirmTitle": "Confirm Exit",
+      "exitConfirmDesc": "You have unsaved changes. Exit anyway?"
+    }
+  },
+  "sendLog": {
+    "title": "Notification send log",
+    "column": {
+      "createdAt": "Sent at",
+      "channelCode": "Channel",
+      "status": "Status",
+      "recipient": "Recipient",
+      "eventCode": "Event code",
+      "renderedTitle": "Title",
+      "orgUnitCode": "Org unit",
+      "moduleCode": "Module",
+      "correlationId": "Correlation ID",
+      "requestId": "Request ID"
+    },
+    "status": {
+      "sent": "Sent",
+      "failed": "Failed",
+      "renderError": "Template error",
+      "noAddress": "No address",
+      "noTemplate": "Template not configured",
+      "unsupportedChannel": "Channel not supported yet",
+      "retrying": "Retrying"
+    },
+    "channel": {
+      "email": "Email",
+      "sms": "SMS",
+      "web": "Web notification",
+      "mobile": "App notification"
+    },
+    "filter": {
+      "keyword": "Search in content",
+      "keywordPlaceholder": "Search in sent title and body",
+      "showAdvanced": "Advanced filter",
+      "hideAdvanced": "Hide advanced filter",
+      "errorOnly": "Failed sends only",
+      "from": "From",
+      "to": "To",
+      "rangeHint": "Keep a time range: content search cannot use an index, so the server scans the whole log."
+    },
+    "field": {
+      "recipientPlaceholder": "Exact email / phone number / username",
+      "eventCodePlaceholder": "e.g. IMPORT_APPROVED",
+      "correlationIdPlaceholder": "Correlation ID passed by the publishing module"
+    },
+    "action": {
+      "trace": "View whole event (all recipients, all channels)",
+      "resend": "Resend"
+    },
+    "detail": {
+      "title": "Notification send detail",
+      "notDelivered": "Notification did NOT reach the recipient",
+      "noReason": "No reason recorded.",
+      "body": "Sent content",
+      "variables": "Variables used",
+      "provider": "Provider response",
+      "empty": "(no data)",
+      "scope": "Org unit / Module",
+      "template": "Template",
+      "noTemplateUsed": "No template used",
+      "attemptCount": "Attempts",
+      "attemptUnknown": "Unknown",
+      "readAt": "Read at",
+      "contentTypeHint": "Content is {{type}}, shown as plain text.",
+      "providerHint": "Raw provider response for reconciliation. SMS channel only.",
+      "nextRetryHint": "The system will retry at {{time}}.",
+      "retryEvery": "retry every {{sec}} seconds",
+      "lastAttemptAt": "Last attempt",
+      "history": "Previous attempts",
+      "auto": "automatic"
+    },
+    "message": {
+      "resendDone": "Resent — see the new status in the detail"
+    }
+  }
+}

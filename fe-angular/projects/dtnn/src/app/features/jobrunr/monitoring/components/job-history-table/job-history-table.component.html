@@ -1,0 +1,81 @@
+<!--
+  Card theo khuôn màn chuẩn (Figma `First page`): tiêu đề trái — tìm kiếm phải, kẻ ngăn, bảng, phân trang.
+  Bảng, sắp xếp, STT, ghim cột, ẩn/hiện cột đều do `cdtnn-table` lo — component KHÔNG đè CSS bảng.
+-->
+<section class="job-history-card">
+  <div class="job-history-card__header">
+    <h4 cmmHeading fontSize="18px" weight="bold" class="job-history-card__title">
+      {{ 'monitoring.history.title' | translate }}
+    </h4>
+
+    <cmm-search-input
+      class="job-history-card__search"
+      [ngModel]="searchKeyword()"
+      (ngModelChange)="handleSearchInput($event)"
+      [showClear]="true"
+      [placeholder]="'monitoring.history.searchPlaceholder' | translate"
+      [clearAriaLabel]="'common.reset' | translate"
+      [searchAriaLabel]="'common.search' | translate"
+      (onClear)="handleSearchInput('')"
+    />
+  </div>
+
+  <hr class="job-history-card__divider" />
+
+  <cdtnn-table
+    [columns]="columnDefinitions()"
+    [dataSources]="facade.displayedJobs()"
+    [currentPage]="facade.page()"
+    [itemPerPage]="facade.pageSize()"
+    [props]="tableProps()"
+    (onSort)="handleTableSort($event)"
+    (onClickRecord)="handleRowClick($event)"
+  >
+    <ng-template #idColTemplate let-value let-rowData="rowData">
+      <span class="font-mono text-xs">{{ value || rowData?.id || '-' }}</span>
+    </ng-template>
+
+    <ng-template #jobNameColTemplate let-value let-rowData="rowData">
+      @if (rowData?.jobName) {
+        <span [pTooltip]="rowData.jobName" tooltipPosition="top" class="font-semibold">{{ value || rowData.jobName }}</span>
+      } @else {
+        <span>-</span>
+      }
+    </ng-template>
+
+    <ng-template #createdAtColTemplate let-value let-rowData="rowData">
+      <span>{{ value || rowData?.createdAt || '-' }}</span>
+    </ng-template>
+
+    <ng-template #scheduledTimeColTemplate let-value let-rowData="rowData">
+      <span>{{ value || rowData?.scheduledTime || rowData?.nextRun || '-' }}</span>
+    </ng-template>
+
+    <ng-template #stateColTemplate let-value let-rowData="rowData">
+      @let stateVal = value || rowData?.state;
+      <span cmmStatusBadge [status]="getBadgeStatus(stateVal)" [statusText]="getStateLabel(stateVal)"></span>
+    </ng-template>
+
+    <!--
+      Chỉ có Xoá (BR-MON-07). Bọc chặn click lan lên hàng: hàng có `isClickRecord` — bấm Xoá mà
+      lan lên là chọn luôn job đó sang khung chi tiết.
+    -->
+    <ng-template #actionColTemplate let-rowData="rowData">
+      @if (canDeleteJob(rowData)) {
+        <span (click)="$event.stopPropagation()" (keydown)="$event.stopPropagation()">
+          <cdtnn-row-actions [showEdit]="false" (remove)="handleDeleteJob(rowData)"></cdtnn-row-actions>
+        </span>
+      }
+    </ng-template>
+  </cdtnn-table>
+
+  <cdtnn-paginator
+    [props]="{
+      totalRecords: facade.totalElements(),
+      recordPerPage: facade.pageSize(),
+      currentPage: facade.page() + 1,
+      rowsPerPageOptions: pageSizeOptions
+    }"
+    (onPageChange)="handlePageChange($event)"
+  ></cdtnn-paginator>
+</section>

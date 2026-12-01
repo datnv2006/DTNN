@@ -1,0 +1,166 @@
+
+<div class="import-doc-type-dialog">
+  <!-- HEADER -->
+  <div class="import-doc-type-dialog__header">
+    <h4 cmmHeading class="import-doc-type-dialog__title">
+      Nhập dữ liệu từ file
+    </h4>
+
+    <button
+      type="button"
+      class="import-doc-type-dialog__template"
+      [disabled]="downloadingTemplate() || uploading()"
+      (click)="handleDownloadTemplate()"
+    >
+      <i
+        class="pi pi-download"
+        [class.pi-spin]="downloadingTemplate()"
+        aria-hidden="true"
+      ></i>
+      <span>
+        {{ downloadingTemplate() ? 'Đang tải...' : 'Tải file mẫu' }}
+      </span>
+    </button>
+  </div>
+
+  <!-- BODY -->
+  <div class="import-doc-type-dialog__body">
+   <div
+  class="import-doc-type-dialog__upload-area"
+  [class.import-doc-type-dialog__upload-area--disabled]="uploading()"
+  [attr.role]="'button'"
+  [attr.tabindex]="uploading() ? -1 : 0"
+  [attr.aria-disabled]="uploading()"
+  (click)="handleChooseFile()"
+  (keydown.enter)="handleChooseFile(); $event.stopPropagation()"
+  (keydown.space)="handleChooseFile(); $event.preventDefault(); $event.stopPropagation()"
+  (dragover)="handleDragOver($event)"
+  (drop)="handleDrop($event)"
+>
+      <i
+        class="pi pi-cloud-upload import-doc-type-dialog__upload-icon"
+        aria-hidden="true"
+      ></i>
+
+      <div class="import-doc-type-dialog__upload-text">
+        Kéo thả file vào đây
+      </div>
+
+      <div class="import-doc-type-dialog__choose">
+        hoặc
+       <button
+  type="button"
+  [disabled]="uploading()"
+  (click)="handleChooseFile(); $event.stopPropagation()"
+  (keydown.enter)="$event.stopPropagation()"
+  (keydown.space)="$event.stopPropagation()"
+>
+  Chọn file
+</button>
+      </div>
+
+      <div class="import-doc-type-dialog__hint">
+        .xlsx, .xls · Tối đa {{ maxSizeMb }} MB
+      </div>
+    </div>
+
+    <input
+      #fileInput
+      type="file"
+      hidden
+      accept=".xlsx,.xls"
+      (change)="handleFileSelected($event)"
+    />
+
+    <!-- FILE ĐÃ CHỌN -->
+   
+    <!-- FILE ĐÃ CHỌN -->
+    @if (selectedFile(); as file) {
+      <div class="import-doc-type-dialog__selected-file">
+        <i
+          class="pi pi-file-excel import-doc-type-dialog__excel-icon"
+          aria-hidden="true"
+        ></i>
+
+        <div class="import-doc-type-dialog__file-info">
+          <span
+            class="import-doc-type-dialog__file-name"
+            [title]="file.name"
+          >
+            {{ file.name }}
+          </span>
+          <span class="import-doc-type-dialog__file-size">
+            {{ formatFileSize(file.size) }}
+          </span>
+        </div>
+
+        <button
+          type="button"
+          class="import-doc-type-dialog__remove-file"
+          aria-label="Bỏ chọn file"
+          title="Bỏ chọn file"
+          [disabled]="uploading()"
+          (click)="handleRemoveFile($event)"
+        >
+          <i class="pi pi-times" aria-hidden="true"></i>
+        </button>
+      </div>
+    }
+
+
+    <!-- THÔNG BÁO LỖI -->
+    
+<!-- Thông báo lỗi import -->
+    <!-- THÔNG BÁO LỖI -->
+    @if (fileError(); as message) {
+      <!-- Sai định dạng / dung lượng file -->
+      <div class="import-doc-type-dialog__file-error" role="alert">
+        <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+        <span>{{ message }}</span>
+      </div>
+    }
+
+    @if (errorBox(); as box) {
+      <!-- Backend: "File chưa đúng định dạng" / "Dữ liệu trong file không hợp lệ" + các dòng lỗi -->
+      <div class="import-error-box" role="alert">
+        <div class="import-error-box__title">
+          <i class="pi pi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ box.title }}</span>
+        </div>
+
+        @if (box.items.length > 0) {
+          <ul class="import-error-box__list">
+            @for (item of box.items; track $index) {
+              <li>{{ item }}</li>
+            }
+          </ul>
+        }
+      </div>
+    }
+
+  </div>
+
+  <!-- FOOTER -->
+  <div class="import-doc-type-dialog__footer">
+    <cmm-button
+      type="button"
+      label="Hủy"
+      severity="secondary"
+      [outlined]="true"
+      [disabled]="uploading()"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+
+ 
+<cmm-button
+  type="button"
+  label="Nhập dữ liệu"
+  icon="pi pi-file-import"
+  [disabled]="!selectedFile() || uploading() || !!fileError()"
+  [loading]="uploading()"
+  (onClick)="handleImport()"
+></cmm-button>
+
+  </div>
+</div>
+

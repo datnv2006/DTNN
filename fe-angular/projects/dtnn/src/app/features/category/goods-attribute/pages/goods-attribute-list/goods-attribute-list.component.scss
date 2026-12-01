@@ -1,0 +1,121 @@
+// Bố cục theo Figma khung `First page`: MỘT card chứa header + lọc + bảng, kẻ ngăn giữa.
+// (Trước đây 2 khối SEARCH / TABLE border riêng theo Rule §11.10 — đổi theo Figma, khuôn
+// dùng chung với `ap-domain-list` (danh mục dùng chung).)
+// Màu lấy từ biến theme, KHÔNG hardcode mã hex (Rule §10).
+.goods-attribute-list {
+  // Figma: fill surface/default · viền 1px border/subtle · bo 12 · pad 20 · gap 12 (dọc)
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  // Đường kẻ giữa phần tìm kiếm và bảng danh sách
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  // Header theo Figma: tiêu đề trái — ô tìm + Lọc nâng cao phải.
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // Không có `CmmHeadingDirective` khai ở component này (khác `ap-domain-list` /
+  // `goods-category-list`) — không có inline style nào đè, nên set thẳng ở đây đủ để
+  // khớp Figma Heading/Medium/Bold: Inter 700, 24/28.
+  &__title {
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 28px;
+    color: var(--p-text-color);
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  &__search-quick-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    justify-content: flex-end;
+    // nowrap: ô tìm co lại (tới 160px) thay vì đẩy nút xuống dòng; quá hẹp thì cả cụm xuống dưới tiêu đề (header wrap)
+    // KHÔNG đặt `min-width: 0` — nó làm cụm co mãi không bao giờ wrap, 4 nút bị bóp và nhãn
+    // rớt 2 dòng ("Ẩn lọc nâng / cao") ở màn ~1300px. Để `auto` (= min-content) thì header tự wrap.
+    flex-wrap: nowrap;
+
+    // Nút giữ nguyên bề rộng nhãn; chỉ ô tìm nhanh được co.
+    > cmm-button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  // Icon kính lúp, nút × đều nằm trong `cmm-search-input` của core — màn chỉ lo bề rộng.
+  // (Trước 23/09 chỗ này tự chừa `padding-right: 56px !important` cho icon; bỏ.)
+  // Ô tìm co trước các nút để header (tiêu đề dài + 4 nút) nằm 1 dòng; chỉ khi hẹp hơn 160px mới xuống dòng
+  &__quick {
+    flex: 1 1 240px;
+    min-width: 160px;
+    max-width: 320px;
+  }
+
+  &__quick-search {
+    display: block;
+    width: 100%;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline).
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+}
+
+// Link ở cột Mã thuộc tính — mở popup Xem chi tiết.
+// Khai Ở NGOÀI khối `.goods-attribute-list` cho khớp `goods-category-list`: thẻ <a> nằm trong
+// `ng-template` do `cdtnn-table` render, đừng buộc nó vào cây chọn của màn.
+.goods-attribute-code-link {
+  color: var(--p-primary-color);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--p-primary-hover-color);
+    text-decoration: underline;
+  }
+}

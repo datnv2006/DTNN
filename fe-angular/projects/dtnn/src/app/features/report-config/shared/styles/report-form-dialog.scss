@@ -1,0 +1,52 @@
+// Bố cục dùng CHUNG cho các dialog thêm/sửa của phân hệ Báo cáo động.
+.report-form-dialog {
+  // KHUNG dialog (header / body / footer + padding/display/gap/justify) do theme `dtnn_v1` của
+  // core lo theo Figma `Popup / Top · Body · Bot` — bắt theo quy ước tên
+  // `*-dialog__header|__body|__footer`. KHÔNG khai lại khung ở đây: CSS component ngoài @layer
+  // sẽ đè mất khung core. File này chỉ giữ phần NỘI DUNG (lưới trường) + hành vi riêng của màn
+  // (footer ghim khi form dài, biến thể canh 2 đầu cho nút Kiểm tra kết nối).
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px; // Figma Modal Body / Grid: 2 cột cách 16
+
+    @media (max-width: 768px) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; // Figma Field: nhãn → ô cách 4 (pad dưới của frame Label)
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set những gì core không có ý kiến.
+    label,
+    .field-caption {
+      font-weight: 500;
+    }
+  }
+
+  // Form dài -> ghim cụm nút ở cuối màn khi cuộn (Rule §11.5). Hành vi ghim là riêng của dialog
+  // này, KHÔNG phải khung mặc định của theme -> giữ lại vị trí sticky, bỏ display/gap/padding/
+  // justify mà theme đã lo theo quy ước `*-dialog__footer`.
+  &__footer {
+    position: sticky;
+    // Theme core kéo footer nằm trong body ra mép bằng margin-bottom -20px (= padding dọc của body). `bottom: 0`
+    // thì sticky đẩy footer LÊN 20px cho khớp đáy vùng nội dung ⇒ đè mất khoảng gap, vạch footer dính trường cuối
+    // (popup Lập báo cáo 08/10). Bù đúng phần margin âm.
+    bottom: -20px;
+    background: var(--p-content-background);
+  }
+
+  // reportConnection: nút "Kiểm tra kết nối" tách trái, Hủy/Lưu dồn phải — theme chỉ lo canh
+  // phải mặc định cho footer, biến thể canh 2 đầu này là riêng của màn nên vẫn khai tại đây.
+  &__footer--split {
+    justify-content: space-between;
+  }
+}

@@ -1,0 +1,11 @@
+<div class="app-shell">
+  <cdtnn-shell-sidebar [items]="items()"></cdtnn-shell-sidebar>
+  <div class="app-shell__wrap">
+    <div class="app-shell__cont">
+      <dtnn-shell-profile-header [items]="items()" (logout)="onLogout()"></dtnn-shell-profile-header>
+      <div class="app-shell__page">
+        <router-outlet></router-outlet>
+      </div>
+    </div>
+  </div>
+</div>

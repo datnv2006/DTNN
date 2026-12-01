@@ -1,0 +1,21 @@
+:host {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cdtnn-truncated {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  &__code {
+    font-weight: 600;
+  }
+
+  &__sep {
+    opacity: 0.6;
+  }
+}

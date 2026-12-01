@@ -1,0 +1,35 @@
+services:
+  app:
+    # Tận dụng luôn các biến môi trường có sẵn từ GitLab CI
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-jobrunr-service}:latest
+    container_name: ${IMAGE_NAME:-jobrunr-service}-api
+    restart: unless-stopped
+    # 8099, KHÔNG phải 8096: host 8096 đã do report-service giữ ("8096:8095").
+    # Đổi cổng thì sửa cùng lúc application.yml, Dockerfile và api-gateway/gateway-routes.yml.
+    ports:
+      - "8099:8099"
+    # DB_URL/DB_USERNAME/DB_PASSWORD, KEYCLOAK_ISSUER_URI, JOBRUNR_WORKER_COUNT...
+    # nằm trong .env — CI sinh từ biến CI/CD (xem .deploy_template ở .gitlab-ci.yml).
+    # Danh mục biến: backend/.env.example
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - TZ=Asia/Ho_Chi_Minh
+      # outputDir tương đối của tiến trình backup tính từ đây. Named volume để file backup
+      # sống qua `docker compose up --force-recreate` của mỗi lần deploy.
+      - BACKUP_ROOT=/app/backups
+    volumes:
+      - jobrunr-backups:/app/backups
+    networks:
+      - dtnn-net
+
+volumes:
+  jobrunr-backups:
+
+networks:
+  # Tạo một lần trên host: docker network create dtnn-net
+  # external => api-gateway phân giải được tên container jobrunr-service-api để route sang
+  dtnn-net:
+    external: true
+    name: dtnn-net

@@ -1,0 +1,9 @@
+<cdtnn-header
+  [showSearch]="true"
+  [searchPlaceholder]="'Tìm kiếm người dùng, vai trò, phân quyền...'"
+  [notificationCount]="3"
+  [user]="user()"
+  (searchChange)="handleSearch($event)"
+  (notificationClick)="handleNotification()"
+  (profileClick)="handleProfile()"
+></cdtnn-header>

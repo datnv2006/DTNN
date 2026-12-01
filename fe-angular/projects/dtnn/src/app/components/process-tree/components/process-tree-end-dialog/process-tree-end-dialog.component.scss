@@ -1,0 +1,188 @@
+// Chuyển từ wf-ktxh-* của prototype (workflow-runner/style.css).
+$primary: #c61f1b;
+
+.ktxh-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.ktxh-modal {
+  // Bỏ style mặc định của thẻ <dialog> để giữ bố cục cũ (overlay flex canh giữa)
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: inherit;
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.ktxh-head {
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $primary;
+  border-bottom: 1px solid #edeeef;
+}
+
+.ktxh-body {
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #262626;
+}
+
+.ktxh-body--plain {
+  padding: 18px 22px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #222;
+}
+
+.ktxh-note {
+  margin: 0;
+  color: #6b7076;
+  font-size: 13px;
+}
+
+.ktxh-list {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  color: #6b7076;
+  font-size: 13px;
+}
+
+.ktxh-table {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 6px 8px;
+    border: 1px solid #edeeef;
+    text-align: left;
+  }
+
+  th {
+    background: #fafbfb;
+    font-weight: 600;
+  }
+
+  .ktxh-num {
+    text-align: right;
+    white-space: nowrap;
+  }
+}
+
+.ktxh-missing {
+  color: $primary;
+  font-weight: 600;
+}
+
+.ktxh-label {
+  display: block;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ktxh-required {
+  color: $primary;
+}
+
+.ktxh-textarea {
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid #dcdee0;
+  border-radius: 6px;
+  font: inherit;
+  resize: vertical;
+}
+
+// Xuất: lý do chênh lệch bắt buộc — ô viền đỏ tới khi nhập (quyet-dinh-xuat-giao-nhiem-vu.md §6.3)
+.ktxh-textarea--invalid {
+  border-color: $primary;
+}
+
+// Xuất: khối cảnh báo đỏ "Số lượng xuất không khớp quyết định"
+.ktxh-alert {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid #fed7df;
+  border-radius: 6px;
+  background: #fff4f7;
+}
+
+.ktxh-alert-title {
+  margin: 0 0 8px;
+  color: $primary;
+  font-weight: 600;
+}
+
+.ktxh-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #edeeef;
+  background: #fafbfb;
+}
+
+// cmm-button gắn class lên thẻ bọc, nút thật là .p-button bên trong. Style PrimeNG nằm trong
+// @layer primeng nên rule không layer dưới đây luôn thắng — giữ đúng giao diện nút thuần trước đây.
+// Thẻ bọc inline-flex để không sinh khoảng trống dòng chữ dưới nút.
+.ktxh-btn,
+.ktxh-btn ::ng-deep p-button {
+  display: inline-flex;
+}
+
+.ktxh-btn ::ng-deep .p-button {
+  min-width: 96px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.ktxh-btn--ghost ::ng-deep .p-button {
+  background: #fff;
+  border: 1px solid #dcdee0;
+  color: #43474c;
+
+  &:hover {
+    background: #f5f6f7;
+  }
+}
+
+.ktxh-btn--primary ::ng-deep .p-button {
+  background: $primary;
+  border: 1px solid $primary;
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}

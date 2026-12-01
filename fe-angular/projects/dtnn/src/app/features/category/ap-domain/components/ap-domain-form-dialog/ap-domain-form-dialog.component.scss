@@ -1,0 +1,27 @@
+.ap-domain-form-dialog {
+  // KHUNG dialog (header / body / footer + padding) do theme `dtnn_v1` của core lo theo Figma
+  // `Popup / Top · Body · Bot` — bắt theo quy ước tên `*-dialog__header|__body|__footer`.
+  // KHÔNG khai lại padding/margin/border khung ở đây: CSS component ngoài @layer sẽ đè mất khung core.
+  // File này chỉ giữ phần NỘI DUNG (lưới trường).
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px; // Figma Modal Body / Grid: 2 cột cách 16
+  }
+
+  &__field--full {
+    grid-column: 1 / -1;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px; // Figma Field: nhãn → ô cách 4 (pad dưới của frame Label)
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set những gì core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+}

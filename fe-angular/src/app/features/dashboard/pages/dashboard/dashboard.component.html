@@ -1,0 +1,134 @@
+<cdtnn-main-layout>
+  <div class="p-6 max-w-7xl mx-auto space-y-6">
+    <!-- Header Section -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-2 border-b border-[#E2E8F0]">
+      <div>
+        <h1 class="text-2xl font-bold text-[#1A1D20]">Tổng quan Hệ thống</h1>
+        <p class="text-sm text-[#64748B] mt-1">Cục Dự trữ Nhà nước - Trung tâm Giám sát và Điều hành Dữ liệu</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span class="text-xs font-medium px-3 py-1.5 rounded-full bg-[#FDE8E9] text-[#CB2127] border border-[#FBC4C6]">
+          <i class="pi pi-shield mr-1"></i> Môi trường Bảo mật
+        </span>
+      </div>
+    </div>
+
+    <!-- Metric KPI Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+      <cdtnn-metric-card
+        [title]="'Tổng số Người dùng'"
+        [value]="'1,250'"
+        [changeRate]="12.5"
+        [changeLabel]="'so với tháng trước'"
+        [icon]="'pi pi-users'"
+        [iconColor]="'red'"
+      ></cdtnn-metric-card>
+
+      <cdtnn-metric-card
+        [title]="'Vai trò Hoạt động'"
+        [value]="'18'"
+        [changeRate]="5.0"
+        [changeLabel]="'vai trò đang áp dụng'"
+        [icon]="'pi pi-id-card'"
+        [iconColor]="'green'"
+      ></cdtnn-metric-card>
+
+      <cdtnn-metric-card
+        [title]="'Hệ thống Kết nối'"
+        [value]="'6'"
+        [changeRate]="0"
+        [changeLabel]="'hoạt động ổn định'"
+        [icon]="'pi pi-server'"
+        [iconColor]="'blue'"
+      ></cdtnn-metric-card>
+
+      <cdtnn-metric-card
+        [title]="'Yêu cầu Chờ duyệt'"
+        [value]="'3'"
+        [changeRate]="-25.0"
+        [changeLabel]="'so với tuần trước'"
+        [icon]="'pi pi-clock'"
+        [iconColor]="'amber'"
+      ></cdtnn-metric-card>
+    </div>
+
+    <!-- System Status & Quick Actions Card -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div class="lg:col-span-2 bg-white rounded-lg border border-[#E2E8F0] shadow-sm p-6">
+        <div class="flex items-center justify-between pb-4 border-b border-[#E2E8F0] mb-4">
+          <h2 class="text-base font-semibold text-[#1A1D20]">Nhật ký Hoạt động Hệ thống Gần đây</h2>
+          <span class="text-xs text-[#64748B]">Cập nhật theo thời gian thực</span>
+        </div>
+        <div class="space-y-3">
+          <div class="flex items-center justify-between p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#DCFCE7] text-[#166534] flex items-center justify-center font-bold text-xs">
+                <i class="pi pi-check"></i>
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1A1D20]">Đăng nhập thành công</p>
+                <p class="text-xs text-[#64748B]">Cán bộ Nguyễn Văn A - Chi cục DTNN Khu vực I</p>
+              </div>
+            </div>
+            <span class="text-xs text-[#94A3B8]">Vừa xong</span>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#DBEAFE] text-[#1E40AF] flex items-center justify-center font-bold text-xs">
+                <i class="pi pi-key"></i>
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1A1D20]">Cấp quyền truy cập mới</p>
+                <p class="text-xs text-[#64748B]">Vai trò: Quản trị viên kho gạo dự trữ</p>
+              </div>
+            </div>
+            <span class="text-xs text-[#94A3B8]">15 phút trước</span>
+          </div>
+
+          <div class="flex items-center justify-between p-3 rounded-md bg-[#F8FAFC] border border-[#E2E8F0]">
+            <div class="flex items-center gap-3">
+              <span class="w-8 h-8 rounded-full bg-[#FEF3C7] text-[#92400E] flex items-center justify-center font-bold text-xs">
+                <i class="pi pi-exclamation-triangle"></i>
+              </span>
+              <div>
+                <p class="text-sm font-medium text-[#1A1D20]">Yêu cầu xác thực cần phê duyệt</p>
+                <p class="text-xs text-[#64748B]">Đơn vị: Cục Dự trữ Nhà nước khu vực Đà Nẵng</p>
+              </div>
+            </div>
+            <span class="text-xs text-[#94A3B8]">1 giờ trước</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-lg border border-[#E2E8F0] shadow-sm p-6 flex flex-col justify-between">
+        <div>
+          <h2 class="text-base font-semibold text-[#1A1D20] pb-4 border-b border-[#E2E8F0] mb-4">Thông tin Đơn vị</h2>
+          <div class="space-y-3 text-sm">
+            <div class="flex justify-between py-1 border-b border-[#F1F5F9]">
+              <span class="text-[#64748B]">Cơ quan</span>
+              <span class="font-semibold text-[#1A1D20]">Cục Dự trữ Nhà nước</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-[#F1F5F9]">
+              <span class="text-[#64748B]">Phân hệ</span>
+              <span class="font-semibold text-[#CB2127]">Quản trị Dữ liệu & Định danh</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-[#F1F5F9]">
+              <span class="text-[#64748B]">Chuẩn thiết kế</span>
+              <span class="font-semibold text-[#16A34A]">Design System CDTNN</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-[#F1F5F9]">
+              <span class="text-[#64748B]">Phiên bản</span>
+              <span class="font-semibold text-[#1A1D20]">v21.0.0</span>
+            </div>
+          </div>
+        </div>
+        <div class="mt-6 pt-4 border-t border-[#E2E8F0]">
+          <div class="p-3 bg-[#FDE8E9] rounded-md border border-[#FBC4C6] text-xs text-[#9F161A] leading-relaxed">
+            <i class="pi pi-info-circle mr-1"></i> Hệ thống đang hoạt động trên nền tảng Design System CDTNN Web tiêu chuẩn.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</cdtnn-main-layout>

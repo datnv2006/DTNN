@@ -1,0 +1,147 @@
+<!--
+  Khuôn MỘT card (header + lọc + bảng, kẻ ngăn giữa) — chép theo
+  `projects/dtnn/.../category/ap-domain/pages/ap-domain-list` (Figma `First page` 24/09).
+  Không tự thêm padding bao ngoài: khung shell đã lo lề.
+-->
+<div class="ntf-list">
+  <section class="ntf-list__card">
+    <!-- Header: TÊN MÀN trái — ô tìm nhanh + Lọc nâng cao + Thêm mới phải. -->
+    <div class="ntf-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="ntf-list__title">{{ 'notifyTemplate.title' | translate }}</h4>
+
+      <div class="ntf-list__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="ntf-list__quick">
+          <!-- Tìm nhanh phủ `eventCode` + `titleTemplate` (backend `hasKeyword`). -->
+          <cmm-search-input
+            class="ntf-list__quick-search"
+            formControlName="keyword"
+            [showClear]="true"
+            [maxlength]="maxLength.eventCode"
+            [placeholder]="'notifyTemplate.filter.quickPlaceholder' | translate"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+
+        <!-- Nút Lọc nâng cao đứng NGOÀI <form> tìm nhanh — nó không submit form đó. -->
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'notifyTemplate.filter.hideAdvanced' : 'notifyTemplate.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvanced()"
+        ></cmm-button>
+
+        <cmm-button type="button" size="small" icon="pi pi-plus" [label]="'common.addNew' | translate" (onClick)="handleAdd()"></cmm-button>
+      </div>
+    </div>
+
+    @if (advancedFilterVisible()) {
+      <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="ntf-list__filter">
+        <div class="ntf-list__filter-fields">
+          <div class="ntf-list__filter-field">
+            <label for="template-list-orgUnitCode"><span cmmText size="small">{{ 'notifyTemplate.field.orgUnitCode' | translate }}</span></label>
+            <cmm-select
+              formControlName="orgUnitCode"
+              [props]="{ inputId: 'template-list-orgUnitCode', options: facade.orgUnits(), optionLabel: 'name', optionValue: 'code', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="ntf-list__filter-field">
+            <label for="template-list-moduleCode"><span cmmText size="small">{{ 'notifyTemplate.field.moduleCode' | translate }}</span></label>
+            <cmm-select
+              formControlName="moduleCode"
+              [props]="{ inputId: 'template-list-moduleCode', options: facade.modules(), optionLabel: 'name', optionValue: 'code', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="ntf-list__filter-field">
+            <label for="template-list-channelCode"><span cmmText size="small">{{ 'notifyTemplate.field.channelCode' | translate }}</span></label>
+            <cmm-select
+              formControlName="channelCode"
+              [props]="{ inputId: 'template-list-channelCode', options: facade.channels(), optionLabel: 'name', optionValue: 'code', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+          <div class="ntf-list__filter-field">
+            <label for="template-list-eventCode"><span cmmText size="small">{{ 'notifyTemplate.field.eventCode' | translate }}</span></label>
+            <input id="template-list-eventCode" type="text" cmmInputText [fluid]="true" formControlName="eventCode" [maxlength]="maxLength.eventCode" />
+          </div>
+          <div class="ntf-list__filter-field">
+            <label for="template-list-status"><span cmmText size="small">{{ 'notifyTemplate.field.status' | translate }}</span></label>
+            <cmm-select
+              formControlName="status"
+              [props]="{ inputId: 'template-list-status', options: statusOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'common.all' | translate }"
+            ></cmm-select>
+          </div>
+        </div>
+
+        <!-- Figma: Đặt lại (outlined) TRƯỚC — Tìm kiếm (primary) SAU, căn phải -->
+        <div class="ntf-list__filter-actions">
+          <cmm-button
+            type="button"
+            size="small"
+            severity="secondary"
+            [outlined]="true"
+            icon="pi pi-replay"
+            [label]="'common.resetFilter' | translate"
+            (onClick)="handleReset()"
+          ></cmm-button>
+          <cmm-button type="submit" size="small" icon="pi pi-search" [label]="'common.search' | translate"></cmm-button>
+        </div>
+      </form>
+    }
+
+    <hr class="ntf-list__divider" />
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+      (onSort)="handleSortChange($event)"
+    >
+      <!-- Màu badge do THEME quyết (preset `dtnn_v1` → `STATUS_BADGES`), màn KHÔNG tự đặt màu. -->
+      <ng-template #statusTemplate let-value>
+        <span cmmStatusBadge [status]="statusMeta(value).status" [statusText]="statusMeta(value).label | translate"></span>
+      </ng-template>
+      <ng-template #dateTemplate let-value>{{ displayDate(value) }}</ng-template>
+      <!-- Dòng hết hiệu lực: ẩn Sửa/Xóa, kéo "Sao chép" ra ngoài (cùng luật màn ap-domain). -->
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="true"
+          [menuItems]="rowMenuItems"
+          [showEdit]="!isInactive(rowData)"
+          [showDelete]="!isInactive(rowData)"
+          [inlineKeys]="isInactive(rowData) ? inactiveInlineKeys : noInlineKeys"
+          (view)="handleView(rowData)"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+          (menuAction)="handleMenuAction($event, rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <!-- `currentPage` của paginator là 1-based, store giữ 0-based. -->
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+</div>

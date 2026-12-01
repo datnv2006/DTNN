@@ -1,0 +1,93 @@
+.thread-group-tree {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding-right: 6px;
+    border-radius: 6px;
+    transition: background-color 120ms ease;
+
+    &:hover,
+    &--selected {
+      background: var(--p-content-hover-background);
+    }
+  }
+
+  // `&__toggle` (cmm-button) tự vẽ nền/hover — chỉ khai kích thước để khớp `&__toggle-spacer`
+  // (nhánh lá không có nút mở/thu, cần khoảng trống cùng bề rộng để giữ thẳng cột icon).
+  &__toggle,
+  &__toggle-spacer {
+    flex: 0 0 24px;
+    width: 24px;
+  }
+
+  // `&__select` (cmm-button [fluid]) chiếm hết phần còn lại của hàng; nội dung thật (icon + tên)
+  // nằm trong `&__select-content` — nội dung PROJECT vào cmm-button nên style ở đây vẫn áp dụng
+  // được (không cần ::ng-deep) vì Angular giữ ngữ cảnh style gốc cho nội dung `<ng-content>`.
+  &__select {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  &__select-content {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+    text-align: left;
+  }
+
+  &__select--selected &__name {
+    color: var(--p-primary-color);
+    font-weight: 600;
+  }
+
+  &__icon {
+    color: var(--p-primary-color);
+  }
+
+  &__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__actions {
+    display: flex;
+    flex: 0 0 auto;
+    opacity: 0;
+    transition: opacity 120ms ease;
+  }
+
+  &__row:hover &__actions,
+  &__row--selected &__actions {
+    opacity: 1;
+  }
+
+  &__children {
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__inline-form {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.4rem;
+    padding: 0.35rem 0.5rem 0.65rem 0;
+
+    input {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+  }
+
+  &__inline-actions {
+    display: flex;
+    gap: 0.25rem;
+  }
+}

@@ -1,0 +1,6 @@
+<div class="m-4">
+    <cdtnn-table [columns]="columns()" [dataSources]="dataSources()" [props]="tableProps()"></cdtnn-table>
+    <div class="mt-4">
+        <cdtnn-paginator (onPageChange)="handlePageChange($event)" [props]="paginationConfig()"></cdtnn-paginator>
+    </div>
+</div>

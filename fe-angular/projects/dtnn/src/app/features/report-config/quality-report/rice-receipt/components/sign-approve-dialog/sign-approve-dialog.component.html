@@ -1,0 +1,39 @@
+<div class="sign-approve-dialog">
+  <div class="sign-approve-dialog__header flex flex-row align-middle items-center justify-between">
+    <h4 cmmHeading class="m-0" id="signApproveDialogTitle">{{ 'qualityReport.sign.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" class="sign-approve-dialog__body"
+    aria-labelledby="signApproveDialogTitle">
+    <div class="sign-approve-dialog__field">
+      <label for="signType"><span cmmText size="small">{{ 'qualityWorkflow.sign.type' | translate }}</span></label>
+      <input id="signType" type="text" cmmInputText [fluid]="true" disabled [value]="signType()" />
+    </div>
+
+    <div class="sign-approve-dialog__field">
+      <label for="signCertificate">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.certificate' | translate }}</span>
+      </label>
+      <input id="signCertificate" type="text" cmmInputText [fluid]="true" disabled [value]="certificate()" />
+    </div>
+
+    <div class="sign-approve-dialog__field">
+      <label for="signPin">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.pin' | translate }}</span>
+        <span cmmText size="small" class="text-red-500" aria-hidden="true">*</span>
+      </label>
+      <input id="signPin" type="password" cmmInputText cmmValidation
+        [fieldName]="'qualityWorkflow.sign.pin' | translate" formControlName="pin" [fluid]="true" [maxlength]="50"
+        autocomplete="off" aria-required="true" [placeholder]="'qualityWorkflow.sign.pinPlaceholder' | translate" />
+    </div>
+
+    <div class="sign-approve-dialog__footer flex flex-row justify-end gap-2">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="button" [label]="'qualityReport.sign.submit' | translate"
+        (onClick)="handleSubmit()"></cmm-button>
+    </div>
+  </form>
+</div>

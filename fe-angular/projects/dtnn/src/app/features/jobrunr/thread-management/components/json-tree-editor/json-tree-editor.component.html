@@ -1,0 +1,215 @@
+<div class="bss-json-editor" [class.bss-json-editor--readonly]="readonly">
+  <!-- Mode Toggle Toolbar -->
+  <div class="bss-json-editor__toolbar">
+    <cmm-button type="button" [text]="true" size="small"
+      [icon]="rawMode() ? 'pi pi-sitemap' : 'pi pi-code'"
+      [label]="(rawMode() ? 'threadManagement.jsonEditor.treeView' : 'threadManagement.jsonEditor.rawJson') | translate"
+      [cmmTooltip]="(rawMode() ? 'threadManagement.jsonEditor.switchToTree' : 'threadManagement.jsonEditor.switchToRaw') | translate"
+      tooltipPosition="left"
+      (onClick)="toggleRawMode()"></cmm-button>
+  </div>
+
+  <!-- RAW JSON MODE -->
+  @if (rawMode()) {
+    <div class="bss-json-editor__raw">
+      <label class="sr-only" for="json-editor-raw">{{ 'threadManagement.jsonEditor.rawJson' | translate }}</label>
+      <textarea
+        id="json-editor-raw"
+        cmmTextarea
+        [fluid]="true"
+        [ngModel]="rawJsonString"
+        (ngModelChange)="onRawStringChange($event)"
+        [disabled]="readonly"
+        class="raw-textarea"
+        rows="8"
+        placeholder="{}"
+      ></textarea>
+    </div>
+  } @else {
+    <!-- TREE VIEW MODE -->
+    <div class="bss-json-editor__tree">
+      <!-- Root Node Line -->
+      <div class="json-line json-line--root">
+        <!-- Collapse/Expand Icon -->
+        <cmm-button type="button" class="icon-toggle" [text]="true" size="small"
+          [icon]="isExpanded() ? 'pi pi-minus-circle' : 'pi pi-plus-circle'"
+          [cmmTooltip]="(isExpanded() ? 'threadManagement.action.collapse' : 'threadManagement.action.expand') | translate"
+          tooltipPosition="top"
+          (onClick)="toggleExpand()"></cmm-button>
+
+        <!-- Root Name -->
+        <span class="json-key">"{{ rootName }}"</span>
+        <span class="json-colon"> : </span>
+
+        @if (isExpanded()) {
+          <span class="json-bracket">{{ '{' }}</span>
+          <!-- Item Count -->
+          <span class="json-size">{{ itemText }}</span>
+        } @else {
+          <!-- Collapsed Inline View -->
+          <span class="json-bracket">{{ '{' }}</span>
+          <span class="json-ellipsis">...</span>
+          <span class="json-bracket">{{ '}' }}</span>
+          <span class="json-size">{{ itemText }}</span>
+        }
+
+        <!-- Action Icons (Copy & Add) -->
+        <div class="json-actions">
+          <cmm-button type="button" class="action-btn copy-btn" [text]="true" size="small" icon="pi pi-copy"
+            [cmmTooltip]="copyTooltip()" tooltipPosition="top" (onClick)="copyToClipboard($event)"></cmm-button>
+
+          @if (!readonly) {
+            <cmm-button type="button" class="action-btn add-btn" [text]="true" size="small" icon="pi pi-plus-circle"
+              [cmmTooltip]="'threadManagement.jsonEditor.addProperty' | translate" tooltipPosition="top"
+              (onClick)="openAddKeyPopup($event)"></cmm-button>
+          }
+        </div>
+
+        <!-- Key Name Popover Modal (Exact Match with Reference Screen) -->
+        @if (showAddKeyDialog()) {
+          <div class="key-name-popover">
+            <div class="popover-header">
+              <label class="popover-title" for="json-editor-new-key">{{ 'threadManagement.jsonEditor.keyName' | translate }}</label>
+              <cmm-button type="button" class="popover-close-btn" [text]="true" size="small" icon="pi pi-times"
+                [ariaLabel]="'common.close' | translate" (onClick)="closeAddKeyPopup()"></cmm-button>
+            </div>
+            <div class="popover-body">
+              <div class="popover-input-wrapper">
+                <input
+                  #keyInputRef
+                  id="json-editor-new-key"
+                  cmmInputText
+                  type="text"
+                  class="popover-input"
+                  [ngModel]="newKeyName()"
+                  (ngModelChange)="newKeyName.set($event)"
+                  (keydown.enter)="confirmAddKey()"
+                  (keydown.escape)="closeAddKeyPopup()"
+                  placeholder="..."
+                />
+                <cmm-button
+                  type="button"
+                  class="popover-check-btn"
+                  [text]="true"
+                  size="small"
+                  [ariaLabel]="'common.confirm' | translate"
+                  (mousedown)="$event.preventDefault()"
+                  (onClick)="confirmAddKey()"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <circle cx="12" cy="12" r="10" fill="#20c997"/>
+                    <path d="M8 12.5L10.5 15L16 9.5" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                </cmm-button>
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+
+      <!-- Properties Body (Only When Expanded) -->
+      @if (isExpanded()) {
+        <div class="json-body">
+          @for (entry of entries; track entry.key) {
+            <div class="json-line json-line--entry">
+              <!-- Property Key -->
+              <span class="json-key property-key">"{{ entry.key }}"</span>
+              <span class="json-colon">: </span>
+
+              <!-- Value Section -->
+              @if (editingKey() === entry.key) {
+                <div class="inline-edit-wrapper">
+                  <label class="sr-only" for="json-editor-edit-value">{{ entry.key }}</label>
+                  <input
+                    id="json-editor-edit-value"
+                    cmmInputText
+                    type="text"
+                    class="inline-edit-input"
+                    [ngModel]="editValueInput()"
+                    (ngModelChange)="editValueInput.set($event)"
+                    (keydown.enter)="saveEditValue(entry.key)"
+                    (keydown.escape)="cancelEditValue()"
+                    (blur)="saveEditValue(entry.key)"
+                    autoFocus
+                  />
+                  <cmm-button type="button" class="mini-save-btn" [text]="true" size="small" icon="pi pi-check"
+                    [ariaLabel]="'common.save' | translate" (onClick)="saveEditValue(entry.key)"></cmm-button>
+                </div>
+              } @else {
+                <!-- Value display with click to edit -->
+                @if (entry.value === null || entry.value === undefined) {
+                  <cmm-button
+                    type="button"
+                    class="json-val json-val--null"
+                    [text]="true"
+                    [disabled]="readonly"
+                    (onClick)="startEditValue(entry.key, entry.value)"
+                    [cmmTooltip]="readonly ? undefined : ('threadManagement.jsonEditor.clickToEdit' | translate)"
+                    tooltipPosition="top"
+                  >NULL</cmm-button>
+                } @else if (entry.type === 'string') {
+                  <cmm-button
+                    type="button"
+                    class="json-val json-val--string"
+                    [text]="true"
+                    [disabled]="readonly"
+                    (onClick)="startEditValue(entry.key, entry.value)"
+                    [cmmTooltip]="readonly ? undefined : ('threadManagement.jsonEditor.clickToEdit' | translate)"
+                    tooltipPosition="top"
+                  >"{{ entry.value }}"</cmm-button>
+                  <span class="json-type-tag">string</span>
+                } @else if (entry.type === 'number') {
+                  <cmm-button
+                    type="button"
+                    class="json-val json-val--number"
+                    [text]="true"
+                    [disabled]="readonly"
+                    (onClick)="startEditValue(entry.key, entry.value)"
+                    [cmmTooltip]="readonly ? undefined : ('threadManagement.jsonEditor.clickToEdit' | translate)"
+                    tooltipPosition="top"
+                  >{{ entry.value }}</cmm-button>
+                  <span class="json-type-tag">number</span>
+                } @else if (entry.type === 'boolean') {
+                  <cmm-button
+                    type="button"
+                    class="json-val json-val--boolean"
+                    [text]="true"
+                    [disabled]="readonly"
+                    (onClick)="startEditValue(entry.key, entry.value)"
+                    [cmmTooltip]="readonly ? undefined : ('threadManagement.jsonEditor.clickToEdit' | translate)"
+                    tooltipPosition="top"
+                  >{{ entry.value }}</cmm-button>
+                  <span class="json-type-tag">boolean</span>
+                } @else {
+                  <cmm-button
+                    type="button"
+                    class="json-val json-val--other"
+                    [text]="true"
+                    [disabled]="readonly"
+                    (onClick)="startEditValue(entry.key, entry.value)"
+                    [cmmTooltip]="readonly ? undefined : ('threadManagement.jsonEditor.clickToEdit' | translate)"
+                    tooltipPosition="top"
+                  >{{ entry.value | json }}</cmm-button>
+                }
+
+                <!-- Delete Action -->
+                @if (!readonly) {
+                  <div class="entry-actions">
+                    <cmm-button type="button" class="action-btn delete-btn" [text]="true" size="small" severity="danger"
+                      icon="pi pi-trash" [cmmTooltip]="'common.delete' | translate" tooltipPosition="top"
+                      (onClick)="removeKey(entry.key, $event)"></cmm-button>
+                  </div>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <!-- Closing Bracket (Only When Expanded) -->
+        <div class="json-line json-line--close">
+          <span class="json-bracket">{{ '}' }}</span>
+        </div>
+      }
+    </div>
+  }
+</div>

@@ -1,0 +1,144 @@
+<div class="tab-note">{{ 'docType.lookups.hint' | translate }}</div>
+
+@if (!isView()) {
+  <div class="tab-toolbar">
+    <span class="spacer"></span>
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addLookup' | translate"
+      (pressed)="add()"></cdtnn-action-icon-button>
+  </div>
+}
+
+@if (!draft().lookups?.length) {
+  <div class="tab-hint">{{ 'docType.lookups.empty' | translate }}</div>
+}
+
+@for (lookup of draft().lookups; track $index; let lookupIndex = $index) {
+  <div class="tab-section">
+    <div class="tab-section-head">
+      <i class="pi pi-cloud-download"></i>
+      <span>
+        {{ 'docType.lookups.trigger' | translate }} <strong>{{ lookup.triggerField }}</strong>
+        → {{ 'docType.lookups.call' | translate }} <strong>{{ lookup.endpointCode || '—' }}</strong>
+      </span>
+      <span class="spacer"></span>
+      @if (!isView()) {
+        <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+          (pressed)="remove(lookupIndex)"></cdtnn-action-icon-button>
+      }
+    </div>
+
+    <div class="tab-section-grid">
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-lookups-1210' + '-' + lookupIndex" >{{ 'docType.column.lookupTrigger' | translate }}</label>
+        @if (isView()) {
+          <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(keyOptions(), lookup.triggerField)" [codeLabel]="true" />
+        } @else {
+          <cdtnn-config-select [value]="lookup.triggerField" (valueChange)="update(lookupIndex, { triggerField: $event })"
+            [options]="keyOptions()" [codeLabel]="true" [searchable]="true" [inputId]="'doc-type-tab-lookups-1210' + '-' + lookupIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-lookups-1211' + '-' + lookupIndex" >{{ 'docType.column.lookupEndpoint' | translate }}</label>
+        @if (isView()) {
+          <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(endpointOptions(), lookup.endpointCode)" [codeLabel]="true" />
+        } @else {
+          <cdtnn-config-select [value]="lookup.endpointCode" (valueChange)="update(lookupIndex, { endpointCode: $event })"
+            [options]="endpointOptions()" [codeLabel]="true" [placeholder]="'docType.lookups.pickEndpoint' | translate" [inputId]="'doc-type-tab-lookups-1211' + '-' + lookupIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-lookups-1212' + '-' + lookupIndex" >{{ 'docType.column.lookupOnEdit' | translate }}</label>
+        @if (isView()) {
+          <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(onEditModeOptions, lookup.onEditMode)" />
+        } @else {
+          <cdtnn-config-select [value]="lookup.onEditMode" (valueChange)="update(lookupIndex, { onEditMode: $event })"
+            [options]="onEditModeSelectOptions" [inputId]="'doc-type-tab-lookups-1212' + '-' + lookupIndex" ></cdtnn-config-select>
+        }
+      </div>
+      <div class="tab-section-field">
+        <label [for]="'doc-type-tab-lookups-1213' + '-' + lookupIndex" >{{ 'docType.column.lookupFill' | translate }}</label>
+        @if (isView()) {
+          <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(fillModeOptions, lookup.fillMode)" />
+        } @else {
+          <cdtnn-config-select [value]="lookup.fillMode" (valueChange)="update(lookupIndex, { fillMode: $event })"
+            [options]="fillModeSelectOptions" [inputId]="'doc-type-tab-lookups-1213' + '-' + lookupIndex" ></cdtnn-config-select>
+        }
+      </div>
+    </div>
+
+    @if ((lookup.onEditMode || 'KEEP_SNAPSHOT') === 'KEEP_SNAPSHOT') {
+      <div class="tab-hint">{{ 'docType.lookups.keepSnapshotHint' | translate }}</div>
+    } @else {
+      <div class="tab-note">
+        <i class="pi pi-exclamation-triangle"></i>
+        {{ 'docType.lookups.liveDataWarning' | translate }}
+      </div>
+    }
+
+    <div class="tab-toolbar">
+      <strong class="tab-hint">{{ 'docType.section.lookupMap' | translate }}</strong>
+      <span class="spacer"></span>
+      @if (!isView()) {
+        <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addMapping' | translate"
+          (pressed)="addMap(lookupIndex)"></cdtnn-action-icon-button>
+      }
+    </div>
+    <div class="tab-table-wrapper" cdkScrollable>
+      <table class="tab-table" style="min-width: 900px">
+        <thead>
+          <tr>
+            <th>{{ 'docType.column.lookupJsonPath' | translate }}</th>
+            <th style="width:40px"></th>
+            <th style="width:300px">{{ 'docType.column.lookupMapField' | translate }}</th>
+            <th style="width:200px">{{ 'docType.column.lookupTransform' | translate }}</th>
+            <th class="col-actions" style="width:64px"></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (!lookup.map?.length) {
+            <tr class="empty-row"><td colspan="5">{{ 'docType.lookups.noMap' | translate }}</td></tr>
+          }
+          @for (m of lookup.map; track $index; let mapIndex = $index) {
+            <tr>
+              <td>
+                @if (isView()) {
+                  <cdtnn-truncated-text class="tab-static-line" [text]="m.jsonPath || '—'" />
+                } @else {
+                  <input cmmInputText [fluid]="true" [value]="m.jsonPath" placeholder="$.data.field"
+                    (change)="updateMap(lookupIndex, mapIndex, { jsonPath: $any($event.target).value })" [attr.aria-label]="'docType.column.lookupJsonPath' | translate" />
+                }
+              </td>
+              <td><i class="pi pi-arrow-right tab-hint"></i></td>
+              <td>
+                @if (isView()) {
+                  <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(keyOptions(), m.fieldKey)" [codeLabel]="true" />
+                } @else {
+                  <cdtnn-config-select [value]="m.fieldKey" (valueChange)="updateMap(lookupIndex, mapIndex, { fieldKey: $event })"
+                    [options]="keyOptions()" [codeLabel]="true" [searchable]="true"
+                  ></cdtnn-config-select>
+                }
+              </td>
+              <td>
+                @if (isView()) {
+                  <cdtnn-truncated-text class="tab-static-line" [text]="m.transform ? optionLabel(transformOptions, m.transform) : '—'" />
+                } @else {
+                  <cdtnn-config-select [value]="m.transform || ''" (valueChange)="updateMap(lookupIndex, mapIndex, { transform: $event || null })"
+                    [options]="transformSelectOptions" [showClear]="true" placeholder="—"
+                  ></cdtnn-config-select>
+                }
+              </td>
+              <td class="col-actions">
+                @if (!isView()) {
+                  <div class="row-actions">
+                    <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                      (pressed)="removeMap(lookupIndex, mapIndex)"></cdtnn-action-icon-button>
+                  </div>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </div>
+}

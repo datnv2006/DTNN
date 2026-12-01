@@ -1,0 +1,392 @@
+// Partial dùng chung cho mọi tab của popup cấu hình chứng từ (bảng sửa nội tuyến).
+// @use bằng đường dẫn tương đối trong từng *.component.scss của tab.
+
+// ============================================================
+// KHUNG TAB — vùng cuộn dọc DUY NHẤT của nội dung
+//
+// Popup là cột flex `header | tabs | nội dung | footer` (xem `doc-type-config-dialog.component.scss`).
+// Host của mỗi tab chính là vùng nội dung: nó cuộn dọc khi nội dung dài, còn header/tab/footer đứng yên.
+// Padding đặt ở đây (không đặt ở panel) để thanh cuộn dọc nằm sát mép popup.
+// ============================================================
+:host {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+  padding: 1rem 1.5rem;
+  overflow-y: auto;
+  box-sizing: border-box;
+}
+
+// Con trực tiếp của host giữ nguyên kích thước tự nhiên; chỉ bảng (`.tab-table-wrapper`) được co lại.
+:host > * {
+  flex: none;
+}
+
+.tab-note {
+  padding: 0.75rem 1rem;
+  margin-bottom: 0.875rem;
+  border-radius: 6px;
+  border-left: 3px solid var(--p-primary-color);
+  background: var(--p-content-hover-background);
+  font-size: 0.8125rem;
+  color: var(--p-text-color);
+}
+
+.tab-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+
+  .spacer {
+    flex: 1 1 auto;
+  }
+
+  // Ô chọn trong thanh công cụ: không nở theo chữ, cũng không bé tới mức không đọc nổi.
+  .tab-picker {
+    flex: 0 1 28rem;
+    min-width: 14rem;
+  }
+}
+
+// ============================================================
+// BẢNG
+//
+// - `.tab-table-wrapper` là vùng cuộn CẢ HAI chiều: thanh cuộn ngang nằm ngay đáy vùng nhìn thấy
+//   (không phải cuộn xuống tận cuối bảng mới thấy) và header dính (sticky) đứng yên khi cuộn dọc.
+// - Bảng tự CO theo chỗ trống còn lại của tab (flex), không vượt khỏi popup; thấp nhất 8rem để
+//   không bị ép xẹp — khi đó cả tab cuộn dọc.
+// - Cột có bề rộng CỐ ĐỊNH (`table-layout: fixed`, bề rộng khai ở từng `th`) nên dữ liệu dài không làm
+//   cột/bảng nhảy layout. `min-width` của bảng = tổng bề rộng các cột: bảng rộng hơn khung thì CUỘN
+//   NGANG, không bị bóp cột.
+// ============================================================
+.tab-table-wrapper {
+  flex: 0 1 auto;
+  min-height: 8rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 6px;
+  margin-bottom: 0.75rem;
+}
+
+// Bảng lồng (tham số, ánh xạ) nằm trong khối/ô khác: không phải flex item của tab → chặn chiều cao riêng.
+.tab-section .tab-table-wrapper,
+.tab-table td .tab-table-wrapper {
+  flex: none;
+  min-height: 0;
+  max-height: 18rem;
+}
+
+.tab-table {
+  width: 100%;
+  table-layout: fixed;
+  // `separate` thay vì `collapse`: viền của ô dính (sticky) đi theo ô khi cuộn.
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.8125rem;
+
+  th,
+  td {
+    box-sizing: border-box;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.5rem 0.625rem;
+    font-weight: 600;
+    text-align: left;
+    color: var(--p-text-color);
+    background: var(--p-content-hover-background);
+    box-shadow: inset 0 -1px 0 var(--p-content-border-color);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  tbody td {
+    padding: 0.375rem 0.5rem;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--p-content-border-color);
+
+    // `[fluid]` của cmmInputText không sinh `width: 100%`; ở bố cục cột cố định ô nhập phải tự co theo ô,
+    // nếu không sẽ tràn đè lên cột kế bên (độ rộng mặc định của <input> ≈ 217px).
+    input.p-inputtext {
+      width: 100%;
+      min-width: 0;
+    }
+  }
+
+  // Hàng cuối của bảng không kẻ đáy (đã có viền của khung). `:last-of-type` vì bảng có thể gồm nhiều <tbody>.
+  tbody:last-of-type tr:last-child td {
+    border-bottom: none;
+  }
+
+  tbody tr:hover td {
+    background: var(--p-content-hover-background);
+  }
+
+  .empty-row td {
+    text-align: center;
+    padding: 1.25rem;
+    color: var(--p-text-muted-color);
+    font-style: italic;
+  }
+
+  // ----------------------------------------------------------
+  // Cột "Thao tác": dính mép PHẢI để luôn bấm được dù bảng rộng phải cuộn ngang.
+  // Nền đặc (không trong suốt) + bóng nhẹ bên trái để nội dung cuộn qua không lộ ra phía sau.
+  // ----------------------------------------------------------
+  .col-actions {
+    position: sticky;
+    right: 0;
+  }
+
+  thead th.col-actions {
+    z-index: 3;
+    box-shadow:
+      inset 0 -1px 0 var(--p-content-border-color),
+      inset 1px 0 0 var(--p-content-border-color);
+  }
+
+  tbody td.col-actions {
+    z-index: 2;
+    background: var(--p-content-background);
+    box-shadow:
+      inset 1px 0 0 var(--p-content-border-color),
+      -6px 0 8px -6px rgba(0, 0, 0, 0.18);
+  }
+
+  // Màn hẹp (điện thoại): cột Thao tác dính sẽ chiếm gần hết chiều ngang khung nhìn → bỏ dính, cuộn ngang như thường.
+  @media (max-width: 768px) {
+    .col-actions {
+      position: static;
+    }
+
+    thead th.col-actions,
+    tbody td.col-actions {
+      box-shadow: inset 0 -1px 0 var(--p-content-border-color);
+    }
+  }
+
+  .row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+    white-space: nowrap;
+
+    // Chỗ trống giữ vị trí nút "Cấu hình" ở hàng không có nó → nút Xóa luôn thẳng cột giữa các hàng.
+    &__slot {
+      flex: none;
+      width: 2rem;
+    }
+  }
+
+  // Ô "Khoá": chip khoá co lại + cắt "…" khi hẹp, nhãn phụ (Hệ thống/HEADER) giữ nguyên.
+  .tab-key-cell {
+    display: flex;
+    align-items: center;
+    gap: 0.3rem;
+    min-width: 0;
+
+    .tab-chip {
+      min-width: 0;
+    }
+
+    .tab-chip--lock {
+      flex: none;
+    }
+  }
+
+  // Ô hai dòng (loại nguồn / tham chiếu nguồn): mỗi dòng một hàng, tự cắt "…".
+  .tab-source-cell {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+}
+
+// ============================================================
+// KÉO-THẢ ĐỔI THỨ TỰ (CDK) — dùng cho hàng <tr> hoặc nhóm <tbody>.
+//
+// - Chỉ bắt đầu kéo từ tay nắm (`cdtnn-drag-handle`), nên ô nhập/select/nút trong hàng không bị vướng.
+// - Hàng đang kéo được thay bằng "bóng" (`cdtnn-reorder-preview`); chỗ trống trong bảng (placeholder) tô
+//   nổi + kẻ viền màu chủ đạo ở đầu hàng để thấy rõ sẽ thả vào đâu. Placeholder là bản sao đúng chiều
+//   cao của hàng nên bảng không nhảy layout.
+// - `user-select: none` CHỈ trong lúc đang kéo (CDK gắn `cdk-drop-list-dragging` rồi tự gỡ khi thả/hủy).
+// ============================================================
+.cdk-drop-list-dragging {
+  cursor: grabbing;
+  user-select: none;
+
+  * {
+    cursor: grabbing !important;
+    user-select: none;
+  }
+
+  .cdk-drag:not(.cdk-drag-placeholder) {
+    transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+  }
+}
+
+.cdk-drag-animating {
+  transition: transform 200ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+.cdk-drag-placeholder {
+  opacity: 0.55;
+
+  td {
+    background: var(--p-highlight-background) !important;
+    box-shadow: inset 0 2px 0 var(--p-primary-color) !important;
+  }
+}
+
+// ============================================================
+// CHIP / KHỐI / GỢI Ý
+// ============================================================
+
+// `max-width` + ellipsis: khoá dài (ACCESSORY_CHECK_RESULT…) không đẩy rộng ô; xem đủ qua `title`.
+.tab-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  max-width: 100%;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--border-radius-full, 9999px);
+  font-size: 0.7rem;
+  font-weight: 500;
+  border: 1px solid var(--p-content-border-color);
+  background: var(--p-content-hover-background);
+  color: var(--p-text-muted-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+
+  &--lock {
+    color: var(--p-orange-700, #c2410c);
+    background-color: var(--p-orange-50, #fff7ed);
+    border-color: var(--p-orange-200, #fed7aa);
+  }
+
+  // Nút × gỡ chip: là <button> thật (bấm/Enter/Space được bằng bàn phím), bỏ kiểu nút mặc định.
+  .remove {
+    flex: none;
+    margin: 0 0 0 0.15rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: 700;
+    line-height: 1;
+    color: inherit;
+    cursor: pointer;
+
+    &:hover {
+      color: var(--p-red-600, #dc2626);
+    }
+
+    &:focus-visible {
+      border-radius: 50%;
+      outline: 2px solid var(--p-primary-color);
+    }
+  }
+}
+
+.tab-section {
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+  padding: 0.875rem;
+  margin-bottom: 0.875rem;
+
+  &-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+
+    .spacer {
+      flex: 1 1 auto;
+    }
+  }
+
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem 0.875rem;
+    margin-bottom: 0.75rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+
+    label {
+      font-size: 0.75rem;
+      color: var(--p-text-muted-color);
+    }
+  }
+}
+
+.tab-cols {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-bottom: 0.625rem;
+
+  // Chip cột có thể là `KHOÁ — Nhãn` dài: trần bề rộng, quá thì cắt "…" (xem đủ ở tooltip).
+  .tab-chip {
+    max-width: 22rem;
+  }
+}
+
+// Chữ đọc thuần MỘT dòng cắt "…" (host `cdtnn-truncated-text`) — dùng trong ô bảng ở chế độ Xem và cho
+// các giá trị chỉ-đọc. Cùng cỡ chữ/chiều cao với `.tab-static-text` để hàng không đổi cao khi Xem ↔ Sửa.
+.tab-static-line {
+  font-size: 0.75rem;
+  line-height: 1.6rem;
+  color: var(--p-text-color);
+}
+
+.tab-hint {
+  color: var(--p-text-muted-color);
+  font-size: 0.75rem;
+}
+
+// Chế độ Xem (Detail View) — chữ đọc thuần thay cho input/select/checkbox: không viền, không
+// nền, không icon dropdown, không hiệu ứng focus. Cùng cỡ chữ với `.tab-input`/`.tab-select`
+// để hàng bảng không đổi chiều cao khi chuyển Xem ↔ Sửa.
+.tab-static-text {
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.6rem;
+  font-size: 0.75rem;
+  color: var(--p-text-color);
+  word-break: normal;
+  overflow-wrap: anywhere;
+}
+fieldset.tab-checkbox-group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    padding: 0;
+    font-size: 0.75rem;
+    color: var(--p-text-muted-color);
+  }
+}

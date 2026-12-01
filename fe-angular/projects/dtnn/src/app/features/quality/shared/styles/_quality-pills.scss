@@ -1,0 +1,45 @@
+// `cmm-selectbutton` vẽ theo kiểu "viên" của prototype QLCL (thanh Loại hàng / cụm): mỗi nút một viên tách rời, viên
+// đang chọn tô màu chủ đạo. Mặc định PrimeNG vẽ một dải xám liền (segmented) — lệch hẳn thiết kế (anh/chị góp ý 21/10).
+// Vẫn là component core, chỉ đè giao diện trong phạm vi khối gọi mixin.
+@mixin quality-pill-selectbutton {
+  ::ng-deep {
+    .p-selectbutton {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      padding: 0;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+    }
+
+    .p-selectbutton .p-togglebutton {
+      padding: 4px 14px;
+      border: 1px solid var(--p-content-border-color);
+      border-radius: 999px;
+      background: var(--p-content-background);
+      color: var(--p-text-color);
+      font-size: 14px;
+      line-height: 22px;
+
+      &:not(.p-togglebutton-checked):not(:disabled):hover {
+        background: var(--p-surface-100);
+        color: var(--p-text-color);
+      }
+
+      &.p-togglebutton-checked {
+        border-color: var(--p-primary-color);
+        background: var(--p-primary-color);
+        color: var(--p-primary-contrast-color);
+      }
+    }
+
+    // Lớp nội dung bên trong nút: PrimeNG tô nền trắng + đổ bóng cho nút đang chọn — bỏ để viên một màu.
+    .p-selectbutton .p-togglebutton-content {
+      padding: 0;
+      background: transparent;
+      box-shadow: none;
+      color: inherit;
+    }
+  }
+}

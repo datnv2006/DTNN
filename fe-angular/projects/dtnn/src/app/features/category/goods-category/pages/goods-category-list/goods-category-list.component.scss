@@ -1,0 +1,130 @@
+// Bố cục theo Figma khung `First page`: MỘT card chứa header + lọc + bảng, kẻ ngăn giữa.
+// (Trước đây 2 khối SEARCH / TABLE border riêng theo Rule §11.10 — đổi theo Figma.)
+// Bê nguyên khuôn `ap-domain-list` (Danh mục dùng chung) — giữ một kiểu cho mọi màn danh sách.
+// Màu lấy từ biến theme, KHÔNG hardcode mã hex (Rule §10).
+.goods-category-list {
+  // Figma: fill surface/default · viền 1px border/subtle · bo 12 · pad 20 · gap 12 (dọc)
+  &__card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--p-content-background);
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  // Đường kẻ giữa phần tìm kiếm và bảng danh sách
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  // Header theo Figma: tiêu đề trái — ô tìm + Lọc nâng cao phải.
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // `cmmHeading` của core set THẲNG font-size/font-weight bằng inline style trong ngOnInit
+  // ⇒ khai font-size/font-weight ở đây là CODE CHẾT, inline luôn thắng class. Muốn đổi có 2
+  // đường: `<h4 cmmHeading fontSize="24px" weight="bold">` (đang dùng) hoặc
+  // `CmmTypographyConfigService.setHeadingSizes()`. Dưới đây chỉ giữ thứ directive KHÔNG đụng tới.
+  // Figma Heading/Medium/Bold: Inter 700 24/28 — line-height directive không set nên khai ở đây.
+  &__title {
+    color: var(--p-text-color);
+    line-height: 28px;
+    margin: 0;
+    white-space: nowrap;
+  }
+
+  // `flex: 1` + `max-width` ở container và `flex: 1` + `min-width` ở form tìm nhanh là BẮT BUỘC:
+  // `cmm-search-input` của core khai `cmm-search-input { display: block; width: 100% }` ở
+  // ViewEncapsulation.None, nên khi chính nó là flex item thì flex-basis lấy theo 100% ⇒ nó nuốt
+  // hết bề ngang và nút "Lọc nâng cao" bị bóp về min-content, nhãn rớt xuống 3 dòng (PrimeNG v21
+  // KHÔNG đặt `white-space` cho `.p-button`). Bọc một lớp form có flex-basis xác định là hết.
+  &__search-quick-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex: 1;
+    max-width: 900px; // thêm 3 nút Nhập file / Xuất danh sách / Thêm mới vào hàng này
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+
+  &__quick {
+    flex: 1;
+    min-width: 280px;
+  }
+
+  // Chỉ lo bề rộng. Icon kính lúp, nút × đều nằm trong `cmm-search-input` của core.
+  //
+  // ⚠️ Nhắm `input` ở đây là VÔ TÁC DỤNG — nó nằm trong template của component con nên SCSS
+  // encapsulated của màn không với tới. Muốn chỉnh thì chỉnh host `cmm-search-input`.
+  &__quick-search {
+    display: block;
+    width: 100%;
+  }
+
+  &__filter {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  &__filter-fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  &__filter-field {
+    display: flex;
+    flex: 1 1 200px;
+    flex-direction: column;
+    gap: 0.375rem;
+    min-width: 200px;
+
+    // font-size của chữ thật nằm ở <span cmmText> con (core tự set inline) — ở đây chỉ set
+    // những gì core không có ý kiến.
+    label {
+      font-weight: 500;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+  }
+
+  // STT 43: thẻ báo phản hồi chậm, chen giữa phần lọc và bảng (nay trong cùng 1 card).
+  &__slow-response {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--p-red-200);
+    border-radius: var(--p-content-border-radius);
+    background-color: var(--p-red-50);
+    color: var(--p-red-700);
+  }
+}
+
+// Cột Tên loại hàng hóa là link mở Chi tiết — DTNN_2026_PM-131.
+.goods-category-code-link {
+  color: var(--p-primary-color);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--p-primary-hover-color);
+    text-decoration: underline;
+  }
+}

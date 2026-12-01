@@ -1,0 +1,105 @@
+// Bố cục màn DANH SÁCH của app notify — chép theo
+// `projects/dtnn/.../category/ap-domain/pages/ap-domain-list/ap-domain-list.component.scss`
+// (Figma khung `First page` 24/09): MỘT card chứa header + lọc + bảng, kẻ ngăn giữa.
+//
+// Mixin chứ không phải class global: style component bị encapsulate, mỗi màn `@include` vào
+// file .scss của chính nó. Màu lấy từ biến theme, KHÔNG hardcode mã hex (Rule §10).
+// `$root` = selector khối của màn (vd `.ntf-list`). Phải truyền root tường minh để mọi `&__x` bên dưới
+// có cha — selector biên dịch ra vẫn y nguyên `.ntf-list__card`, `.ntf-list__filter-field label`, …
+@mixin ntf-list-page($root: '.ntf-list') {
+  #{$root} {
+    // Figma: fill surface/default · viền 1px border/subtle · bo 12 · pad 20 · gap 12 (dọc)
+    &__card {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--p-content-background);
+      border: 1px solid var(--p-content-border-color);
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    // Là `<hr>` (không phải div role=separator): xoá margin/height/border mặc định của UA để nhìn y như cũ.
+    &__divider {
+      height: 0;
+      margin: 0;
+      border: 0;
+      border-top: 1px solid var(--p-content-border-color);
+    }
+
+    &__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    // Size/weight đi qua input của `cmmHeading` (inline style) — ở đây chỉ khai thứ directive không set.
+    &__title {
+      color: var(--p-text-color);
+      line-height: 28px;
+      margin: 0;
+      white-space: nowrap;
+    }
+
+    &__search-quick-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+      max-width: 760px;
+      justify-content: flex-end;
+    }
+
+    &__quick {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    &__quick-search {
+      display: block;
+      width: 100%;
+    }
+
+    &__filter {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    &__filter-fields {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    &__filter-field {
+      display: flex;
+      flex: 1 1 200px;
+      flex-direction: column;
+      gap: 0.375rem;
+      min-width: 200px;
+
+      label {
+        font-weight: 500;
+      }
+    }
+
+    &__filter-hint {
+      color: var(--p-text-muted-color);
+    }
+
+    &__filter-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    // Cột ngày khai `noEllipsis` nên mất `white-space: nowrap` của `.cdtnn-cell--ellipsis` → bù ở
+    // đây. `::ng-deep` bắt buộc vì `<th>`/`<td>` do core dựng; bám class riêng, không bám `.p-datatable-*`.
+    ::ng-deep .ntf-col-nowrap {
+      white-space: nowrap;
+    }
+  }
+}

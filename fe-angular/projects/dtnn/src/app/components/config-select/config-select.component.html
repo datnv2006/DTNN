@@ -1,0 +1,10 @@
+<cmm-select [value]="value()" [props]="props()" (valueChange)="onInnerValueChange($event)" (onBlur)="onInnerBlur()">
+  <ng-template #item let-item>
+    <cdtnn-truncated-text [text]="item.label" [codeLabel]="codeLabel()" tooltipPosition="bottom" />
+  </ng-template>
+  <ng-template #selecteditem let-item>
+    <cdtnn-truncated-text [text]="item.label" [codeLabel]="codeLabel()" />
+  </ng-template>
+  <ng-template #empty>{{ emptyText() }}</ng-template>
+  <ng-template #emptyfilter>{{ noResultsText }}</ng-template>
+</cmm-select>

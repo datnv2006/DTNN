@@ -1,0 +1,48 @@
+<!-- Khung header / body / footer do theme core vẽ theo quy ước tên `*-dialog__header|__body|__footer`
+     (CommonDialogService mở với `showHeader: false` nên dialog phải tự có header + nút ×). -->
+<div class="audit-log-detail-dialog">
+  <div class="audit-log-detail-dialog__header">
+    <h4 cmmHeading class="m-0">{{ 'auditLog.detail.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="close()"></cmm-button>
+  </div>
+
+  <div class="audit-log-detail-dialog__body flex flex-col gap-4">
+    <!-- Thông tin lượt thay đổi -->
+    <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
+      <div><span cmmText size="small" class="text-gray-500">{{ 'auditLog.column.appName' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ appName }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'auditLog.column.tableName' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ detail?.tableName }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'auditLog.column.rowId' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ detail?.rowId }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'auditLog.column.actionType' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ actionLabel | translate }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'auditLog.column.userId' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ detail?.userId }}</span></div>
+      <div><span cmmText size="small" class="text-gray-500">{{ 'auditLog.column.actionDate' | translate }}: </span>
+        <span cmmText size="small" class="font-semibold">{{ displayDate(detail?.actionDate) }}</span></div>
+    </div>
+
+    <!-- Diff từng cột. Bảng tự cuộn ngang trong khung (`scrollable`), body trang không cuộn (Rule §11). -->
+    <cdtnn-table
+      [columns]="columns"
+      [dataSources]="detail?.columns ?? []"
+      [props]="{
+        isShowOrder: false,
+        scrollable: true,
+        paginator: false,
+        columnToggle: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+    >
+      <ng-template #valueTemplate let-value>
+        <span class="whitespace-pre-wrap break-all">{{ display(value) }}</span>
+      </ng-template>
+    </cdtnn-table>
+  </div>
+
+  <div class="audit-log-detail-dialog__footer">
+    <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+      (onClick)="close()"></cmm-button>
+  </div>
+</div>

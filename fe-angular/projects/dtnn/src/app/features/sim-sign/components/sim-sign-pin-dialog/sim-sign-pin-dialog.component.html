@@ -1,0 +1,37 @@
+<div class="sim-pin-dialog">
+  <div class="sim-pin-dialog__header flex flex-row justify-between items-center pb-4">
+    <h4 cmmHeading class="m-0">Phê duyệt — Ký số</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form class="sim-pin-dialog__body flex flex-col gap-4" (ngSubmit)="handleSubmit()" novalidate>
+    <span cmmText size="small">Vui lòng nhập mã PIN để ký số phê duyệt chứng từ.</span>
+
+    <div class="field flex flex-col gap-2">
+      <label for="sim-sign-type"><span cmmText size="small">Loại chữ ký số</span></label>
+      <input id="sim-sign-type" type="text" cmmInputText [fluid]="true" [readonly]="true" value="HSM – SIM PKI" />
+    </div>
+
+    <div class="field flex flex-col gap-2">
+      <label for="sim-sign-cert"><span cmmText size="small">Chứng thư số</span></label>
+      <input id="sim-sign-cert" type="text" cmmInputText [fluid]="true" [readonly]="true" [value]="subject" />
+    </div>
+
+    <div class="field flex flex-col gap-2">
+      <label for="sim-sign-pin">
+        <span cmmText size="small">Mã PIN</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="sim-sign-pin" name="pin" type="password" cmmInputText [fluid]="true" [maxlength]="maxLength"
+        inputmode="numeric" autocomplete="off" placeholder="Nhập mã PIN" [ngModel]="pin()" (ngModelChange)="onPinInput($event)" />
+      @if (error(); as message) {
+      <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+      }
+    </div>
+
+    <div class="sim-pin-dialog__footer flex flex-row gap-2 justify-end items-center">
+      <cmm-button type="button" label="Hủy" severity="secondary" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" label="Ký số và phê duyệt" icon="pi pi-check"></cmm-button>
+    </div>
+  </form>
+</div>

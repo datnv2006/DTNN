@@ -1,0 +1,233 @@
+// Popup "Nhập dữ liệu từ file" — cùng bố cục với popup nhập của các màn danh mục
+// (`goods-category-import-dialog`) để người dùng thấy một kiểu ở mọi màn.
+:host {
+  display: block;
+}
+
+.qc-import {
+  width: 100%;
+  background: var(--p-content-background);
+  border-radius: 8px;
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--p-text-color);
+  }
+
+  &__head-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__tpl {
+    border: none;
+    background: transparent;
+    color: var(--p-primary-color);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0;
+
+    &:hover {
+      color: var(--p-primary-hover-color);
+      text-decoration: underline;
+    }
+
+    &:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+  }
+
+  &__close {
+    border: none;
+    background: transparent;
+    color: var(--p-text-muted-color);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &:hover {
+      color: var(--p-text-color);
+      background: var(--p-content-hover-background);
+    }
+  }
+
+  &__body {
+    padding: 18px;
+  }
+
+  &__drop {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    font: inherit;
+    border: 1.5px dashed var(--p-content-border-color);
+    border-radius: 10px;
+    padding: 28px 16px;
+    text-align: center;
+    cursor: pointer;
+    background: var(--p-content-hover-background);
+    transition:
+      border-color 0.15s,
+      background 0.15s;
+
+    &:hover,
+    &:focus-visible,
+    &--over {
+      border-color: var(--p-primary-color);
+    }
+  }
+
+  &__cloud {
+    display: block;
+    font-size: 34px;
+    color: var(--p-text-muted-color);
+    margin-bottom: 8px;
+  }
+
+  &__drop:hover &__cloud,
+  &__drop--over &__cloud {
+    color: var(--p-primary-color);
+  }
+
+  &__drop-main {
+    display: block;
+    font-size: 14px;
+    color: var(--p-text-color);
+    line-height: 1.7;
+  }
+
+  &__choose {
+    border: none;
+    background: transparent;
+    color: var(--p-primary-color);
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: underline;
+
+    &:hover {
+      color: var(--p-primary-hover-color);
+    }
+  }
+
+  &__exts {
+    display: block;
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  &__chip {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+    background: var(--p-content-hover-background);
+  }
+
+  &__chip-ic {
+    color: var(--p-primary-color);
+    font-size: 20px;
+    flex: none;
+  }
+
+  &__chip-meta {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__chip-name {
+    font-size: 13px;
+    color: var(--p-text-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__chip-size {
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  &__chip-x {
+    flex: none;
+    border: none;
+    background: transparent;
+    color: var(--p-text-muted-color);
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0 4px;
+
+    &:hover {
+      color: var(--p-primary-color);
+    }
+  }
+
+  &__error {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+    background: var(--p-content-hover-background);
+    color: var(--p-primary-color);
+    font-size: 13px;
+  }
+
+  &__error-head {
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+
+  &__error-msg {
+    padding-left: 20px;
+    line-height: 1.5;
+  }
+
+  // Lý do bỏ qua từng dòng — có thể dài, cuộn trong khung thay vì kéo popup dài ra.
+  &__error-rows {
+    margin: 6px 0 0;
+    padding-left: 36px;
+    max-height: 160px;
+    overflow-y: auto;
+    line-height: 1.5;
+    color: var(--p-text-color);
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+}

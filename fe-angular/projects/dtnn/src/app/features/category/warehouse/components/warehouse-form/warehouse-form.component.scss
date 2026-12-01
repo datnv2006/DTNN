@@ -1,0 +1,102 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.warehouse-form-shell {
+    min-height: 100%;
+    background: var(--p-content-background);
+}
+
+.warehouse-form-header {
+    min-height: 4rem;
+    padding: 0.875rem 1.25rem;
+}
+
+.warehouse-form-actions {
+    flex-wrap: wrap;
+}
+
+.warehouse-form {
+    padding: 1rem 1.25rem 1.75rem;
+}
+
+.warehouse-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 1rem;
+}
+
+.warehouse-form-grid > * {
+    min-width: 0;
+}
+
+.warehouse-form__field--full {
+    grid-column: 1 / -1;
+}
+
+.warehouse-form__spacer {
+    display: block;
+}
+
+.warehouse-form input[cmmInputText],
+.warehouse-form textarea[cmmTextarea],
+.warehouse-form cmm-select {
+    display: block;
+    width: 100%;
+    min-width: 0;
+}
+
+.warehouse-form-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--p-content-border-color);
+}
+
+@media (max-width: 60rem) {
+    .warehouse-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .warehouse-form__field--full {
+        grid-column: auto;
+    }
+
+    .warehouse-form__spacer {
+        display: none;
+    }
+}
+
+@media (max-width: 36rem) {
+    .warehouse-form-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .warehouse-form-actions,
+    .warehouse-form-footer {
+        width: 100%;
+    }
+
+    .warehouse-form-footer {
+        flex-direction: column-reverse;
+    }
+}
+
+:host ::ng-deep {
+    .p-select-overlay,
+    .p-select-panel,
+    .p-dropdown-panel {
+        max-height: 260px;
+
+        .p-select-list-container,
+        .p-dropdown-items-wrapper {
+            max-height: 250px !important;
+            overflow-y: auto !important;
+        }
+    }
+}
+

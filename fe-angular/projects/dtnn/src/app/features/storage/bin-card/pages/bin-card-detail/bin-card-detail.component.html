@@ -1,0 +1,131 @@
+<div class="bin-card-detail p-4">
+  <form [formGroup]="form" (ngSubmit)="handleSave()">
+    <!-- Đầu trang: quay lại + tiêu đề + badge (cạnh tiêu đề) + cụm nút theo chế độ (prototype: góc phải màn chi tiết).
+         Thứ tự nút theo prototype (`reorderDetailToolbarByType`): chế độ xem = Xem văn bản · Từ chối · Hủy văn bản
+         · Phê duyệt · Gửi duyệt · Chỉnh sửa (không có Xóa — thẻ kho không xóa thủ công); chế độ thêm/sửa = Hủy ·
+         Xem văn bản · Lưu và gửi duyệt · Lưu. -->
+    <dtnn-bin-card-page-header [title]="title()" (back)="handleCancel()">
+      <span bin-card-page-header-badge dtnnApprovalBadge [approvalStatus]="approvalStatus()"
+        [statusText]="approvalLabel()"></span>
+
+      @if (isView()) {
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-eye"
+        [label]="label.preview" (onClick)="handlePreview()"></cmm-button>
+      @if (isPendingRecord()) {
+      <cmm-button type="button" size="small" severity="danger" icon="pi pi-ban"
+        [label]="'qualityWorkflow.action.reject' | translate" (onClick)="handleReject()"></cmm-button>
+      }
+      @if (canCancelRecord()) {
+      <cmm-button type="button" size="small" severity="danger" icon="pi pi-times-circle"
+        [label]="'qualityWorkflow.action.cancelDoc' | translate" (onClick)="handleCancelApproved()"></cmm-button>
+      }
+      @if (isPendingRecord()) {
+      <cmm-button type="button" size="small" icon="pi pi-check"
+        [label]="'qualityWorkflow.action.approve' | translate" (onClick)="handleApprove()"></cmm-button>
+      }
+      @if (canSubmitRecord()) {
+      <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-send"
+        [label]="'qualityWorkflow.action.submit' | translate" (onClick)="handleSubmit()"></cmm-button>
+      }
+      @if (canEditRecord()) {
+      <cmm-button type="button" size="small" icon="pi pi-pencil" [label]="label.edit"
+        (onClick)="handleEdit()"></cmm-button>
+      }
+      } @else {
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-times"
+        [label]="'common.cancel' | translate" [disabled]="submitting()" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-eye"
+        [label]="label.preview" (onClick)="handlePreview()"></cmm-button>
+      <cmm-button type="button" size="small" icon="pi pi-send" [loading]="submitting()"
+        [label]="label.saveAndSubmit" (onClick)="handleSave(true)"></cmm-button>
+      <cmm-button type="submit" size="small" icon="pi pi-save" [label]="'common.save' | translate"
+        [loading]="submitting()"></cmm-button>
+      }
+    </dtnn-bin-card-page-header>
+
+    <!-- ===== Thông tin chung ===== -->
+    <h5 class="bin-card-detail__section">{{ label.sectionGeneral }}</h5>
+    <!-- Bố cục lưới 2 cột theo prototype (`#viewDetail .form-row`): [Vị trí · Ngày lập thẻ] [Loại phiếu · Số phiếu]
+         [Ngày lập phiếu · Ngày nhập/xuất] [Đơn giá · —] [Số hợp đồng · Ngày hợp đồng] [Diễn giải]. -->
+    <div class="bin-card-detail__grid">
+      <!-- Thẻ do hệ thống tổng hợp từ phiếu: vị trí kho theo phiếu nguồn, luôn chỉ đọc (the-kho.md §Thông tin chung
+           STT 2). Ô cây chỉ để hiện đường dẫn đầy đủ Điểm kho → Nhà kho → Ngăn → Lô như prototype. -->
+      <div class="field">
+        <label for="locationId"><span cmmText size="small">{{ label.location }}</span></label>
+        <cmm-treeselect inputId="locationId" [options]="locationNodes()" [disabled]="true" [fluid]="true"
+          appendTo="body" [panelStyleClass]="locationPanelClass" [placeholder]="label.locationPlaceholder">
+          <ng-template #value let-placeholder="placeholder">
+            @if (locationPath(); as path) {
+            <span [attr.title]="path">{{ path }}</span>
+            } @else {
+            {{ placeholder }}
+            }
+          </ng-template>
+        </cmm-treeselect>
+      </div>
+
+      <div class="field">
+        <label for="cardDate"><span cmmText size="small">{{ label.cardDate }}</span></label>
+        <input id="cardDate" type="text" cmmInputText [attr.aria-label]="label.cardDate" [fluid]="true" [value]="cardDate()" disabled />
+      </div>
+
+      <!-- Loại phiếu / Số phiếu: readonly theo phiếu nguồn (the-kho.md STT 4-5) — chọn phiếu không còn là thao tác
+           của người dùng. -->
+      <div class="field">
+        <label for="voucherDirection"><span cmmText size="small">{{ label.voucherDirection }}</span></label>
+        <input id="voucherDirection" type="text" cmmInputText [attr.aria-label]="label.voucherDirection" [fluid]="true" [value]="directionText()" disabled />
+      </div>
+
+      <div class="field bin-card-detail__field--voucher-no">
+        <label for="voucherNo"><span cmmText size="small">{{ label.voucherNo }}</span></label>
+        <input id="voucherNo" type="text" cmmInputText [attr.aria-label]="label.voucherNo" [fluid]="true" [value]="record()?.voucherNo ?? ''" disabled />
+      </div>
+
+      <div class="field">
+        <label for="voucherDate"><span cmmText size="small">{{ label.voucherDate }}</span></label>
+        <input id="voucherDate" type="text" cmmInputText [attr.aria-label]="label.voucherDate" [fluid]="true" [value]="displayDate(selectedVoucher()?.voucherDate)" disabled />
+      </div>
+
+      <div class="field">
+        <label for="voucherIoDate"><span cmmText size="small">{{ label.voucherIoDate }}</span></label>
+        <input id="voucherIoDate" type="text" cmmInputText [attr.aria-label]="label.voucherIoDate" [fluid]="true" [value]="displayDate(selectedVoucher()?.voucherIoDate)" disabled />
+      </div>
+
+      <div class="field">
+        <label for="unitPrice"><span cmmText size="small">{{ label.unitPrice }}</span></label>
+        <input id="unitPrice" type="text" cmmInputText [attr.aria-label]="label.unitPrice" [fluid]="true" [value]="unitPriceText()" disabled />
+      </div>
+
+      <!-- Đơn giá đứng một mình ở hàng của nó (ô bên phải để trống như prototype) → Số hợp đồng sang hàng mới. -->
+      <div class="field bin-card-detail__field--start">
+        <label for="contractNo"><span cmmText size="small">{{ label.contractNo }}</span></label>
+        <input id="contractNo" type="text" cmmInputText [attr.aria-label]="label.contractNo" [fluid]="true" [value]="selectedVoucher()?.contractNo ?? ''" disabled />
+      </div>
+
+      <div class="field">
+        <label for="contractDate"><span cmmText size="small">{{ label.contractDate }}</span></label>
+        <input id="contractDate" type="text" cmmInputText [attr.aria-label]="label.contractDate" [fluid]="true" [value]="displayDate(selectedVoucher()?.contractDate)" disabled />
+      </div>
+
+      <div class="field bin-card-detail__field--full">
+        <label for="description"><span cmmText size="small">{{ label.description }}</span></label>
+        <textarea id="description" cmmTextarea formControlName="description" [fluid]="true" [rows]="3"
+          [maxlength]="maxLength.description" [placeholder]="label.descriptionPlaceholder"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== Bảng chi tiết — hàng hóa của phiếu được chọn (readonly) ===== -->
+    <h5 class="bin-card-detail__section">{{ label.sectionLines }}</h5>
+    <cdtnn-table [columns]="lineColumns" [dataSources]="lines()" [props]="{
+        isShowOrder: true,
+        scrollable: true,
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }">
+    </cdtnn-table>
+  </form>
+
+  <!-- Template cột — `@ViewChild(..., { static: true })` không phân giải được template nằm trong khối điều kiện. -->
+  <ng-template #uomColTemplate let-value>{{ uomLabel(value) }}</ng-template>
+  <ng-template #qtyColTemplate let-value>{{ formatQty(value) }}</ng-template>
+</div>

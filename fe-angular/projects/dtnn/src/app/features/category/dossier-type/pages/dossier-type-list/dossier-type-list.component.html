@@ -1,0 +1,108 @@
+<div class="dossier-type-list p-4">
+  <h4 cmmHeading class="mb-4">{{ 'dossierType.title' | translate }}</h4>
+
+  <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="dossier-type-list__filter">
+    <div class="dossier-type-list__filter-fields">
+      <div class="dossier-type-list__filter-field">
+        <label><span cmmText size="small">{{ 'dossierType.field.code' | translate }}</span></label>
+        <input type="text" cmmInputText [fluid]="true" formControlName="code"  />
+      </div>
+      <div class="dossier-type-list__filter-field">
+        <label><span cmmText size="small">{{ 'dossierType.field.name' | translate }}</span></label>
+        <input type="text" cmmInputText [fluid]="true" formControlName="name" />
+      </div>
+      <!-- Quy trình áp dụng -->
+    <div class="dossier-type-list__filter-field">
+      <label>
+        <span cmmText size="small">
+          {{ 'dossierType.field.processCode' | translate }}
+        </span>
+      </label>
+
+      <input
+        type="text"
+        cmmInputText
+        [fluid]="true"
+        formControlName="processCode"
+      />
+    </div>
+      
+      <div class="dossier-type-list__filter-field">
+        <label><span cmmText size="small">{{ 'dossierType.field.status' | translate }}</span></label>
+<cmm-select
+  formControlName="status"
+  [props]="{
+    options: facade.statusOptions,
+    optionLabel: 'label',
+    optionValue: 'value',
+    showClear: true,
+    fluid: true,
+    placeholder: 'dossierType.field.statusPlaceholder' | translate
+  }"
+></cmm-select>
+      </div>
+    </div>
+
+    <div class="dossier-type-list__filter-actions">
+      <cmm-button type="button" size="small" [label]="'common.reset' | translate" severity="secondary" [outlined]="true" (onClick)="handleReset()"></cmm-button>
+      <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+      <cmm-button type="button" size="small" [label]="'common.addNew' | translate" icon="pi pi-plus" (onClick)="handleAdd()"></cmm-button>
+    </div>
+  </form>
+
+  <cdtnn-table
+    [columns]="columns"
+    [currentPage]="facade.currentPage()"
+    [itemPerPage]="facade.pageSize()"
+    [dataSources]="facade.list()"
+    [props]="{ isShowOrder: true, loading: facade.loading(), paginator: false, emptyMessage: 'EMPTY_RECORD' | translate }"
+  >
+    <ng-template #statusColTemplate let-status let-rowData="rowData">
+      <span
+        cmmStatusBadge
+        [status]="status === 1 ? 'active' : 'disabled'"
+        [statusText]="(status === 1 ? 'common.active' : 'common.inactive') | translate"
+      ></span>
+    </ng-template>
+
+    <ng-template #actionColTemplate let-value let-rowData="rowData">
+      <div class="dossier-type-list__row-actions">
+        <cmm-button
+          type="button"
+          [text]="true"
+          icon="pi pi-pencil"
+          [ariaLabel]="'common.update' | translate"
+          (onClick)="handleEdit(rowData)"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          [text]="true"
+          icon="pi pi-copy"
+          [ariaLabel]="'common.copy' | translate"
+          (onClick)="handleCopy(rowData)"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          [text]="true"
+          severity="danger"
+          icon="pi pi-trash"
+          [ariaLabel]="'common.delete' | translate"
+          (onClick)="handleDelete(rowData)"
+        ></cmm-button>
+      </div>
+    </ng-template>
+  </cdtnn-table>
+
+  <div class="mt-4">
+  <cdtnn-paginator
+  [props]="{
+    totalRecords: facade.totalRecords(),
+    recordPerPage: facade.pageSize(),
+    currentPage: facade.currentPage() + 1,
+    rowsPerPageOptions: pageSizeOptions
+  }"
+  (onPageChange)="handlePageChange($event)"
+>
+</cdtnn-paginator>
+  </div>
+</div>

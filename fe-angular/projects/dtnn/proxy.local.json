@@ -1,0 +1,107 @@
+
+{
+  "//": "CHỈ dùng khi test với category-service chạy cục bộ. Không phải cấu hình dev mặc định.",
+  "//2": "Dùng: ng serve dtnn --proxy-config projects/dtnn/proxy.local.json",
+  "/category/api/wf-draft": {
+    "target": "http://localhost:8091",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/category": ""
+    },
+    "logLevel": "debug"
+  },
+  "/category/api": {
+    "target": "http://localhost:8091",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/category": ""
+    },
+    "logLevel": "debug"
+  },
+  "//3": "Đăng nhập SSO. Trước 2026-09-03 trỏ hệ đối tác https://10.110.10.11; nay do chính category-service phục vụ (SsoController của module common, bật bằng sso.api.enabled).",
+  "//4": "pathRewrite làm đúng việc mà api-gateway làm trên server: /manager-service/cdtnn-manager/X -> /api/X (context-path của service là /api).",
+  "/manager-service/cdtnn-manager": {
+    "target": "http://localhost:8091",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/manager-service/cdtnn-manager": "/api"
+    },
+    "logLevel": "debug"
+  },
+  "//5": [
+    "Màn Nhập hàng (/import/nhap-hang). pathRewrite làm đúng việc api-gateway làm trên server:",
+    "/import/api/X -> /api/X (context-path của import-service là /api, port 8092).",
+    "Bắt buộc chạy import-service cục bộ: gateway 10.15.24.72:8001 đang là bản deploy CŨ, chưa có",
+    "DecisionController nên /import/api/decision/** bên đó trả 404."
+  ],
+  "/import/api/": {
+    "target": "http://localhost:8104",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/import": ""
+    },
+    "logLevel": "debug"
+  },
+  "//5b": [
+    "Màn Xuất/Nhập hàng chung config-engine-service (tên cũ inout-service; port 8104, context-path /api)."
+  ],
+  "/config-engine/api/": {
+    "target": "http://localhost:8104",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/config-engine": ""
+    },
+    "logLevel": "debug"
+  },
+  "/export/api/": {
+    "target": "http://localhost:8104",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/export": ""
+    },
+    "logLevel": "debug"
+  },
+  "//6": "Quản lý chất lượng + Thẻ kho/Thẻ kiểm kê gọi inventory-service (tên cũ control-quality; port 8103).",
+  "/inventory/api/": {
+    "target": "http://localhost:8103",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/inventory": ""
+    },
+    "logLevel": "debug"
+  },
+  "/report/api": {
+    "target": "http://localhost:8095",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/report": ""
+    },
+    "logLevel": "debug"
+  },
+  "/notify/api/": {
+    "target": "http://localhost:8097",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/notify": ""
+    },
+    "logLevel": "debug"
+  },
+  "/jobrunr/api/": {
+    "target": "http://localhost:8099",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/jobrunr": ""
+    },
+    "logLevel": "debug"
+  }
+}

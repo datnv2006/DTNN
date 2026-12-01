@@ -1,0 +1,137 @@
+<div class="bin-card-print-dialog">
+  <div class="bin-card-print-dialog__header">
+    <h4 cmmHeading class="m-0">{{ label.preview }} — {{ label.title }} (Mẫu S21-H)</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <div class="bin-card-print-dialog__body">
+    @if (hasPdf) {
+    <iframe #pdfFrame class="bin-card-print-dialog__pdf" title="Sổ kho/Thẻ kho (Mẫu S21-H)"></iframe>
+    } @else {
+    <div #sheet class="bin-card-sheet">
+      <div class="bin-card-sheet__top">
+        <div>
+          <div>Đơn vị: <strong>{{ data.branchName || '................' }}</strong></div>
+          <div>Mã QHNS: {{ data.budgetRelCode || '................' }}</div>
+          <div>Điểm kho: {{ data.siteName || '................' }}</div>
+        </div>
+        <div class="bin-card-sheet__form">
+          <div><strong>Mẫu số: S21-H</strong></div>
+        </div>
+      </div>
+
+      <p class="bin-card-sheet__title">THẺ KHO</p>
+      <p class="bin-card-sheet__sub">
+        (Kho {{ data.buildingName || '...' }} ngăn {{ data.compartmentName || '...' }}@if (data.lotName) { — {{ data.lotName }}})
+      </p>
+      <p class="bin-card-sheet__sub">{{ data.siteName }}</p>
+
+      <div class="bin-card-sheet__meta">
+        <span>{{ label.cardDate }}: {{ date(data.cardDate) || '................' }}</span>
+        <span>Số tờ: 01</span>
+      </div>
+
+      <p class="bin-card-sheet__line">
+        - Tên vật liệu, dụng cụ (hàng hóa): <strong>{{ goodsNames || '................' }}</strong>
+        @if (goodsCodes) { — Ký hiệu: {{ goodsCodes }} }
+      </p>
+      <p class="bin-card-sheet__line bin-card-sheet__line--split">
+        <span>
+          - Quy cách, phẩm chất: Đúng quy định tại HĐ số {{ data.contractNo || '......' }}
+          ngày {{ date(data.contractDate) || '......' }}, phụ lục hợp đồng kèm theo.
+        </span>
+        <span>Đơn vị tính: <strong>{{ uoms || '......' }}</strong></span>
+      </p>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" rowspan="2">Ngày tháng ghi sổ<br />(A)</th>
+            <th scope="col" colspan="3">Chứng từ</th>
+            <th scope="col" rowspan="2">Diễn giải<br />(E)</th>
+            <th scope="col" rowspan="2">Ngày nhập, xuất<br />(F)</th>
+            <th scope="col" colspan="3">Số lượng</th>
+            <th scope="col" rowspan="2">Ký xác nhận<br />của kế toán (G)</th>
+          </tr>
+          <tr>
+            <th scope="col">Ngày tháng<br />(B)</th>
+            <th scope="col">Số hiệu Nhập<br />(C)</th>
+            <th scope="col">Số hiệu Xuất<br />(D)</th>
+            <th scope="col">Nhập<br />(1)</th>
+            <th scope="col">Xuất<br />(2)</th>
+            <th scope="col">Tồn<br />(3)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td></td><td></td><td></td><td></td>
+            <td>Tồn đầu kỳ</td>
+            <td></td><td></td><td></td>
+            <td class="text-right">{{ openingTotal }}</td>
+            <td></td>
+          </tr>
+          @for (row of rows; track $index) {
+          <tr>
+            <td></td>
+            <td class="text-center">{{ date(data.voucherIoDate) }}</td>
+            <td class="text-center">{{ isImport ? data.voucherNo : '' }}</td>
+            <td class="text-center">{{ isImport ? '' : data.voucherNo }}</td>
+            <td>{{ movementText }}</td>
+            <td class="text-center">{{ date(data.voucherIoDate) }}</td>
+            <td class="text-right">{{ isImport ? qty(row.line.qty) : '' }}</td>
+            <td class="text-right">{{ isImport ? '' : qty(row.line.qty) }}</td>
+            <td class="text-right">{{ qty(row.line.stockQty) }}</td>
+            <td></td>
+          </tr>
+          }
+          <tr>
+            <td></td><td></td><td></td><td></td>
+            <td><strong>Cộng phát sinh</strong></td>
+            <td></td>
+            <td class="text-right">{{ isImport ? qtyTotal : '' }}</td>
+            <td class="text-right">{{ isImport ? '' : qtyTotal }}</td>
+            <td class="text-right"><strong>{{ stockTotal }}</strong></td>
+            <td></td>
+          </tr>
+          <tr>
+            <td></td><td></td><td></td><td></td>
+            <td>Kiểm kê cuối kỳ</td>
+            <td></td><td></td><td></td>
+            <td class="text-right">{{ stockTotal }}</td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="bin-card-sheet__notes">
+        <p>- Thẻ này có {{ pageCount() }} trang</p>
+        <p>- Ngày mở thẻ: {{ date(data.cardDate) || '................' }}</p>
+      </div>
+
+      <div class="bin-card-sheet__signs">
+        <div>
+          <span>&nbsp;</span>
+          <strong>THỦ KHO</strong>
+          <em>(Ký, ghi rõ họ tên)</em>
+          <span>{{ data.keeper || '' }}</span>
+        </div>
+        <div>
+          <span>&nbsp;</span>
+          <strong>KẾ TOÁN TRƯỞNG</strong>
+          <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+        <div>
+          <span>Ngày …… tháng …… năm {{ year }}</span>
+          <strong>PHÓ CHI CỤC TRƯỞNG</strong>
+          <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+      </div>
+    </div>
+    }
+  </div>
+
+  <div class="bin-card-print-dialog__footer">
+    <cmm-button type="button" severity="secondary" [label]="'common.close' | translate" (onClick)="handleClose()"></cmm-button>
+    <cmm-button type="button" icon="pi pi-print" [label]="label.print" (onClick)="handlePrint()"></cmm-button>
+  </div>
+</div>

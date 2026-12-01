@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Chuỗi ký 4 bước của Phiếu kiểm tra chất lượng (PKTCL):
+      Thủ kho (1) → Trưởng điểm kho (2) → Kỹ thuật viên bảo quản TC (3) → Người giao hàng (4)
+
+  TUẦN TỰ, mỗi bước một người ("đến bước của ai người đó duyệt").
+  Người ký khai ở WF_APPROVER_ASSIGNMENT theo processKey + taskDefinitionKey.
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://fis.com.vn/dtnn/quality">
+
+    <process id="pktcl-ky-4-buoc" name="Ký duyệt Phiếu kiểm tra chất lượng — 4 bước" isExecutable="true">
+
+        <startEvent id="start" name="Gửi duyệt"/>
+
+        <userTask id="thuKho" name="Thủ kho"/>
+        <userTask id="truongDiemKho" name="Trưởng điểm kho"/>
+        <userTask id="ktvBaoQuan" name="Kỹ thuật viên bảo quản TC"/>
+        <userTask id="nguoiGiaoHang" name="Người giao hàng"/>
+
+        <!-- Bước 1: Thủ kho -->
+        <sequenceFlow id="f0" sourceRef="start" targetRef="thuKho"/>
+
+        <sequenceFlow id="f1" sourceRef="thuKho" targetRef="g1"/>
+        <exclusiveGateway id="g1" name="Thủ kho ký?"/>
+        <sequenceFlow id="f1y" sourceRef="g1" targetRef="truongDiemKho">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f1n" sourceRef="g1" targetRef="endRejected"/>
+
+        <!-- Bước 2: Trưởng điểm kho -->
+        <sequenceFlow id="f2" sourceRef="truongDiemKho" targetRef="g2"/>
+        <exclusiveGateway id="g2" name="Trưởng điểm kho ký?"/>
+        <sequenceFlow id="f2y" sourceRef="g2" targetRef="ktvBaoQuan">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f2n" sourceRef="g2" targetRef="endRejected"/>
+
+        <!-- Bước 3: Kỹ thuật viên bảo quản TC -->
+        <sequenceFlow id="f3" sourceRef="ktvBaoQuan" targetRef="g3"/>
+        <exclusiveGateway id="g3" name="KTV bảo quản ký?"/>
+        <sequenceFlow id="f3y" sourceRef="g3" targetRef="nguoiGiaoHang">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f3n" sourceRef="g3" targetRef="endRejected"/>
+
+        <!-- Bước 4: Người giao hàng -->
+        <sequenceFlow id="f4" sourceRef="nguoiGiaoHang" targetRef="g4"/>
+        <exclusiveGateway id="g4" name="Người giao hàng ký?"/>
+        <sequenceFlow id="f4y" sourceRef="g4" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f4n" sourceRef="g4" targetRef="endRejected"/>
+
+        <endEvent id="endApproved" name="Đã duyệt"/>
+        <endEvent id="endRejected" name="Từ chối"/>
+
+    </process>
+</definitions>

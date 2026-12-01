@@ -1,0 +1,92 @@
+:host {
+    display: block;
+}
+
+.warehouse-tree {
+    display: block;
+    width: 100%;
+}
+
+.warehouse-tree__content {
+    box-sizing: border-box;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    min-height: 36px;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: var(--p-content-border-radius);
+    color: var(--p-text-color);
+    background: transparent;
+    text-align: left;
+}
+
+.warehouse-tree__content:hover {
+    background: var(--p-primary-50, var(--p-surface-100));
+}
+
+.warehouse-tree__content--selected,
+.warehouse-tree__content--selected:hover {
+    color: var(--p-primary-contrast-color);
+    background: var(--p-primary-color);
+}
+
+.warehouse-tree__content--inactive {
+    color: var(--p-text-muted-color);
+    opacity: 0.7;
+}
+
+.warehouse-tree__content--selected.warehouse-tree__content--inactive {
+    color: var(--p-primary-contrast-color);
+    opacity: 1;
+}
+
+.warehouse-tree__icon {
+    width: 16px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 13px;
+    opacity: 0.8;
+}
+
+.warehouse-tree__name {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.warehouse-tree__level,
+.warehouse-tree__status {
+    flex-shrink: 0;
+    padding: 2px 6px;
+    border-radius: var(--p-content-border-radius);
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.warehouse-tree__level {
+    color: var(--p-text-muted-color);
+    background: var(--gray-20, var(--p-surface-50));
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.warehouse-tree__content--selected .warehouse-tree__level {
+    color: var(--p-primary-color);
+    background: var(--p-content-background);
+}
+
+.warehouse-tree__status {
+    color: var(--p-text-muted-color);
+    background: var(--gray-20, var(--p-surface-50));
+    border: 1px solid var(--p-content-border-color);
+}
+
+.warehouse-tree__content--selected .warehouse-tree__status {
+    color: var(--p-text-muted-color);
+    background: var(--p-content-background);
+    border-color: var(--p-content-background);
+}

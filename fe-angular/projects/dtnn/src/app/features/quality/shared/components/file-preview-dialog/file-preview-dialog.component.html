@@ -1,0 +1,56 @@
+<div class="quality-file-preview-dialog">
+  <div class="quality-file-preview-dialog__header">
+    <h4 cmmHeading class="m-0 quality-file-preview-dialog__title">{{ 'qualityFilePreview.title' | translate: { name: title } }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="quality-file-preview-dialog__body">
+    @switch (state()) {
+    @case ('empty') {
+    <p class="quality-file-preview-dialog__message">{{ 'qualityFilePreview.empty' | translate }}</p>
+    }
+    @case ('loading') {
+    <p class="quality-file-preview-dialog__message">
+      <i class="pi pi-spin pi-spinner"></i> {{ 'qualityFilePreview.loading' | translate }}
+    </p>
+    }
+    @case ('failed') {
+    <p class="quality-file-preview-dialog__message" role="alert">{{ 'qualityFilePreview.failed' | translate }}</p>
+    }
+    @case ('pdf') {
+    <iframe class="quality-file-preview-dialog__frame" [src]="pdfUrl()" [title]="fileName"></iframe>
+    }
+    @case ('image') {
+    <img class="quality-file-preview-dialog__image" [src]="imageUrl()" [alt]="fileName" />
+    }
+    @default {
+    <!-- `info` (có tên, chưa có tệp) và `other` (định dạng không xem trực tiếp được): thông tin của dòng / của tệp. -->
+    <div class="quality-file-preview-dialog__paper">
+      @if (state() === 'other') {
+      <p class="quality-file-preview-dialog__hint">{{ 'qualityFilePreview.unsupported' | translate: { ext: extension } }}</p>
+      }
+      <dl class="quality-file-preview-dialog__info">
+        <dt>{{ 'qualityFilePreview.documentName' | translate }}</dt>
+        <dd>{{ documentName || '—' }}</dd>
+        <dt>{{ 'qualityFilePreview.file' | translate }}</dt>
+        <dd>{{ fileName || ('qualityFilePreview.noFile' | translate) }}</dd>
+        @if (state() === 'other') {
+        <dt>{{ 'qualityFilePreview.size' | translate }}</dt>
+        <dd>{{ sizeKb() }} KB</dd>
+        }
+      </dl>
+    </div>
+    }
+    }
+  </div>
+
+  <div class="quality-file-preview-dialog__footer">
+    @if (canDownload()) {
+    <cmm-button type="button" icon="pi pi-download" [label]="'qualityFilePreview.download' | translate"
+      (onClick)="download()"></cmm-button>
+    }
+    <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+</div>

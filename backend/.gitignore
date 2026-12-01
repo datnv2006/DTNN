@@ -1,0 +1,69 @@
+HELP.md
+.gradle
+build/
+
+# Secrets — never commit real env files (use .env.example as the template)
+.env
+.env.*
+!.env.example
+*-local.yml
+*-local.yaml
+application-local.properties
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+
+logs/
+# Claude Code agent memory (local, không commit)
+.claude/
+
+# JVM crash dump (sinh ra khi het RAM luc chay bootRun)
+hs_err_pid*.log
+replay_pid*.log
+
+# File đánh dấu cục bộ của agent — không thuộc nội dung repo.
+AGENT_MEMORY.md
+
+# Huong dan cho AI agent — KHONG day len git (hanx chot 2026-09-08).
+# Moi may co the co ban rieng; day len la ghi de len nhau.
+CLAUDE.md
+**/CLAUDE.md
+
+# Ghi tren host deploy boi .deploy_template (moi module mot file), dung cho check_deploy_drift.
+# Khong bao gio commit: no la trang thai cua MOI TRUONG, khong phai cua ma nguon.
+*/.deployed-sha
+
+/category-service/src/main/resources/db/warehouse-permission-schema-oracle.sql
+
+AgentBE.md

@@ -1,0 +1,99 @@
+<div class="audit-client-app-dialog">
+  <div class="audit-client-app-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="audit-client-app-dialog__body">
+    <div class="field">
+      <label for="audit-client-app-code">
+        <span cmmText size="small">{{ 'auditClientApp.field.appCode' | translate }}</span>
+        @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+      </label>
+      <input
+        id="audit-client-app-code"
+        type="text"
+        cmmInputText
+        cmmValidation
+        [fieldName]="'auditClientApp.field.appCode' | translate"
+        [customMessages]="{ pattern: 'auditClientApp.form.appCodeInvalid' | translate }"
+        [fluid]="true"
+        formControlName="appCode"
+        [maxlength]="maxLength.appCode"
+        [placeholder]="'auditClientApp.field.appCodePlaceholder' | translate"
+      />
+    </div>
+
+    <div class="field">
+      <label for="audit-client-app-name">
+        <span cmmText size="small">{{ 'auditClientApp.field.appName' | translate }}</span>
+        @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+      </label>
+      <input
+        id="audit-client-app-name"
+        type="text"
+        cmmInputText
+        cmmValidation
+        [fieldName]="'auditClientApp.field.appName' | translate"
+        [fluid]="true"
+        formControlName="appName"
+        [maxlength]="maxLength.appName"
+        [placeholder]="'auditClientApp.field.appNamePlaceholder' | translate"
+      />
+    </div>
+
+    <div class="field">
+      <label for="audit-client-app-description">
+        <span cmmText size="small">{{ 'auditClientApp.field.description' | translate }}</span>
+      </label>
+      <textarea
+        id="audit-client-app-description"
+        cmmTextarea
+        cmmValidation
+        [fieldName]="'auditClientApp.field.description' | translate"
+        [fluid]="true"
+        rows="4"
+        formControlName="description"
+        [maxlength]="maxLength.description"
+      ></textarea>
+    </div>
+
+    <div class="field">
+      <label for="audit-client-app-status">
+        <span cmmText size="small">{{ 'auditClientApp.field.status' | translate }}</span>
+        @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+      </label>
+      <cmm-select
+        formControlName="status"
+        [props]="{
+          inputId: 'audit-client-app-status',
+          options: statusOptions,
+          optionLabel: 'label',
+          optionValue: 'value',
+          fluid: true,
+          placeholder: 'common.statusPlaceholder' | translate
+        }"
+      ></cmm-select>
+    </div>
+
+    <div class="audit-client-app-dialog__footer">
+      @if (isView()) {
+        @if (!isInternal) {
+          <cmm-button
+            type="button"
+            [label]="'common.delete' | translate"
+            icon="pi pi-trash"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="handleRequestDelete()"
+          ></cmm-button>
+        }
+        <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="button" [label]="'common.edit' | translate" icon="pi pi-pencil" (onClick)="handleSwitchToEdit()"></cmm-button>
+      } @else {
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

@@ -1,0 +1,44 @@
+// Card theo khuôn màn chuẩn Danh mục dùng chung (Figma `First page`): nền surface/default,
+// viền border/subtle, bo 12, pad 20, gap 12. Màu lấy từ biến theme, KHÔNG hardcode (Rule §10).
+//
+// ⛔ KHÔNG đè CSS của bảng: tiêu đề, sắp xếp, ghim cột, ẩn/hiện cột do `cdtnn-table` + preset lo.
+// Trước 25/09 file này tô đỏ toàn bộ tiêu đề bảng và ghim cột bằng !important (19 chỗ).
+:host {
+  display: block;
+}
+
+.job-history-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 12px;
+  padding: 20px;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  // cmmHeading đặt size/weight inline; line-height directive không set nên khai ở đây.
+  &__title {
+    margin: 0;
+    color: var(--p-text-color);
+    line-height: 24px;
+    white-space: nowrap;
+  }
+
+  &__search {
+    display: block;
+    flex: 0 1 320px;
+    min-width: 200px;
+  }
+
+  &__divider {
+    border-top: 1px solid var(--p-content-border-color);
+  }
+}

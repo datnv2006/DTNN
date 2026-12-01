@@ -1,0 +1,96 @@
+<div class="stock-card-print-dialog">
+  <div class="stock-card-print-dialog__header">
+    <h4 cmmHeading class="m-0">{{ label.preview }} — {{ label.title }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <div class="stock-card-print-dialog__body">
+    <div #sheet class="stock-card-sheet">
+      <div class="stock-card-sheet__top">
+        <div>
+          <div>Đơn vị: <strong>{{ data.branchName || '................' }}</strong></div>
+          <div>Mã QHNS: {{ data.budgetRelCode || '................' }}</div>
+          <div>Điểm kho: {{ data.siteName || '................' }}</div>
+        </div>
+        <div></div>
+      </div>
+
+      <p class="stock-card-sheet__title">THẺ KIỂM KÊ</p>
+      <p class="stock-card-sheet__sub">
+        (Kho {{ data.buildingName || '...' }} ngăn {{ data.compartmentName || '...' }}@if (data.lotName) { — {{ data.lotName }}})
+      </p>
+      <p class="stock-card-sheet__sub">{{ data.siteName }}</p>
+
+      <div class="stock-card-sheet__meta">
+        <span>{{ label.cutoffTime }}: {{ cutoffTime || '................' }}</span>
+        <span>{{ label.cardDate }}: {{ cardDate || '................' }}</span>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th scope="col" style="width:48px">STT</th>
+            <th scope="col">{{ label.goodsName }}</th>
+            <th scope="col" style="width:120px">{{ label.goodsCode }}</th>
+            <th scope="col" style="width:70px">{{ label.uom }}</th>
+            <th scope="col" style="width:110px">{{ label.unitPrice }}</th>
+            <th scope="col" style="width:120px">{{ label.bookQty }}</th>
+            <th scope="col" style="width:120px">{{ label.actualQty }}</th>
+            <th scope="col" style="width:100px">{{ 'common.note' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (line of lines; track $index; let i = $index) {
+          <tr>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td>{{ line.goodsName }}</td>
+            <td>{{ line.goodsCode }}</td>
+            <td class="text-center">{{ line.uom }}</td>
+            <td class="text-right">{{ qty(line.unitPrice) }}</td>
+            <td class="text-right">{{ qty(line.bookQty) }}</td>
+            <td class="text-right">{{ qty(line.actualQty) }}</td>
+            <td></td>
+          </tr>
+          }
+          <tr>
+            <td colspan="5" class="text-center"><strong>Cộng</strong></td>
+            <td class="text-right"><strong>{{ totalBook }}</strong></td>
+            <td class="text-right"><strong>{{ total }}</strong></td>
+            <td></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="stock-card-sheet__notes">
+        @if (data.description) {
+        <p>- {{ label.description }}: {{ data.description }}</p>
+        }
+        <p>- Thẻ này có {{ pageCount() }} trang</p>
+        <p>- {{ label.cardDate }}: {{ cardDate || '................' }}</p>
+      </div>
+
+      <div class="stock-card-sheet__signs">
+        <div>
+          <span>&nbsp;</span>
+          <strong>THỦ KHO</strong>
+          <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+        <div>
+          <span>&nbsp;</span>
+          <strong>KẾ TOÁN TRƯỞNG</strong>
+          <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+        <div>
+          <span>Ngày …… tháng …… năm {{ year }}</span>
+          <strong>TRƯỞNG BAN KIỂM KÊ</strong>
+          <em>(Ký, ghi rõ họ tên)</em>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stock-card-print-dialog__footer">
+    <cmm-button type="button" severity="secondary" [label]="'common.close' | translate" (onClick)="handleClose()"></cmm-button>
+    <cmm-button type="button" icon="pi pi-print" [label]="label.print" (onClick)="handlePrint()"></cmm-button>
+  </div>
+</div>

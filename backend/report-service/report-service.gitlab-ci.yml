@@ -1,0 +1,47 @@
+# ---- Variables ----
+variables:
+  REPORT_MODULE: "report-service"
+  REPORT_IMAGE: "$REPORT_MODULE"
+  REPORT_SERVICE: "$REPORT_MODULE"
+
+# Điều kiện chạy — build và deploy DÙNG CHUNG anchor này (xem api-gateway.gitlab-ci.yml để
+# biết vì sao không được tách). Ngoài thư mục module phải bắt cả code dùng chung: jar nhúng
+# code library/ + common/ lúc build, sửa chúng mà không rebuild thì container chạy code cũ
+# trong khi CI vẫn báo xanh.
+.report_service_rules: &report_service_rules
+  - changes:
+      - report-service/**/*
+      - common/**/*
+      - library/**/*
+      # report-service nhúng bpm-client vào jar (luồng duyệt + ký số gọi sang bpm-service).
+      # Thiếu dòng này thì sửa bpm-client sẽ KHÔNG rebuild report-service -> container chạy code
+      # cũ, CI vẫn báo xanh. Cùng lý do với dòng tương ứng ở category-service.gitlab-ci.yml.
+      # (Chỉ cần bpm-client, KHÔNG cần bpm-service: gọi qua HTTP lúc chạy, không nhúng code.)
+      - bpm-client/**/*
+      - build.gradle.kts
+      - settings.gradle.kts
+      - libs.versions.toml
+      - lombok.config
+      - gradle/**/*
+      - gradlew
+      - .gitlab-ci.yml
+
+# ---- Jobs ----
+build_report_service:
+  extends: .build_template
+  rules: *report_service_rules
+  variables:
+    MODULE_DIR: "$REPORT_MODULE"
+    GRADLE_PROJECT: "$REPORT_MODULE"
+    GRADLE_TASK: "build -x test"
+    IMAGE_NAME: "$REPORT_IMAGE"
+    SERVICE_NAME: "$REPORT_SERVICE"
+
+deploy_report_service:
+  extends: .deploy_template
+  rules: *report_service_rules
+  variables:
+    IMAGE_NAME: "$REPORT_IMAGE"
+    SERVICE_NAME: "$REPORT_SERVICE"
+    MODULE_DIR: "$REPORT_MODULE"
+  needs: ["build_report_service"]

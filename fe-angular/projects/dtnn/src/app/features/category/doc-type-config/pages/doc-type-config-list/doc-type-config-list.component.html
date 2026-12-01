@@ -1,0 +1,186 @@
+<div class="doc-type-list">
+  <div class="doc-type-list__page-header">
+    <div>
+      <h4 cmmHeading class="doc-type-list__title">{{ 'docType.configTitle' | translate }}</h4>
+      <p class="doc-type-list__note">{{ 'docType.list.note' | translate }}</p>
+    </div>
+    <div class="doc-type-list__top-actions">
+      <div class="doc-type-list__quick-search">
+        <input
+          type="text"
+          cmmInputText
+          [fluid]="true"
+          [placeholder]="'docType.placeholder.search' | translate"
+          [value]="quickSearchValue"
+          (input)="handleQuickSearch($event)"
+          (keyup.enter)="handleSearch()" [attr.aria-label]="'common.search' | translate" />
+        <cmm-button
+          type="button"
+          [text]="true"
+          icon="pi pi-search"
+          [ariaLabel]="'common.search' | translate"
+          (onClick)="handleSearch()"
+        ></cmm-button>
+      </div>
+    </div>
+  </div>
+
+  <form class="doc-type-list__filter" [formGroup]="filterForm" (ngSubmit)="handleSearch()">
+    <div class="doc-type-list__filter-field">
+      <label for="stock-effect-filter">{{ 'docType.field.stockEffect' | translate }}</label>
+      <cmm-select
+        id="stock-effect-filter"
+        formControlName="stockEffect"
+        [props]="{
+          options: stockEffectOptions,
+          optionLabel: 'label',
+          optionValue: 'value',
+          fluid: true
+        }"
+      ></cmm-select>
+    </div>
+
+    <div class="doc-type-list__filter-field">
+      <label for="status-filter">{{ 'docType.field.status' | translate }}</label>
+      <cmm-select
+        id="status-filter"
+        formControlName="status"
+        [props]="{
+          options: facade.statusOptions,
+          optionLabel: 'label',
+          optionValue: 'value',
+          fluid: true
+        }"
+      ></cmm-select>
+    </div>
+
+    <div class="doc-type-list__filter-actions">
+      <cmm-button
+        type="button"
+        [outlined]="true"
+        icon="pi pi-refresh"
+        [label]="'common.reset' | translate"
+        (onClick)="handleReset()"
+      ></cmm-button>
+      <cmm-button type="submit" icon="pi pi-search" [label]="'common.search' | translate"></cmm-button>
+    </div>
+  </form>
+
+  <div class="doc-type-list__table-card">
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="(facade.currentPage() || 1) - 1"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: ('EMPTY_RECORD' | translate)
+      }"
+    >
+      <ng-template #codeColTemplate let-code let-rowData="rowData">
+        <button type="button" class="doc-type-list__code-link" (click)="handleView(rowData)">
+          {{ code }}
+        </button>
+      </ng-template>
+
+      <ng-template #nameColTemplate let-name let-rowData="rowData">
+        <div class="doc-type-list__name">
+          <span>{{ name }}</span>
+          @if (rowData?.description) {
+            <small>{{ rowData.description }}</small>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #numberingColTemplate let-value>
+        <code class="doc-type-list__numbering">{{ numberingRuleLabel(value) }}</code>
+      </ng-template>
+
+      <ng-template #behaviourColTemplate let-rowData="rowData">
+        <div class="doc-type-list__chips">
+          @if (rowData?.stockEffect && rowData.stockEffect !== 'NONE') {
+            <span class="doc-type-list__chip doc-type-list__chip--stock">
+              {{ stockEffectLabel(rowData.stockEffect) }}
+            </span>
+          }
+          @if (rowData?.requireApproval === 1) {
+            <span class="doc-type-list__chip doc-type-list__chip--approval">
+              {{ 'docType.list.requireApproval' | translate }}
+            </span>
+          }
+          @if ((!rowData?.stockEffect || rowData.stockEffect === 'NONE') && rowData?.requireApproval !== 1) {
+            <span>—</span>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #configColTemplate let-config>
+        <div class="doc-type-list__chips doc-type-list__chips--config">
+          <span class="doc-type-list__chip">{{ 'docType.list.sections' | translate: { count: config?.sectionCount ?? 0 } }}</span>
+          <span class="doc-type-list__chip">{{ 'docType.list.fields' | translate: { count: config?.fieldCount ?? 0 } }}</span>
+          <span class="doc-type-list__chip">{{ 'docType.list.grids' | translate: { count: config?.gridCount ?? 0 } }}</span>
+          <span class="doc-type-list__chip">{{ 'docType.list.templateFields' | translate: { count: config?.templateFieldCount ?? 0 } }}</span>
+          <span class="doc-type-list__chip">{{ 'docType.list.listCols' | translate: { count: config?.listColCount ?? 0 } }}</span>
+          @if (config?.missingTemplate) {
+            <span class="doc-type-list__config-warning" [title]="'docType.list.missingTemplate' | translate">
+              <i class="pi pi-exclamation-triangle"></i>
+              {{ 'docType.list.missingTemplate' | translate }}
+            </span>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template #statusColTemplate let-status>
+        <span
+          cmmStatusBadge
+          [status]="status === 1 ? 'active' : 'disabled'"
+          [statusText]="(status === 1 ? 'common.active' : 'common.inactive') | translate"
+        ></span>
+      </ng-template>
+
+      <ng-template #actionColTemplate let-rowData="rowData">
+        <div class="doc-type-list__row-actions">
+          <cmm-button
+            type="button"
+            [text]="true"
+            icon="pi pi-eye"
+            [ariaLabel]="'common.view' | translate"
+            (onClick)="handleView(rowData)"
+          ></cmm-button>
+          @if (rowData?.status === 1) {
+            <cmm-button
+              type="button"
+              [text]="true"
+              icon="pi pi-sliders-h"
+              [ariaLabel]="'common.update' | translate"
+              (onClick)="handleEdit(rowData)"
+            ></cmm-button>
+            <cmm-button
+              type="button"
+              [text]="true"
+              icon="pi pi-copy"
+              [ariaLabel]="'common.copy' | translate"
+              (onClick)="handleCopy(rowData)"
+            ></cmm-button>
+          }
+        </div>
+      </ng-template>
+    </cdtnn-table>
+
+    <div class="doc-type-list__total">{{ 'docType.list.total' | translate: { count: facade.totalRecords() } }}</div>
+
+    <div class="doc-type-list__paginator">
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() || 1,
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </div>
+</div>

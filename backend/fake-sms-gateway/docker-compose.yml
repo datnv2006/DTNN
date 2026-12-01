@@ -1,0 +1,27 @@
+services:
+  app:
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-fake-sms-gateway}:latest
+    container_name: ${IMAGE_NAME:-fake-sms-gateway}-api
+    restart: unless-stopped
+    # Trang xem tin: http://10.15.24.72:8105/  ·  notify-service goi qua mang dtnn-net:
+    # http://fake-sms-gateway-api:8105/api/v1/messages
+    ports:
+      - "8105:8105"
+    env_file:
+      - .env
+    environment:
+      - TZ=Asia/Ho_Chi_Minh
+    volumes:
+      # File tin nhan song qua moi lan deploy (--force-recreate). Doc tren host:
+      # docker exec fake-sms-gateway-api ls /data
+      - fake-sms-data:/data
+    networks:
+      - dtnn-net
+
+volumes:
+  fake-sms-data:
+
+networks:
+  dtnn-net:
+    external: true
+    name: dtnn-net

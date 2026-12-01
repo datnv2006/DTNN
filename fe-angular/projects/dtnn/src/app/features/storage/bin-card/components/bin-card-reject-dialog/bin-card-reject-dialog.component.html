@@ -1,0 +1,43 @@
+<div class="bin-card-reject-dialog">
+  <div class="bin-card-reject-dialog__header">
+    <h4 cmmHeading class="m-0">{{ titleKey | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="bin-card-reject-dialog__body">
+    <!-- Thứ tự theo prototype `modalQlNkHuy`/`modalQlNkTuChoi`: khung số chứng từ → câu xác nhận → lý do. -->
+    @if (documentNo) {
+    <p cmmText size="small" class="bin-card-reject-dialog__doc m-0">
+      @if (documentWithLabel) {
+      {{ 'qualityWorkflow.sign.documentLine' | translate: { no: documentNo, label: documentLabel } }}
+      } @else {
+      {{ documentNo }}
+      }
+    </p>
+    }
+
+    @if (messageKey) {
+    <p cmmText class="m-0" [innerHTML]="messageKey | translate"></p>
+    }
+
+    <div class="field">
+      <label for="reason">
+        <span cmmText size="small">{{ reasonKey | translate }}</span>
+        @if (required) {
+        <span cmmText size="small" class="text-red-500">*</span>
+        }
+      </label>
+      <textarea id="reason" cmmTextarea cmmValidation
+        [fieldName]="reasonKey | translate" formControlName="reason"
+        [fluid]="true" [rows]="messageKey ? 3 : 4" [maxlength]="1000"
+        placeholder="{{ placeholderKey | translate }}"></textarea>
+    </div>
+
+    <div class="bin-card-reject-dialog__footer">
+      <cmm-button type="button" [label]="closeKey | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="confirmKey | translate" severity="danger"
+        [icon]="confirmIcon"></cmm-button>
+    </div>
+  </form>
+</div>

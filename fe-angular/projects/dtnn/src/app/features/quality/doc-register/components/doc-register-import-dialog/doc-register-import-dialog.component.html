@@ -1,0 +1,57 @@
+<div class="doc-register-import">
+  <div class="doc-register-import__head">
+    <span class="doc-register-import__title">{{ 'qualityDocRegister.import.title' | translate }}</span>
+    <cmm-button type="button" size="small" [text]="true" severity="secondary" icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate" [disabled]="uploading()" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="doc-register-import__body">
+    @if (result(); as summary) {
+    <!-- Chỉ hiện khi có dòng lỗi (không lỗi thì popup đã đóng): số bản ghi đã nhập + lý do "Dòng n: ..." của từng dòng lỗi. -->
+    <div class="doc-register-import__result">
+      <div class="doc-register-import__summary doc-register-import__summary--ok">
+        <i class="pi pi-check-circle"></i>
+        {{ 'qualityDocRegister.import.resultImported' | translate: { count: summary.imported } }}
+      </div>
+
+      @if (summary.skipped > 0) {
+      <div class="doc-register-import__summary doc-register-import__summary--warn">
+        <i class="pi pi-exclamation-circle"></i>
+        {{ 'qualityDocRegister.import.resultSkipped' | translate: { count: summary.skipped } }}
+      </div>
+      <ul class="doc-register-import__errors">
+        @for (line of summary.errors; track $index) {
+        <li>{{ line }}</li>
+        }
+      </ul>
+      }
+    </div>
+    } @else {
+    <!-- Vùng tải dùng chung của core: ghi rõ định dạng · dung lượng, có link "Tải file mẫu" trong vùng thả. -->
+    <cdtnn-file-upload [accept]="accept" [maxSizeMb]="maxSizeMb" [maxFiles]="1" [showTemplate]="true"
+      [templateLoading]="downloadingTemplate()" [disabled]="uploading()" [files]="files()"
+      (filesChange)="onFilesChange($event)" (templateDownload)="handleDownloadTemplate()"></cdtnn-file-upload>
+
+    @if (errorMessage()) {
+    <div class="doc-register-import__error">
+      <div class="doc-register-import__error-head">
+        <i class="pi pi-exclamation-circle"></i> {{ 'common.error' | translate }}
+      </div>
+      <div class="doc-register-import__error-msg">{{ errorMessage() }}</div>
+    </div>
+    }
+    }
+  </div>
+
+  <div class="doc-register-import__foot">
+    @if (result()) {
+    <cmm-button type="button" [label]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+    } @else {
+    <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true"
+      [disabled]="uploading()" (onClick)="handleCancel()"></cmm-button>
+    <!-- md: Nhập dữ liệu chỉ bật khi đã chọn file Excel. -->
+    <cmm-button type="button" [label]="'qualityDocRegister.import.submit' | translate" icon="pi pi-upload"
+      [disabled]="uploading() || !selectedFile()" [loading]="uploading()" (onClick)="handleImport()"></cmm-button>
+    }
+  </div>
+</div>

@@ -1,0 +1,340 @@
+<!-- Chế độ Xem: `cdtnn-dialog--view` (theme dtnn_v1) vẽ ô nhập thành chữ đọc. Khung header / body / footer theo quy ước tên
+     `*-dialog__header|__body|__footer` do theme lo — SCSS của màn chỉ giữ phần nội dung. -->
+<div class="doc-register-form-dialog" [class.cdtnn-dialog--view]="isView">
+  <div class="doc-register-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ titleKey | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="doc-register-form-dialog__body">
+    <div class="doc-register-form-dialog__grid">
+      <!-- 1. Số hợp đồng — TRƯỜNG ĐẦU form; chọn xong tự điền Ngày ký hợp đồng (md dòng 75) -->
+      <div class="field">
+        <label for="doc-register-contract">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.contractNo' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-select formControlName="contractNo" cmmValidation
+          [fieldName]="'qualityDocRegister.field.contractNo' | translate" [props]="contractProps"></cmm-select>
+      </div>
+
+      <!-- 2. Ngày ký hợp đồng — khóa, lấy theo Số hợp đồng đã chọn, không nhập tay -->
+      <div class="field">
+        <label for="doc-register-contract-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.contractSignDate' | translate }}</span>
+        </label>
+        <input id="doc-register-contract-date" type="text" cmmInputText [fluid]="true" readonly
+          [value]="contractSignDateText()" [placeholder]="'qualityDocRegister.placeholder.autoFill' | translate" />
+      </div>
+
+      <!-- 3. Loại chứng từ — nạp từ Danh mục chứng từ -->
+      <div class="field">
+        <label for="doc-register-doc-type">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.docType' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-select formControlName="docTypeCode" cmmValidation
+          [fieldName]="'qualityDocRegister.field.docType' | translate" [props]="docTypeProps"></cmm-select>
+      </div>
+
+      <!-- 4. Số chứng thư / Số phiếu — tối đa 50 ký tự, không trùng bản ghi khác (kể cả Hết hiệu lực) -->
+      <div class="field">
+        <label for="doc-register-doc-no">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.docNo' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <input id="doc-register-doc-no" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityDocRegister.field.docNo' | translate" [fluid]="true" formControlName="docNo"
+          [maxlength]="maxLength.docNo" [placeholder]="'qualityDocRegister.placeholder.docNo' | translate" />
+      </div>
+
+      <!-- 5. Ngày cấp — bộ chọn ngày dd/mm/yyyy -->
+      <div class="field">
+        <label for="doc-register-doc-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.docDate' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-datepicker formControlName="docDate" cmmValidation
+          [fieldName]="'qualityDocRegister.field.docDate' | translate" [props]="dateProps.docDate"></cmm-datepicker>
+      </div>
+
+      <!-- 6. Chi cục DTNN khu vực — khóa, tự điền theo chi cục của tài khoản đăng nhập (không gửi lên) -->
+      <div class="field">
+        <label for="doc-register-org-unit">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.orgUnit' | translate }}</span>
+        </label>
+        <input id="doc-register-org-unit" type="text" cmmInputText [fluid]="true" readonly [value]="orgUnitName"
+          [placeholder]="'qualityDocRegister.placeholder.autoFill' | translate" />
+      </div>
+
+      <!-- 7. Điểm kho — chỉ liệt kê điểm kho thuộc chi cục đăng nhập, nhãn "Mã - Tên" -->
+      <div class="field">
+        <label for="doc-register-warehouse">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.warehouse' | translate }}</span>
+        </label>
+        <cmm-select formControlName="warehouseId" [props]="warehouseProps"></cmm-select>
+      </div>
+
+      <!-- 8. Loại hàng — chọn để mở khóa Tên hàng hóa -->
+      <div class="field">
+        <label for="doc-register-goods-category">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.goodsCategory' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-select formControlName="goodsCategoryId" cmmValidation
+          [fieldName]="'qualityDocRegister.field.goodsCategory' | translate" [props]="goodsCategoryProps"></cmm-select>
+      </div>
+
+      <!-- 9. Tên hàng hóa — cascade theo Loại hàng; khóa khi chưa chọn Loại hàng; đổi Loại hàng thì xóa lựa chọn cũ -->
+      <div class="field">
+        <label for="doc-register-goods">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.goods' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-select formControlName="goodsId" cmmValidation
+          [fieldName]="'qualityDocRegister.field.goods' | translate" [props]="goodsProps()"></cmm-select>
+      </div>
+
+      <!-- 10. Số lượng hàng giám định (tấn) -->
+      <div class="field">
+        <label for="doc-register-inspected-qty">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.inspectedQty' | translate }}</span>
+        </label>
+        <input id="doc-register-inspected-qty" type="number" step="any" min="0" cmmInputText [fluid]="true"
+          formControlName="inspectedQty" />
+        <!-- Số âm làm ô không hợp lệ (ràng buộc nhỏ nhất của ô số) — phải nói rõ lý do, không để nút Lưu im lặng. -->
+        @if (form.controls.inspectedQty.hasError('min') && form.controls.inspectedQty.touched) {
+        <small class="doc-register-form-dialog__error" role="alert">
+          <i class="pi pi-exclamation-triangle"></i>
+          {{ 'qualityDocRegister.validation.quantityMin' | translate }}
+        </small>
+        }
+      </div>
+
+      <!-- 11. Nhà cung cấp — bên bán hàng, KHÁC Tổ chức giám định -->
+      <div class="field">
+        <label for="doc-register-supplier">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.supplier' | translate }}</span>
+        </label>
+        <cmm-select formControlName="supplierId" [props]="supplierProps"></cmm-select>
+      </div>
+
+      <!-- 12. Tổ chức giám định — Danh mục dùng chung INSPECTIONORG, lưu bằng TÊN -->
+      <div class="field">
+        <label for="doc-register-inspection-org">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.inspectionOrg' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </label>
+        <cmm-select formControlName="inspectionOrg" cmmValidation
+          [fieldName]="'qualityDocRegister.field.inspectionOrg' | translate" [props]="inspectionOrgProps"></cmm-select>
+      </div>
+
+      <!-- 13. Tổ chức thử nghiệm — cùng nguồn INSPECTIONORG; đơn vị phân tích mẫu -->
+      <div class="field">
+        <label for="doc-register-test-org">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.testOrg' | translate }}</span>
+        </label>
+        <cmm-select formControlName="testOrg" [props]="testOrgProps"></cmm-select>
+      </div>
+
+      <!-- 14. Địa điểm giám định — tối đa 200 ký tự -->
+      <div class="field">
+        <label for="doc-register-inspection-place">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.inspectionPlace' | translate }}</span>
+        </label>
+        <input id="doc-register-inspection-place" type="text" cmmInputText [fluid]="true"
+          formControlName="inspectionPlace" [maxlength]="maxLength.inspectionPlace" />
+      </div>
+
+      <!-- 15-16. Thời gian giám định — Ngày nhận / Ngày trả -->
+      <div class="field">
+        <label for="doc-register-phys-sample-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.physSampleDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="physSampleDate" [props]="dateProps.physSampleDate"></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="doc-register-phys-result-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.physResultDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="physResultDate" [props]="dateProps.physResultDate"></cmm-datepicker>
+      </div>
+
+      <!-- 17-18. Chỉ tiêu ATTP — Ngày nhận / Ngày trả -->
+      <div class="field">
+        <label for="doc-register-food-safety-sample-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.foodSafetySampleDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="foodSafetySampleDate"
+          [props]="dateProps.foodSafetySampleDate"></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="doc-register-food-safety-result-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.foodSafetyResultDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="foodSafetyResultDate"
+          [props]="dateProps.foodSafetyResultDate"></cmm-datepicker>
+      </div>
+
+      <!-- 19. Ngày đơn vị báo cáo — ngày đơn vị gửi báo cáo lên Cục -->
+      <div class="field">
+        <label for="doc-register-report-date">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.reportDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="reportDate" [props]="dateProps.reportDate"></cmm-datepicker>
+      </div>
+
+      <!-- 20. Gói thầu — tối đa 60 ký tự -->
+      <div class="field">
+        <label for="doc-register-bid-package">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.bidPackage' | translate }}</span>
+        </label>
+        <input id="doc-register-bid-package" type="text" cmmInputText [fluid]="true" formControlName="bidPackage"
+          [maxlength]="maxLength.bidPackage" [placeholder]="'qualityDocRegister.placeholder.bidPackage' | translate" />
+      </div>
+
+      <!-- 21-22. Ghi chú / Mô tả — mỗi ô chiếm 2 cột -->
+      <div class="field doc-register-form-dialog__field--full">
+        <label for="doc-register-note">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.note' | translate }}</span>
+        </label>
+        <textarea id="doc-register-note" cmmTextarea [fluid]="true" formControlName="note" rows="3"></textarea>
+      </div>
+
+      <div class="field doc-register-form-dialog__field--full">
+        <label for="doc-register-description">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.description' | translate }}</span>
+        </label>
+        <textarea id="doc-register-description" cmmTextarea [fluid]="true" formControlName="description"
+          rows="3"></textarea>
+      </div>
+
+      <!-- 23. File tài liệu đính kèm (BẮT BUỘC) — bảng md dòng 115: STT · Tên tài liệu · Tài liệu đính kèm · (cột hành động:
+           ghim + xóa dòng, chỉ Thêm/Sửa) · Thao tác (👁 Xem tài liệu); nút [+] đặt DƯỚI bảng. Chế độ Xem: chỉ đọc, ẩn [+] và cột
+           hành động, chỉ còn 👁. -->
+      <div class="field doc-register-form-dialog__field--full">
+        <span class="doc-register-form-dialog__caption">
+          <span cmmText size="small">{{ 'qualityDocRegister.field.attachments' | translate }}</span>
+          @if (!isView) {
+          <span class="text-red-500"> *</span>
+          }
+        </span>
+
+        <!-- Một input ẩn dùng chung cho mọi dòng: nút ghim giấy của dòng nào bấm thì tệp chọn được gắn vào dòng đó. -->
+        <label class="sr-only" for="doc-register-attachment-input">{{ 'qualityDocRegister.attachment.pickFile' | translate }}</label>
+        <input #fileInput id="doc-register-attachment-input" type="file" hidden [accept]="attachmentAccept"
+          (change)="handleFilePicked($event)" />
+
+        <div class="doc-register-form-dialog__table-wrap"
+          [class.doc-register-form-dialog__table-wrap--invalid]="attachmentError()">
+          <!-- Bảng dựng bằng cdtnn-table của core (anh Hà 20/10: không dùng bảng HTML thô). Ô nhập vẽ qua customTemplate
+               ở cuối file; `rowTrackBy` theo khóa dòng để gõ tên không làm dòng vẽ lại, mất focus. -->
+          <cdtnn-table [columns]="attachmentColumns()" [dataSources]="attachments()" [currentPage]="0" [itemPerPage]="1000"
+            [props]="{
+              paginator: false,
+              columnToggle: false,
+              rowTrackBy: trackAttachmentRow,
+              emptyMessage: (isView ? 'qualityDocRegister.attachment.emptyView' : 'qualityDocRegister.attachment.emptyEdit') | translate
+            }"></cdtnn-table>
+        </div>
+
+        @if (!isView) {
+        <div class="doc-register-form-dialog__add-row">
+          <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-plus"
+            [ariaLabel]="'qualityDocRegister.attachment.addRow' | translate"
+            (onClick)="handleAddAttachment()"></cmm-button>
+        </div>
+        }
+
+        <!-- Lỗi inline khi bấm Lưu mà chưa có dòng hợp lệ (md dòng 97); popup không đóng. -->
+        @if (attachmentError()) {
+        <small class="doc-register-form-dialog__error" role="alert">
+          <i class="pi pi-exclamation-triangle"></i>
+          {{ 'qualityDocRegister.validation.attachmentsRequired' | translate }}
+        </small>
+        }
+      </div>
+    </div>
+
+    <div class="doc-register-form-dialog__footer">
+      @if (isView) {
+      <!-- Popup Xem chỉ có nút Đóng (md dòng 110) -->
+      <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true"
+        (onClick)="handleCancel()"></cmm-button>
+      } @else {
+      <cmm-button type="button" [label]="'common.close' | translate" icon="pi pi-times" severity="secondary"
+        [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+      <!-- Lưu chỉ bật khi form có thay đổi so với giá trị ban đầu (md dòng 100) -->
+      <cmm-button type="submit" [label]="'common.save' | translate" icon="pi pi-save" [loading]="submitting()"
+        [disabled]="!canSave()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>
+
+<!-- Ô của bảng "File tài liệu đính kèm" (cdtnn-table). Đặt ngoài mọi @if để viewChild lấy được. -->
+<ng-template #attachmentActionCol let-rowData="rowData">
+  <div class="doc-register-form-dialog__row-actions">
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-paperclip"
+      [disabled]="rowData.uploading" [ariaLabel]="'qualityDocRegister.attachment.pickFile' | translate"
+      (onClick)="handlePickFile(rowData)"></cmm-button>
+    <cmm-button type="button" size="small" [text]="true" severity="danger" icon="pi pi-trash"
+      [ariaLabel]="'qualityDocRegister.attachment.removeRow' | translate"
+      (onClick)="handleRemoveAttachment(rowData)"></cmm-button>
+  </div>
+</ng-template>
+
+<ng-template #attachmentOrderCol let-rowData="rowData">{{ attachments().indexOf(rowData) + 1 }}</ng-template>
+
+<ng-template #attachmentNameCol let-rowData="rowData">
+  @if (isView) {
+  <span>{{ rowData.documentName || '—' }}</span>
+  } @else {
+  <input type="text" cmmInputText [fluid]="true" [value]="rowData.documentName"
+    [attr.maxlength]="maxLength.documentName"
+    [placeholder]="'qualityDocRegister.attachment.namePlaceholder' | translate"
+    [attr.aria-label]="'qualityDocRegister.attachment.name' | translate"
+    (input)="handleAttachmentName(rowData, $any($event.target).value)" />
+  }
+</ng-template>
+
+<ng-template #attachmentFileCol let-rowData="rowData">
+  <div class="doc-register-form-dialog__file-cell">
+    @if (rowData.uploading) {
+    <span class="doc-register-form-dialog__file-hint">
+      <i class="pi pi-spin pi-spinner"></i> {{ 'qualityDocRegister.attachment.uploading' | translate }}
+    </span>
+    } @else if (rowData.fileName) {
+    <span class="doc-register-form-dialog__file-name" [title]="rowData.fileName">{{ rowData.fileName }}</span>
+    } @else {
+    <span class="doc-register-form-dialog__file-hint">
+      {{ 'qualityDocRegister.attachment.noFile' | translate }}
+    </span>
+    }
+  </div>
+</ng-template>
+
+<!-- Cột Thao tác: 1 nút 👁 "Xem tài liệu" (md: màu xanh — severity info của theme là xanh dương ở nút text) — cả ở Thêm/Sửa
+     lẫn Xem. Dòng đang tải tệp lên thì chờ xong (chưa có tệp để xem). -->
+<ng-template #attachmentPreviewCol let-rowData="rowData">
+  <cmm-button type="button" size="small" [text]="true" severity="info" icon="pi pi-eye"
+    [disabled]="rowData.uploading" [ariaLabel]="'qualityDocRegister.attachment.preview' | translate"
+    (onClick)="handlePreviewAttachment(rowData)"></cmm-button>
+</ng-template>

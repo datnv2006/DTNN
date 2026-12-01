@@ -1,0 +1,99 @@
+// Popup "Nhập từ file" — cùng bố cục với popup nhập của các màn danh mục (`goods-category-import-dialog`):
+// tiêu đề + nút ×, vùng tải, khung lỗi inline, chân nút Hủy / Nhập dữ liệu.
+:host {
+  display: block;
+}
+
+.doc-register-import {
+  width: 100%;
+  background: var(--p-content-background);
+  border-radius: 8px;
+  overflow: hidden;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  &__title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--p-text-color);
+  }
+
+  &__body {
+    padding: 18px;
+  }
+
+  &__error {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+    background: var(--p-content-hover-background);
+    color: var(--p-primary-color);
+    font-size: 13px;
+  }
+
+  &__error-head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-weight: 600;
+  }
+
+  &__error-msg {
+    padding-left: 20px;
+    line-height: 1.5;
+    // Câu backend "File chưa đúng định dạng" + từng ý chi tiết, mỗi ý một dòng.
+    white-space: pre-line;
+  }
+
+  &__result {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  &__summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+
+    &--ok {
+      color: var(--p-green-600);
+    }
+
+    &--warn {
+      color: var(--p-orange-600);
+    }
+  }
+
+  // Lý do bỏ qua từng dòng có thể rất dài — cuộn trong khung thay vì kéo dài popup.
+  &__errors {
+    max-height: 220px;
+    margin: 0;
+    padding: 10px 12px 10px 32px;
+    overflow-y: auto;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: 8px;
+    background: var(--p-content-hover-background);
+    color: var(--p-text-color);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  &__foot {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 14px 18px;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+}

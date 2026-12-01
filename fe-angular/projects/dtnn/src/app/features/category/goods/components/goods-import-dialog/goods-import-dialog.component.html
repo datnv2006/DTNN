@@ -1,0 +1,38 @@
+<div class="goods-import-container">
+  <header class="goods-import-head">
+    <span class="goods-import-title">{{ 'goods.import.title' | translate }}</span>
+    <div class="goods-import-head-actions">
+      <cmm-button type="button" class="goods-import-template" styleClass="goods-import-template-button"
+        icon="pi pi-download" [label]="'goods.import.downloadTemplate' | translate"
+        severity="secondary" [text]="true" [disabled]="downloadingTemplate() || importing()"
+        (onClick)="handleDownloadTemplate()"></cmm-button>
+      <cmm-button type="button" class="goods-import-close" styleClass="goods-import-close-button"
+        icon="pi pi-times" severity="secondary" [text]="true"
+        [ariaLabel]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+    </div>
+  </header>
+
+  <div class="goods-import-body">
+    <cdtnn-file-upload
+      accept=".xlsx,.xls"
+      [maxSizeMb]="20"
+      [maxFiles]="1"
+      [files]="files()"
+      [disabled]="importing()"
+      (filesChange)="onFilesChange($event)"
+    ></cdtnn-file-upload>
+
+    @if (errorMessage()) {
+      <div class="goods-import-error" role="alert">
+        <i class="pi pi-exclamation-circle"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+  </div>
+
+  <footer class="goods-import-foot">
+    <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+    <cmm-button type="button" [label]="'goods.import.action' | translate" icon="pi pi-upload"
+      [disabled]="!selectedFile() || importing()" [loading]="importing()" (onClick)="handleImport()"></cmm-button>
+  </footer>
+</div>

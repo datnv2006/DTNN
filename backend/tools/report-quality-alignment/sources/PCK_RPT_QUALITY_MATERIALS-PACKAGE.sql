@@ -1,0 +1,16 @@
+PACKAGE PCK_RPT_QUALITY_MATERIALS AUTHID DEFINER AS
+
+ FUNCTION FN_SAFE_DATE(i_value IN VARCHAR2,i_format IN VARCHAR2) RETURN DATE;
+
+ PROCEDURE SP_DON_VI_KHO(i_warehouse_id IN NUMBER,o_cursor OUT SYS_REFCURSOR);
+
+ PROCEDURE SP_REPORT(i_code IN VARCHAR2,i_org_id IN NUMBER,i_time IN DATE,i_period IN VARCHAR2,
+
+ i_round IN VARCHAR2,i_decision_no IN VARCHAR2,i_decision_date IN DATE,i_import_year IN DATE,
+
+ i_export_year IN DATE,i_goods_id IN NUMBER,i_source IN VARCHAR2,i_org_level IN VARCHAR2,
+
+ i_instance_id IN NUMBER,o_cursor OUT SYS_REFCURSOR,
+ i_current_report_code IN VARCHAR2 DEFAULT NULL);
+
+END PCK_RPT_QUALITY_MATERIALS;

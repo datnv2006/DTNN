@@ -1,0 +1,74 @@
+@use '../../../shared/styles/quality-list' as *;
+
+.doc-register-list {
+  @include quality-list;
+
+  // Tiêu đề trang màu chủ đạo của theme như prototype QLCL (mixin dùng chung để màu chữ thường — không sửa mixin vì
+  // màn khác cũng dùng). `text-primary` của Tailwind không đè được kiểu của mixin nên đặt ngay tại đây.
+  &__title {
+    color: var(--p-primary-color);
+  }
+
+  // Cột trái: cây Loại hàng / Tên hàng; cột phải: khung tìm kiếm + khung danh sách. `minmax(0, 1fr)` để bảng nhiều cột
+  // cuộn ngang trong khung của nó thay vì kéo giãn cả trang.
+  &__layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 1rem;
+    align-items: start;
+  }
+
+  &__main {
+    min-width: 0;
+  }
+
+  // Cây đứng yên khi cuộn trang, cao tối đa bằng màn hình; cây dài thì cuộn trong khung (prototype `.ct-tree`).
+  &__tree {
+    padding: 0;
+    position: sticky;
+    top: 0.5rem;
+    max-height: calc(100vh - 1.5rem);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  // Ô tìm nhanh đứng sát nút Lọc nâng cao, cả cụm căn phải (prototype `.list-toolbar-main`).
+  &__search-quick-container {
+    flex: 0 1 auto;
+    margin-left: auto;
+
+    // Nút "Lọc nâng cao" không được gãy 2 dòng khi ô tìm chiếm chỗ.
+    cmm-button {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+  }
+
+  &__quick {
+    flex: 0 1 380px;
+  }
+
+  // Số chứng thư / Số phiếu là chỗ bấm để mở popup Xem chi tiết.
+  &__link {
+    color: var(--p-primary-color);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  // Màn hẹp: cây xếp lên trên, không còn dính cố định (prototype `@media (max-width: 1024px)`).
+  @media (max-width: 1024px) {
+    &__layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    &__tree {
+      position: static;
+      max-height: none;
+    }
+  }
+}

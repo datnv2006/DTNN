@@ -1,0 +1,31 @@
+<div class="goods-filter-tree">
+  <!-- Prototype 13/10: tiêu đề khung cây nền xám nhạt, icon đỏ -->
+  <div class="goods-filter-tree__head"><i class="pi pi-sitemap"></i>{{ 'qualityCriteria.tree.title' | translate }}</div>
+  <!-- Ô tìm Loại hàng / Tên hàng: gần đúng, bỏ dấu, gõ tới đâu lọc tới đó; nút × xoá từ khoá -->
+  <div class="goods-filter-tree__search">
+    <label class="sr-only" for="goods-filter-tree-search">{{ 'qualityCriteria.tree.searchPlaceholder' | translate }}</label>
+    <input id="goods-filter-tree-search" type="text" cmmInputText [fluid]="true" [value]="keyword()"
+      [placeholder]="'qualityCriteria.tree.searchPlaceholder' | translate"
+      (input)="handleKeyword($any($event.target).value)" />
+    @if (searching()) {
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-times"
+      [ariaLabel]="'qualityCriteria.filter.clear' | translate" (onClick)="clearKeyword()"></cmm-button>
+    }
+  </div>
+
+  <div class="goods-filter-tree__list">
+    @if (loading()) {
+    <div class="goods-filter-tree__empty">{{ 'qualityCriteria.tree.loading' | translate }}</div>
+    } @else if (visibleNodes().length === 0) {
+    <div class="goods-filter-tree__empty">
+      {{ (searching() ? 'qualityCriteria.tree.notFound' : 'qualityCriteria.tree.empty') | translate }}
+    </div>
+    } @else {
+    <!-- Cây dựng bằng cmm-tree của core (anh Hà 20/10: không tự vẽ nút bằng thẻ HTML thô). Bàn phím do cây lo. -->
+    <cmm-tree [value]="treeNodes()" selectionMode="single" [selection]="selectedNode()" [metaKeySelection]="true"
+      [ariaLabel]="'qualityCriteria.tree.title' | translate" (onNodeSelect)="handleNodeSelect($event)"
+      (onNodeUnselect)="retainSelection()" (onNodeExpand)="handleNodeToggle($event)"
+      (onNodeCollapse)="handleNodeToggle($event)"></cmm-tree>
+    }
+  </div>
+</div>

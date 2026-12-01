@@ -1,0 +1,5 @@
+@use '../../styles/bin-card-list' as *;
+
+.bin-card-list {
+  @include bin-card-list;
+}

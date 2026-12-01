@@ -1,0 +1,106 @@
+<div class="users-list">
+  <section class="users-list__card">
+    <div class="users-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="users-list__title">{{ 'usersManagement.title' | translate }}</h4>
+
+      <div class="users-list__search-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="users-list__quick">
+          <cmm-search-input
+            class="users-list__quick-search"
+            formControlName="keyword"
+            [showClear]="true"
+            [placeholder]="'usersManagement.filter.keywordPlaceholder' | translate"
+            [clearAriaLabel]="'common.clear' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-filter"
+          [label]="(advancedFilterVisible() ? 'usersManagement.filter.hideAdvanced' : 'usersManagement.filter.showAdvanced') | translate"
+          (onClick)="toggleAdvancedFilter()"
+        ></cmm-button>
+        <cmm-button type="button" size="small" icon="pi pi-plus" [label]="'common.addNew' | translate" (onClick)="handleAdd()"></cmm-button>
+      </div>
+    </div>
+
+    @if (advancedFilterVisible()) {
+      <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="users-list__filter">
+        <div class="users-list__filter-fields">
+          <div class="users-list__filter-field">
+            <label for="filter-username"><span cmmText size="small">{{ 'usersManagement.field.username' | translate }}</span></label>
+            <input id="filter-username" type="text" cmmInputText [fluid]="true" formControlName="username" />
+          </div>
+          <div class="users-list__filter-field">
+            <label for="filter-email"><span cmmText size="small">{{ 'usersManagement.field.email' | translate }}</span></label>
+            <input id="filter-email" type="email" cmmInputText [fluid]="true" formControlName="email" />
+          </div>
+        </div>
+        <div class="users-list__filter-actions">
+          <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh" [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+          <cmm-button type="submit" size="small" icon="pi pi-search" [label]="'common.search' | translate"></cmm-button>
+        </div>
+      </form>
+    }
+
+    <hr class="users-list__divider" />
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage() - 1"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'common.order',
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+    >
+      <ng-template #usernameColTemplate let-username let-rowData="rowData">
+        <cmm-button
+          type="button"
+          [label]="username"
+          [text]="true"
+          [link]="true"
+          (onClick)="handleView(rowData)"
+        ></cmm-button>
+      </ng-template>
+
+      <ng-template #enableColTemplate let-enabled>
+        <span cmmStatusBadge [status]="enabled ? 'active' : 'disabled'" [statusText]="(enabled ? 'common.active' : 'common.inactive') | translate"></span>
+      </ng-template>
+
+      <ng-template #actionColTemplate let-rowData="rowData">
+        <cdtnn-row-actions
+          [showView]="true"
+          [showEdit]="true"
+          [showDelete]="true"
+          [menuItems]="[]"
+          (view)="handleView(rowData)"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage(),
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+</div>

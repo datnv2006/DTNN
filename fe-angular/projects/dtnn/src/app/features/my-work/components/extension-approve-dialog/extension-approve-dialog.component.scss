@@ -1,0 +1,154 @@
+// Cùng khuôn popup Kết thúc của cây tiến trình (ktxh-*).
+$primary: #c61f1b;
+
+.ext-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(0, 0, 0, 0.4);
+}
+
+.ext-modal {
+  position: static;
+  margin: 0;
+  padding: 0;
+  border: none;
+  color: inherit;
+  width: 100%;
+  max-width: 560px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+}
+
+.ext-head {
+  padding: 14px 20px;
+  font-size: 15px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: $primary;
+  border-bottom: 1px solid #edeeef;
+}
+
+.ext-body {
+  padding: 18px 20px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #262626;
+}
+
+.ext-info {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+
+  dt {
+    color: #6b7076;
+  }
+
+  dd {
+    margin: 0;
+  }
+}
+
+.ext-reason {
+  white-space: pre-wrap;
+}
+
+.ext-label {
+  display: block;
+  margin-top: 14px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ext-required {
+  color: $primary;
+}
+
+.ext-input,
+.ext-textarea {
+  width: 100%;
+  margin-top: 6px;
+  padding: 6px 8px;
+  border: 1px solid #dcdee0;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.ext-textarea {
+  resize: vertical;
+}
+
+.ext-input--invalid {
+  border-color: $primary;
+}
+
+.ext-error {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: $primary;
+}
+
+.ext-hint {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: #6b7076;
+}
+
+.ext-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #edeeef;
+  background: #fafbfb;
+}
+
+.ext-btn,
+.ext-btn ::ng-deep p-button {
+  display: inline-flex;
+}
+
+.ext-btn ::ng-deep .p-button {
+  min-width: 96px;
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: inherit;
+  line-height: inherit;
+  cursor: pointer;
+  transition: none;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.ext-btn--ghost ::ng-deep .p-button {
+  background: #fff;
+  border: 1px solid #dcdee0;
+  color: #43474c;
+
+  &:hover {
+    background: #f5f6f7;
+  }
+}
+
+.ext-btn--primary ::ng-deep .p-button {
+  background: $primary;
+  border: 1px solid $primary;
+  color: #fff;
+
+  &:hover {
+    filter: brightness(1.08);
+  }
+}

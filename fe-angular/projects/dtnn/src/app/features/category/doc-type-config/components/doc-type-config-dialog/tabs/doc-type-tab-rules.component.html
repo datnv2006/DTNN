@@ -1,0 +1,136 @@
+<div class="tab-note">{{ 'docType.rules.hint' | translate }}</div>
+
+@if (systemKeys().length) {
+  <div class="tab-note">
+    <i class="pi pi-lock"></i>
+    {{ 'docType.rules.systemKeyHint' | translate: { keys: systemKeys().join(' · ') } }}
+    @if (!isView() && missingSystemKeys().length) {
+      <br />
+      <strong>{{ 'docType.rules.systemKeysMissing' | translate: { keys: missingSystemKeys().join(' · ') } }}</strong>
+      <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.rules.addSystemRules' | translate"
+        (pressed)="addSystemRules()"></cdtnn-action-icon-button>
+    }
+  </div>
+}
+
+<div class="tab-table-wrapper" cdkScrollable>
+  <table class="tab-table" style="min-width: 1582px">
+    <thead>
+      <tr>
+        <th style="width:48px">#</th>
+        <th style="width:230px">{{ 'docType.column.ruleField' | translate }}</th>
+        <th style="width:200px">{{ 'docType.column.ruleKind' | translate }}</th>
+        <th style="width:230px">{{ 'docType.column.ruleParam' | translate }}</th>
+        <th style="width:100px">{{ 'docType.column.compareOp' | translate }}</th>
+        <th style="width:230px">{{ 'docType.column.compareField' | translate }}</th>
+        <th style="width:190px">{{ 'docType.column.applyWhen' | translate }}</th>
+        <th style="width:140px">{{ 'docType.column.severity' | translate }}</th>
+        <th style="width:150px">{{ 'docType.column.msgKey' | translate }}</th>
+        <th class="col-actions" style="width:64px"></th>
+      </tr>
+    </thead>
+    <tbody>
+      @if (!draft().rules?.length) {
+        <tr class="empty-row"><td colspan="10">{{ 'docType.rules.empty' | translate }}</td></tr>
+      }
+      @for (rule of draft().rules; track $index; let ruleIndex = $index) {
+        <tr>
+          <td>{{ ruleIndex + 1 }}</td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(targetOptions(), targetValue(rule))" [codeLabel]="true" />
+            } @else {
+              <cdtnn-config-select [value]="targetValue(rule)" (valueChange)="changeTarget(ruleIndex, $event)"
+                [options]="targetOptions()" [codeLabel]="true" [searchable]="true" [disabled]="isLocked(rule)"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(ruleKindOptions, rule.ruleKind)" />
+            } @else {
+              <cdtnn-config-select [value]="rule.ruleKind" (valueChange)="onKindChange(ruleIndex, $event)"
+                [options]="ruleKindSelectOptions" [disabled]="isLocked(rule)"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isActionPolicy(rule)) {
+              <cdtnn-doc-type-approval-policy-editor [param]="rule.ruleParam" [readonly]="isView()"
+                (paramChange)="update(ruleIndex, { ruleParam: $event })"></cdtnn-doc-type-approval-policy-editor>
+            } @else if (needsParam(rule)) {
+              @if (isView()) {
+                <cdtnn-truncated-text class="tab-static-line" [text]="rule.ruleParam || '—'" />
+              } @else {
+                <input cmmInputText [fluid]="true" [value]="rule.ruleParam ?? ''" placeholder="0"
+                  (change)="update(ruleIndex, { ruleParam: $any($event.target).value })" [attr.aria-label]="'docType.column.ruleParam' | translate" />
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td>
+            @if (needsCompare(rule)) {
+              @if (isView()) {
+                <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(compareOpOptions, rule.compareOp || '')" />
+              } @else {
+                <cdtnn-config-select [value]="rule.compareOp || ''" (valueChange)="update(ruleIndex, { compareOp: $event })"
+                  [options]="compareOpOptions" placeholder="—"
+                ></cdtnn-config-select>
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td>
+            @if (needsCompare(rule)) {
+              @if (isView()) {
+                <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(keyOptions(), rule.compareField || '')" [codeLabel]="true" />
+              } @else {
+                <cdtnn-config-select [value]="rule.compareField || ''" (valueChange)="update(ruleIndex, { compareField: $event })"
+                  [options]="keyOptions()" [codeLabel]="true" [searchable]="true"
+                ></cdtnn-config-select>
+              }
+            } @else { <span class="tab-hint">—</span> }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="rule.applyWhen || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="rule.applyWhen ?? ''" placeholder="METHOD='NHAP_DTHAU'"
+                (change)="update(ruleIndex, { applyWhen: $any($event.target).value })" [attr.aria-label]="'docType.column.applyWhen' | translate" />
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="optionLabel(severityOptions, rule.severity || 'ERROR')" />
+            } @else {
+              <cdtnn-config-select [value]="rule.severity || 'ERROR'" (valueChange)="update(ruleIndex, { severity: $event })"
+                [options]="severitySelectOptions"
+              ></cdtnn-config-select>
+            }
+          </td>
+          <td>
+            @if (isView()) {
+              <cdtnn-truncated-text class="tab-static-line" [text]="rule.msgKey || '—'" />
+            } @else {
+              <input cmmInputText [fluid]="true" [value]="rule.msgKey ?? ''" placeholder="msg.qty.min"
+                (change)="update(ruleIndex, { msgKey: $any($event.target).value })" [attr.aria-label]="'docType.column.msgKey' | translate" />
+            }
+          </td>
+          <td class="col-actions">
+            @if (!isView() && !isLocked(rule)) {
+              <div class="row-actions">
+                <cdtnn-action-icon-button icon="pi pi-trash" severity="danger" [label]="'common.delete' | translate"
+                  (pressed)="remove(ruleIndex)"></cdtnn-action-icon-button>
+              </div>
+            }
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+
+@if (!isView()) {
+  <div class="tab-toolbar">
+    <cdtnn-action-icon-button icon="pi pi-plus" [label]="'docType.action.addRule' | translate"
+      (pressed)="add()"></cdtnn-action-icon-button>
+  </div>
+}

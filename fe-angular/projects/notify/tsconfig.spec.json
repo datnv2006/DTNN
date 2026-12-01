@@ -1,0 +1,21 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/notify-spec",
+    // Karma dùng builder webpack cũ, nó phân giải `paths` theo `baseUrl` chứ không theo vị trí
+    // file tsconfig như esbuild. Thiếu dòng này thì `@core/*` rơi về `src/app/core/*` của đối tác
+    // -> spec nào import `@core/api.notify.const` (file chỉ có ở projects/notify) là vỡ, trong khi
+    // `pnpm run build:notify` vẫn xanh.
+    "baseUrl": ".",
+    "types": ["jasmine"],
+    "paths": {
+      "@environment": ["./src/environments/environment.ts"],
+      "@core/*": ["./src/app/core/*"],
+      "@components/*": ["./src/app/components/*"],
+      "@layout/*": ["./src/app/layout/*"],
+      "@utils/*": ["./src/app/utils/*"],
+      "@features/*": ["./src/app/features/*"]
+    }
+  },
+  "include": ["src/**/*.spec.ts", "src/**/*.d.ts"]
+}

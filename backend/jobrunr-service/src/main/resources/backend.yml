@@ -1,0 +1,343 @@
+### backend.yml — report-service (phân hệ báo cáo động, gộp 2026-08-22).
+### Sao từ category-service rồi tắt phần chỉ-một-nơi-được-bật (audit consumer, http-log
+### consumer, AP_DOMAIN CRUD) và gỡ khối bpm.client. Xem CLAUDE.md §16.
+### Backend ###
+backend:
+  message-basenames: classpath:messages/messages,classpath:messages/approval
+  cors:
+    enabled: true
+  security:
+    # PHAI true (bat 2026-09-24). Gateway KHONG kiem auth (xem gateway-routes.yml) nen de false la
+    # mo thang ra ngoai: do tren inventory-service (copy tu inout) — GET /api/file/list khong token
+    # tra ca danh sach bucket MinIO. FE da gui token qua interceptor cho moi HttpClient request.
+    require-authentication: false
+    whitelist:
+      - /actuator/**
+    basic-users:
+      - username: admin_dvdl
+        password: ${BUSINESS_BASIC_PASSWORD}
+
+### Keycloak ###
+keycloak:
+  resolver: token
+  issuer-uri: ${KEYCLOAK_ISSUER_URI:http://10.15.24.36:7080/realms/dtnn}
+  client-credentials:
+    enabled: true
+    client-id: ${KEYCLOAK_CLIENT_ID:dtnn-client-id}
+    client-secret: ${KEYCLOAK_CLIENT_SECRET:ENC(v2:sIhz3qNvAvNICzyZkwa5duOnEnt0msXn/uQyNkkAwvjmdhZeoDr1r2YHlXgmGdKDy2rWQDownJWoDzmkeEXf/QR1dyWJnOJGT0yqMOapXus=)}
+
+### BPM Client (goi bpm-service qua facade /bpm/**) — luong duyet + ky so bao cao ###
+# base-url PHAI kem hau to /api (bpm-service khai server.servlet.context-path=/api nhu moi service).
+# Sao nguyen khoi cua category-service; khac o cho service nay CHI GOI, khong mount lai controller
+# facade /bpm/** (FE van goi qua /category/api/bpm/** — mot cua duy nhat cho engine).
+bpm:
+  client:
+    rest-client-enabled: true
+    base-url: ${BPM_SERVICE_URI:http://bpm-service-api:8086/api}
+    auth-mode: NONE
+    interceptors:
+      - com.fis.bpm.client.interceptor.ClientTokenRelayInterceptor
+    connect-timeout: 5s
+    read-timeout: 30s
+
+### Ky so + duyet — library/fis-approval (dung chung voi chung tu nhap/xuat, 2026-10-08) ###
+approval:
+  sign:
+    # PDF = ky chong len file (moi luot ky sinh 1 object moi bat bien)
+    # HASH = ky len hash/metadata (giu dung 1 object, chu ky nam o DOC_SIGNATURE)
+    # CHUA CHOT — SA con phai quyet API ky. Ca 2 cai dat deu chay duoc, doi gia tri nay la doi kieu.
+    default-mode: ${REPORT_SIGN_MODE:PDF}
+    # Cho phep ky TAM o profile prod/uat. CHI bat o may DEV (.72 chay profile prod) —
+    # moi truong that de false thi PlaceholderSignerGuard chan nhu cu.
+    allow-placeholder: ${REPORT_SIGN_ALLOW_PLACEHOLDER:false}
+    # API ky so (kieu PDF) = 1 dong ITG_ENDPOINT (fis-integration): URL/body/trich ket qua cau hinh o bang,
+    # doi fake-sign-service sang API that = sua dong do, khong deploy lai. Khong co dong ACTIVE=1 thi PdfSigner
+    # ky TAM (ghi Info dictionary). Vi tri ky = ten buoc BPMN (userTask name) — ApprovalEngine tu truyen.
+    endpoint-code: ${APPROVAL_SIGN_ENDPOINT:SIGN_PDF}
+  # Nguoi ky = signRole x scopeLevel cua buoc (man Thiet ke quy trinh) — fis-approval RoleScopeDao tra WAREHOUSE_PERMISSION.
+  role-resolve-enabled: ${REPORT_ROLE_RESOLVE_ENABLED:true}
+
+### Logbook (https://github.com/zalando/logbook?tab=readme-ov-file#example-configuration) ###
+logbook:
+  format:
+    style: http
+  # Logbook so path DAY DU ke ca context-path /api (do 2026-10-13: exclude thieu /api khong co tac dung).
+  predicate:
+    exclude:
+      - path: /api
+      - path: /api/v3/api-docs/**
+      - path: /api/swagger-ui/**
+      - path: /api/swagger-ui.html
+
+### Logging ###
+logging:
+  level:
+    org.zalando.logbook.Logbook: trace
+  bus:
+    enabled: true
+  http:
+    capture-enabled: true
+  processor:
+    db:
+      batch-enabled: true      # tham số của bộ ghi Mongo (chỉ có tác dụng ở service consumer)
+    kafka:
+      enabled: true            # publish log HTTP của chính nó lên topic (như mọi service khác)
+      connection: httplog      # khớp messaging.kafka.httplog VÀ HttpLogKafkaConfig.CONNECTION
+      topic: dtnn.log.http-exchange
+      consumer:
+        enabled: false         # consumer log HTTP CHỈ chạy ở category-service
+    api:
+      # API tra log CHỈ mở ở category-service (log có header Authorization + body).
+      enabled: false
+
+### File ###
+file:
+  controller:
+    enabled: true
+  events:
+    publish-on-upload: true
+  default-storage: default
+  storages:
+    # Ceph RGW (lab 10.15.24.200) — thay MinIO từ 2026-10-05, mọi service đọc/ghi qua getDefault().
+    # path-style KHÔNG khai ở đây: suy ra từ provider CEPH (xem FileStorageProvider),
+    # vì RGW chỉ hiểu virtual-host style khi cụm có wildcard DNS + rgw_dns_name.
+    # create-bucket: false CỐ Ý — constructor CephFileStorage gọi mạng khi bật, RGW
+    # không tới được là service KHÔNG BOOT được. Bucket tạo sẵn phía Ceph.
+    default:
+      provider: ceph
+      endpoint: ${CEPH_RGW_ENDPOINT:http://10.15.24.200:7480}
+      region: ${CEPH_RGW_REGION:us-east-1}
+      access-key: ${CEPH_RGW_ACCESS_KEY:ENC(v2:5f/AtGa/L+xzCAhTtE+vhXh+94bK3AP2jdCnNnM6gLkEbzUt7S6fEKGTQJdPf/XjJOQgkCDs204Gsp/Dii95Aw==)}
+      secret-key: ${CEPH_RGW_SECRET_KEY:ENC(v2:eijb8ra1U7q9zdNWKrHJarcmo7LhWYYI+VvSeCQM819dhDwpAochtJbrssveB9oP/zWkUvn6CjhlFf2oIwM0ZVThPIR1mgrm3QL23sIU7Dc=)}
+      bucket: ims
+      create-bucket: false
+      base-path: report
+      upload:
+        name-strategy: name_timestamp
+        checksum-algorithm: sha256
+### Danh mục dùng chung AP_DOMAIN ###
+# TẮT ở đây: CRUD chỉ mở tại category-service (bật nhiều nơi = nhiều cửa vào cùng một bảng,
+# và service này không khai message key apDomain.* nên lỗi validate sẽ hiện tên key thô).
+ap-domain:
+  api:
+    enabled: false
+
+### Audit (ghi vết thay đổi entity) ###
+# Luồng: Hibernate listener -> publish JSON sang Kafka -> consumer ghi MongoDB
+# (audit_log / table_log / column_log). Bật/tắt theo từng bảng qua AUDIT_CONFIG (Oracle) + cache Redis.
+# LƯU Ý: enabled=true chưa đủ — AUDIT_CONFIG phải có dòng ENABLED='Y' cho entity tương ứng.
+audit:
+  enabled: true
+  app-code: FPT                        # AUDIT_CLIENT_APP.APP_CODE — mọi service nội bộ dùng chung (16/10/2026)
+  kafka:
+    connection: audit                  # khớp messaging.kafka.audit VÀ AuditConsumerConfig.CONNECTION
+    topic: dtnn.audit.entity-change
+  fallback-file-enabled: true          # publish lỗi -> logs/audit-fallback.log (mỗi dòng 1 JSON, replay được)
+  consumer:
+    enabled: false                     # consumer audit CHỈ chạy ở log-service
+  api:
+    enabled: false                     # API tra audit mở ở log-service (+ category-service cho FE dtnn)
+
+### Feed sang Kho dữ liệu dùng chung (Kafka) — CHỈ dùng FeedBackfillThread (nạp lần đầu) ###
+# enabled=false: service này KHÔNG đăng ký listener Hibernate (không có nghiệp vụ ghi chứng từ), chỉ chạy backfill.
+# Backfill gửi qua connection `dwh` (khai ở messaging.kafka.dwh) — thiếu connection thì mọi bản tin gửi lỗi và job FAIL.
+feed:
+  enabled: false
+  fallback-file-enabled: true
+  max-message-bytes: 900000
+  topic-prefix: dtnn.dwh.
+  allowed-connections: [dwh]
+
+### Messaging ###
+messaging:
+  rabbit-default: main
+  kafka-default: main
+  kafka:
+    main:
+      bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}
+    # Connection RIÊNG cho Kho dữ liệu dùng chung (feed Kafka) — giống 4 service nghiệp vụ; feed.allowed-connections = [dwh].
+    dwh:
+      bootstrap-servers: ${DWH_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+        delivery-timeout-ms: 30000
+      consumer:
+        enabled: false
+    # Connection riêng cho audit log. Chuyển sang cụm Kafka log tập trung = đổi bootstrap-servers ở đây,
+    # KHÔNG dùng chung `main` (main đang phục vụ DLQ/notification, đổi serializer sẽ ảnh hưởng chỗ khác).
+    audit:
+      bootstrap-servers: ${AUDIT_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false   # bản tin là JSON thuần, không kèm header __TypeId__ (FQCN Java)
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false                 # log-service là nơi DUY NHẤT ghi audit xuống Mongo
+        group-id: dtnn-audit-log
+        auto-offset-reset: earliest
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.audit.entity-change]":
+          partitions: 3                # thứ tự đảm bảo theo key tableName#rowid; tăng sau sẽ phá thứ tự dữ liệu cũ
+          retention: 7d
+    # Connection riêng cho log HTTP (http_client_exchange_log / http_server_exchange_log).
+    # Tách khỏi `audit` để sau này chuyển HTTP log sang cụm Kafka khác mà không đụng audit.
+    # ⚠ Tên connection phải khớp HttpLogKafkaConfig.CONNECTION (hằng số compile-time của listener).
+    httplog:
+      bootstrap-servers: ${LOG_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false   # bản tin là JSON thuần, không kèm header __TypeId__ (FQCN Java)
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false                 # category-service là nơi DUY NHẤT ghi log HTTP xuống Mongo
+        group-id: dtnn-http-log        # KHÔNG bỏ trống: mặc định của lib là 'fis-default' — tên vô nghĩa
+                                       # khi soi consumer group / lag, và mọi consumer quên khai sẽ dồn
+                                       # chung một group -> rebalance của cái này làm cái kia ngừng đọc
+        auto-offset-reset: earliest    # khai tường minh, không dựa vào mặc định của fis-messaging
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.log.http-exchange]":
+          partitions: 3                # key = requestId -> mọi lượt gọi của 1 request về cùng partition
+          retention: 7d
+    # Su kien thong bao: PRODUCER only, JSON thuan khong header __TypeId__.
+    # Tu tao topic (idempotent, cung cau hinh voi notify-service): service phat deploy TRUOC notify-service
+    # ma broker khong auto-create thi ban tin phat ra se loi/mat.
+    notify:
+      bootstrap-servers: ${NOTIFY_KAFKA_BOOTSTRAP_SERVERS:${KAFKA_BOOTSTRAP_SERVERS:10.15.24.72:9094}}
+      producer:
+        add-type-info-headers: false
+        acks: all
+        enable-idempotence: true
+      consumer:
+        enabled: false
+      create-topics-on-startup: true
+      topics:
+        "[dtnn.notify.outbound-event]":
+          partitions: 3
+          retention: 7d
+  rabbit:
+    main:
+      host: ${RABBITMQ_HOST:10.15.24.72}
+      port: 5672
+      username: ${RABBITMQ_USERNAME:dtnn}
+      password: ${RABBITMQ_PASSWORD:ENC(v2:VG/BdeZEgc7ZO53MuI20i61dBpZEdaSq0xkPSdx9XkrX2ZE8AO8HUhNT1Uj8a6wl)}
+      virtual-host: /
+      create-on-startup: true
+      exchanges:
+        notification-topic:
+          durable: true
+          type: topic
+      queues:
+        bca-notification:
+          durable: true
+        task-event:
+          durable: true
+        audit-log-queue:
+          durable: true
+
+### Cache ###
+cache:
+  admin:
+    enabled: true
+  redis:
+    host: ${REDIS_HOST:10.15.24.72}
+    password: ${REDIS_PASSWORD:ENC(v2:ThOj9hTJN2hYabiOZ1oYF1NhgUtumbvDKjK3jUGC0b7+O4Rs7L5a8/TwQjqwCi9Z)}
+    port: 6379
+    database: 5
+    pubsub:
+      enabled: true
+    cache-null-values: true
+  inmem:
+    cache-null-values: true
+
+### Http Client ###
+http:
+  client:
+    idle-monitor-enabled: true
+
+### Rest Client ###
+rest:
+  client:
+    interceptors:
+      - org.zalando.logbook.spring.LogbookClientHttpRequestInterceptor
+#      - com.fis.security.interceptor.ClientCredentialsBearerAuthInterceptor
+    default-status-handler-class: com.fis.core.handler.GlobalRestClientErrorHandler
+    default-headers:
+      X-Client: report-service
+
+### Email ###
+mail-graph:
+  tenant-id: ${MAIL_GRAPH_TENANT_ID:cdd4f01e-3dd3-4487-ae02-b8f020e8a329}
+  client-id: ${MAIL_GRAPH_CLIENT_ID:4f7069fc-8aa5-4a40-a98f-d17ae70a7e18}
+  client-secret: ${MAIL_GRAPH_CLIENT_SECRET}
+  sender: dichvudienluc@bca.com.vn
+  reply-to: dichvudienluc@bca.com.vn
+
+### Notification ###
+notification:
+  mail:
+    from: bca-dvdl@evn.com
+    personal: EVNBCA DVDL
+    reply-to: bca-dvdl@evn.com
+  outbound:
+    # Kenh nhan su kien thong bao = KAFKA (chuyen tu RabbitMQ 2026-10-13); khop messaging.kafka.notify.
+    kafka-topic: dtnn.notify.outbound-event
+    kafka-connection: notify
+  listener:
+    task-event:
+      enabled: false
+      queue-name: task-event
+    outbound:
+      enabled: false
+  logging:
+    enabled: true
+
+### File Convert Service ###
+file-convert:
+  base-url: http://10.15.24.200:8000/file-convert
+  convert-pdf-endpoint: /convert/pdf
+
+### Document generation (fis-file DocumentGenerator -> LibreOffice file-convert-service) ###
+fis:
+  document:
+    pdf:
+      libreoffice:
+        base-url: http://10.15.24.72:8090
+        convert-endpoint: /convert/pdf
+
+### Working Time ###
+working-time:
+  start-time: "08:30"
+  end-time: "17:30"
+  working-hours-per-day: 8
+  break-minutes: 60
+  weekend-off: true # legacy option
+  weekend-days: [SATURDAY, SUNDAY] # flexible nghỉ 1 hoặc 2 ngày cuối tuần
+  lunch-break-start: "12:00"
+  lunch-break-end: "13:00"
+
+### Integration (fis-integration) — gọi API bên thứ 3 cấu hình động ###
+integration:
+  idempotency:
+    enabled: true
+    ttl-seconds: 86400
+    key-prefix: "itg:idem:"
+  retry:
+    max-attempts: 3
+    backoff-ms: 500
+    multiplier: 2.0
+    jitter-ms: 200
+  signing:
+    enabled: false        # bật khi có khóa; khi bật phải đặt integration.signing.secret
+    header: "X-Signature"
+    algorithm: "HmacSHA256"
+  deadletter:
+    enabled: true
+    engine: KAFKA         # KAFKA | RABBIT
+    destination: "integration.dlq"
+  cache:
+    endpoint-ttl-seconds: 600
+    key-prefix: "itg:endpoint:"

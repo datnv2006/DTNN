@@ -1,0 +1,78 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+// Lề trang và nền trang do khung shell lo (Figma: nền #f6f6f6, pad 12/20) — trang KHÔNG tự đặt
+// padding/background (trước 25/09 tự đặt 1rem + surface-50, lệch mọi màn khác).
+.monitoring-page {
+  height: 100%;
+  min-height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+
+  &__layout {
+    display: grid;
+    grid-template-columns: 380px minmax(0, 1fr);
+    gap: 12px;
+    height: 100%;
+    min-height: 0;
+  }
+
+  &__left {
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__right {
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-right: 0.25rem;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: var(--p-surface-100);
+      border-radius: 3px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--p-surface-300);
+      border-radius: 3px;
+      &:hover {
+        background: var(--p-surface-400);
+      }
+    }
+  }
+}
+
+@media (max-width: 64rem) {
+  .monitoring-page {
+    overflow: auto;
+
+    &__layout {
+      grid-template-columns: 1fr;
+      height: auto;
+    }
+
+    &__left {
+      min-height: 400px;
+    }
+
+    &__right {
+      overflow: visible;
+      height: auto;
+    }
+  }
+}

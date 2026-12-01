@@ -1,0 +1,124 @@
+<div class="users-form-dialog" [class.cdtnn-dialog--view]="isView">
+  <div class="users-form-dialog__header">
+    <h4 class="m-0">{{ titleKey | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" class="users-form-dialog__body" (ngSubmit)="handleSave()">
+    <div class="users-form-dialog__grid">
+      <div>
+        <label for="user-username" class="mb-1 block">
+          <span cmmText size="small">{{ 'usersManagement.field.username' | translate }}</span>
+          @if (!isView) { <span class="text-red-500"> *</span> }
+        </label>
+        @if (isView) {
+          <span class="users-form-dialog__value">{{ form.controls.username.value || '—' }}</span>
+        } @else {
+          <input id="user-username" cmmInputText [fluid]="true" formControlName="username" />
+          @if (form.controls.username.touched && form.controls.username.hasError('required')) {
+            <small class="text-red-500">{{ 'usersManagement.validation.usernameRequired' | translate }}</small>
+          } @else if (form.controls.username.touched && form.controls.username.hasError('maxBytes')) {
+            <small class="text-red-500">{{ 'usersManagement.validation.usernameMaxLength' | translate: { max: usernameMaxBytes } }}</small>
+          }
+        }
+      </div>
+
+      @if (mode === 'add') {
+        <div>
+          <label for="user-password" class="mb-1 block"><span cmmText size="small">{{ 'usersManagement.field.password' | translate }}</span><span class="text-red-500"> *</span></label>
+          <input id="user-password" type="password" cmmInputText [fluid]="true" formControlName="password" />
+          @if (form.controls.password.touched && form.controls.password.invalid) {
+            <small class="text-red-500">{{ 'usersManagement.validation.passwordRequired' | translate }}</small>
+          }
+        </div>
+      }
+
+      <div>
+        <label for="user-fullname" class="mb-1 block">
+          <span cmmText size="small">{{ 'usersManagement.field.fullName' | translate }}</span>
+          @if (!isView) { <span class="text-red-500"> *</span> }
+        </label>
+        @if (isView) {
+          <span class="users-form-dialog__value">{{ form.controls.fullName.value || '—' }}</span>
+        } @else {
+          <input id="user-fullname" cmmInputText [fluid]="true" formControlName="fullName" />
+          @if (form.controls.fullName.touched && form.controls.fullName.hasError('required')) {
+            <small class="text-red-500">{{ 'usersManagement.validation.fullNameRequired' | translate }}</small>
+          } @else if (form.controls.fullName.touched && form.controls.fullName.hasError('maxBytes')) {
+            <small class="text-red-500">{{ 'usersManagement.validation.fullNameMaxLength' | translate: { max: fullNameMaxBytes } }}</small>
+          }
+        }
+      </div>
+
+      <div>
+        <label for="user-email" class="mb-1 block">
+          <span cmmText size="small">{{ 'usersManagement.field.email' | translate }}</span>
+          @if (!isView) { <span class="text-red-500"> *</span> }
+        </label>
+        @if (isView) {
+          <span class="users-form-dialog__value">{{ form.controls.email.value || '—' }}</span>
+        } @else {
+          <input id="user-email" type="email" cmmInputText [fluid]="true" formControlName="email" />
+          @if (form.controls.email.touched && form.controls.email.hasError('required')) {
+            <small class="text-red-500">{{ 'usersManagement.validation.emailRequired' | translate }}</small>
+          } @else if (form.controls.email.touched && form.controls.email.hasError('email')) {
+            <small class="text-red-500">{{ 'usersManagement.validation.emailInvalid' | translate }}</small>
+          }
+        }
+      </div>
+
+      <div>
+        <label for="user-org-unit" class="mb-1 block">
+          <span cmmText size="small">{{ 'usersManagement.field.orgUnit' | translate }}</span>
+          @if (!isView) { <span class="text-red-500"> *</span> }
+        </label>
+        @if (isView) {
+          <span class="users-form-dialog__value">{{ orgUnitName() }}</span>
+        } @else {
+          <cmm-treeselect inputId="user-org-unit" [options]="orgUnitNodes()" [value]="orgUnitNode()"
+            [loading]="loadingOptions" [filter]="true" filterMode="lenient" [showClear]="true" [fluid]="true"
+            appendTo="body" scrollHeight="360px"
+            [placeholder]="'usersManagement.field.orgUnitPlaceholder' | translate"
+            [filterPlaceholder]="'usersManagement.field.orgUnitSearch' | translate"
+            [emptyMessage]="'EMPTY_RECORD' | translate"
+            (onNodeSelect)="handleOrgUnitSelect($event.node)" (onClear)="handleOrgUnitClear()"></cmm-treeselect>
+          @if (form.controls.orgUnitId.touched && form.controls.orgUnitId.invalid) {
+            <small class="text-red-500">{{ 'usersManagement.validation.orgUnitRequired' | translate }}</small>
+          }
+        }
+      </div>
+
+      <div>
+        <label for="user-position" class="mb-1 block">
+          <span cmmText size="small">{{ 'usersManagement.field.position' | translate }}</span>
+          @if (!isView) { <span class="text-red-500"> *</span> }
+        </label>
+        @if (isView) {
+          <span class="users-form-dialog__value">{{ positionName() }}</span>
+        } @else {
+          <cmm-select formControlName="positionId" [props]="{
+            inputId: 'user-position',
+            options: positionOptions,
+            optionLabel: 'name',
+            optionValue: 'positionId',
+            loading: loadingOptions,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: (form.controls.orgUnitId.value == null ? 'usersManagement.field.positionNeedOrgUnit' : 'usersManagement.field.positionPlaceholder') | translate
+          }"></cmm-select>
+          @if (form.controls.positionId.touched && form.controls.positionId.invalid) {
+            <small class="text-red-500">{{ 'usersManagement.validation.positionRequired' | translate }}</small>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="users-form-dialog__footer">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="loading" (onClick)="handleCancel()"></cmm-button>
+      @if (!isView) {
+        <cmm-button type="submit" [label]="'common.save' | translate" icon="pi pi-save" [loading]="loading"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

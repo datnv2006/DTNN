@@ -1,0 +1,15 @@
+{
+  "//": "Chay khi backend log-service chay local: ng serve log --proxy-config projects/log/proxy.local.json",
+  "/log/api/": {
+    "target": "http://localhost:8098",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": { "^/log": "" },
+    "//rewrite": "Gateway bóc /log bang StripPrefix=1; goi truc tiep service thi phai tu boc."
+  },
+  "/manager-service/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

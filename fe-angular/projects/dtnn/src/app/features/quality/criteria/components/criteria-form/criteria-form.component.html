@@ -1,0 +1,321 @@
+<div class="criteria-form p-4">
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()">
+    <!-- Đầu trang: nút quay lại + tiêu đề + cụm nút thao tác (prototype `.detail-header`) -->
+    <dtnn-quality-page-header [title]="title() | translate" (back)="handleCancel()">
+      <cmm-button type="button" size="small" [label]="'common.cancel' | translate" severity="secondary"
+        [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" size="small" [label]="'common.save' | translate" icon="pi pi-save"
+        [loading]="submitting()"></cmm-button>
+    </dtnn-quality-page-header>
+
+    <!-- ===== VÙNG 1: THÔNG TIN BỘ CHỈ TIÊU ===== -->
+    <h5 class="criteria-form__section">{{ 'qualityCriteria.section.info' | translate }}</h5>
+    <div class="criteria-form__grid">
+
+      <div class="field">
+        <label for="criteriaCode">
+          <span cmmText size="small">{{ 'qualityCriteria.field.criteriaCode' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        @if (goodsTree) {
+        <!-- Màn có cây: mã hiển thị là Mã hàng DTQG của node lá (khoá); mã nội bộ CTK-/CTH-xxxx do backend sinh, không hiện -->
+        <input id="criteriaCode" type="text" cmmInputText [fluid]="true" [value]="lockedCode" disabled />
+        } @else {
+        <input id="criteriaCode" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityCriteria.field.criteriaCode' | translate" [fluid]="true" formControlName="criteriaCode"
+          [maxlength]="maxLength.criteriaCode"
+          placeholder="{{ (autoCode() ? 'qualityCriteria.field.criteriaCodeAuto' : 'qualityCriteria.field.criteriaCodePlaceholder') | translate }}" />
+        }
+      </div>
+
+      <div class="field">
+        <label for="criteriaSetName">
+          <span cmmText size="small">{{ 'qualityCriteria.field.criteriaSetName' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input id="criteriaSetName" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityCriteria.field.criteriaSetName' | translate" [fluid]="true"
+          formControlName="criteriaSetName" [maxlength]="maxLength.criteriaSetName"
+          placeholder="{{ 'qualityCriteria.field.criteriaSetNamePlaceholder' | translate }}" />
+      </div>
+
+      @if (goodsTree) {
+      <div class="field">
+        <label for="goodsCategoryName">
+          <span cmmText size="small">{{ 'qualityCriteria.field.goodsCategory' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input id="goodsCategoryName" type="text" cmmInputText [fluid]="true" [value]="lockedCategoryName" disabled />
+      </div>
+
+      <div class="field">
+        <label for="goodsName">
+          <span cmmText size="small">{{ 'qualityCriteria.field.goodsName' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input id="goodsName" type="text" cmmInputText [fluid]="true" [value]="lockedGoodsName" disabled />
+      </div>
+      } @else {
+      <div class="field">
+        <label for="goodsCategoryId">
+          <span cmmText size="small">{{ 'qualityCriteria.field.goodsCategory' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="goodsCategoryId" cmmValidation
+          [fieldName]="'qualityCriteria.field.goodsCategory' | translate" [props]="{
+            inputId: 'goodsCategoryId',
+            options: goodsCategoryOptions(),
+            loading: loadingGoodsCategory(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            filterBy: 'label',
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '— Chọn loại hàng —'
+          }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="goodsId">
+          <span cmmText size="small">{{ 'qualityCriteria.field.goodsName' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="goodsId" cmmValidation
+          [fieldName]="'qualityCriteria.field.goodsName' | translate" [props]="{
+            inputId: 'goodsId',
+            options: goodsOptions(),
+            loading: loadingGoods(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            filterBy: 'label',
+            appendTo: 'body',
+            fluid: true,
+            placeholder: goodsOptions().length ? '— Chọn tên hàng hóa —' : 'Chọn Loại hàng trước'
+          }"></cmm-select>
+      </div>
+      }
+
+      <!-- Hình thức bảo quản: CHỈ màn Chỉ tiêu kho, nhiều lựa chọn (QUALITY_CRITERIA_SET_METHOD) -->
+      @if (warehouseScope) {
+      <div class="field criteria-form__field--full">
+        <label for="preservationMethods">
+          <span cmmText size="small">{{ 'qualityCriteria.field.preservationMethods' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-multiselect formControlName="preservationMethods" cmmValidation
+          [fieldName]="'qualityCriteria.field.preservationMethods' | translate" [props]="{
+            options: preservationMethodOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            display: 'chip',
+            filter: true,
+            appendTo: 'body',
+            styleClass: 'w-full',
+            placeholder: '— Chọn —'
+          }"></cmm-multiselect>
+      </div>
+      }
+
+      <div class="field">
+        <label for="effectiveDate">
+          <span cmmText size="small">{{ 'qualityCriteria.field.effectiveDate' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-datepicker formControlName="effectiveDate" cmmValidation
+          [fieldName]="'qualityCriteria.field.effectiveDate' | translate"
+          [props]="{ inputId: 'effectiveDate', dateFormat: 'dd/mm/yy', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="expiryDate">
+          <span cmmText size="small">{{ 'qualityCriteria.field.expiryDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="expiryDate" cmmValidation [customMessages]="expiryMessages"
+          [fieldName]="'qualityCriteria.field.expiryDate' | translate"
+          [props]="{ inputId: 'expiryDate', dateFormat: 'dd/mm/yy', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+
+      <!-- Trạng thái: chỉ đọc, suy từ Ngày hết hiệu lực (backend chốt lại lúc lưu) -->
+      <div class="field">
+        <label for="status">
+          <span cmmText size="small">{{ 'qualityCriteria.field.status' | translate }}</span>
+        </label>
+        <input id="status" type="text" cmmInputText [fluid]="true" [value]="statusLabelKey | translate" disabled />
+      </div>
+
+      <div class="field">
+        <label for="applyScope">
+          <span cmmText size="small">{{ 'qualityCriteria.field.applyScope' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="applyScope" cmmValidation
+          [fieldName]="'qualityCriteria.field.applyScope' | translate" [props]="{
+            inputId: 'applyScope',
+            options: applyScopeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '-- Chọn điều kiện áp dụng --'
+          }"></cmm-select>
+      </div>
+
+      <!-- Loại hạt / Tỉ lệ tấm: chỉ hiện với thóc-gạo; thóc thì không có tỉ lệ tấm -->
+      @if (showRiceType()) {
+      <div class="field">
+        <label for="riceType">
+          <span cmmText size="small">{{ 'qualityCriteria.field.riceType' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="riceType" cmmValidation
+          [fieldName]="'qualityCriteria.field.riceType' | translate" [props]="{
+            inputId: 'riceType',
+            options: riceTypeOptionList(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '— Chọn loại hạt —'
+          }"></cmm-select>
+      </div>
+      }
+
+      @if (showBrokenRate()) {
+      <div class="field">
+        <label for="brokenRate">
+          <span cmmText size="small">{{ 'qualityCriteria.field.brokenRate' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select formControlName="brokenRate" cmmValidation
+          [fieldName]="'qualityCriteria.field.brokenRate' | translate" [props]="{
+            inputId: 'brokenRate',
+            options: brokenRateOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '— Chọn tỉ lệ tấm —'
+          }"></cmm-select>
+      </div>
+      }
+
+      <!-- Văn bản pháp lý: ô nhập tự do như prototype `#formVanBanPhapLy` (cột LEGAL_DOC là chuỗi 500 ký tự) -->
+      <div class="field criteria-form__field--full">
+        <label for="legalDoc">
+          <span cmmText size="small">{{ 'qualityCriteria.field.legalDoc' | translate }}</span>
+        </label>
+        @if (goodsTree) {
+        <!-- Màn có cây: TỰ ĐIỀN theo "Quy chuẩn, tiêu chuẩn" của tên hàng khi lưu — không cho gõ/chọn -->
+        <input id="legalDoc" type="text" cmmInputText [fluid]="true" [value]="legalDocText()"
+          placeholder="{{ 'qualityCriteria.field.legalDocAuto' | translate }}" disabled />
+        } @else {
+        <input id="legalDoc" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityCriteria.field.legalDoc' | translate" [fluid]="true" formControlName="legalDoc"
+          [maxlength]="maxLength.legalDoc"
+          placeholder="{{ 'qualityCriteria.field.legalDocPlaceholder' | translate }}" />
+        }
+      </div>
+    </div>
+
+    <!-- ===== TÀI LIỆU ĐÍNH KÈM ===== -->
+    <h5 class="criteria-form__section">{{ 'qualityCriteria.section.attachments' | translate }}</h5>
+    @if (!isEdit()) {
+    <p class="criteria-form__hint">{{ 'qualityCriteria.attachment.newRecordHint' | translate }}</p>
+    }
+    <input #attachmentInput id="criteria-attachment-file" type="file" class="criteria-form__file-input"
+      [attr.aria-label]="'qualityCriteria.attachment.pickFile' | translate"
+      (change)="handleAttachmentFilePicked($event)" />
+    <div class="quality-inline-table-wrap">
+      <table class="quality-inline-table">
+        <thead>
+          <tr>
+            <th style="width: 48px"></th>
+            <th style="width: 56px">{{ 'common.order' | translate }}</th>
+            <th>{{ 'qualityCriteria.attachment.description' | translate }}</th>
+            <th style="width: 320px">{{ 'qualityCriteria.attachment.fileName' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of attachments(); track row.key; let i = $index) {
+          <tr>
+            <td class="text-center">
+              <cmm-button type="button" size="small" [text]="true" severity="danger" icon="pi pi-trash"
+                [ariaLabel]="'common.delete' | translate" (onClick)="handleRemoveAttachment(i)"></cmm-button>
+            </td>
+            <td class="text-center">{{ i + 1 }}</td>
+            <td>
+              <input type="text" cmmInputText [fluid]="true" [value]="row.description"
+                [attr.maxlength]="maxLength.attachmentDescription"
+                placeholder="{{ 'qualityCriteria.attachment.descriptionPlaceholder' | translate }}"
+                (input)="handleAttachmentDescription(i, $any($event.target).value)" [attr.aria-label]="'qualityCriteria.attachment.description' | translate" />
+            </td>
+            <td>
+              <div class="criteria-form__file-cell">
+                @if (row.fileId) {
+                <a href="#" (click)="openFile($event, row.fileId, row.fileName)" class="criteria-form__link">
+                  {{ row.fileName }}
+                </a>
+                } @else {
+                <span class="criteria-form__file-name">
+                  {{ row.fileName || ('qualityCriteria.attachment.noFile' | translate) }}
+                </span>
+                }
+                @if (!isAttachmentLocked(row)) {
+                <cmm-button type="button" size="small" [text]="true" icon="pi pi-paperclip"
+                  [ariaLabel]="'qualityCriteria.attachment.pickFile' | translate"
+                  (onClick)="handlePickAttachmentFile(i)"></cmm-button>
+                }
+              </div>
+            </td>
+          </tr>
+          } @empty {
+          <tr>
+            <td colspan="4" class="text-center">{{ 'qualityCriteria.attachment.empty' | translate }}</td>
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="criteria-form__attach-actions">
+      <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-plus"
+        [label]="'qualityCriteria.attachment.addRow' | translate" (onClick)="handleAddAttachment()"></cmm-button>
+    </div>
+
+    <!-- ===== VÙNG 2: CHỈ TIÊU CON CỦA BỘ (tài liệu nghiệp vụ: chỉ thao tác được sau khi đã lưu cha) =====
+         Màn có cây (cả hai màn từ md 21/10) KHÔNG có vùng này: chỉ tiêu con thêm/sửa/xóa ở khung dưới danh sách. -->
+    @if (!goodsTree) {
+    <div class="criteria-form__items-head">
+      <h5 class="criteria-form__section">{{ 'qualityCriteria.section.childItems' | translate }}</h5>
+      @if (canManageItems()) {
+      <cmm-button type="button" size="small" icon="pi pi-plus" [label]="'common.addNew' | translate"
+        (onClick)="handleAddItem()"></cmm-button>
+      }
+    </div>
+    @if (canManageItems()) {
+    <cdtnn-table [columns]="itemColumns" [dataSources]="items()" [props]="{
+        isShowOrder: true,
+        scrollable: true,
+        loading: itemsLoading(),
+        paginator: false,
+        emptyMessage: 'qualityCriteria.items.empty' | translate
+      }">
+    </cdtnn-table>
+    } @else {
+    <p class="criteria-form__hint">{{ 'qualityCriteria.items.saveParentFirst' | translate }}</p>
+    }
+    }
+
+    <!-- Template cột Thao tác của lưới chỉ tiêu con — nằm ngoài @if để `@ViewChild static` phân giải được -->
+    <ng-template #itemActionColTemplate let-value let-rowData="rowData">
+      <cdtnn-row-actions [showView]="false" [showEdit]="true" [showDelete]="true" [menuItems]="[]"
+        (edit)="handleEditItem(rowData)" (remove)="handleDeleteItem(rowData)"></cdtnn-row-actions>
+    </ng-template>
+  </form>
+</div>

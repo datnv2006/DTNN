@@ -1,0 +1,113 @@
+.menu-item-form-dialog {
+  padding: 1.5rem;
+  box-sizing: border-box;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1.25rem;
+  }
+
+  &__body {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  &__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem 1.5rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.375rem;
+
+      label {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+        margin: 0;
+        line-height: 1.25rem;
+      }
+    }
+  }
+
+  &__span2 {
+    grid-column: 1 / -1;
+  }
+
+  &__section {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__note {
+    padding: 0.75rem 1rem;
+    border-radius: 6px;
+    border-left: 3px solid var(--p-primary-color);
+    background: var(--p-content-hover-background);
+  }
+
+  &__hint {
+    color: var(--p-text-muted-color);
+  }
+
+  &__process-section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+  }
+
+  &__process-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  &__chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.25rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--border-radius-full, 9999px);
+    font-size: var(--font-size-xs, 0.75rem);
+    font-weight: var(--font-weight-medium, 500);
+    line-height: 1.125rem;
+    color: var(--p-primary-color);
+    background: var(--p-content-hover-background);
+    border: 1px solid var(--p-content-border-color);
+  }
+
+  &__table-wrapper {
+    overflow: visible;
+
+    ::ng-deep {
+      .cdtnn-td,
+      .cdtnn-cell {
+        overflow: visible;
+      }
+    }
+  }
+
+  &__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 0.5rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+}

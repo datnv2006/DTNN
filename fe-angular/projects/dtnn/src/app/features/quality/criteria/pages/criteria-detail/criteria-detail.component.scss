@@ -1,0 +1,61 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+// TRANG xem chi tiết (prototype `#viewDetail`) — chỉ đọc, không có input.
+.criteria-detail {
+  @include quality-form-page;
+
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  padding: 1rem;
+
+  &__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
+
+    &--full {
+      grid-column: 1 / -1;
+    }
+  }
+
+  &__label {
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  // Ô giá trị chỉ đọc — tương đương `.view-value` của prototype.
+  &__value {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--p-text-color);
+    word-break: normal;
+    overflow-wrap: anywhere;
+  }
+
+  &__section {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--p-text-color);
+    margin: 1.25rem 0 0.75rem;
+    padding-bottom: 0.375rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+  }
+
+  &__link {
+    color: var(--p-primary-color);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

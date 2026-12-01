@@ -1,0 +1,274 @@
+<div class="preservation-log-dialog">
+  <div class="preservation-log-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="preservation-log-dialog__body">
+    <!-- Thanh tổng hợp đánh giá ghim đầu popup (đặc tả 21/10): ĐANG KIỂM TRA / ĐẠT QUY CHUẨN / KHÔNG ĐẠT. Nhãn bằng
+         cmmStatusBadge của core; @for theo nhãn vì badge chỉ vẽ chữ lúc khởi tạo. -->
+    <div class="preservation-log-dialog__verdict" aria-live="polite">
+      @for (verdict of [verdictSummary().verdict]; track verdict) {
+      <span cmmStatusBadge [status]="verdictBadge[verdict]"
+        [statusText]="'qualityPreservationBook.logForm.verdict.' + verdict | translate"></span>
+      }
+      <span cmmText size="small">{{ 'qualityPreservationBook.logForm.verdictCount' | translate:
+        { passed: verdictSummary().passed, failed: verdictSummary().failed } }}</span>
+    </div>
+
+    <!-- ===== Mục 1: Thông tin chung ===== -->
+    <div class="preservation-log-dialog__section">
+      1. {{ 'qualityPreservationBook.logForm.generalSection' | translate }}
+    </div>
+
+    <div class="preservation-log-dialog__grid">
+      <div class="field preservation-log-dialog__field--full">
+        <label for="logLocation"><span cmmText size="small">{{ 'qualityPreservationBook.logForm.location' | translate }}</span></label>
+        <!-- Khóa theo sổ đang mở: người dùng không được đổi vị trí kho ở từng lần ghi. -->
+        <input id="logLocation" type="text" cmmInputText [fluid]="true" [value]="locationLabel()" readonly disabled />
+      </div>
+
+      <div class="field">
+        <label for="checkType">
+          <span cmmText size="small">{{ 'qualityPreservationBook.field.checkType' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="checkType" cmmValidation
+          [fieldName]="'qualityPreservationBook.field.checkType' | translate" [props]="{
+            inputId: 'checkType',
+            options: checkTypeOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            appendTo: 'body',
+            fluid: true,
+            placeholder: '— Chọn —'
+          }"></cmm-select>
+      </div>
+
+      <!-- Kỳ kiểm tra tự sinh, chỉ đọc; Hàng ngày / Đột xuất KHÔNG hiện ô này. -->
+      @if (periodText()) {
+      <div class="field">
+        <label for="logPeriod"><span cmmText size="small">{{ 'qualityPreservationBook.logForm.period' | translate }}</span></label>
+        <input id="logPeriod" type="text" cmmInputText [fluid]="true" [value]="periodText()" readonly disabled />
+      </div>
+      }
+
+      <div class="field">
+        <label for="logDate">
+          <span cmmText size="small">{{ 'qualityPreservationBook.column.logDate' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker formControlName="logDate" cmmValidation
+          [fieldName]="'qualityPreservationBook.column.logDate' | translate"
+          [props]="{ inputId: 'logDate', dateFormat: 'dd/mm/yy', showTime: true, hourFormat: '24', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="performer">
+          <span cmmText size="small">{{ 'qualityPreservationBook.column.performer' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="performer" type="text" cmmInputText cmmValidation
+          [fieldName]="'qualityPreservationBook.column.performer' | translate" [fluid]="true"
+          formControlName="performer" [maxlength]="maxLength.logPerformer" />
+      </div>
+
+      <div class="field">
+        <label for="performerPosition"><span cmmText size="small">{{ 'qualityPreservationBook.logForm.position' | translate }}</span></label>
+        <input id="performerPosition" type="text" cmmInputText [fluid]="true"
+          formControlName="performerPosition" [maxlength]="maxLength.logPerformerPosition" />
+      </div>
+    </div>
+
+    <!-- ===== Mục 2: Chỉ tiêu (nạp theo Loại kiểm tra) ===== -->
+    <div class="preservation-log-dialog__section">
+      2. {{ 'qualityPreservationBook.logForm.criteriaSection' | translate }}
+    </div>
+
+    @if (criteriaLoading()) {
+    <p class="preservation-log-dialog__hint">{{ 'qualityPreservationBook.logForm.criteriaLoading' | translate }}</p>
+    } @else if (!rows().length) {
+    <p class="preservation-log-dialog__hint">{{ 'qualityPreservationBook.logForm.pickCheckTypeHint' | translate }}</p>
+    } @else {
+    @if (noCriteriaMatched()) {
+    <p class="preservation-log-dialog__warning">
+      <i class="pi pi-exclamation-triangle"></i>
+      {{ 'qualityPreservationBook.logForm.noCriteria' | translate }}
+    </p>
+    }
+    @if (criteriaInfo()) {
+    <p class="preservation-log-dialog__hint">{{ criteriaInfo() }}</p>
+    }
+
+    @for (group of groups(); track group.key; let groupIndex = $index) {
+    <div class="preservation-log-dialog__group">
+      <div class="preservation-log-dialog__group-title">
+        {{ groupIndex + 1 < 10 ? '0' : '' }}{{ groupIndex + 1 }}. {{ groupTitle(group.label) }}
+        <span class="preservation-log-dialog__group-count">· {{ 'qualityPreservationBook.logForm.groupCount' | translate:
+          { count: group.rows.length } }}</span>
+      </div>
+
+      <!-- Bảng chỉ tiêu của nhóm: cdtnn-table của core (anh Hà 20/10: không dùng bảng HTML thô); ô ở cuối file. -->
+      <cdtnn-table [columns]="criteriaColumns()" [dataSources]="group.rows" [currentPage]="0" [itemPerPage]="1000"
+        [props]="{ paginator: false, columnToggle: false, rowTrackBy: trackCriteriaRow }"></cdtnn-table>
+    </div>
+    }
+    }
+
+    <div class="preservation-log-dialog__grid preservation-log-dialog__grid--notes">
+      <div class="field preservation-log-dialog__field--full">
+        <label for="note"><span cmmText size="small">{{ 'qualityPreservationBook.logForm.note' | translate }}</span></label>
+        <textarea id="note" cmmTextarea formControlName="note" [fluid]="true" [rows]="2"
+          [maxlength]="maxLength.logNote"></textarea>
+      </div>
+
+    </div>
+
+    <!-- ===== Xử lý sự cố (đặc tả 21/10): ô Có sự cố do người dùng tick; kết quả xử lý CHỈ ĐỌC — nhập ở popup "Nhập
+         kết quả xử lý sự cố" từ bảng nhật ký, không có nút lấy dữ liệu. ===== -->
+    <div class="preservation-log-dialog__section">{{ 'qualityPreservationBook.logForm.incidentSection' | translate }}</div>
+    <div class="preservation-log-dialog__grid">
+      <div class="field preservation-log-dialog__field--full">
+        <!-- Màn Xem dùng ô riêng khóa bằng input `disabled`: cmm-checkbox của core chưa chuyển trạng thái disabled của
+             form control (và cả `readonly`) xuống ô bên trong — đã thử trên trình duyệt, vẫn bấm đổi được. -->
+        @if (isView()) {
+        <cmm-checkbox [binary]="true" inputId="hasIncident" [value]="!!editData?.hasIncident" [disabled]="true"
+          [label]="'qualityPreservationBook.logForm.hasIncident' | translate"></cmm-checkbox>
+        } @else {
+        <cmm-checkbox formControlName="hasIncident" [binary]="true" inputId="hasIncident"
+          [label]="'qualityPreservationBook.logForm.hasIncident' | translate"></cmm-checkbox>
+        }
+      </div>
+      @if (incidentSummary; as summary) {
+      <div class="field preservation-log-dialog__field--full">
+        <label for="incidentTargetSummary"><span cmmText size="small">{{ 'qualityPreservationBook.logForm.incidentTarget' | translate }}</span></label>
+        <input id="incidentTargetSummary" type="text" cmmInputText [fluid]="true" [value]="summary" readonly disabled />
+      </div>
+      }
+      <div class="field preservation-log-dialog__field--full">
+        <label for="incidentHandling"><span cmmText size="small">{{ 'qualityPreservationBook.logForm.incidentHandling' | translate }}</span></label>
+        <textarea id="incidentHandling" cmmTextarea [fluid]="true" [rows]="2" [value]="editData?.incidentHandling ?? ''"
+          placeholder="{{ 'qualityPreservationBook.logForm.incidentHandlingPlaceholder' | translate }}" readonly disabled></textarea>
+        @if (incidentFiles().length) {
+        <div class="preservation-log-dialog__incident-files">
+          <span cmmText size="small">{{ 'qualityPreservationBook.logForm.incidentFiles' | translate }}</span>
+          @for (file of incidentFiles(); track file.documentId) {
+          <div class="preservation-log-dialog__incident-file">
+            <span>{{ file.fileName }}</span>
+            <cmm-button type="button" size="small" [text]="true" icon="pi pi-eye"
+              [label]="'qualityPreservationBook.incident.viewFile' | translate" (onClick)="handleOpenIncidentFile(file)"></cmm-button>
+          </div>
+          }
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="preservation-log-dialog__footer">
+      @if (isView()) {
+      @if (canCancel()) {
+      <cmm-button type="button" [label]="'qualityPreservationBook.logForm.cancelLog' | translate" severity="danger"
+        [outlined]="true" icon="pi pi-ban" (onClick)="handleCancelLog()"></cmm-button>
+      }
+      <cmm-button type="button" [label]="'common.close' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      } @else {
+      @if (signedNow()) {
+      <span cmmText size="small" class="preservation-log-dialog__signed">
+        <i class="pi pi-verified"></i> {{ 'qualityPreservationBook.logForm.signedHint' | translate }}
+      </span>
+      }
+      <cmm-button type="button" [label]="'qualityPreservationBook.logForm.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="button" [label]="'qualityPreservationBook.logForm.sign' | translate" icon="pi pi-pen-to-square"
+        [outlined]="true" [disabled]="signedNow()" (onClick)="handleSign()"></cmm-button>
+      <cmm-button type="submit" [label]="'qualityPreservationBook.logForm.save' | translate"></cmm-button>
+      }
+    </div>
+  </form>
+</div>
+
+<!-- Ô của bảng chỉ tiêu (cdtnn-table). Đặt ngoài mọi @if để viewChild lấy được. Ô còn thiếu sau khi bấm Lưu viền đỏ
+     (`is-invalid` trên khung ô). -->
+<ng-template #criteriaNameCol let-rowData="rowData">
+  <div class="preservation-log-dialog__criteria-name">{{ rowData.criteriaName }}</div>
+  @if (rowData.requirement) {
+  <small class="preservation-log-dialog__muted">{{ 'qualityPreservationBook.logForm.requirement' | translate }}: {{ rowData.requirement }}</small>
+  }
+</ng-template>
+
+<!-- Ô giá trị theo KIỂU DỮ LIỆU của chỉ tiêu; kiểu Chuỗi và nhóm cố định không có ô giá trị. -->
+<ng-template #criteriaValueCol let-rowData="rowData">
+<div class="preservation-log-dialog__cell" [class.is-invalid]="hasProblem(rowData, 'value')">
+  @if (isView()) {
+  <span>{{ rowData.measuredValue || '—' }}@if (rowData.measuredValue && rowData.measureUnit) { {{ rowData.measureUnit }} }</span>
+  } @else if (!needsValue(rowData)) {
+  <span class="preservation-log-dialog__muted">—</span>
+  } @else {
+  @switch (rowData.dataType) {
+  @case ('NUMBER') {
+  <div class="preservation-log-dialog__value-unit">
+    <input #numberInput type="text" inputmode="decimal" cmmInputText [fluid]="true"
+      aria-label="{{ 'qualityPreservationBook.logForm.measuredValue' | translate }}"
+      [value]="rowData.measuredValue ?? ''" [attr.maxlength]="maxLength.logMeasuredValue"
+      [placeholder]="'qualityPreservationBook.logForm.numberPlaceholder' | translate"
+      (input)="setNumberValue(rowData, numberInput)" />
+    @if (rowData.measureUnit) { <span class="preservation-log-dialog__muted">{{ rowData.measureUnit }}</span> }
+  </div>
+  }
+  @case ('DATE') {
+  <input #dateInput type="date" cmmInputText [fluid]="true" [value]="rowData.measuredValue ?? ''"
+    aria-label="{{ 'qualityPreservationBook.logForm.measuredValue' | translate }}"
+    (change)="setValue(rowData, dateInput.value)" />
+  }
+  @case ('BOOL') {
+  <cmm-select [value]="rowData.measuredValue ?? null" (valueChange)="setValue(rowData, $event ?? '')" [props]="{
+      options: boolOptions, optionLabel: 'label', optionValue: 'value',
+      appendTo: 'body', fluid: true, placeholder: '— Chọn —'
+    }"></cmm-select>
+  }
+  @case ('DROPDOWN') {
+  <cmm-select [value]="rowData.measuredValue ?? null" (valueChange)="setValue(rowData, $event ?? '')" [props]="{
+      options: rowData.options, optionLabel: 'label', optionValue: 'label',
+      appendTo: 'body', fluid: true, filter: true, placeholder: '— Chọn —'
+    }"></cmm-select>
+  }
+  @default {
+  <!-- Danh sách (chọn nhiều) và Checklistbox: nhóm checkbox các giá trị khai trong danh mục. -->
+  <div class="preservation-log-dialog__checks">
+    @for (option of rowData.options; track option.code) {
+    <cmm-checkbox [binary]="true" [value]="selectedOptions(rowData).includes(option.label)" [label]="option.label"
+      [ariaLabel]="option.label" (valueChange)="toggleOption(rowData, option.label, !!$event)"></cmm-checkbox>
+    }
+  </div>
+  }
+  }
+  }
+</div>
+</ng-template>
+
+<ng-template #criteriaResultCol let-rowData="rowData">
+<div class="preservation-log-dialog__cell" [class.is-invalid]="hasProblem(rowData, 'result')">
+  <div class="preservation-log-dialog__radios">
+    <cmm-radiobutton [name]="'pass-' + rowData.key" [inputId]="'pass-' + rowData.key + '-1'" [optionValue]="1"
+      [value]="rowData.isPass" [disabled]="rowData.autoPass || isView()"
+      [label]="'qualityPreservationBook.logForm.pass' | translate" (valueChange)="setPass(rowData, 1)"></cmm-radiobutton>
+    <cmm-radiobutton [name]="'pass-' + rowData.key" [inputId]="'pass-' + rowData.key + '-0'" [optionValue]="0"
+      [value]="rowData.isPass" [disabled]="rowData.autoPass || isView()"
+      [label]="'qualityPreservationBook.logForm.fail' | translate" (valueChange)="setPass(rowData, 0)"></cmm-radiobutton>
+  </div>
+  @if (rowData.autoPass && !isView()) {
+  <small class="preservation-log-dialog__muted">{{ 'qualityPreservationBook.logForm.autoPassHint' | translate }}</small>
+  }
+</div>
+</ng-template>
+
+<!-- Đạt → ô lý do khóa và tự xóa; Không đạt → mở ô, bắt buộc nhập. -->
+<ng-template #criteriaReasonCol let-rowData="rowData">
+<div class="preservation-log-dialog__cell" [class.is-invalid]="hasProblem(rowData, 'reason')">
+  <input #reasonInput type="text" cmmInputText [fluid]="true" [value]="rowData.failReason ?? ''"
+    aria-label="{{ 'qualityPreservationBook.logForm.failReason' | translate }}"
+    [disabled]="isView() || rowData.isPass !== 0" [attr.maxlength]="maxLength.logFailReason"
+    (input)="setReason(rowData, reasonInput.value)" />
+</div>
+</ng-template>

@@ -1,0 +1,19 @@
+@use '../../styles/stock-card-dialog' as *;
+
+// TRANG chi tiết Thẻ kiểm kê (prototype `#viewForm`), không phải popup.
+.stock-card-detail {
+  @include stock-card-form-page;
+
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  padding: 1rem;
+
+  // Tiêu đề "Bảng chi tiết" kèm nút Thêm dòng bên phải (prototype: icon + trên thanh công cụ lưới).
+  &__section--toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+}

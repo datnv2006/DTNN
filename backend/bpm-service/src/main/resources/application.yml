@@ -1,0 +1,115 @@
+### Server Configuration ###
+server:
+  port: ${SERVER_PORT:8086}
+  servlet:
+    context-path: /api
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  shutdown: graceful
+  forward-headers-strategy: native
+
+### Spring Configuration ###
+spring:
+  autoconfigure:
+    exclude:
+      # Flowable Event Registry cần cấu hình riêng, không dùng ở đây.
+      - org.flowable.spring.boot.eventregistry.EventRegistryAutoConfiguration
+      # 2 autoconfig của RabbitMQ. bpm-service dùng Kafka, KHÔNG dùng Rabbit — nhưng spring-amqp
+      # vẫn nằm trên classpath qua `fis-messaging`, nên Spring Boot tự bật chúng rồi đòi
+      # RabbitTemplate. Thiếu bean đó thì `rabbitHealthContributor` ném
+      # `IllegalArgumentException: 'beans' must not be empty` và service CHẾT LÚC KHỞI ĐỘNG.
+      # Đã dính thật khi chạy thử 2026-08-21 — 2 dòng này KHÔNG được bỏ.
+      - org.springframework.boot.actuate.autoconfigure.amqp.RabbitHealthContributorAutoConfiguration
+      - org.springframework.boot.actuate.autoconfigure.amqp.RabbitMetricsAutoConfiguration
+  # Mặc định = hạ tầng DEV (10.15.24.105) để chạy từ IDE không cần khai biến nào.
+  # MỌI môi trường triển khai khác PHẢI ghi đè qua env.
+  #
+  # ⚠️ Schema RIÊNG `dtnn_bpm`, KHÁC `dtnn_business` của 5 service nghiệp vụ (chốt 2026-08-21).
+  # Toàn bộ 45 bảng ACT_*/FLW_* do CHÍNH ENGINE tạo (xem `flowable.database-schema-update` bên
+  # dưới) nằm gọn trong schema này — KHÔNG khai ở Document/database/_gen_ddl.py, và _gen_ddl.py
+  # cũng không quản schema này.
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_bpm}
+    password: ${DB_PASSWORD:ENC(v2:TasyC6OzD6wyTHhi6rXMs7Wu3clyTGWEH4byRVSaT8Wu6133ffH764KuKrF/Q7oU)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      pool-name: BpmServiceDBPool
+      minimum-idle: ${DB_POOL_MIN:3}
+      maximum-pool-size: ${DB_POOL_MAX:30}
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 60000
+      connection-test-query: SELECT 1 FROM DUAL
+      leak-detection-threshold: 0
+      validation-timeout: 15000
+  jpa:
+    # bpm-service KHÔNG có @Entity nào — JPA chỉ có mặt vì fis-data mang ojdbc11 theo.
+    # ddl-auto=none để Hibernate không đụng gì vào schema; engine tự lo bảng ACT_*.
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        show_sql: ${HIBERNATE_SHOW_SQL:false}
+        format_sql: true
+
+  ### Other Spring Configurations ###
+  application:
+    name: bpm-service
+  jackson:
+    time-zone: GMT+7
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+
+### Flowable ###
+flowable:
+  # true = engine tự tạo/nâng cấp bảng ACT_* lúc khởi động. Đây là CÁCH DUY NHẤT nhóm bảng engine
+  # được dựng — không Flyway, không _gen_ddl.py.
+  #
+  # ⚠️ Engine tạo bảng vào ĐÚNG schema nó kết nối, tức `dtnn_bpm`. Đổi datasource ở trên sang
+  # schema khác là lần khởi động kế tiếp nó dựng lại 45 bảng ở chỗ mới và MẤT TOÀN BỘ hồ sơ đang
+  # chạy dở (instance, task, lịch sử) — không có cảnh báo nào.
+  database-schema-update: true
+  history-level: audit # none | activity | audit | full
+  async-executor-activate: true
+
+### Actuators ###
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  show-actuator: true
+
+### Logging ###
+logging:
+  level:
+    com.fis: ${LOG_LEVEL_APP:debug}
+    org.hibernate.SQL: info
+    org.hibernate.orm.jdbc.bind: info
+    org.hibernate.orm.connections.pooling: warn
+    com.zaxxer.hikari: debug
+    org.hibernate.dialect.Dialect: error
+    org.springdoc.core.events: error
+    org.springframework.security: info
+
+    ### Logging Flowable ###
+    org.flowable: info
+    org.flowable.engine.impl.persistence: ${LOG_LEVEL_FLOWABLE:info}
+    org.flowable.engine.impl.db: ${LOG_LEVEL_FLOWABLE:info}

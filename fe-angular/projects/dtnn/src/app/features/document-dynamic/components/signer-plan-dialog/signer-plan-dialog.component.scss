@@ -1,0 +1,20 @@
+@use '../../../quality/shared/styles/quality-dialog' as *;
+
+.signer-plan-dialog {
+  // Khung header/body/footer do theme `dtnn_v1` của core lo (quy ước tên `*-dialog__header|__body|__footer`);
+  // bảng là `cdtnn-table` của core — ở đây chỉ giữ phần nội dung ô Người ký.
+  @include quality-dialog;
+
+  // Bảng `cdtnn-table` là `table-layout: auto` — không cố định bề rộng thì ô chọn giãn theo tên người đang chọn,
+  // đẩy bảng tràn ngang khỏi popup. Cố định ở đây, tên dài tự cắt `…` trong ô chọn.
+  &__cell {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 360px;
+  }
+
+  &__default {
+    color: var(--p-text-muted-color);
+  }
+}

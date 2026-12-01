@@ -1,0 +1,70 @@
+<div class="flex flex-col gap-4">
+  <div class="field flex flex-col gap-2">
+    <label for="sim-tpl-name">
+      <span cmmText size="small">Tên mẫu</span><span cmmText size="small" class="text-red-500">*</span>
+    </label>
+    <input id="sim-tpl-name" type="text" cmmInputText [fluid]="true" [maxlength]="nameMax" [ngModel]="name()"
+      (ngModelChange)="name.set($event)" />
+    @if (errors().name; as message) {
+    <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="field flex flex-col gap-2">
+    <label for="sim-tpl-code"><span cmmText size="small">Mã</span></label>
+    <input id="sim-tpl-code" type="text" cmmInputText [fluid]="true" [maxlength]="codeMax" [ngModel]="code()"
+      (ngModelChange)="code.set($event)" />
+    @if (errors().code; as message) {
+    <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  <div class="grid grid-cols-2 gap-4">
+    <div class="field flex flex-col gap-2">
+      <label for="sim-tpl-width"><span cmmText size="small">Chiều rộng (px)</span></label>
+      <input id="sim-tpl-width" type="number" cmmInputText [fluid]="true" min="20" max="1000" placeholder="Theo ảnh"
+        [ngModel]="width()" (ngModelChange)="width.set(toNumber('' + ($event ?? '')))" />
+      @if (errors().width; as message) {
+      <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+      }
+    </div>
+    <div class="field flex flex-col gap-2">
+      <label for="sim-tpl-height"><span cmmText size="small">Chiều cao (px)</span></label>
+      <input id="sim-tpl-height" type="number" cmmInputText [fluid]="true" min="20" max="1000" placeholder="Theo ảnh"
+        [ngModel]="height()" (ngModelChange)="height.set(toNumber('' + ($event ?? '')))" />
+      @if (errors().height; as message) {
+      <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+      }
+    </div>
+  </div>
+
+  <div class="flex flex-row items-center gap-3">
+    <cmm-toggleswitch [ngModel]="isDefault()" (ngModelChange)="isDefault.set($event)"
+      [props]="{ trueValue: true, falseValue: false }"></cmm-toggleswitch>
+    <span cmmText size="small">Đặt làm mẫu mặc định</span>
+  </div>
+
+  <div class="field flex flex-col gap-2">
+    <label for="sim-tpl-image">
+      <span cmmText size="small">Ảnh chữ ký</span>@if (!template()) {<span cmmText size="small" class="text-red-500">*</span>}
+    </label>
+    <input id="sim-tpl-image" type="file" accept="image/png,image/jpeg" (change)="onFile($event)" />
+    <span cmmText size="small" class="text-gray-500">PNG hoặc JPEG, tối đa 500 KB. Nên dùng nền trong suốt.</span>
+    @if (shownImage; as src) {
+    <img [src]="src" alt="Xem trước chữ ký" class="max-h-32 max-w-full self-start border border-gray-200 p-1" />
+    }
+    @if (errors().image; as message) {
+    <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+    }
+  </div>
+
+  @if (serverError(); as message) {
+  <span cmmText size="small" class="text-red-500" role="alert">{{ message }}</span>
+  }
+
+  <div class="flex flex-row justify-end gap-2">
+    <cmm-button type="button" label="Hủy" severity="secondary" [outlined]="true" [disabled]="saving()"
+      (onClick)="cancelled.emit()"></cmm-button>
+    <cmm-button type="button" label="Lưu" icon="pi pi-check" [loading]="saving()" (onClick)="submit()"></cmm-button>
+  </div>
+</div>

@@ -1,0 +1,19 @@
+<div #wrap class="sim-page-view">
+  <div class="sim-page-view__page" [style.width.px]="viewport()?.width" [style.height.px]="viewport()?.height">
+    <canvas #canvas></canvas>
+    @if (frame(); as f) {
+    <div class="sim-page-view__frame" [style.left.px]="f.x" [style.top.px]="f.y" [style.width.px]="f.w"
+      [style.height.px]="f.h" (pointerdown)="startDrag($event, 'move')" (pointermove)="onDrag($event)"
+      (pointerup)="endDrag()" (pointercancel)="endDrag()" title="Khung chữ ký">
+      @if (selected()?.url; as src) {
+      <img [src]="src" alt="" draggable="false" />
+      }
+      <span class="sim-page-view__handle sim-page-view__handle--tl" (pointerdown)="startDrag($event, 'tl')"></span>
+      <span class="sim-page-view__handle sim-page-view__handle--br" (pointerdown)="startDrag($event, 'br')"></span>
+    </div>
+    }
+  </div>
+  @if (rendering()) {
+  <output class="sim-page-view__busy">Đang tải tài liệu…</output>
+  }
+</div>

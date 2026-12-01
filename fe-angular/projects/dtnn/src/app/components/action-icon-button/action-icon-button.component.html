@@ -1,0 +1,12 @@
+<span class="cdtnn-action-icon-button" [pTooltip]="label()" tooltipPosition="top">
+  <cmm-button
+    type="button"
+    size="small"
+    [text]="true"
+    [icon]="icon()"
+    [severity]="severity()"
+    [disabled]="disabled()"
+    [ariaLabel]="label()"
+    (onClick)="pressed.emit()"
+  ></cmm-button>
+</span>

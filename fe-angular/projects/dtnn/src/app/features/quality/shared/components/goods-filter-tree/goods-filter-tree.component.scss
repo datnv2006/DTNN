@@ -1,0 +1,90 @@
+// Khung cha (aside sticky, flex cột, có max-height) giới hạn chiều cao ⇒ host phải co theo (flex + min-height: 0),
+// nếu không host cao bằng nội dung, bị cắt bởi overflow: hidden của khung cha và `__list` không bao giờ cuộn.
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+}
+
+.goods-filter-tree {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--p-content-border-color);
+    background: var(--p-surface-50);
+    font-size: 13px;
+    font-weight: 600;
+
+    .pi {
+      color: var(--p-primary-color);
+    }
+  }
+
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+
+    // Ô tìm trải hết bề ngang khung cây (prototype); `fluid` không đủ vì ô nằm trong hàng flex.
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.25rem 0.5rem 0.75rem;
+    // Prototype: thanh cuộn mảnh 6px trong khung cây (cây dài cuộn trong khung, khung sticky không đổi cao)
+    scrollbar-width: thin;
+    scrollbar-color: var(--p-content-border-color) transparent;
+
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    &::-webkit-scrollbar-thumb {
+      background: var(--p-content-border-color);
+      border-radius: 4px;
+    }
+
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  }
+
+  // Lớp của p-tree nằm trong component con ⇒ cần ::ng-deep (giới hạn trong khung cây này).
+  &__list ::ng-deep {
+    .p-tree {
+      padding: 0;
+    }
+
+    // Nhánh con: đường kẻ đứt dọc (prototype .ctcl-tree-children, PDF BA 20/10 mục 5 — như cây danh mục kho).
+    // Đường kẻ nằm ngay dưới mũi tên của node cha (đệm nút 8px + nửa mũi tên 8px); bỏ thụt mặc định của p-tree vì nút
+    // lá đã chừa chỗ mũi tên — để nguyên thì nhánh con lệch xa đường kẻ.
+    .p-tree-node-children {
+      margin-left: 16px;
+      padding-inline-start: 0;
+      border-left: 1px dashed var(--p-content-border-color);
+    }
+  }
+
+  &__empty {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--p-text-muted-color);
+  }
+}

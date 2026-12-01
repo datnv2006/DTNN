@@ -1,0 +1,54 @@
+<div class="shell-header" [class.shell-header--no-breadcrumb]="hideBreadcrumb()">
+  <cdtnn-shell-header
+    [items]="items()"
+    [userName]="fullName()"
+    [notificationCount]="notifications.unreadCount()"
+    (logout)="signOut()"
+  ></cdtnn-shell-header>
+
+  @if (notificationOpen()) {
+    <dtnn-notification (notificationClosed)="notificationOpen.set(false)"></dtnn-notification>
+  }
+
+  <cmm-button
+    type="button"
+    class="profile-trigger"
+    styleClass="profile-trigger__button"
+    [attr.aria-expanded]="profileOpen()"
+    [buttonProps]="{ 'aria-expanded': profileOpen() }"
+    ariaLabel="Mở thông tin cá nhân"
+    [text]="true"
+    (onClick)="toggleProfile()"
+  >
+    <ng-template #content>
+      <span class="profile-trigger__avatar">{{ initials() }}</span>
+      <span class="profile-trigger__name">{{ fullName() }}</span>
+    </ng-template>
+  </cmm-button>
+
+  @if (profileOpen()) {
+    <section class="profile-menu" aria-label="Thông tin cá nhân">
+      <div class="profile-menu__summary">
+        <div class="profile-menu__row">
+          <strong>Họ tên:</strong>
+          <span>{{ fullName() || 'Đang tải thông tin...' }}</span>
+        </div>
+        <div class="profile-menu__row">
+          <strong>Chức danh:</strong>
+          <span>{{ profile()?.positionName || '—' }}</span>
+        </div>
+        <div class="profile-menu__row">
+          <strong>Đơn vị:</strong>
+          <span>{{ profile()?.orgUnitName || '—' }}</span>
+        </div>
+      </div>
+      <div class="profile-menu__divider"></div>
+      <cmm-button type="button" class="profile-menu__action" styleClass="profile-menu__action-button"
+        icon="pi pi-cog" label="Cài đặt" severity="secondary" [text]="true" (onClick)="openSettings()"></cmm-button>
+      <cmm-button type="button" class="profile-menu__action" styleClass="profile-menu__action-button"
+        icon="pi pi-sign-out" label="Đăng xuất" severity="secondary" [text]="true" (onClick)="signOut()"></cmm-button>
+    </section>
+  }
+</div>
+
+<cdtnn-settings-dialog [(visible)]="settingsOpen"></cdtnn-settings-dialog>

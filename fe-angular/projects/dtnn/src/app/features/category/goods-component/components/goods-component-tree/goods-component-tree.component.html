@@ -1,0 +1,35 @@
+<aside class="goods-component-tree">
+  <div class="goods-component-tree__head">{{ 'goodsComponent.tree.title' | translate }}</div>
+
+  <div class="goods-component-tree__search">
+    <cmm-search-input
+      [formControl]="searchCtrl"
+      [showClear]="true"
+      [maxlength]="100"
+      [placeholder]="'goodsComponent.tree.searchPlaceholder' | translate"
+      [clearAriaLabel]="'goodsComponent.tree.clearSearch' | translate"
+      [searchAriaLabel]="'common.search' | translate"
+    />
+  </div>
+
+  <div class="goods-component-tree__body">
+    <cmm-tree
+      [value]="treeNodes()"
+      selectionMode="single"
+      [selection]="selection()"
+      [metaKeySelection]="false"
+      [emptyMessage]="
+        searching()
+          ? ('goodsComponent.tree.noMatch' | translate)
+          : nodes().length === 0
+            ? ('goodsComponent.tree.empty' | translate)
+            : ''
+      "
+      [ariaLabel]="'goodsComponent.tree.title' | translate"
+      (onNodeSelect)="onNodeSelect($event)"
+      (onNodeUnselect)="onNodeUnselect()"
+      (onNodeExpand)="onNodeToggle($event)"
+      (onNodeCollapse)="onNodeToggle($event)"
+    />
+  </div>
+</aside>

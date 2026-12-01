@@ -1,0 +1,146 @@
+import { inject, Injectable } from '@angular/core';
+import { CDTNNPaginatorState, CommonDialogService } from '@cdtnn-core/ui';
+import { FacadeRegistry } from '@core/base/facade-registry';
+import { CrudFeedbackService } from '@core/services/crud-feedback.service';
+import { ApDomainService } from '../category/ap-domain/services/ap-domain.service';
+import { RuleFormDialogComponent } from './components/rule-form-dialog/rule-form-dialog.component';
+import {
+  PERMISSION_RULE_DEFAULT_SORT,
+  PERMISSION_STATUS_DOMAIN_TYPE,
+  PERMISSION_STATUS_OPTIONS,
+} from './constants/permission-config.const';
+import type {
+  PermissionRule,
+  PermissionRuleDialogMode,
+  PermissionRuleSearchCriteria,
+  PermissionStatus,
+} from './dto/permission-rule.dto';
+import { PermissionRuleService } from './services/permission-rule.service';
+import { PermissionRuleStore } from './store/permission-rule.store';
+
+/**
+ * Facade quản lý Rule
+ */
+@Injectable()
+export class PermissionRuleFacade extends FacadeRegistry {
+  private readonly service = inject(PermissionRuleService);
+  private readonly store = inject(PermissionRuleStore);
+  private readonly apDomainService = inject(ApDomainService);
+  private readonly dialogService = inject(CommonDialogService);
+  private readonly feedback = inject(CrudFeedbackService);
+
+  private currentCriteria: PermissionRuleSearchCriteria = {};
+
+  readonly list = this.store.getList;
+  readonly totalRecords = this.store.getTotalRecords;
+  readonly loading = this.store.getLoading;
+  readonly currentPage = this.store.getCurrentPage;
+  readonly pageSize = this.store.getPageSize;
+  readonly statusOptions = this.store.getStatusOptions;
+
+  init(): void {
+    this.loadStatusOptions();
+    this.fetchList();
+  }
+
+  /**
+   * Trạng thái hiệu lực lấy từ AP_DOMAIN(COMMON_STATUS) — danh mục dùng chung mọi màn, thay vì
+   * hardcode riêng ở đây. Gọi lỗi/chưa seed → giữ nguyên `PERMISSION_STATUS_OPTIONS` (đã là giá
+   * trị mặc định của store) để dropdown không rơi vào rỗng trơn.
+   */
+  loadStatusOptions(): void {
+    this.apDomainService.getByTypeActive(PERMISSION_STATUS_DOMAIN_TYPE).subscribe({
+      next: (rows) => {
+        const codes = (rows ?? [])
+          .map((row) => Number(row.value ?? row.code) as PermissionStatus)
+          .filter((code) => code === 0 || code === 1);
+        if (codes.length) {
+          this.store.setStatusOptions(this.toStatusOptions(codes));
+        }
+      },
+    });
+  }
+
+  destroy(): void {
+    this.store.reset();
+  }
+
+  search(criteria: PermissionRuleSearchCriteria): void {
+    this.currentCriteria = { ...criteria };
+    this.store.setCurrentPage(0);
+    this.fetchList();
+  }
+
+  resetFilter(): void {
+    this.currentCriteria = {};
+    this.store.setCurrentPage(0);
+    this.store.setSort(PERMISSION_RULE_DEFAULT_SORT.sortField, PERMISSION_RULE_DEFAULT_SORT.sortDirection);
+    this.fetchList();
+  }
+
+  changePage(state: CDTNNPaginatorState): void {
+    this.store.setCurrentPage(Math.max(0, (state.currentPage ?? 1) - 1));
+    if (state.recordPerPage) {
+      this.store.setPageSize(state.recordPerPage);
+    }
+    this.fetchList();
+  }
+
+  openFormDialog(mode: PermissionRuleDialogMode, editData?: PermissionRule): void {
+    this.dialogService
+      .openDialog(RuleFormDialogComponent, { mode, editData }, { width: '800px', height: '90vh' })
+      .subscribe((result) => {
+        if (!result) {
+          return;
+        }
+        const messageKey = mode === 'EDIT' ? 'permissionConfig.rule.message.updateSuccess' : 'permissionConfig.rule.message.createSuccess';
+        this.feedback.showSuccess(messageKey);
+        this.fetchList();
+      });
+  }
+
+  confirmDelete(row: PermissionRule): void {
+    this.feedback.confirmHardDelete({
+      delete$: () => this.service.delete(row.id),
+      successKey: 'permissionConfig.rule.message.deleteSuccess',
+      onDone: () => this.fetchList(),
+    });
+  }
+
+  toggleStatus(row: PermissionRule): void {
+    this.store.setLoading(true);
+    this.service.toggleStatus(row.id).subscribe({
+      next: () => {
+        this.feedback.showSuccess('permissionConfig.rule.message.toggleSuccess');
+        this.fetchList();
+      },
+      error: () => this.store.setLoading(false),
+    });
+  }
+
+  /** Giữ nhãn i18n cố định của FE, chỉ dùng AP_DOMAIN để biết value nào đang hiệu lực. */
+  private toStatusOptions(codes: PermissionStatus[]): { label: string; value: PermissionStatus }[] {
+    return codes
+      .map((code) => PERMISSION_STATUS_OPTIONS.find((opt) => opt.value === code))
+      .filter((opt): opt is { label: string; value: PermissionStatus } => Boolean(opt));
+  }
+
+  private fetchList(): void {
+    this.store.setLoading(true);
+    this.service
+      .search({
+        ...this.currentCriteria,
+        page: this.store.getCurrentPage() + 1,
+        pageSize: this.store.getPageSize(),
+        sortField: this.store.getSortField(),
+        sortDirection: this.store.getSortDirection(),
+      })
+      .subscribe({
+        next: (res) => {
+          this.store.setList(res.content ?? [], res.totalElements ?? 0);
+          this.store.setLoading(false);
+        },
+        error: () => this.store.setLoading(false),
+      });
+  }
+}

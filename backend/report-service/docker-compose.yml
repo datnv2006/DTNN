@@ -1,0 +1,37 @@
+services:
+  app:
+    # Tận dụng luôn các biến môi trường có sẵn từ GitLab CI
+    image: ${DOCKER_REGISTRY:-10.15.24.72:5000}/${IMAGE_NAME:-report-service}:latest
+    container_name: ${IMAGE_NAME:-report-service}-api
+    restart: unless-stopped
+    ports:
+      # Host 8096 -> container 8095. KHONG dat 8095 o phia host: cong do da bi
+      # `dtnn-fe-web` (repo fe-angular, chon tu 2026-08-21 khi report-service chua ton tai)
+      # giu, docker bao "port is already allocated" va container dung o trang thai Created —
+      # job deploy_report_service fail moi lan tu 2026-08-26.
+      #
+      # Chi doi phia HOST. Trong container van 8095, nen route gateway
+      # (report-service-api:8095), EXPOSE/HEALTHCHECK trong Dockerfile va `server.port`
+      # trong application.yml deu khong phai sua.
+      - "8096:8095"
+    # DB_URL/DB_USERNAME/DB_PASSWORD, MONGODB_URI, KEYCLOAK_*, CEPH_RGW_*, REDIS_PASSWORD...
+    # nằm trong .env — file này KHÔNG commit, tạo thủ công trên host deploy.
+    # Danh mục biến bắt buộc: backend/.env.example
+    env_file:
+      - .env
+    environment:
+      - SPRING_PROFILES_ACTIVE=prod
+      - TZ=Asia/Ho_Chi_Minh
+      # File nay CHI deploy len may DEV 10.15.24.72. API ky so (fake-sign-service tren DEV) cau hinh o
+      # bang ITG_ENDPOINT dong SIGN_PDF — khong o day. allow-placeholder chi cho ruot ky TAM cua PdfSigner/
+      # HashSigner (khi chua co dong ITG_ENDPOINT) chay o profile prod. Moi truong that KHONG dat bien nay.
+      - REPORT_SIGN_ALLOW_PLACEHOLDER=true
+    networks:
+      - dtnn-net
+
+networks:
+  # Tạo một lần trên host: docker network create dtnn-net
+  # external => api-gateway phân giải được tên container report-service-api để route sang
+  dtnn-net:
+    external: true
+    name: dtnn-net

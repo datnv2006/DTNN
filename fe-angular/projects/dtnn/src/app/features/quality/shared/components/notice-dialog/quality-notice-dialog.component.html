@@ -1,0 +1,16 @@
+<div class="quality-notice-dialog" role="alertdialog" aria-labelledby="qualityNoticeTitle">
+  <div class="quality-notice-dialog__head flex flex-row justify-between items-center pb-3">
+    <h4 cmmHeading id="qualityNoticeTitle" class="m-0">
+      <i class="pi pi-exclamation-triangle quality-notice-dialog__icon" aria-hidden="true"></i>
+      {{ 'qualityWorkflow.notice.title' | translate }}
+    </h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" severity="secondary"
+      [ariaLabel]="'common.close' | translate" (onClick)="handleClose()"></cmm-button>
+  </div>
+
+  <p class="quality-notice-dialog__message m-0">{{ message }}</p>
+
+  <div class="quality-notice-dialog__actions flex flex-row justify-end pt-4">
+    <cmm-button type="button" [label]="'qualityWorkflow.notice.ok' | translate" (onClick)="handleClose()"></cmm-button>
+  </div>
+</div>

@@ -1,0 +1,6 @@
+.cdtnn-row-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: var(--cdtnn-row-action-gap, 0.25rem); // dtnn_v1: Figma Table cell Type=Action gap 8
+}

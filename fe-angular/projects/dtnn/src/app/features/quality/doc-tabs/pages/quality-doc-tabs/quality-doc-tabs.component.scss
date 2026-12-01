@@ -1,0 +1,178 @@
+@use '../../../shared/styles/quality-list' as *;
+@use '../../../shared/styles/quality-pills' as *;
+
+.quality-doc-tabs {
+  @include quality-list;
+
+  // Tiêu đề trang màu chủ đạo của theme như prototype QLCL (mixin dùng chung để màu chữ thường — không sửa mixin vì
+  // màn khác cũng dùng). `text-primary` của Tailwind không đè được kiểu của mixin nên đặt ngay tại đây.
+  &__title {
+    color: var(--p-primary-color);
+  }
+
+  // Hàng chọn "Loại hàng" (cmm-selectbutton) cùng nhãn bên trái.
+  &__groups {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0;
+
+    @include quality-pill-selectbutton;
+  }
+
+  &__groups-label {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--p-text-muted-color);
+    margin-right: 0.25rem;
+  }
+
+  // Thanh lọc LOẠI KIỂM TRA · QUÝ · NGÀY KIỂM TRA: nhãn trên ô chọn, các ô xếp ngang và xuống dòng khi hẹp.
+  &__inspection {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin: 1rem 0;
+  }
+
+  &__inspection-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 220px;
+
+    // Chưa chọn Loại kiểm tra (bắt buộc): ô viền đỏ (MD Tổng quan §1.1).
+    &--invalid ::ng-deep .p-select {
+      border-color: var(--p-red-500, #ef4444);
+    }
+  }
+
+  // Dãy tab (cmm-tabs) cách tiêu đề / hàng Loại hàng một khoảng — không dính sát như trước.
+  // Dựng lại thông số của dãy tab tự viết trước đây (Figma Tabs Type=Underline): tab TỰ XUỐNG DÒNG khi dài, cao 44, chữ 16px, hover nền xám nhạt,
+  // gạch chân tab đang chọn đè lên đường kẻ. PrimeNG Tabs vốn chỉ có một dòng cuộn ngang nên phải bỏ cuộn và thanh trượt gạch chân
+  // (thanh trượt định vị theo toạ độ ngang, sai khi xuống dòng) rồi gạch chân ngay trên từng tab.
+  &__tabs--doc {
+    display: block;
+    margin: 1.5rem 0 0;
+    border-bottom: 1px solid var(--p-content-border-color);
+
+    ::ng-deep .p-tablist-content {
+      overflow: visible;
+    }
+
+    ::ng-deep .p-tablist-tab-list {
+      flex-wrap: wrap;
+      gap: 0.25rem;
+      border-width: 0;
+      background: transparent;
+    }
+
+    ::ng-deep .p-tablist-active-bar {
+      display: none;
+    }
+
+    // <p-tab> mặc định display:inline ⇒ padding dọc không tăng chiều cao dòng, các dòng tab chồng lên nhau ⇒ phải là block
+    ::ng-deep .p-tab {
+      display: block;
+      padding: 10px 16px;
+      margin-bottom: -1px;
+      border-width: 0 0 2px;
+      border-style: solid;
+      border-color: transparent;
+      background: transparent;
+      font-size: 16px;
+      line-height: 24px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    ::ng-deep .p-tab:not(.p-tab-active):not(.p-disabled):hover {
+      color: var(--p-tabs-tab-hover-color, var(--p-text-color));
+      background: var(--p-surface-100);
+    }
+
+    ::ng-deep .p-tab.p-tab-active {
+      color: var(--p-primary-color);
+      border-bottom-color: var(--p-primary-color);
+    }
+  }
+
+  // Thẻ tìm kiếm (prototype 13/10): ô tìm nhanh + nút Lọc nâng cao căn phải.
+  &__search-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  // Mixin để 280px thì placeholder bị cắt chữ.
+  &__quick {
+    flex: 0 1 400px;
+    min-width: 320px;
+  }
+
+  // Ô tìm của core co theo nội dung ⇒ placeholder "Tìm theo số phiếu, tên hàng" bị cắt (DTNN_2026_PM-749): giãn hết khung.
+  &__quick-wrap {
+    display: block;
+    width: 100%;
+  }
+
+  // Badge Dự thảo màu cam (MD); core chỉ có 4 màu nên đè biến màu của kiểu "disabled" cho riêng ô này.
+  &__badge--draft {
+    --cdtnn-status-disabled-fg: var(--orange-500, #f97316);
+    --cdtnn-status-disabled-bg: var(--orange-50, #fff7ed);
+    --cdtnn-status-disabled-border: var(--orange-500, #f97316);
+  }
+
+  &__goto {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+
+    input {
+      width: 64px;
+    }
+  }
+
+  // Khối lọc nâng cao mở ngay trong thẻ tìm kiếm, ngăn bằng 1 đường kẻ.
+  &__adv-filter {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--p-content-border-color);
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  &__list-title {
+    font-size: 16px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--p-primary-color);
+    margin: 0;
+  }
+
+  &__empty {
+    display: block;
+    margin-top: 1rem;
+  }
+
+  &__doc-no {
+    color: var(--p-primary-color);
+    font-weight: 500;
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+}

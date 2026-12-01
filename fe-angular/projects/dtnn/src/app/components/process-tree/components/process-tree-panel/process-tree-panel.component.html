@@ -1,0 +1,61 @@
+<div class="ptp-head">
+  <div class="ptp-title">
+    <i class="pi pi-sitemap"></i>
+    <span>{{ 'processTree.title.' + facade.direction() | translate }}</span>
+  </div>
+</div>
+
+<div class="ptp-body">
+  <!-- Thông báo đặt trên cây: cây dài thì báo ở cuối bị khuất -->
+  @if (missingDocTypeLabel(); as label) {
+    <p class="ptp-notice">{{ 'processTree.notice.noDocType' | translate: { label } }}</p>
+  }
+  @if (needGiaoNvLabel(); as label) {
+    <p class="ptp-notice">{{ 'processTree.notice.needGiaoNv' | translate: { label } }}</p>
+  }
+  @if (startBlockedMessage(); as message) {
+    <p class="ptp-notice">{{ message }}</p>
+  }
+  @if (facade.overdueNotice(); as notice) {
+    <p class="ptp-notice ptp-notice--overdue" role="alert">{{ 'processTree.overdue.notice' | translate: notice }}</p>
+  }
+
+  @if (facade.unsupportedKey(); as messageKey) {
+    <p class="ptp-empty">{{ messageKey | translate: { processName: facade.processName() } }}</p>
+  } @else if (facade.flowLoading()) {
+    <p class="ptp-empty">{{ 'processTree.notice.loadingFlow' | translate }}</p>
+  } @else if (facade.treeError()) {
+    <p class="ptp-empty">
+      {{ 'processTree.notice.treeLoadFailed' | translate }}
+      <cmm-button type="button" [link]="true" size="small" [label]="'processTree.notice.retry' | translate" (onClick)="retryTree()" />
+    </p>
+  } @else if (facade.nodes().length === 0) {
+    <p class="ptp-empty">
+      {{ (facade.direction() === 'export' ? 'processTree.notice.noDecisionExport' : 'processTree.notice.noDecision') | translate }}
+    </p>
+  } @else {
+    <cmm-scrollpanel [style]="treeScrollStyle" styleClass="ptp-scroll">
+      <cdtnn-process-tree
+        [nodes]="facade.nodes()"
+        [selectedId]="facade.selectedId()"
+        [variant]="facade.direction()"
+        (activate)="handleActivate($event)"
+        (nodeToggle)="handleToggle($event)"
+        (add)="handleAdd($event)"
+      />
+    </cmm-scrollpanel>
+  }
+</div>
+
+@if (endDialog(); as dlg) {
+  <cdtnn-process-tree-end-dialog
+    [direction]="facade.direction()"
+    [allowed]="dlg.allowed"
+    [branchLabel]="dlg.branchLabel"
+    [pending]="dlg.pending"
+    [shortfalls]="dlg.shortfalls"
+    [blockedReason]="dlg.blockedReason ?? null"
+    (confirmed)="confirmEnd($event)"
+    (closed)="closeEndDialog()"
+  />
+}

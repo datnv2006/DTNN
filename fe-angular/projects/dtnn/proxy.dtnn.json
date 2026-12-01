@@ -1,0 +1,77 @@
+{
+  "//": [
+    "Proxy CHỈ dùng cho `ng serve`. Bản production nằm ở projects/dtnn/nginx.conf — sửa ở đây",
+    "thì phải sửa cả bên đó, 2 file không tự đồng bộ.",
+    "",
+    "⚠️ Tiền tố PHẢI có gạch chéo cuối. Viết `/report/api` (thiếu `/`) là khớp luôn ROUTE Angular",
+    "`/report/api-config` theo tiền tố chuỗi -> gõ thẳng URL hoặc F5 tại màn đó bị đem đi proxy",
+    "sang gateway và trả về JSON lỗi thay vì trang. Đã dính thật, bắt được khi smoke test 26/08.",
+    "Cùng một cái bẫy với `/category/` vs `/category/ap-domain` đã ghi trong nginx.conf."
+  ],
+  "/category/api/": {
+    "target": "http://10.15.24.72:8091",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug",
+    "pathRewrite": {
+      "^/category": ""
+    }
+  },
+  "/report/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/config-engine/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/import/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/export/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/inventory/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/notify/api/": {
+    "target": "http://10.15.24.72:8097",
+    "secure": false,
+    "changeOrigin": true,
+    "pathRewrite": {
+      "^/notify": ""
+    },
+    "logLevel": "debug"
+  },
+  "/jobrunr/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/audit-config/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/manager-service/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  }
+}

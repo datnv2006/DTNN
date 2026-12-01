@@ -1,0 +1,76 @@
+<div class="goods-component-form-dialog">
+  <div class="goods-component-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ titleKey | translate: { type: typeLower } }}</h4>
+
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="goods-component-form-dialog__body">
+    <div class="field">
+      <label for="gc-type"><span cmmText size="small">{{ 'goodsComponent.field.type' | translate }}</span></label>
+      <input id="gc-type" type="text" cmmInputText [fluid]="true" [value]="'goodsComponent.type.' + componentType | translate" [disabled]="true" />
+    </div>
+
+    <div class="field">
+      <label for="gc-goods"><span cmmText size="small">{{ 'goodsComponent.field.goods' | translate }}</span></label>
+      <input id="gc-goods" type="text" cmmInputText [fluid]="true" [value]="goodsLabel" [disabled]="true" />
+    </div>
+
+    <div class="field">
+      <label for="gc-code">
+        <span cmmText size="small">{{ 'goodsComponent.field.code' | translate }}</span>
+        @if (!isView) {
+          <span cmmText size="small" class="text-red-500">*</span>
+        }
+      </label>
+      <input
+        #codeInput
+        id="gc-code"
+        type="text"
+        cmmInputText
+        cmmValidation
+        [fieldName]="'goodsComponent.field.code' | translate"
+        [customMessages]="codeMessages()"
+        [fluid]="true"
+        formControlName="code"
+        [placeholder]="'goodsComponent.placeholder.code' | translate"
+      />
+    </div>
+
+    <div class="field">
+      <label for="gc-name">
+        <span cmmText size="small">{{ 'goodsComponent.field.name' | translate }}</span>
+        @if (!isView) {
+          <span cmmText size="small" class="text-red-500">*</span>
+        }
+      </label>
+      <input
+        #nameInput
+        id="gc-name"
+        type="text"
+        cmmInputText
+        cmmValidation
+        [fieldName]="'goodsComponent.field.name' | translate"
+        [customMessages]="nameMessages"
+        [fluid]="true"
+        formControlName="name"
+        [placeholder]="'goodsComponent.placeholder.name' | translate"
+      />
+    </div>
+
+    <div class="goods-component-form-dialog__footer">
+      @if (isView) {
+        <cmm-button type="button" [label]="'common.close' | translate" severity="secondary" [outlined]="true" (onClick)="handleCancel()"></cmm-button>
+      } @else {
+        <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary" [outlined]="true" [disabled]="submitting()" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()" [disabled]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

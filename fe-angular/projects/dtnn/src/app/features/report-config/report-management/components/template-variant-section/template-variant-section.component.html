@@ -1,0 +1,141 @@
+<div class="template-variant">
+  <div class="template-variant__list">
+    <h5 cmmText size="small" class="template-variant__title">
+      {{ 'reportTemplate.section.listTitle' | translate }}
+    </h5>
+
+    <!-- Đặt ngoài khối @if để @ViewChild({ static: true }) lấy được ngay ở ngOnInit. -->
+    <ng-template #scriptApplyColTemplate let-value>
+      <code class="template-variant__script">{{ value }}</code>
+    </ng-template>
+
+    <ng-template #actionColTemplate let-value let-rowData="rowData">
+      <cdtnn-row-actions
+        [showEdit]="true"
+        [showDelete]="true"
+        [deleteDisabled]="rowData.status !== activeStatus"
+        (edit)="handleEdit(rowData)"
+        (remove)="handleDelete(rowData)"
+      ></cdtnn-row-actions>
+    </ng-template>
+
+    @if (loading()) {
+      <span cmmText size="small">{{ 'common.loading' | translate }}</span>
+    } @else if (!variants().length) {
+      <span cmmText size="small">{{ 'EMPTY_RECORD' | translate }}</span>
+    } @else {
+      <cdtnn-table
+        [columns]="columns"
+        [dataSources]="variants()"
+        [props]="{
+          isShowOrder: false,
+          colOrderName: 'STT',
+          scrollable: true,
+          paginator: false,
+          columnToggle: false,
+          emptyMessage: 'EMPTY_RECORD' | translate
+        }"
+      ></cdtnn-table>
+    }
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="template-variant__form">
+    <h5 cmmText size="small" class="template-variant__title">
+      {{ (editingId() ? 'reportTemplate.section.editTitle' : 'reportTemplate.section.addTitle') | translate }}
+    </h5>
+
+    <div class="field">
+      <label for="variant-name">
+        <span cmmText size="small">{{ 'reportTemplate.field.name' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input
+        id="variant-name"
+        type="text"
+        cmmInputText
+        cmmValidation
+        [fieldName]="'reportTemplate.field.name' | translate"
+        [fluid]="true"
+        formControlName="name"
+        [maxlength]="maxLength.NAME"
+        [placeholder]="'reportTemplate.field.namePlaceholder' | translate"
+      />
+    </div>
+
+    <div class="field">
+      <label for="variant-script">
+        <span cmmText size="small">{{ 'reportTemplate.field.scriptApply' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <textarea
+        id="variant-script"
+        cmmTextarea
+        rows="2"
+        class="w-full"
+        formControlName="scriptApply"
+        [maxlength]="maxLength.SCRIPT_APPLY"
+        [placeholder]="'reportTemplate.field.scriptApplyPlaceholder' | translate"
+      ></textarea>
+      <span cmmText size="small">{{ 'reportTemplate.field.scriptApplyHint' | translate }}</span>
+    </div>
+
+    <div class="field">
+      <div class="template-variant__file-actions">
+        <input
+          #variantFileInput
+          type="file"
+          aria-label="{{ 'reportConfig.action.uploadTemplate' | translate }}"
+          class="template-variant__hidden-input"
+          [accept]="fileAccept"
+          (change)="handleTemplateFile($event)"
+        />
+        <cmm-button
+          type="button"
+          size="small"
+          icon="pi pi-upload"
+          severity="secondary"
+          [outlined]="true"
+          [label]="'reportConfig.action.uploadTemplate' | translate"
+          (onClick)="variantFileInput.click()"
+        ></cmm-button>
+        @if (templateFileName()) {
+          <span cmmText size="small">{{ templateFileName() }}</span>
+        }
+      </div>
+      @if (editingId()) {
+        <span cmmText size="small">{{ 'reportTemplate.field.jrxmlKeepHint' | translate }}</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="variant-jrxml">
+        <span cmmText size="small">{{ 'reportTemplate.field.designTemplate' | translate }}</span>
+      </label>
+      <textarea
+        id="variant-jrxml"
+        cmmTextarea
+        rows="10"
+        class="template-variant__xml"
+        formControlName="designTemplate"
+        [placeholder]="'reportConfig.field.designTemplatePlaceholder' | translate"
+      ></textarea>
+    </div>
+
+    <div class="template-variant__form-actions report-form-dialog__footer">
+      <cmm-button
+        type="button"
+        size="small"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancelEdit()"
+      ></cmm-button>
+      <cmm-button
+        type="submit"
+        size="small"
+        [label]="(editingId() ? 'common.update' : 'common.addNew') | translate"
+        [loading]="submitting()"
+      ></cmm-button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,191 @@
+<div class="thread-process-form-dialog">
+  <div class="thread-process-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ titleKey | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="thread-process-form-dialog__body">
+    <div class="thread-process-form-dialog__grid">
+      <div class="field">
+        <label for="thread-process-id"><span cmmText size="small">{{ 'threadManagement.field.id' | translate }}</span></label>
+        <input id="thread-process-id" type="text" cmmInputText [fluid]="true" formControlName="id"
+          [placeholder]="'threadManagement.placeholder.id' | translate" />
+      </div>
+      <div class="field">
+        <label for="thread-process-name"><span class="text-red-500">* </span><span cmmText size="small">{{ 'threadManagement.field.name' | translate }}</span></label>
+        <input id="thread-process-name" type="text" cmmInputText cmmValidation [fluid]="true" formControlName="name"
+          [fieldName]="'threadManagement.field.name' | translate" [placeholder]="'threadManagement.placeholder.name' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="thread-process-app"><span cmmText size="small">{{ 'threadManagement.field.subsystem' | translate }}</span></label>
+        <cmm-select formControlName="appId" [props]="{ inputId: 'thread-process-app', options: appOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'threadManagement.placeholder.subsystem' | translate }"></cmm-select>
+      </div>
+      <div class="field">
+        <label for="thread-process-group"><span cmmText size="small">{{ 'threadManagement.field.groupId' | translate }}</span></label>
+        <cmm-select formControlName="groupId" [props]="{ inputId: 'thread-process-group', options: groupOptions, optionLabel: 'label', optionValue: 'value', fluid: true, showClear: true, placeholder: 'threadManagement.placeholder.groupId' | translate }"></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="thread-process-schedule-type"><span class="text-red-500">* </span><span cmmText size="small">{{ 'threadManagement.field.scheduleType' | translate }}</span></label>
+        <cmm-select formControlName="scheduleType" [props]="scheduleTypeProps">
+          <ng-template #selecteditem let-option>
+            @if (getScheduleTypeCode(option)) {
+              <div class="thread-select-2col-trigger">
+                <div class="thread-select-2col-trigger__code">{{ getScheduleTypeCode(option) }}</div>
+                <div class="thread-select-2col-trigger__desc">{{ getScheduleTypeLabel(option) }}</div>
+              </div>
+            } @else {
+              <span class="thread-select-placeholder">{{ 'threadManagement.placeholder.scheduleType' | translate }}</span>
+            }
+          </ng-template>
+          <ng-template #item let-option>
+            <div class="thread-select-2col-row">
+              <div class="thread-select-2col-cell thread-select-2col-cell--code">
+                {{ getScheduleTypeCode(option) }}
+              </div>
+              <div class="thread-select-2col-cell thread-select-2col-cell--desc">
+                {{ getScheduleTypeLabel(option) }}
+              </div>
+            </div>
+          </ng-template>
+        </cmm-select>
+      </div>
+      <div class="field">
+        <label for="thread-process-schedule-value">
+          <span class="text-red-500">* </span>
+          <span cmmText size="small">{{ 'threadManagement.field.scheduleValue' | translate }}</span>
+          <i class="pi pi-question-circle thread-help-icon"
+            [cmmTooltip]="'threadManagement.tooltip.scheduleHelp' | translate"
+            tooltipPosition="top"
+            [escape]="false"
+            style="white-space: pre-line;"></i>
+        </label>
+        <input id="thread-process-schedule-value" type="text" cmmInputText cmmValidation [fluid]="true" formControlName="scheduleValue"
+          [fieldName]="'threadManagement.field.scheduleValue' | translate" [placeholder]="'threadManagement.placeholder.scheduleValue' | translate" />
+      </div>
+
+      <div class="field thread-process-form-dialog__field--full">
+        <label for="thread-process-status"><span class="text-red-500">* </span><span cmmText size="small">{{ 'threadManagement.field.status' | translate }}</span></label>
+        <cmm-select formControlName="status" [props]="statusProps">
+          <ng-template #selecteditem let-option>
+            @if (getStatusCode(option)) {
+              <div class="thread-select-2col-trigger thread-select-2col-trigger--status">
+                <div class="thread-select-2col-trigger__code thread-select-2col-trigger__code--status">{{ getStatusCode(option) }}</div>
+                <div class="thread-select-2col-trigger__desc">{{ getStatusLabel(option) }}</div>
+              </div>
+            } @else {
+              <span class="thread-select-placeholder">{{ 'threadManagement.placeholder.status' | translate }}</span>
+            }
+          </ng-template>
+          <ng-template #item let-option>
+            <div class="thread-select-2col-row">
+              <div class="thread-select-2col-cell thread-select-2col-cell--code thread-select-2col-cell--code-status">
+                {{ getStatusCode(option) }}
+              </div>
+              <div class="thread-select-2col-cell thread-select-2col-cell--desc">
+                {{ getStatusLabel(option) }}
+              </div>
+            </div>
+          </ng-template>
+        </cmm-select>
+      </div>
+      <fieldset class="field thread-process-form-dialog__fieldset">
+        <legend class="field-caption"><span cmmText size="small">{{ 'threadManagement.field.shedLock' | translate }}</span></legend>
+        <div class="thread-process-form-dialog__radio-group">
+          <div class="thread-process-form-dialog__radio-item">
+            <cmm-radiobutton formControlName="shedLock" name="shedLock" optionValue="1" inputId="thread-process-shedlock-yes"
+              (onClick)="onShedLockChange('1')"></cmm-radiobutton>
+            <label for="thread-process-shedlock-yes">
+              <span cmmText size="small">{{ 'threadManagement.boolean.enable' | translate }}</span>
+            </label>
+          </div>
+          <div class="thread-process-form-dialog__radio-item">
+            <cmm-radiobutton formControlName="shedLock" name="shedLock" optionValue="0" inputId="thread-process-shedlock-no"
+              (onClick)="onShedLockChange('0')"></cmm-radiobutton>
+            <label for="thread-process-shedlock-no">
+              <span cmmText size="small">{{ 'threadManagement.boolean.disable' | translate }}</span>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+
+      <div class="field">
+        <label for="thread-process-lock-min">
+          @if (lockRequired()) {
+            <span class="text-red-500">* </span>
+          }
+          <span cmmText size="small">{{ 'threadManagement.field.lockAtLeast' | translate }}</span>
+        </label>
+        <input id="thread-process-lock-min" type="text" cmmInputText cmmValidation [fluid]="true" formControlName="lockAtLeast"
+          [fieldName]="'threadManagement.field.lockAtLeast' | translate"
+          [placeholder]="(lockRequired() ? 'threadManagement.placeholder.enterLockAtLeast' : 'threadManagement.placeholder.lockAtLeast') | translate" />
+      </div>
+
+      <div class="field">
+        <label for="thread-process-lock-max">
+          @if (lockRequired()) {
+            <span class="text-red-500">* </span>
+          }
+          <span cmmText size="small">{{ 'threadManagement.field.lockAtMost' | translate }}</span>
+        </label>
+        <input id="thread-process-lock-max" type="text" cmmInputText cmmValidation [fluid]="true" formControlName="lockAtMost"
+          [fieldName]="'threadManagement.field.lockAtMost' | translate"
+          [placeholder]="(lockRequired() ? 'threadManagement.placeholder.enterLockAtMost' : 'threadManagement.placeholder.lockAtMost') | translate" />
+      </div>
+
+      <fieldset class="field thread-process-form-dialog__fieldset">
+        <legend class="field-caption"><span cmmText size="small">{{ 'threadManagement.field.autoStart' | translate }}</span></legend>
+        <div class="thread-process-form-dialog__radio-group">
+          <div class="thread-process-form-dialog__radio-item">
+            <cmm-radiobutton formControlName="autoStart" name="autoStart" optionValue="1" inputId="thread-process-autostart-yes"
+              (onClick)="onAutoStartChange('1')"></cmm-radiobutton>
+            <label for="thread-process-autostart-yes">
+              <span cmmText size="small">{{ 'threadManagement.boolean.enable' | translate }}</span>
+            </label>
+          </div>
+          <div class="thread-process-form-dialog__radio-item">
+            <cmm-radiobutton formControlName="autoStart" name="autoStart" optionValue="0" inputId="thread-process-autostart-no"
+              (onClick)="onAutoStartChange('0')"></cmm-radiobutton>
+            <label for="thread-process-autostart-no">
+              <span cmmText size="small">{{ 'threadManagement.boolean.disable' | translate }}</span>
+            </label>
+          </div>
+        </div>
+      </fieldset>
+      <div class="field">
+        <label for="thread-process-class"><span class="text-red-500">* </span><span cmmText size="small">{{ 'threadManagement.field.className' | translate }}</span></label>
+        <input id="thread-process-class" type="text" cmmInputText cmmValidation [fluid]="true" formControlName="className"
+          [fieldName]="'threadManagement.field.className' | translate" [placeholder]="'threadManagement.placeholder.className' | translate" />
+      </div>
+      <div class="field">
+        <label for="thread-process-description"><span cmmText size="small">{{ 'threadManagement.field.description' | translate }}</span></label>
+        <input id="thread-process-description" type="text" cmmInputText [fluid]="true" formControlName="description"
+          [placeholder]="'threadManagement.placeholder.description' | translate" />
+      </div>
+
+      <div class="field thread-process-form-dialog__field--full">
+        <label for="thread-process-params"><span class="text-red-500">* </span><span cmmText size="small">{{ 'threadManagement.field.params' | translate }}</span></label>
+        <cdtnn-json-tree-editor
+          id="thread-process-params"
+          formControlName="params"
+          [readonly]="isView"
+        ></cdtnn-json-tree-editor>
+        @if (invalidParams()) {
+          <small class="text-red-500">{{ 'threadManagement.validation.invalidJson' | translate }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="thread-process-form-dialog__footer">
+      <cmm-button type="button" severity="secondary" [label]="'common.close' | translate"
+        (onClick)="handleCancel()"></cmm-button>
+      @if (!isView) {
+        <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.reset' | translate"
+          (onClick)="handleReset()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

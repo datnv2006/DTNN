@@ -1,0 +1,26 @@
+/* Cấu hình TypeScript cho app DTNN.
+ *
+ * `paths` khai LẠI toàn bộ alias, trỏ vào BẢN COPY trong projects/log/src/ thay vì src/ của
+ * đối tác. Nhờ đó 52 file feature giữ nguyên `@core/...`, `@components/...` mà không phải sửa
+ * một dòng import nào — và app này KHÔNG còn phụ thuộc `src/`.
+ *
+ * `paths` trong tsconfig có `extends` sẽ GHI ĐÈ (không gộp) `paths` của cha; đường dẫn tính
+ * tương đối theo chính file này khi không khai `baseUrl`.
+ */
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "outDir": "../../out-tsc/log",
+    "types": [],
+    "paths": {
+      "@environment": ["./src/environments/environment.ts"],
+      "@core/*": ["./src/app/core/*"],
+      "@components/*": ["./src/app/components/*"],
+      "@layout/*": ["./src/app/layout/*"],
+      "@utils/*": ["./src/app/utils/*"],
+      "@features/*": ["./src/app/features/*"]
+    }
+  },
+  "files": ["src/main.ts"],
+  "include": ["src/**/*.d.ts"]
+}

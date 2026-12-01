@@ -1,0 +1,406 @@
+<div class="goods-form">
+  <!-- Header -->
+  <div class="goods-form__header">
+    <h3 cmmHeading class="goods-form__title">
+      {{ title }}
+    </h3>
+
+    <div class="goods-form__actions">
+      @if (isView) {
+        @if (goods?.status === 1) {
+          <cmm-button
+            type="button"
+            [label]="'goods.action.delete' | translate"
+            icon="pi pi-trash"
+            severity="secondary"
+            [outlined]="true"
+            (onClick)="handleDelete()"
+          ></cmm-button>
+          <cmm-button
+            type="button"
+            [label]="'goods.action.edit' | translate"
+            icon="pi pi-pencil"
+            severity="primary"
+            (onClick)="handleEdit()"
+          ></cmm-button>
+        }
+      } @else {
+        <cmm-button
+          type="button"
+          [label]="'goods.action.cancel' | translate"
+          icon="pi pi-times"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleCancel()"
+        ></cmm-button>
+        <cmm-button
+          type="button"
+          [label]="'goods.action.save' | translate"
+          icon="pi pi-check"
+          severity="primary"
+          [loading]="saving"
+          (onClick)="handleSubmit()"
+        ></cmm-button>
+      }
+    </div>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="goods-form__body">
+    <!-- Parent & Main Fields Grid -->
+    <div class="goods-form__grid">
+      <!-- Phân loại hàng hóa -->
+      <div class="field">
+        <label for="goods-class">
+          <span cmmText size="small">{{ 'goods.field.categoryName' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <cmm-select
+          formControlName="goodsCategoryId"
+          cmmValidation
+          [fieldName]="'goods.field.categoryName' | translate"
+          [props]="{
+            inputId: 'goods-class',
+            options: categoryOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            scrollHeight: '25rem',
+            fluid: true,
+            placeholder: ('goods.field.categoryPlaceholder' | translate)
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- Đơn vị tính -->
+      <div class="field">
+        <label for="goods-uom">
+          <span cmmText size="small">{{ 'goods.field.uom' | translate }}</span>
+        </label>
+        <cmm-select
+          formControlName="uom"
+          [props]="{
+            inputId: 'goods-uom',
+            options: uomOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            scrollHeight: '25rem',
+            fluid: true,
+            showClear: true,
+            placeholder: ('goods.field.uomPlaceholder' | translate)
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- Tên hàng hóa -->
+      <div class="field">
+        <label for="goods-name"><span cmmText size="small">{{ 'goods.field.name' | translate }}</span><span cmmText size="small" class="text-red-500">*</span></label>
+        <input id="goods-name" type="text" cmmInputText cmmValidation [fieldName]="'goods.field.name' | translate" [fluid]="true" formControlName="name" [maxlength]="maxLength.name" [placeholder]="'goods.field.namePlaceholder' | translate" (focus)="clearFieldError('name')" />
+      </div>
+
+      <!-- Mã hàng hóa -->
+      <div class="field">
+        <label for="goods-code"><span cmmText size="small">{{ 'goods.field.code' | translate }}</span><span cmmText size="small" class="text-red-500">*</span></label>
+        <input id="goods-code" type="text" cmmInputText cmmValidation [fieldName]="'goods.field.code' | translate" [fluid]="true" formControlName="code" [maxlength]="maxLength.code" />
+      </div>
+
+      @if (isRiceCategory) {
+        <div class="field">
+          <label for="goods-rice-type"><span cmmText size="small">{{ 'goods.field.riceType' | translate }}</span></label>
+          <cmm-select
+            formControlName="riceType"
+            [props]="{
+              inputId: 'goods-rice-type',
+              options: riceTypeOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              filter: true,
+              scrollHeight: '25rem',
+              fluid: true,
+              showClear: true
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="field">
+          <label for="goods-broken-rate"><span cmmText size="small">{{ 'goods.field.brokenRate' | translate }}</span></label>
+          <cmm-select
+            formControlName="brokenRate"
+            [props]="{
+              inputId: 'goods-broken-rate',
+              options: brokenRateOptions,
+              optionLabel: 'label',
+              optionValue: 'value',
+              filter: true,
+              scrollHeight: '25rem',
+              fluid: true,
+              showClear: true
+            }"
+          ></cmm-select>
+        </div>
+      }
+
+      <div class="field">
+        <label for="goods-preservation-method"><span cmmText size="small">{{ 'goods.field.preservationMethod' | translate }}</span></label>
+        <cmm-select
+          formControlName="preservationMethod"
+          [props]="{
+            inputId: 'goods-preservation-method',
+            options: preservationMethodOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            scrollHeight: '25rem',
+            fluid: true,
+            showClear: true
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="goods-storage-duration"><span cmmText size="small">{{ 'goods.field.storageDuration' | translate }}</span></label>
+        <input
+          id="goods-storage-duration"
+          type="number"
+          min="0"
+          cmmInputText
+          cmmValidation
+          [fieldName]="'goods.field.storageDuration' | translate"
+          [fluid]="true"
+          formControlName="storageDuration"
+        />
+      </div>
+
+      <!-- Quy chuẩn / Tiêu chuẩn -->
+      <div class="field">
+        <label for="regulationTypeId">
+          <span cmmText size="small">{{ 'goods.field.regulationType' | translate }}</span>
+        </label>
+        <cmm-select
+          formControlName="regulationTypeId"
+          [disabled]="isView"
+          [props]="{
+            inputId: 'regulationTypeId',
+            options: regulationTypeOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            scrollHeight: '25rem',
+            fluid: true,
+            showClear: true,
+            placeholder: ('goods.field.regulationTypePlaceholder' | translate)
+          }"
+        ></cmm-select>
+      </div>
+
+      <!-- Trạng thái hiệu lực -->
+      <div class="field">
+        <label for="goods-status">
+          <span cmmText size="small">{{ 'goods.field.status' | translate }}</span>
+          <span cmmText size="small" class="text-red-500">*</span>
+        </label>
+        <input
+          id="goods-status"
+          type="text"
+          cmmInputText
+          [fluid]="true"
+          [value]="statusLabel"
+          readonly
+          [disabled]="true"
+        />
+      </div>
+
+      <div class="field">
+        <label for="goods-manage-serial">
+          <span cmmText size="small">{{ 'goods.field.manageSerial' | translate }}</span>
+        </label>
+        <cmm-checkbox inputId="goods-manage-serial" [binary]="true" formControlName="manageSerial"
+          [disabled]="isView" [ariaLabel]="'goods.field.manageSerial' | translate"></cmm-checkbox>
+      </div>
+
+      <!-- Mô tả chi tiết -->
+      <div class="field field--full">
+        <label for="goods-description"><span cmmText size="small">{{ 'goods.field.description' | translate }}</span></label>
+        <textarea id="goods-description" rows="3" cmmTextarea [fluid]="true" formControlName="description" [maxlength]="maxLength.description" [placeholder]="'goods.field.descriptionPlaceholder' | translate"></textarea>
+      </div>
+    </div>
+
+    <!-- Attributes Section -->
+    <div class="goods-attributes-section">
+      <div class="goods-attributes-section__header">
+        <h4 cmmHeading size="small" class="m-0">{{ 'goods.section.attributes' | translate }}</h4>
+      </div>
+
+      <div class="goods-attributes-table-wrap">
+        <cdtnn-table
+          [columns]="attributeColumns"
+          [dataSources]="attributesList"
+          [props]="{ paginator: false, isShowOrder: false, isShowCheckBox: false, isSortColumn: false, tableStyleClass: 'goods-attributes-table', styleClass: 'goods-attributes-table', emptyMessage: ('goods.state.noAttributes' | translate) }"
+        >
+          <ng-template #customItem let-attr>
+            <tr>
+              <td class="goods-attributes-table__action text-center">
+                @if (!isView) {
+                  <cmm-button type="button" icon="pi pi-trash" severity="danger" [text]="true"
+                    styleClass="goods-form-icon-button"
+                    [ariaLabel]="'goods.action.deleteAttribute' | translate"
+                    (onClick)="removeAttributeRow(attributesList.indexOf(attr))"></cmm-button>
+                } @else {
+                  <span class="goods-attributes-table__action-placeholder" aria-hidden="true"></span>
+                }
+              </td>
+              <td class="goods-attributes-table__stt text-center">{{ attributesList.indexOf(attr) + 1 }}</td>
+              <td class="goods-attributes-table__field-cell">
+                <label class="sr-only" [for]="'goods-attribute-name-' + attributesList.indexOf(attr)">{{ 'goods.field.attributePlaceholder' | translate }}</label>
+                <cmm-select
+                  [(ngModel)]="attr.attributeId"
+                  [ngModelOptions]="{standalone: true}"
+                  [disabled]="isView"
+                  (ngModelChange)="updateAttributeName(attributesList.indexOf(attr), $event)"
+                  [props]="{ inputId: 'goods-attribute-name-' + attributesList.indexOf(attr), options: availableAttributes, optionLabel: 'name', optionValue: 'id', filter: true, scrollHeight: '25rem', fluid: true, placeholder: ('goods.field.attributePlaceholder' | translate) }"
+                ></cmm-select>
+              </td>
+              <td class="goods-attributes-table__field-cell">
+                @if (getAttributeValueOptions(attr.attributeId).length > 0) {
+                  <label class="sr-only" [for]="'goods-attribute-value-' + attributesList.indexOf(attr)">{{ 'goods.field.attributeValuePlaceholder' | translate }}</label>
+                  <cmm-select
+                    [ngModel]="attr.valueId"
+                    [ngModelOptions]="{standalone: true}"
+                    [disabled]="isView"
+                    (ngModelChange)="updateAttributeValue(attributesList.indexOf(attr), $event)"
+                    [props]="{ inputId: 'goods-attribute-value-' + attributesList.indexOf(attr), options: getAttributeValueOptions(attr.attributeId), optionLabel: 'label', optionValue: 'id', filter: true, scrollHeight: '25rem', fluid: true, showClear: true, placeholder: ('goods.field.attributeValuePlaceholder' | translate) }"
+                  ></cmm-select>
+                } @else {
+                  <label class="sr-only" [for]="'goods-attribute-value-' + attributesList.indexOf(attr)">{{ 'goods.field.attributeValuePlaceholder' | translate }}</label>
+                  <input
+                    [id]="'goods-attribute-value-' + attributesList.indexOf(attr)"
+                    type="text"
+                    cmmInputText
+                    [fluid]="true"
+                    [disabled]="isView"
+                    [value]="attr.attrValue ?? ''"
+                    (input)="updateAttributeValue(attributesList.indexOf(attr), $any($event.target).value)"
+                    [placeholder]="'goods.field.attributeValuePlaceholder' | translate"
+                  />
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </cdtnn-table>
+      </div>
+
+      @if (!isView) {
+        <div class="goods-attributes-section__actions">
+          <cmm-button type="button" icon="pi pi-plus" severity="primary" [text]="true"
+            styleClass="goods-form-add-button"
+            [ariaLabel]="'goods.action.addAttribute' | translate" (onClick)="addAttributeRow()"></cmm-button>
+        </div>
+      }
+    </div>
+
+    <div class="goods-attachments-section">
+      <h4 cmmHeading size="small" class="m-0">{{ 'goods.section.attachments' | translate }}</h4>
+      <div class="goods-attachments-table-wrap">
+        <cdtnn-table
+          [columns]="attachmentColumns"
+          [dataSources]="attachmentsList"
+          [props]="{ paginator: false, isShowOrder: false, isShowCheckBox: false, isSortColumn: false, tableStyleClass: 'goods-attachments-table', styleClass: 'goods-attachments-table', emptyMessage: ('goods.state.noAttachments' | translate) }"
+        >
+          <ng-template #customItem let-attachment>
+            <tr>
+              <td class="goods-attachments-table__action text-center">
+                @if (!isView) {
+                  <cmm-button type="button" icon="pi pi-trash" severity="danger" [text]="true"
+                    styleClass="goods-form-icon-button"
+                    [ariaLabel]="'common.delete' | translate"
+                    (onClick)="removeAttachment(attachmentsList.indexOf(attachment))"></cmm-button>
+                } @else {
+                  <span class="goods-attributes-table__action-placeholder" aria-hidden="true"></span>
+                }
+              </td>
+              <td class="goods-attachments-table__stt text-center">{{ attachmentsList.indexOf(attachment) + 1 }}</td>
+              <td class="goods-attachments-table__field-cell">
+                @if (isView) {
+                  <span class="goods-readonly-value">{{ attachment.content || ('goods.state.notAvailable' | translate) }}</span>
+                } @else {
+                  <label class="sr-only" [for]="'goods-attachment-content-' + attachmentsList.indexOf(attachment)">{{ 'goods.field.attachmentContentPlaceholder' | translate }}</label>
+                  <input [id]="'goods-attachment-content-' + attachmentsList.indexOf(attachment)" type="text" cmmInputText [fluid]="true" [(ngModel)]="attachment.content" [ngModelOptions]="{standalone: true}" [placeholder]="'goods.field.attachmentContentPlaceholder' | translate" />
+                }
+              </td>
+              <td class="goods-attachments-table__field-cell">
+                @if (isView) {
+                  @if (attachment.fileUrl || attachment.fileId) {
+                    <cmm-button type="button" [label]="attachment.fileName || ('goods.action.downloadAttachment' | translate)"
+                      icon="pi pi-download" severity="secondary" [text]="true"
+                      class="goods-attachment-link goods-attachment-link--readonly" styleClass="goods-attachment-link__button"
+                      [ariaLabel]="'goods.action.downloadAttachment' | translate"
+                      (onClick)="downloadAttachment(attachment)"></cmm-button>
+                  } @else {
+                    <span class="goods-readonly-value">{{ attachment.fileName || ('goods.state.notAvailable' | translate) }}</span>
+                  }
+                } @else {
+                  <div class="goods-file-picker">
+                    <label class="sr-only" [for]="'goods-attachment-file-name-' + attachmentsList.indexOf(attachment)">{{ 'goods.table.fileName' | translate }}</label>
+                    <input [id]="'goods-attachment-file-name-' + attachmentsList.indexOf(attachment)" type="text" cmmInputText [fluid]="true" [value]="attachment.fileName || ('goods.field.attachmentFilePlaceholder' | translate)" readonly />
+                    <input #fileInput type="file" hidden [attr.aria-label]="'goods.action.chooseFile' | translate" (change)="handleFileChange(attachmentsList.indexOf(attachment), $event)" />
+                    <cmm-button type="button" icon="pi pi-paperclip" severity="secondary" [outlined]="true" [ariaLabel]="'goods.action.chooseFile' | translate" (onClick)="fileInput.click()"></cmm-button>
+                  </div>
+                }
+              </td>
+            </tr>
+          </ng-template>
+        </cdtnn-table>
+      </div>
+      @if (!isView) {
+        <div class="goods-attachments-section__actions">
+          <cmm-button type="button" icon="pi pi-plus" severity="primary" [text]="true"
+            styleClass="goods-form-add-button"
+            [ariaLabel]="'goods.action.addAttachment' | translate" (onClick)="addAttachment()"></cmm-button>
+        </div>
+      }
+    </div>
+
+    @if (isView && loadingGoodsChildren) {
+      <div class="goods-children-loading">{{ 'goods.children.loading' | translate }}</div>
+    }
+
+    @if (isView && visibleGoodsChildren.length > 0) {
+      <section class="goods-children-section">
+        <h4 cmmHeading size="small" class="goods-children-section__title">
+          {{ 'goods.children.title' | translate: { count: visibleGoodsChildren.length } }}
+        </h4>
+        <div class="goods-children-table-wrap">
+          <cdtnn-table
+            [columns]="goodsChildrenColumns"
+            [dataSources]="visibleGoodsChildren"
+            [props]="{ paginator: false, isShowOrder: false, isShowCheckBox: false, isSortColumn: false, isClickRecord: false, tableStyleClass: 'goods-children-table', styleClass: 'goods-children-table' }"
+          >
+            <ng-template #customItem let-child>
+              <tr
+                class="goods-children-table__row"
+                (click)="goodsChildSelected.emit(child)"
+              >
+                <td>
+                  <button
+                    type="button"
+                    class="goods-children-table__select"
+                    [attr.aria-label]="child.code + ' - ' + child.name"
+                  >
+                    {{ visibleGoodsChildren.indexOf(child) + 1 }}
+                  </button>
+                </td>
+                <td>{{ child.code }}</td>
+                <td>{{ child.name }}</td>
+                <td>{{ child.uom || '—' }}</td>
+                <td>{{ child.storageDuration ?? '—' }}</td>
+                <td>{{ child.preservationMethod || '—' }}</td>
+                <td>{{ child.manageSerial === 1 ? ('goods.children.serialManaged' | translate) : '—' }}</td>
+                <td>{{ ('goods.options.status.' + child.status) | translate }}</td>
+              </tr>
+            </ng-template>
+          </cdtnn-table>
+        </div>
+      </section>
+    }
+  </form>
+</div>

@@ -1,0 +1,3 @@
+[submodule ".claude"]
+	path = .claude
+	url = https://gitlab.fis.vn/pb8-product/ai-tool-kit/dev-ai-toolkit.git

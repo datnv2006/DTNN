@@ -1,0 +1,163 @@
+<!-- Không tự thêm padding bao ngoài: khung shell đã lo lề theo Figma (pad 12/20, gap 4 dưới breadcrumb) -->
+<div class="report-list">
+  <!--
+    Figma khung `First page` (24/09): MỘT card (nền surface/default, viền border/subtle, bo 12,
+    pad 20, gap 12) chứa cả header + lọc + bảng; đường kẻ ngăn phần lọc với bảng.
+  -->
+  <section class="report-list__card">
+    <div class="report-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="report-list__title">{{ 'reportApi.title' | translate }}</h4>
+
+      <!-- Figma: nút cấp trang (Thêm mới…) dồn bên phải hàng tiêu đề, không còn nằm chung hàng Làm mới/Tìm kiếm -->
+      <div class="report-list__header-actions">
+        <cmm-button
+          *cdtnnHasPermission="permissionCode"
+          type="button"
+          size="small"
+          [label]="'common.addNew' | translate"
+          icon="pi pi-plus"
+          (onClick)="handleAdd()"
+        ></cmm-button>
+      </div>
+    </div>
+
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="report-list__filter">
+      <div class="report-list__filter-fields">
+        <div class="report-list__filter-field">
+          <label for="api-config-list-code"><span cmmText size="small">{{ 'reportApi.field.code' | translate }}</span></label>
+          <input id="api-config-list-code"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="code"
+            (input)="handleSearchInput($event, 'code')"
+            [maxlength]="maxLength.CODE"
+            [placeholder]="'reportApi.field.codePlaceholder' | translate"
+          />
+        </div>
+        <div class="report-list__filter-field">
+          <label for="api-config-list-name"><span cmmText size="small">{{ 'reportApi.field.name' | translate }}</span></label>
+          <input id="api-config-list-name"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="name"
+            (input)="handleSearchInput($event, 'name')"
+            [maxlength]="maxLength.NAME"
+            [placeholder]="'reportApi.field.namePlaceholder' | translate"
+          />
+        </div>
+        <div class="report-list__filter-field">
+          <label for="api-config-list-type"><span cmmText size="small">{{ 'reportApi.field.type' | translate }}</span></label>
+          <cmm-select
+            formControlName="type"
+            [props]="{
+              inputId: 'api-config-list-type',
+              options: typeOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: 'reportApi.field.typePlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+        <div class="report-list__filter-field">
+          <label for="api-config-list-reportConnectionId"><span cmmText size="small">{{ 'reportApi.field.connection' | translate }}</span></label>
+          <cmm-select
+            formControlName="reportConnectionId"
+            [props]="{
+              inputId: 'api-config-list-reportConnectionId',
+              options: connectionOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              filter: true,
+              fluid: true,
+              placeholder: 'reportApi.field.connectionPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+        <div class="report-list__filter-field">
+          <label for="api-config-list-status"><span cmmText size="small">{{ 'common.status' | translate }}</span></label>
+          <cmm-select
+            formControlName="status"
+            [props]="{
+              inputId: 'api-config-list-status',
+              options: statusOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: 'common.statusPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+      </div>
+
+      <!-- Figma: Làm mới (outlined) TRƯỚC — Tìm kiếm (primary) SAU, căn phải -->
+      <div class="report-list__filter-actions">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-replay"
+          [label]="'common.resetFilter' | translate"
+          (onClick)="handleReset()"
+        ></cmm-button>
+        <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+      </div>
+    </form>
+
+    <hr class="report-list__divider" />
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'STT',
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+    >
+      <ng-template #typeColTemplate let-type>{{ typeLabel(type) }}</ng-template>
+
+      <ng-template #paramColTemplate let-codes>{{ paramLabel(codes) }}</ng-template>
+
+      <ng-template #statusColTemplate let-status>
+        <span
+          cmmStatusBadge
+          [status]="status === activeStatus ? 'active' : 'disabled'"
+        >{{ (status === activeStatus ? 'common.active' : 'common.inactive') | translate }}</span>
+      </ng-template>
+
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cdtnn-row-actions
+          [showEdit]="true"
+          [showDelete]="true"
+          [deleteDisabled]="rowData.status !== activeStatus"
+          (edit)="handleEdit(rowData)"
+          (remove)="handleDelete(rowData)"
+        ></cdtnn-row-actions>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+</div>

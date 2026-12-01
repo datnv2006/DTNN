@@ -1,0 +1,171 @@
+<div class="history-detail-card">
+  <div class="history-detail-card__header">
+    <h3 class="history-detail-card__title">{{ 'monitoring.detail.title' | translate }}</h3>
+    @if (facade.selectedJobDetail()?.jobName) {
+      <span class="history-detail-card__subtitle">
+        {{ facade.selectedJobDetail()?.jobName }} (ID: {{ facade.selectedJobDetail()?.id }})
+      </span>
+    }
+  </div>
+
+  <div class="history-detail-card__body">
+    @if (!facade.selectedJobDetail()) {
+      <div class="history-detail-card__empty">
+        <i class="pi pi-info-circle"></i>
+        <span>{{ 'monitoring.detail.empty' | translate }}</span>
+      </div>
+    } @else if (stages().length === 0) {
+      <div class="history-detail-card__empty">
+        <span>{{ 'monitoring.detail.noHistory' | translate }}</span>
+      </div>
+    } @else {
+      <div class="stages-list">
+        @for (stage of stages(); track stage.stageKey) {
+          <div class="stage-item" [ngClass]="getStageColorClass(stage.state)">
+            <!-- Stage Header — cmm-button chưa có input `ariaExpanded` (core 0.8.19), trạng thái
+                 mở/đóng báo cho trình đọc màn hình qua `ariaLabel` (xem getStageAriaLabel). -->
+            <cmm-button
+              type="button"
+              class="stage-item__header"
+              [text]="true"
+              [fluid]="true"
+              [ariaLabel]="getStageAriaLabel(stage)"
+              (onClick)="toggleStage(stage.stageKey)"
+            >
+              <span class="stage-item__header-left">
+                <i class="pi" aria-hidden="true" [class.pi-chevron-right]="!stage.isExpanded" [class.pi-chevron-down]="stage.isExpanded"></i>
+                <i [class]="getStageIcon(stage.state)" class="stage-icon" aria-hidden="true"></i>
+                <span class="stage-title">
+                  {{ ('monitoring.stage.' + (stage.state || 'UNKNOWN')) | translate }}
+                  @if (stage.reason) {
+                    <span class="stage-reason">- {{ stage.reason }}</span>
+                  }
+                </span>
+              </span>
+              <span class="stage-item__header-right">
+                <span>{{ stage.createdAt || '-' }}</span>
+              </span>
+            </cmm-button>
+
+            <!-- Stage Content -->
+            @if (stage.isExpanded) {
+              <div class="stage-item__content">
+                <!-- SCHEDULED Details -->
+                @if (stage.state === 'SCHEDULED') {
+                  <div class="detail-props">
+                    @if (stage.recurringJobId) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.recurringJobId' | translate }}:</span>
+                        <span class="prop-value font-mono">{{ stage.recurringJobId }}</span>
+                      </div>
+                    }
+                    @if (stage.scheduledAt) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.scheduledAt' | translate }}:</span>
+                        <span class="prop-value">{{ stage.scheduledAt }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <!-- ENQUEUED Details -->
+                @if (stage.state === 'ENQUEUED') {
+                  <div class="detail-props">
+                    @if (stage.enqueuedAt) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.enqueuedAt' | translate }}:</span>
+                        <span class="prop-value">{{ stage.enqueuedAt }}</span>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <!-- PROCESSING Details & Logs -->
+                @if (stage.state === 'PROCESSING') {
+                  <div class="detail-props">
+                    <div class="prop-row">
+                      <span class="prop-label">{{ 'monitoring.detail.processingOnServer' | translate }}:</span>
+                      <span class="prop-value">{{ stage.serverId }} {{ stage.serverName ? '(' + stage.serverName + ')' : '' }}</span>
+                    </div>
+                    @if (stage.updatedAt) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.updatedAt' | translate }}:</span>
+                        <span class="prop-value">{{ stage.updatedAt }}</span>
+                      </div>
+                    }
+
+                    <!-- Log lines console -->
+                    @if (stage.logs && stage.logs.length > 0) {
+                      <div class="console-box">
+                        <div class="console-box__header">Console Logs ({{ stage.logs.length }})</div>
+                        <div class="console-box__content">
+                          @for (log of stage.logs; track log.logInstant + $index) {
+                            <div class="log-line">
+                              <span class="log-level" [ngClass]="getLogLevelClass(log.level)">
+                                [{{ log.level }}]
+                              </span>
+                              <span class="log-time">{{ log.logInstant }}</span>
+                              <span class="log-msg">{{ log.logMessage }}</span>
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    }
+                  </div>
+                }
+
+                <!-- SUCCEEDED Details -->
+                @if (stage.state === 'SUCCEEDED') {
+                  <div class="detail-props">
+                    <div class="prop-row">
+                      <span class="prop-label">{{ 'monitoring.detail.latencyDuration' | translate }}:</span>
+                      <span class="prop-value">{{ stage.latencyDuration || '0' }} ms</span>
+                    </div>
+                    <div class="prop-row">
+                      <span class="prop-label">{{ 'monitoring.detail.processDuration' | translate }}:</span>
+                      <span class="prop-value">{{ stage.processDuration || '0' }} ms</span>
+                    </div>
+                  </div>
+                }
+
+                <!-- FAILED Details & Stacktrace -->
+                @if (stage.state === 'FAILED') {
+                  <div class="detail-props">
+                    @if (stage.message) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.message' | translate }}:</span>
+                        <span class="prop-value text-danger font-semibold">{{ stage.message }}</span>
+                      </div>
+                    }
+                    @if (stage.exceptionType) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.exceptionType' | translate }}:</span>
+                        <span class="prop-value font-mono">{{ stage.exceptionType }}</span>
+                      </div>
+                    }
+                    @if (stage.exceptionMessage) {
+                      <div class="prop-row">
+                        <span class="prop-label">{{ 'monitoring.detail.exceptionMessage' | translate }}:</span>
+                        <span class="prop-value font-mono">{{ stage.exceptionMessage }}</span>
+                      </div>
+                    }
+                    @if (stage.stackTrace) {
+                      <div class="stacktrace-box">
+                        <span class="prop-label">{{ 'monitoring.detail.stackTrace' | translate }}:</span>
+                        <pre class="stacktrace-pre"><code>{{ stage.stackTrace }}</code></pre>
+                      </div>
+                    }
+                    <div class="prop-row">
+                      <span class="prop-label">{{ 'monitoring.detail.doNotRetry' | translate }}:</span>
+                      <span class="prop-value">{{ stage.doNotRetry ? 'True' : 'False' }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

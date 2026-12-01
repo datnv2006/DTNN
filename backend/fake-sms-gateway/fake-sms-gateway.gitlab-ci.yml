@@ -1,0 +1,32 @@
+# ---- Variables ----
+variables:
+  FAKE_SMS_MODULE_NAME: "fake-sms-gateway"
+
+# Gateway SMS GIA (chi DEV). Khong dung library/ + common/ nen chi rebuild khi chinh no doi.
+.fake_sms_gateway_rules: &fake_sms_gateway_rules
+  - changes:
+      - fake-sms-gateway/**/*
+      - build.gradle.kts
+      - settings.gradle.kts
+      - gradle/**/*
+      - gradlew
+
+# ---- Jobs ----
+build_fake_sms_gateway:
+  extends: .build_template
+  rules: *fake_sms_gateway_rules
+  variables:
+    MODULE_DIR: "$FAKE_SMS_MODULE_NAME"
+    GRADLE_PROJECT: "$FAKE_SMS_MODULE_NAME"
+    GRADLE_TASK: "build -x test"
+    IMAGE_NAME: "$FAKE_SMS_MODULE_NAME"
+    SERVICE_NAME: "$FAKE_SMS_MODULE_NAME"
+
+deploy_fake_sms_gateway:
+  extends: .deploy_template
+  rules: *fake_sms_gateway_rules
+  variables:
+    IMAGE_NAME: "$FAKE_SMS_MODULE_NAME"
+    SERVICE_NAME: "$FAKE_SMS_MODULE_NAME"
+    MODULE_DIR: "$FAKE_SMS_MODULE_NAME"
+  needs: ["build_fake_sms_gateway"]

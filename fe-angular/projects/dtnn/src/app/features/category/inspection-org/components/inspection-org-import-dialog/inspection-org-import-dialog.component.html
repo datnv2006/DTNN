@@ -1,0 +1,47 @@
+<!--
+  KHÔNG có file SCSS: khung dialog do theme `dtnn_v1` dựng theo tên lớp `*-dialog__header|__body|__footer` (giữ nguyên);
+  vùng tải do `cdtnn-file-upload`, thông báo lỗi do `cmm-message`, nút do `cmm-button` của core.
+-->
+<div>
+  <div class="inspection-org-import-dialog__header">
+    <h4 cmmHeading>{{ 'inspectionOrg.import.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <div class="inspection-org-import-dialog__body">
+    <!-- Vùng tải theo Figma upload-base: ghi rõ định dạng · dung lượng · số tệp. Chỉ nhận Excel. -->
+    <cdtnn-file-upload
+      accept=".xlsx,.xls"
+      [maxSizeMb]="maxSizeMb"
+      [maxFiles]="1"
+      [showTemplate]="true"
+      [templateLoading]="downloadingTemplate()"
+      [disabled]="uploading()"
+      [files]="files()"
+      (filesChange)="onFilesChange($event)"
+      (templateDownload)="handleDownloadTemplate()"
+    ></cdtnn-file-upload>
+
+    @if (errorMessage()) {
+      <cmm-message severity="error" [text]="errorMessage() ?? ''" />
+    }
+  </div>
+
+  <div class="inspection-org-import-dialog__footer">
+    <cmm-button
+      type="button"
+      [label]="'common.cancel' | translate"
+      severity="secondary"
+      [outlined]="true"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+    <cmm-button
+      type="button"
+      [label]="'inspectionOrg.action.import' | translate"
+      icon="pi pi-upload"
+      [disabled]="uploading() || !selectedFile()"
+      [loading]="uploading()"
+      (onClick)="handleImport()"
+    ></cmm-button>
+  </div>
+</div>

@@ -1,0 +1,13 @@
+@use '../../styles/bin-card-dialog' as *;
+
+.bin-card-reject-dialog {
+  @include bin-card-dialog;
+}
+
+// Khung số chứng từ — theo prototype `.qlnk-kyso-doc`.
+.bin-card-reject-dialog__doc {
+  padding: 8px 10px;
+  background: #fafafa;
+  border: 1px solid #f0f0f0;
+  border-radius: 4px;
+}

@@ -1,0 +1,186 @@
+:host {
+  display: block;
+  position: relative;
+  z-index: 45;
+}
+
+/* Avatar + tên nằm CÙNG HÀNG với cụm icon của core (flex), không đè lên bằng position:absolute.
+   Bản trước chừa cứng `padding-right: 200px` cho cụm icon rồi đặt avatar tuyệt đối ở mép phải: tên ngắn
+   (vd "admin dtnn" ~130px) là dư ~70px giữa chuông và avatar. <cdtnn-shell-header> không có slot để cắm
+   avatar vào .tools nên xếp ở đây; khoảng cách 20px = `gap` của .tools trong core. */
+.shell-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  /* Khoảng cách dưới header chuyển từ .hdr (core) ra đây: trong flex, margin của .hdr không còn "lọt" ra ngoài
+     nên .shell-header cao thêm 20px và 2 popup (top: 100%) tụt xuống theo. */
+  margin-bottom: var(--cdtnn-shell-header-gap, 20px);
+}
+
+.shell-header > cdtnn-shell-header {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:host ::ng-deep .shell-header .hdr {
+  margin-bottom: 0;
+}
+
+/* Màn form chứng từ: ẩn breadcrumb nhưng giữ chỗ (visibility) để cụm icon bên phải không xê dịch */
+:host ::ng-deep .shell-header--no-breadcrumb cdtnn-shell-breadcrumb {
+  visibility: hidden;
+}
+
+/* Panel thông báo canh MÉP PHẢI header: avatar + tên rộng theo tên người dùng nên không còn ghim được "190px
+   tính từ mép phải = ngay dưới chuông" như bản cũ (bản cũ chừa cứng 200px). Panel 400px phủ cả chuông lẫn avatar. */
+.shell-header > dtnn-notification {
+  right: 0;
+}
+
+:host ::ng-deep .hdr .avt,
+:host ::ng-deep .hdr-user__menu {
+  display: none !important;
+}
+
+.profile-trigger {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 8px;
+  max-width: 190px;
+  margin-left: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1f2937;
+  cursor: pointer;
+}
+
+:host ::ng-deep .profile-trigger__button {
+  display: flex;
+  max-width: 190px;
+  gap: 8px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #1f2937;
+}
+
+.profile-trigger__avatar,
+.profile-menu__avatar {
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #d90b1c;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.profile-trigger__name {
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-menu {
+  position: absolute;
+  top: calc(100% - 4px);
+  right: 12px;
+  z-index: 2;
+  width: min(352px, calc(100vw - 24px));
+  padding: 8px 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(15 23 42 / 14%);
+}
+
+.profile-menu__summary {
+  padding: 4px 0 8px;
+}
+
+.profile-menu__row {
+  display: grid;
+  grid-template-columns: minmax(104px, 1fr) minmax(0, 1.2fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  border-bottom: 1px solid #e5e7eb;
+  color: #4b5563;
+  font-size: 15px;
+}
+
+.profile-menu__row:last-child {
+  border-bottom: 0;
+}
+
+.profile-menu__row strong {
+  color: #666;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.profile-menu__row span {
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
+.profile-menu__divider {
+  height: 1px;
+  margin: 0 -18px 4px;
+  background: #e5e7eb;
+}
+
+.profile-menu__action {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #334155;
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+  text-align: left;
+}
+
+.profile-menu__action:hover {
+  background: #f1f5f9;
+}
+
+:host ::ng-deep .profile-menu__action-button {
+  display: flex;
+  width: 100%;
+  justify-content: flex-start;
+  gap: 10px;
+  padding: 9px 10px;
+  border-radius: 5px;
+  color: #334155;
+  font-size: 13px;
+  text-align: left;
+}
+
+:host ::ng-deep .profile-menu__action-button:hover {
+  background: #f1f5f9;
+}
+
+@media (max-width: 640px) {
+  .profile-trigger {
+    width: 36px;
+    margin-left: 12px;
+  }
+
+  .profile-trigger__name {
+    display: none;
+  }
+}

@@ -1,0 +1,50 @@
+.dashboard-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+
+  &__top-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+  }
+
+  &__auto-refresh {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+  }
+
+  &__label {
+    font-weight: 500;
+    color: var(--p-text-color);
+  }
+
+  // `&__switch-text` bỏ — `cmm-toggleswitch` tự vẽ nhãn bật/tắt qua `props.visibleLabel`
+  // (xem dashboard-stats.component.html), không cần <span> riêng nữa.
+
+  &__grid-row1 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+
+  &__grid-row2 {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 48rem) {
+  .dashboard-stats {
+    &__grid-row1 {
+      grid-template-columns: 1fr;
+    }
+
+    &__grid-row2 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+}

@@ -1,0 +1,306 @@
+:host {
+  display: block;
+  width: 100%;
+}
+
+// Màu chữ theo LOẠI dữ liệu JSON (string/number/boolean/null) là mục đích CHỨC NĂNG của bộ soạn
+// thảo này (syntax highlighting), không phải trang trí tự do — ánh xạ sang các họ màu CÓ SẴN trong
+// theme `dtnn_v1` (`--p-{red|green|blue|amber|orange}-{tone}`, đã dùng ở nơi khác trong app, vd
+// `monitoring/dashboard-stats`) thay vì mã hex cứng, để đổi theme vẫn ăn theo.
+.bss-json-editor {
+  position: relative;
+  width: 100%;
+  min-height: 180px;
+  max-height: 280px;
+  overflow-y: auto;
+  background-color: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-family: Consolas, "Fira Code", Monaco, Menlo, "Courier New", monospace;
+  font-size: 13px;
+  line-height: 24px;
+  color: var(--p-text-color);
+  box-sizing: border-box;
+  transition: border-color 0.2s;
+
+  &:hover,
+  &:focus-within {
+    border-color: var(--p-primary-color);
+  }
+
+  &--readonly {
+    background-color: var(--p-surface-50);
+    cursor: not-allowed;
+  }
+
+  &__toolbar {
+    position: absolute;
+    top: 8px;
+    right: 10px;
+    z-index: 10;
+  }
+
+  &__raw {
+    width: 100%;
+    padding-top: 18px;
+
+    .raw-textarea {
+      width: 100%;
+      resize: vertical;
+      font-family: inherit;
+      font-size: 13px;
+      line-height: 20px;
+      box-sizing: border-box;
+    }
+  }
+
+  &__tree {
+    user-select: text;
+  }
+}
+
+.json-line {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  position: relative;
+  min-height: 24px;
+
+  &--entry {
+    margin: 2px 0;
+    padding: 1px 4px;
+    transition: background-color 0.15s;
+    border-radius: 4px;
+
+    &:hover {
+      background-color: var(--p-content-hover-background);
+
+      .entry-actions {
+        opacity: 1;
+        visibility: visible;
+      }
+    }
+  }
+
+  &--close {
+    margin-top: 2px;
+    margin-left: 2px;
+  }
+}
+
+.json-key {
+  color: var(--p-text-color);
+  font-weight: 500;
+
+  &.property-key {
+    color: var(--p-primary-color);
+  }
+}
+
+.json-colon {
+  color: var(--p-text-muted-color);
+  margin-right: 6px;
+}
+
+.json-bracket {
+  color: var(--p-text-color);
+  font-weight: 600;
+}
+
+.json-ellipsis {
+  color: var(--p-text-muted-color);
+  font-weight: bold;
+  letter-spacing: 1px;
+  padding: 0 1px;
+}
+
+.json-size {
+  color: var(--p-text-muted-color);
+  font-style: italic;
+  font-size: 11px;
+  margin-left: 8px;
+}
+
+.json-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 10px;
+}
+
+/* Key Name Popover Modal — chrome tối cố ý KHÔNG đổi theo theme sáng/tối của app (giống
+   `.console-box` của `history-detail-viewer` bên monitoring — cũng dùng thang `--p-surface-700..900`
+   cho khối chrome tối, không phải hex cứng). */
+.key-name-popover {
+  position: absolute;
+  top: 28px;
+  left: 120px;
+  z-index: 1000;
+  width: 220px;
+  background: var(--p-surface-800);
+  border: 1px solid var(--p-surface-700);
+  border-radius: 4px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  animation: popoverFadeIn 0.15s ease-out;
+  color: var(--p-surface-100);
+
+  .popover-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 8px;
+    background: var(--p-surface-900);
+    border-top-left-radius: 3px;
+    border-top-right-radius: 3px;
+
+    .popover-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--p-surface-100);
+      font-family: inherit;
+    }
+  }
+
+  .popover-body {
+    padding: 6px 8px 8px 8px;
+
+    .popover-input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      width: 100%;
+
+      .popover-input {
+        width: 100%;
+        padding-right: 28px; // chừa chỗ cho nút xác nhận đặt tuyệt đối bên phải
+      }
+
+      .popover-check-btn {
+        position: absolute;
+        right: 2px;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 10;
+
+        svg {
+          display: block;
+        }
+      }
+    }
+  }
+}
+
+@keyframes popoverFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Vertical guide line connecting child entries */
+.json-body {
+  display: flex;
+  flex-direction: column;
+  border-left: 1px solid var(--p-content-border-color);
+  margin-left: 9px;
+  padding-left: 14px;
+}
+
+// Ô giá trị là host `<cmm-button>`; nút thật `.p-button` nằm trong view của core nên reset qua
+// ::ng-deep, giới hạn trong `.json-val`. Màu theo kiểu dữ liệu đặt trên host rồi `color: inherit`
+// xuống nút, giữ giao diện chữ màu như trước thay cho style nút text mặc định.
+.json-val {
+  display: inline-block;
+
+  ::ng-deep .p-button {
+    min-width: 0;
+    height: auto;
+    gap: 0;
+    padding: 1px 4px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    line-height: inherit;
+    cursor: pointer;
+    transition: background-color 0.15s;
+
+    &:not(:disabled):hover,
+    &:not(:disabled):active {
+      background-color: var(--p-content-hover-background);
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    // Chế độ chỉ xem: theme làm mờ nút disabled — giữ nguyên độ đậm chữ như bản cũ.
+    &:disabled {
+      opacity: 1;
+      cursor: default;
+    }
+  }
+
+  &--null {
+    color: var(--p-red-500);
+    font-weight: 600;
+    font-size: 11px;
+    letter-spacing: 0.5px;
+    line-height: 16px;
+
+    ::ng-deep .p-button {
+      padding: 1px 6px;
+      background-color: var(--p-surface-100);
+    }
+  }
+
+  &--string {
+    color: var(--p-green-600);
+  }
+
+  &--number {
+    color: var(--p-blue-600);
+  }
+
+  &--boolean {
+    color: var(--p-orange-600);
+    font-weight: 600;
+  }
+
+  &--other {
+    color: var(--p-text-muted-color);
+  }
+}
+
+.json-type-tag {
+  font-size: 10px;
+  color: var(--p-text-muted-color);
+  font-style: italic;
+  margin-left: 8px;
+  user-select: none;
+}
+
+.inline-edit-wrapper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+
+  .inline-edit-input {
+    height: 22px;
+    padding: 1px 6px;
+    font-size: 12px;
+  }
+}
+
+.entry-actions {
+  display: inline-flex;
+  align-items: center;
+  margin-left: 10px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s;
+}

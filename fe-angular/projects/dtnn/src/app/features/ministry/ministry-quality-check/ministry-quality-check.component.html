@@ -1,0 +1,193 @@
+<section class="ministry-quality-check">
+  <div class="ministry-quality-check__header">
+    <h4 cmmHeading class="ministry-quality-check__title">{{ 'ministryQualityCheck.title' | translate }}</h4>
+
+    <div class="ministry-quality-check__toolbar">
+      <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="ministry-quality-check__quick">
+        <cmm-search-input
+          formControlName="keyword"
+          [showClear]="true"
+          [maxlength]="300"
+          [placeholder]="'ministryQualityCheck.filter.quickPlaceholder' | translate"
+          [clearAriaLabel]="'common.reset' | translate"
+          [searchAriaLabel]="'common.search' | translate"
+          (onClear)="handleSearch()"
+          (onSearch)="handleSearch()"
+        />
+      </form>
+      <cmm-button
+        type="button"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-filter"
+        [label]="(advancedFilterVisible() ? 'ministryQualityCheck.filter.hideAdvanced' : 'ministryQualityCheck.filter.showAdvanced') | translate"
+        (onClick)="toggleAdvancedFilter()"
+      ></cmm-button>
+    </div>
+  </div>
+
+  @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="ministry-quality-check__filter">
+      <div class="ministry-quality-check__filter-grid">
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-ministry"><span cmmText size="small">{{ 'ministryQualityCheck.field.ministryCode' | translate }}</span></label>
+          <cmm-select formControlName="ministryCode" [props]="{
+            inputId: 'ministry-quality-check-ministry',
+            options: ministryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryQualityCheck.field.ministryPlaceholder' | translate
+          }"></cmm-select>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-category"><span cmmText size="small">{{ 'ministryQualityCheck.field.goodsCategoryId' | translate }}</span></label>
+          <cmm-select formControlName="goodsCategoryId" [props]="{
+            inputId: 'ministry-quality-check-category',
+            options: goodsCategoryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryQualityCheck.field.goodsCategoryPlaceholder' | translate,
+            loading: goodsCategoryOptionsLoading()
+          }"></cmm-select>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-goods"><span cmmText size="small">{{ 'ministryQualityCheck.field.goodsId' | translate }}</span></label>
+          <cmm-select formControlName="goodsId" [props]="{
+            inputId: 'ministry-quality-check-goods',
+            options: goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryQualityCheck.field.goodsPlaceholder' | translate,
+            loading: goodsOptionsLoading()
+          }"></cmm-select>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-warehouse"><span cmmText size="small">{{ 'ministryQualityCheck.field.warehouseId' | translate }}</span></label>
+          <cmm-select formControlName="warehouseId" [props]="{
+            inputId: 'ministry-quality-check-warehouse',
+            options: warehouseOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryQualityCheck.field.warehouseId' | translate,
+            loading: warehouseOptionsLoading()
+          }"></cmm-select>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-kind"><span cmmText size="small">{{ 'ministryQualityCheck.field.inspectionKind' | translate }}</span></label>
+          <cmm-select formControlName="inspectionKind" [props]="{
+            inputId: 'ministry-quality-check-kind',
+            options: inspectionKindOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            filter: true,
+            fluid: true,
+            placeholder: 'ministryQualityCheck.field.inspectionKind' | translate
+          }"></cmm-select>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-result"><span cmmText size="small">{{ 'ministryQualityCheck.field.checkResult' | translate }}</span></label>
+          <cmm-select formControlName="checkResult" [props]="{
+            inputId: 'ministry-quality-check-result',
+            options: checkResultOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            allLabel: 'common.all',
+            showClear: true,
+            fluid: true,
+            placeholder: 'ministryQualityCheck.field.checkResult' | translate
+          }"></cmm-select>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-from"><span cmmText size="small">{{ 'ministryQualityCheck.field.checkDateFrom' | translate }}</span></label>
+          <cmm-datepicker formControlName="checkDateFrom"
+            [props]="{ inputId: 'ministry-quality-check-from', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"></cmm-datepicker>
+        </div>
+        <div class="ministry-quality-check__field">
+          <label for="ministry-quality-check-to"><span cmmText size="small">{{ 'ministryQualityCheck.field.checkDateTo' | translate }}</span></label>
+          <cmm-datepicker formControlName="checkDateTo"
+            [props]="{ inputId: 'ministry-quality-check-to', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"></cmm-datepicker>
+        </div>
+      </div>
+
+      <div class="ministry-quality-check__filter-actions">
+        <cmm-button type="button" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+          [label]="'common.resetFilter' | translate" (onClick)="handleReset()"></cmm-button>
+        <cmm-button type="submit" icon="pi pi-search" [label]="'common.search' | translate"></cmm-button>
+      </div>
+    </form>
+  }
+
+  <cdtnn-table
+    [columns]="columns"
+    [dataSources]="records()"
+    [currentPage]="currentPage()"
+    [itemPerPage]="pageSize()"
+    (onClickRecord)="handleRowClick($event)"
+    [props]="{
+      isShowOrder: true,
+      colOrderName: 'common.order',
+      isClickRecord: true,
+      rowHover: true,
+      scrollable: true,
+      loading: loading(),
+      paginator: false,
+      emptyMessage: 'EMPTY_RECORD' | translate
+    }"
+  >
+    <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+  </cdtnn-table>
+
+  @if (detailLoading() || detail()) {
+    <section class="ministry-quality-check__detail">
+      <h5 cmmHeading class="ministry-quality-check__detail-title">
+        {{ 'ministryQualityCheck.detail.title' | translate }}
+      </h5>
+      @if (detailLoading()) {
+        <p>{{ 'common.loading' | translate }}</p>
+      } @else if (detail(); as record) {
+        <dl class="ministry-quality-check__detail-grid">
+          <div><dt>{{ 'ministryQualityCheck.column.checkId' | translate }}</dt><dd>{{ record.checkId }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.ministryCode' | translate }}</dt><dd>{{ record.ministryCode || '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.goodsCategoryId' | translate }}</dt><dd>{{ record.goodsCategoryId ?? '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.goodsId' | translate }}</dt><dd>{{ record.goodsId ?? '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.warehouseId' | translate }}</dt><dd>{{ record.warehouseId ?? '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.inspectionKind' | translate }}</dt><dd>{{ record.inspectionKind || '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.checkDate' | translate }}</dt><dd>{{ displayDate(record.checkDate) }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.inspectorName' | translate }}</dt><dd>{{ record.inspectorName || '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.minutesNo' | translate }}</dt><dd>{{ record.minutesNo || '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.checkResult' | translate }}</dt><dd>{{ record.checkResult || '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.statusDesc' | translate }}</dt><dd>{{ record.statusDesc || '—' }}</dd></div>
+          <div><dt>{{ 'ministryQualityCheck.column.note' | translate }}</dt><dd>{{ record.note || '—' }}</dd></div>
+        </dl>
+      }
+    </section>
+  }
+
+  <cdtnn-paginator
+    [props]="{
+      totalRecords: totalRecords(),
+      recordPerPage: pageSize(),
+      currentPage: currentPage() + 1,
+      rowsPerPageOptions: pageSizeOptions
+    }"
+    (onPageChange)="handlePageChange($event)"
+  ></cdtnn-paginator>
+</section>

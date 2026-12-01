@@ -1,0 +1,24 @@
+<div class="pin-dialog">
+  <div class="pin-dialog__header flex flex-row justify-between items-center pb-4">
+    <h4 cmmHeading class="m-0">{{ 'qualityWorkflow.sign.title' | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close"
+      (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="pin-dialog__body">
+    <div class="field flex flex-col gap-2">
+      <label for="pin">
+        <span cmmText size="small">{{ 'qualityWorkflow.sign.pin' | translate }}</span>
+        <span cmmText size="small" class="text-red-500">*</span>
+      </label>
+      <input id="pin" type="password" cmmInputText cmmValidation [fieldName]="'qualityWorkflow.sign.pin' | translate"
+        formControlName="pin" [fluid]="true" [maxlength]="50" autocomplete="off" />
+    </div>
+
+    <div class="pin-dialog__footer flex flex-row gap-2 justify-end items-center p-4">
+      <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+        (onClick)="handleCancel()"></cmm-button>
+      <cmm-button type="submit" [label]="'qualityWorkflow.action.approve' | translate" icon="pi pi-check"></cmm-button>
+    </div>
+  </form>
+</div>

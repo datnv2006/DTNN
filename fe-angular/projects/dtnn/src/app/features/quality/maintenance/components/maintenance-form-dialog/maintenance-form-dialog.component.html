@@ -1,0 +1,453 @@
+<div class="maintenance-form p-4">
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()">
+    <!-- Đầu trang: nút quay lại + tiêu đề + toolbar đổi theo chế độ và trạng thái phiếu -->
+    <dtnn-quality-page-header [title]="title() | translate" (back)="handleBack()">
+      <!-- Badge trạng thái cạnh tiêu đề (prototype #detailStatusTag). cmmStatusBadge chỉ vẽ chữ ở
+           ngOnInit: track theo trạng thái để badge dựng lại khi Gửi duyệt/Phê duyệt… -->
+      <ng-container ngProjectAs="[headerBadge]">
+        @if (record()) {
+        @for (badgeStatus of [status()]; track badgeStatus) {
+        <span cmmStatusBadge [status]="statusBadge()" [statusText]="statusLabel() || '—'"></span>
+        }
+        }
+      </ng-container>
+      @if (isView()) {
+        @if (canSubmit()) {
+        <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-send" [label]="'qualityWorkflow.action.submit' | translate"
+          (onClick)="facade.openSubmitDialog(record()!)"></cmm-button>
+        }
+        @if (isPending()) {
+        <cmm-button type="button" size="small" severity="danger" icon="pi pi-ban"
+          [label]="'qualityWorkflow.action.reject' | translate" (onClick)="facade.openRejectDialog(record()!)"></cmm-button>
+        <cmm-button type="button" size="small" icon="pi pi-check"
+          [label]="'qualityWorkflow.action.approve' | translate" (onClick)="facade.confirmApprove(record()!)"></cmm-button>
+        }
+        @if (canDelete()) {
+        <cmm-button type="button" size="small" severity="danger" icon="pi pi-trash"
+          [label]="'common.delete' | translate" (onClick)="handleRequestDelete()"></cmm-button>
+        }
+        @if (canEdit()) {
+        <cmm-button type="button" size="small" icon="pi pi-pencil" [label]="'workflow.action.edit' | translate"
+          (onClick)="handleSwitchToEdit()"></cmm-button>
+        }
+      } @else {
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true"
+          [label]="'common.cancel' | translate" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="button" size="small" icon="pi pi-send" [loading]="submitting()"
+          [label]="'qualityMaintenance.action.saveAndSubmit' | translate" (onClick)="handleSubmit(true)"></cmm-button>
+        <cmm-button type="submit" size="small" icon="pi pi-save" [loading]="submitting()"
+          [label]="'common.save' | translate"></cmm-button>
+      }
+    </dtnn-quality-page-header>
+
+    <!-- ===== Khung 1: Thông tin thiết bị & kho (đặc tả 30/09, 2 ô/dòng) ===== -->
+    <h5 class="maintenance-form__section">{{ 'qualityMaintenance.section.equipment' | translate }}</h5>
+    <div class="maintenance-form__grid">
+      <!-- Số hợp đồng: chọn từ danh mục hợp đồng (SYNC_CONTRACT) → tự điền Loại VTTB + Tên hàng.
+           Tab Bảo hành chỉ CHỌN (đặc tả: SelectInput). Trước đây `editable` cho gõ tự do: gõ đúng nhãn
+           "Số HĐ — Tên HĐ" rồi bấm ra ngoài thì ô giữ nguyên chuỗi gõ, không khớp hợp đồng nào nên không tự
+           điền (tester 21/10). Tab Bảo dưỡng giữ như cũ. -->
+      <div class="field">
+        <label for="contractNo">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.contractNo' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="contractNo" cmmValidation
+          [fieldName]="'qualityMaintenance.field.contractNo' | translate" [props]="{
+            inputId: 'contractNo',
+            options: contractOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            editable: isMaintenance(),
+            placeholder: (isMaintenance() ? 'qualityMaintenance.placeholder.contractNo' : 'qualityMaintenance.placeholder.contractSelect') | translate
+          }"></cmm-select>
+      </div>
+      <div class="field">
+        <label for="goodsCategoryId">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.goodsCategory' | translate }}</span>
+        </label>
+        <cmm-select formControlName="goodsCategoryId" [props]="{
+            inputId: 'goodsCategoryId',
+            options: goodsCategoryOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: 'qualityMaintenance.placeholder.goodsCategoryId' | translate
+          }"></cmm-select>
+      </div>
+      <div class="field">
+        <label for="goodsId">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.goodsName' | translate }}</span>
+          <!-- Tab Bảo hành: tự điền theo Số hợp đồng, không phải ô bắt buộc (đặc tả, tester 21/10). -->
+          @if (!isView() && isMaintenance()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="goodsId" cmmValidation
+          [fieldName]="'qualityMaintenance.field.goodsName' | translate" [props]="{
+            inputId: 'goodsId',
+            options: goodsOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: 'qualityMaintenance.placeholder.goodsId' | translate
+          }"></cmm-select>
+      </div>
+      <!-- Kiểu quản lý serial (md dòng 82): Danh mục SERIAL_TYPE mã 1/2/3. Quyết định nhãn ô serial, Số lượng theo lô
+           (kiểu 1) và khung Bộ phận thiết bị (kiểu 3). Chỉ tab Bảo hành. -->
+      @if (!isMaintenance()) {
+      <div class="field">
+        <label for="serialType">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.serialType' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="serialType" cmmValidation
+          [fieldName]="'qualityMaintenance.field.serialType' | translate" [props]="{
+            inputId: 'serialType',
+            options: serialTypeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: 'qualityMaintenance.placeholder.serialType' | translate
+          }"></cmm-select>
+      </div>
+      }
+      <!-- Nhãn + placeholder theo kiểu: 1 → Số serial lô · 2, 3 → Số serial tổng · chưa chọn → Số serial (md dòng 83). -->
+      <div class="field">
+        <label for="serialNo">
+          <span cmmText size="small">{{ serialNoLabel() | translate }}</span>
+          @if (!isView() && !isMaintenance()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="serialNo" type="text" cmmInputText [fluid]="true" formControlName="serialNo" cmmValidation
+          [fieldName]="serialNoLabel() | translate" [placeholder]="serialNoPlaceholder() | translate"
+          [maxlength]="maxLength.serialNo" />
+      </div>
+      <!-- Số lượng theo lô: chỉ kiểu 1; không bắt buộc, có nhập thì phải là số nguyên > 0 (kiểm khi Lưu → popup Thông báo). -->
+      @if (showLotQty()) {
+      <div class="field">
+        <label for="lotQty"><span cmmText size="small">{{ 'qualityMaintenance.field.lotQty' | translate }}</span></label>
+        <input id="lotQty" type="number" min="1" step="1" cmmInputText [fluid]="true" formControlName="lotQty"
+          [placeholder]="'qualityMaintenance.placeholder.lotQty' | translate" (keydown)="handleLotQtyKeydown($event)" />
+      </div>
+      }
+      <div class="field">
+        <label for="importDate"><span cmmText size="small">{{ 'qualityMaintenance.field.importDate' | translate }}</span></label>
+        <cmm-datepicker formControlName="importDate"
+          [props]="{ inputId: 'importDate', dateFormat: 'dd/mm/yy', viewMode: 'date', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+      <div class="field">
+        <label for="locationId">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.location' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <!-- 1 ô cây thay 4 ô Điểm kho / Kho / Ngăn / Lô (bao-hanh-vt-tb.md 23/10); 4 control vẫn nằm trong form. -->
+        <cmm-treeselect inputId="locationId" [options]="locationNodes()" [value]="locationNode()"
+          [disabled]="isView()" [filter]="true" filterMode="lenient" [showClear]="!isView()" [fluid]="true"
+          appendTo="body" [panelStyleClass]="locationPanelClass" scrollHeight="360px"
+          [placeholder]="'qualityMaintenance.placeholder.location' | translate"
+          [filterPlaceholder]="'qualityMaintenance.placeholder.locationSearch' | translate"
+          [emptyMessage]="'common.select.noData' | translate"
+          (onNodeSelect)="handleLocationSelect($event.node)" (onClear)="handleLocationClear()">
+          <!-- Nhãn = đường dẫn đầy đủ như prototype; template `value` thay hẳn nhãn nên tự in placeholder khi chưa chọn. -->
+          <ng-template #value let-placeholder="placeholder">
+            @if (locationPath(); as path) {
+            <span [attr.title]="path">{{ path }}</span>
+            } @else {
+            {{ placeholder }}
+            }
+          </ng-template>
+        </cmm-treeselect>
+        @if (!isView() && locationMissing().length) {
+        <app-validation-error
+          [message]="'qualityMaintenance.message.locationMissing' | translate: { levels: locationMissing().join(', ') }" />
+        }
+      </div>
+
+      <div class="field">
+        <label for="keeper"><span cmmText size="small">{{ 'qualityMaintenance.field.keeper' | translate }}</span></label>
+        <input id="keeper" type="text" cmmInputText [fluid]="true" disabled [value]="keeper() ?? ''" />
+      </div>
+
+      @if (!isMaintenance()) {
+      <div class="field">
+        <label for="warrantyMonths"><span cmmText size="small">{{ 'qualityMaintenance.field.warrantyMonths' | translate }}</span></label>
+        <!-- Chỉ số tháng không âm: chặn gõ "-", "+", "e" (tester 21/10); mũi tên dừng ở 0 nhờ `min`. -->
+        <input id="warrantyMonths" type="number" min="0" cmmInputText [fluid]="true" formControlName="warrantyMonths"
+          (keydown)="handleMonthsKeydown($event)" />
+      </div>
+
+      <div class="field">
+        <label for="warrantyStartDate"><span cmmText size="small">{{ 'qualityMaintenance.field.warrantyStartDate' | translate }}</span></label>
+        <cmm-datepicker formControlName="warrantyStartDate"
+          [props]="{ inputId: 'warrantyStartDate', dateFormat: 'dd/mm/yy', viewMode: 'date', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+      <!-- Thời hạn BH + Ngày bắt đầu BH tự điền theo tồn kho (anh Hà 23/10); tồn kho chưa có ngày bảo hành thì nhắc. -->
+      @if (stockWarrantyMissing() && !isView()) {
+      <small class="maintenance-form__hint maintenance-form__field--full">{{ 'qualityMaintenance.message.warrantyStockMissing' | translate }}</small>
+      }
+      <!-- Tự tính = Ngày bắt đầu BH + Thời hạn (tháng) — ô khóa -->
+      <div class="field">
+        <label for="warrantyEndDate"><span cmmText size="small">{{ 'qualityMaintenance.field.warrantyEndDate' | translate }}</span></label>
+        <cmm-datepicker formControlName="warrantyEndDate"
+          [props]="{ inputId: 'warrantyEndDate', dateFormat: 'dd/mm/yy', viewMode: 'date', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+      <div class="field">
+        <label for="warrantyState"><span cmmText size="small">{{ 'qualityMaintenance.field.warrantyState' | translate }}</span></label>
+        <input id="warrantyState" type="text" cmmInputText [fluid]="true" disabled [value]="warrantyStateLabel()" />
+      </div>
+      }
+    </div>
+
+    <!-- ===== Khung Bộ phận thiết bị (md dòng 92-95): CHỈ khi Kiểu quản lý serial = 3. Thứ tự khung: khung đầu · Bộ phận thiết
+         bị · Thông tin bảo hành · File tài liệu đính kèm. Nút "+" dưới bảng; cuối bảng có dòng gợi ý; chế độ Xem ẩn "+"/xóa. ===== -->
+    @if (showParts()) {
+    <h5 class="maintenance-form__section">{{ 'qualityMaintenance.section.parts' | translate }}</h5>
+    <cdtnn-table [columns]="partColumns()" [dataSources]="parts()" [currentPage]="0" [itemPerPage]="1000" [props]="{
+        paginator: false,
+        columnToggle: false,
+        rowTrackBy: trackPartRow,
+        emptyMessage: (isView() ? 'qualityMaintenance.parts.empty' : 'qualityMaintenance.parts.hint') | translate
+      }"></cdtnn-table>
+    @if (!isView()) {
+    <div class="maintenance-form__table-footer">
+      <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-plus"
+        [ariaLabel]="'qualityMaintenance.parts.add' | translate" (onClick)="addPart()"></cmm-button>
+      @if (parts().length) {
+      <small class="maintenance-form__hint">{{ 'qualityMaintenance.parts.hint' | translate }}</small>
+      }
+    </div>
+    }
+    }
+
+    <!-- ===== Khung 2: Thông tin bảo hành / bảo dưỡng — Theo HĐ thì Đơn vị + Địa chỉ tự điền theo Bên B và khóa ===== -->
+    <h5 class="maintenance-form__section">{{ (isMaintenance() ? 'qualityMaintenance.section.maintenanceInfo' : 'qualityMaintenance.section.warrantyInfo') | translate }}</h5>
+    <div class="maintenance-form__grid">
+      <div class="field">
+        <label for="warrantyType">
+          <span cmmText size="small">{{ (isMaintenance() ? 'qualityMaintenance.field.maintenanceType' : 'qualityMaintenance.field.warrantyType') | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select formControlName="warrantyType" cmmValidation
+          [fieldName]="(isMaintenance() ? 'qualityMaintenance.field.maintenanceType' : 'qualityMaintenance.field.warrantyType') | translate" [props]="{
+            inputId: 'warrantyType',
+            options: isMaintenance() ? maintenanceTypeOptions : warrantyTypeOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            filter: true,
+            appendTo: 'body',
+            fluid: true,
+            placeholder: (isMaintenance() ? 'qualityMaintenance.placeholder.maintenanceType' : 'qualityMaintenance.placeholder.warrantyType') | translate
+          }"></cmm-select>
+      </div>
+      <div class="field">
+        <label for="providerOrg">
+          <span cmmText size="small">{{ (isMaintenance() ? 'qualityMaintenance.field.maintenanceProvider' : 'qualityMaintenance.field.providerOrg') | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="providerOrg" type="text" cmmInputText [fluid]="true" formControlName="providerOrg" cmmValidation
+          [fieldName]="(isMaintenance() ? 'qualityMaintenance.field.maintenanceProvider' : 'qualityMaintenance.field.providerOrg') | translate"
+          [placeholder]="(isMaintenance() ? 'qualityMaintenance.placeholder.maintenanceProvider' : 'qualityMaintenance.placeholder.providerOrg') | translate"
+          [maxlength]="maxLength.org" />
+      </div>
+      <div class="field maintenance-form__field--full">
+        <label for="providerAddress">
+          <span cmmText size="small">{{ (isMaintenance() ? 'qualityMaintenance.field.maintenanceAddress' : 'qualityMaintenance.field.providerAddress') | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="providerAddress" type="text" cmmInputText [fluid]="true" formControlName="providerAddress" cmmValidation
+          [fieldName]="(isMaintenance() ? 'qualityMaintenance.field.maintenanceAddress' : 'qualityMaintenance.field.providerAddress') | translate"
+          [placeholder]="(isMaintenance() ? 'qualityMaintenance.placeholder.maintenanceAddress' : 'qualityMaintenance.placeholder.providerAddress') | translate"
+          [maxlength]="maxLength.address" />
+      </div>
+      <div class="field maintenance-form__field--full">
+        <label for="defectDesc">
+          <span cmmText size="small">{{ (isMaintenance() ? 'qualityMaintenance.field.maintenanceContent' : 'qualityMaintenance.field.defectDesc') | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <textarea id="defectDesc" cmmTextarea formControlName="defectDesc" cmmValidation
+          [fieldName]="(isMaintenance() ? 'qualityMaintenance.field.maintenanceContent' : 'qualityMaintenance.field.defectDesc') | translate"
+          [fluid]="true" [rows]="3"
+          [placeholder]="(isMaintenance() ? 'qualityMaintenance.placeholder.maintenanceContent' : 'qualityMaintenance.placeholder.defectDesc') | translate"
+          [maxlength]="maxLength.text"></textarea>
+      </div>
+      <div class="field maintenance-form__field--full">
+        <label for="resultDesc">
+          <span cmmText size="small">{{ (isMaintenance() ? 'qualityMaintenance.field.maintenanceResult' : 'qualityMaintenance.field.resultDesc') | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <textarea id="resultDesc" cmmTextarea formControlName="resultDesc" cmmValidation
+          [fieldName]="(isMaintenance() ? 'qualityMaintenance.field.maintenanceResult' : 'qualityMaintenance.field.resultDesc') | translate"
+          [fluid]="true" [rows]="3"
+          [placeholder]="(isMaintenance() ? 'qualityMaintenance.placeholder.maintenanceResult' : 'qualityMaintenance.placeholder.resultDesc') | translate"
+          [maxlength]="maxLength.text"></textarea>
+      </div>
+      <div class="field maintenance-form__field--full">
+        <label for="serviceFromDate">
+          <span cmmText size="small">{{ (isMaintenance() ? 'qualityMaintenance.field.maintenanceRange' : 'qualityMaintenance.field.serviceRange') | translate }}</span>
+        </label>
+        <div class="maintenance-form__date-range">
+          <!-- Tab Bảo hành: lịch "Từ ngày" không cho chọn sau "Đến ngày" và ngược lại; gõ tay lệch thì báo dưới ô
+               và chặn Lưu (tester 21/10). -->
+          <cmm-datepicker formControlName="serviceFromDate"
+            [props]="{ inputId: 'serviceFromDate', dateFormat: 'dd/mm/yy', viewMode: 'date', showIcon: true, styleClass: 'w-full', maxDate: isMaintenance() ? undefined : (form.value.serviceToDate ?? undefined) }"></cmm-datepicker>
+          <span>–</span>
+          <cmm-datepicker formControlName="serviceToDate"
+            [props]="{ inputId: 'serviceToDate', dateFormat: 'dd/mm/yy', viewMode: 'date', showIcon: true, styleClass: 'w-full', minDate: isMaintenance() ? undefined : (form.value.serviceFromDate ?? undefined) }"></cmm-datepicker>
+        </div>
+        @if (serviceRangeReversed()) {
+        <small class="text-red-500">{{ 'qualityMaintenance.message.serviceRangeInvalid' | translate }}</small>
+        }
+      </div>
+
+      @if (isMaintenance()) {
+      <div class="field">
+        <label for="maintenanceCycleMonths">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.maintenanceCycle' | translate }}</span>
+          @if (!isView()) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <input id="maintenanceCycleMonths" type="number" min="1" cmmInputText [fluid]="true"
+          formControlName="maintenanceCycleMonths" cmmValidation
+          [fieldName]="'qualityMaintenance.field.maintenanceCycle' | translate"
+          [placeholder]="'qualityMaintenance.placeholder.maintenanceCycle' | translate" />
+      </div>
+
+      <div class="field">
+        <label for="nextMaintenanceDate">
+          <span cmmText size="small">{{ 'qualityMaintenance.field.nextMaintenanceDate' | translate }}</span>
+        </label>
+        <cmm-datepicker formControlName="nextMaintenanceDate"
+          [props]="{ inputId: 'nextMaintenanceDate', dateFormat: 'dd/mm/yy', viewMode: 'date', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+      </div>
+      }
+
+      <div class="field maintenance-form__field--full">
+        <label for="note">
+          <span cmmText size="small">{{ 'qualityMaintenance.column.note' | translate }}</span>
+        </label>
+        <textarea id="note" cmmTextarea formControlName="note" [fluid]="true" [rows]="3"
+          [placeholder]="'qualityMaintenance.placeholder.note' | translate"
+          [maxlength]="maxLength.text"></textarea>
+      </div>
+    </div>
+
+    <!-- ===== Khung 3: File tài liệu đính kèm — mỗi dòng 1 DOCUMENT gắn vào hồ sơ (đặc tả 30/09).
+         Tệp chỉ ghi được khi hồ sơ đã có id → ghi ngay sau Lưu. Dòng đã lưu chỉ Xem/Xóa (không có API sửa). ===== -->
+    <h5 class="maintenance-form__section">{{ 'qualityMaintenance.section.attachments' | translate }}</h5>
+    <!-- Một input file ẩn dùng chung: nút ghim giấy của dòng nào bấm thì tệp chọn được gắn vào dòng đó. -->
+    <label class="sr-only" for="maintenance-attachment-input">{{ 'qualityMaintenance.attachment.choose' | translate }}</label>
+    <input #attachmentFileInput id="maintenance-attachment-input" type="file" hidden [accept]="attachmentAccept"
+      (change)="handleAttachmentFilePicked($event)" />
+    <!-- Bảng dựng bằng cdtnn-table của core (anh Hà 20/10: không dùng bảng HTML thô); ô vẽ qua customTemplate ở cuối file. -->
+    <cdtnn-table [columns]="attachmentColumns()" [dataSources]="attachments()" [currentPage]="0" [itemPerPage]="1000"
+      [props]="{
+        paginator: false,
+        columnToggle: false,
+        rowTrackBy: trackAttachmentRow,
+        emptyMessage: (isView() ? 'qualityMaintenance.attachment.empty' : 'qualityMaintenance.attachment.hint') | translate
+      }"></cdtnn-table>
+    <!-- Nút "+" dưới bảng thêm 1 dòng trống; cuối bảng có dòng gợi ý (md dòng 105). Chế độ Xem ẩn "+". -->
+    @if (!isView()) {
+    <div class="maintenance-form__table-footer">
+      <cmm-button type="button" size="small" [outlined]="true" icon="pi pi-plus"
+        [ariaLabel]="'qualityMaintenance.attachment.add' | translate" (onClick)="addAttachment()"></cmm-button>
+      @if (attachments().length) {
+      <small class="maintenance-form__hint">{{ 'qualityMaintenance.attachment.hint' | translate }}</small>
+      }
+    </div>
+    }
+  </form>
+</div>
+
+<!-- Ô của bảng "File tài liệu đính kèm" (cdtnn-table). Đặt ngoài form để viewChild lấy được. -->
+<ng-template #attachmentActionCol let-rowData="rowData">
+  <cmm-button type="button" size="small" [text]="true" severity="danger" icon="pi pi-trash"
+    [ariaLabel]="'common.delete' | translate" (onClick)="removeAttachment(rowData)"></cmm-button>
+</ng-template>
+
+<ng-template #attachmentOrderCol let-rowData="rowData">{{ attachments().indexOf(rowData) + 1 }}</ng-template>
+
+<ng-template #attachmentCategoryCol let-rowData="rowData">
+  <cmm-select [value]="rowData.goodsCategoryId" (valueChange)="updateAttachment(rowData, { goodsCategoryId: $event })" [props]="{
+      disabled: isView() || !!rowData.documentId,
+      options: goodsCategoryOptions(),
+      optionLabel: 'label',
+      optionValue: 'value',
+      filter: true,
+      appendTo: 'body',
+      fluid: true,
+      placeholder: 'qualityMaintenance.attachment.categoryPlaceholder' | translate
+    }"></cmm-select>
+</ng-template>
+
+<ng-template #attachmentGoodsCol let-rowData="rowData">
+  <cmm-select [value]="rowData.goodsId" (valueChange)="updateAttachment(rowData, { goodsId: $event })" [props]="{
+      disabled: isView() || !!rowData.documentId,
+      options: attachmentGoodsOptions(rowData.goodsCategoryId),
+      optionLabel: 'label',
+      optionValue: 'value',
+      filter: true,
+      appendTo: 'body',
+      fluid: true,
+      placeholder: 'qualityMaintenance.placeholder.goodsId' | translate
+    }"></cmm-select>
+</ng-template>
+
+<ng-template #attachmentIssuerCol let-rowData="rowData">
+  <cmm-select [value]="rowData.issuer" (valueChange)="updateAttachment(rowData, { issuer: $event })" [props]="{
+      disabled: isView() || !!rowData.documentId,
+      options: issuerOptions(),
+      optionLabel: 'label',
+      optionValue: 'value',
+      filter: true,
+      appendTo: 'body',
+      fluid: true,
+      placeholder: 'qualityMaintenance.attachment.issuerPlaceholder' | translate
+    }"></cmm-select>
+</ng-template>
+
+<ng-template #attachmentFileCol let-rowData="rowData">
+  <div class="maintenance-form__file-cell">
+    @if (!isView() && !rowData.documentId) {
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-paperclip"
+      [label]="'qualityMaintenance.attachment.choose' | translate" (onClick)="pickAttachmentFor(rowData)"></cmm-button>
+    }
+    <span class="maintenance-form__file-name">{{ rowData.fileName || ('qualityMaintenance.attachment.noFile' | translate) }}</span>
+    @if (rowData.fileId || rowData.file) {
+    <cmm-button type="button" size="small" [text]="true" icon="pi pi-eye"
+      [ariaLabel]="'qualityMaintenance.attachment.view' | translate" (onClick)="viewAttachment(rowData, $event)"></cmm-button>
+    }
+  </div>
+</ng-template>
+
+<!-- Ô của bảng "Bộ phận thiết bị" (cdtnn-table). Đặt ngoài form để viewChild lấy được. -->
+<ng-template #partActionCol let-rowData="rowData">
+  <cmm-button type="button" size="small" [text]="true" severity="danger" icon="pi pi-trash"
+    [ariaLabel]="'common.delete' | translate" (onClick)="removePart(rowData)"></cmm-button>
+</ng-template>
+
+<ng-template #partOrderCol let-rowData="rowData">{{ parts().indexOf(rowData) + 1 }}</ng-template>
+
+<ng-template #partNameCol let-rowData="rowData">
+  <input type="text" cmmInputText [fluid]="true" [value]="rowData.partName" [disabled]="isView()"
+    [attr.maxlength]="maxLength.partName" [attr.aria-label]="'qualityMaintenance.field.partName' | translate"
+    [placeholder]="'qualityMaintenance.placeholder.partName' | translate"
+    (input)="updatePart(rowData, { partName: $any($event.target).value })" />
+</ng-template>
+
+<ng-template #partSerialCol let-rowData="rowData">
+  <input type="text" cmmInputText [fluid]="true" [value]="rowData.partSerialNo" [disabled]="isView()"
+    [attr.maxlength]="maxLength.partSerialNo" [attr.aria-label]="'qualityMaintenance.field.partSerialNo' | translate"
+    [placeholder]="'qualityMaintenance.placeholder.partSerialNo' | translate"
+    (input)="updatePart(rowData, { partSerialNo: $any($event.target).value })" />
+</ng-template>

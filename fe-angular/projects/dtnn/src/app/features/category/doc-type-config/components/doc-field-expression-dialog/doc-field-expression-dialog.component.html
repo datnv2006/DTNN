@@ -1,0 +1,222 @@
+<div class="expression-builder">
+  <div class="expression-builder__intro">
+    <i class="pi pi-info-circle"></i>
+    <span>{{ ('docType.expressionBuilder.help.' + kind) | translate }}</span>
+  </div>
+
+  @if (isConditionKind()) {
+    <div class="expression-builder__mode-grid">
+      <button type="button" class="expression-builder__mode" [class.is-active]="conditionMode() === 'default'"
+        (click)="setConditionMode('default')">
+        <i class="pi pi-check-circle"></i>
+        <strong>{{ (kind === 'visibleWhen' ? 'docType.expressionBuilder.alwaysVisible' : 'docType.expressionBuilder.alwaysEditable') | translate }}</strong>
+        <small>{{ 'docType.expressionBuilder.storeNull' | translate }}</small>
+      </button>
+      <button type="button" class="expression-builder__mode" [class.is-active]="conditionMode() === 'constant'"
+        (click)="setConditionMode('constant')">
+        <i [class]="kind === 'visibleWhen' ? 'pi pi-eye-slash' : 'pi pi-lock'"></i>
+        <strong>{{ (kind === 'visibleWhen' ? 'docType.expressionBuilder.alwaysHidden' : 'docType.expressionBuilder.alwaysReadonly') | translate }}</strong>
+        <small>{{ kind === 'visibleWhen' ? 'FALSE' : 'ALWAYS' }}</small>
+      </button>
+      <button type="button" class="expression-builder__mode" [class.is-active]="conditionMode() === 'conditional'"
+        (click)="setConditionMode('conditional')">
+        <i class="pi pi-sliders-h"></i>
+        <strong>{{ 'docType.expressionBuilder.byCondition' | translate }}</strong>
+        <small>{{ 'docType.expressionBuilder.visualOrAdvanced' | translate }}</small>
+      </button>
+    </div>
+
+    @if (conditionMode() === 'conditional') {
+      <div class="expression-builder__editor-tabs">
+        <button type="button" [class.is-active]="editorMode() === 'visual'" (click)="setEditorMode('visual')">
+          <i class="pi pi-list"></i> {{ 'docType.expressionBuilder.visualMode' | translate }}
+        </button>
+        <button type="button" [class.is-active]="editorMode() === 'raw'" (click)="setEditorMode('raw')">
+          <i class="pi pi-code"></i> {{ 'docType.expressionBuilder.advancedMode' | translate }}
+        </button>
+      </div>
+
+      @if (editorMode() === 'visual') {
+        <div class="expression-builder__combinator">
+          <span>{{ 'docType.expressionBuilder.match' | translate }}</span>
+          <cdtnn-config-select [value]="combinator()" [options]="combinatorOptions" [showClear]="false"
+            (valueChange)="combinator.set($event ?? 'AND')" />
+        </div>
+
+        <div class="expression-builder__conditions">
+          @for (row of rows(); track row.id; let index = $index) {
+            <div class="expression-builder__condition-row">
+              <span class="expression-builder__number">{{ index + 1 }}</span>
+              <div class="expression-builder__field">
+                <label [for]="'doc-field-expression-dialog-1164' + '-' + row.id" >{{ 'docType.expressionBuilder.field' | translate }}</label>
+                <cdtnn-config-select [value]="row.fieldKey" [options]="fieldOptions" [showClear]="false"
+                  (valueChange)="changeRowField(row.id, $event ?? '')" [inputId]="'doc-field-expression-dialog-1164' + '-' + row.id" />
+              </div>
+              <div class="expression-builder__operator">
+                <label [for]="'doc-field-expression-dialog-1165' + '-' + row.id" >{{ 'docType.expressionBuilder.operator' | translate }}</label>
+                <cdtnn-config-select [value]="row.operator" [options]="operatorOptions" [showClear]="false"
+                  (valueChange)="changeRowOperator(row.id, $event ?? '=')" [inputId]="'doc-field-expression-dialog-1165' + '-' + row.id" />
+              </div>
+              <div class="expression-builder__value">
+                <label [id]="'doc-field-expression-dialog-1166-label-' + row.id" [for]="'doc-field-expression-dialog-1166' + '-' + row.id">{{ 'docType.expressionBuilder.value' | translate }}</label>
+                @if (row.operator === 'IN' || row.operator === 'NOT IN') {
+                  @if (hasValueOptions(row.fieldKey)) {
+                    <cmm-multiselect [value]="row.values" (valueChange)="setMultipleValues(row.id, $event)"
+                      [props]="{ ariaLabelledBy: 'doc-field-expression-dialog-1166-label-' + row.id,
+                        options: valueOptions(row.fieldKey), optionLabel: 'label', optionValue: 'value',
+                        filter: true, showClear: true, display: 'chip',
+                        loading: isLoadingValues(row.fieldKey), scrollHeight: '280px'
+                      }" />
+                  } @else {
+                    <input cmmInputText [fluid]="true" [value]="row.values.join(', ')"
+                      [placeholder]="'docType.expressionBuilder.csvPlaceholder' | translate"
+                      (input)="setCsvValues(row.id, $any($event.target).value)" [attr.aria-label]="'docType.expressionBuilder.value' | translate" [id]="'doc-field-expression-dialog-1166' + '-' + row.id" />
+                  }
+                } @else if (hasValueOptions(row.fieldKey)) {
+                  <cdtnn-config-select [value]="row.values[0] || ''" [options]="valueOptions(row.fieldKey)"
+                    [loading]="isLoadingValues(row.fieldKey)" [showClear]="true"
+                    (valueChange)="setSingleValue(row.id, $event)" [inputId]="'doc-field-expression-dialog-1166' + '-' + row.id" />
+                } @else {
+                  <input cmmInputText [fluid]="true" [value]="row.values[0] || ''"
+                    [placeholder]="'docType.expressionBuilder.valuePlaceholder' | translate"
+                    (input)="setSingleValue(row.id, $any($event.target).value)" [attr.aria-label]="'docType.expressionBuilder.value' | translate" [id]="'doc-field-expression-dialog-1166' + '-' + row.id" />
+                }
+              </div>
+              <button type="button" class="expression-builder__delete"
+                [attr.aria-label]="'common.delete' | translate" (click)="removeCondition(row.id)">
+                <i class="pi pi-trash"></i>
+              </button>
+            </div>
+          } @empty {
+            <div class="expression-builder__empty">
+              <i class="pi pi-filter"></i>
+              {{ 'docType.expressionBuilder.noConditions' | translate }}
+            </div>
+          }
+        </div>
+        <cmm-button type="button" icon="pi pi-plus" [outlined]="true" severity="secondary"
+          [label]="'docType.expressionBuilder.addCondition' | translate" (onClick)="addCondition()" />
+      } @else {
+        <ng-container *ngTemplateOutlet="rawEditor"></ng-container>
+      }
+    }
+  } @else {
+    <div class="expression-builder__default-modes">
+      @for (mode of ['none', 'constant', 'field', 'source', 'aggregate', 'raw']; track mode) {
+        <button type="button" [class.is-active]="defaultMode() === mode" (click)="defaultMode.set($any(mode))">
+          {{ ('docType.expressionBuilder.defaultMode.' + mode) | translate }}
+        </button>
+      }
+    </div>
+
+    <div class="expression-builder__default-editor">
+      @switch (defaultMode()) {
+        @case ('none') {
+          <div class="expression-builder__empty compact">{{ 'docType.expressionBuilder.noDefaultHelp' | translate }}</div>
+        }
+        @case ('constant') {
+          <div class="expression-builder__two-cols">
+            <div>
+              <label [for]="'doc-field-expression-dialog-1167'" >{{ 'docType.expressionBuilder.constantType' | translate }}</label>
+              <cdtnn-config-select [value]="constantType()" [options]="constantTypeOptions" [showClear]="false"
+                (valueChange)="constantType.set($event ?? 'TEXT')" [inputId]="'doc-field-expression-dialog-1167'" />
+            </div>
+            @if (constantType() !== 'NULL') {
+              <div>
+                <label [for]="'doc-field-expression-dialog-1168'" >{{ 'docType.expressionBuilder.constantValue' | translate }}</label>
+                @if (constantType() === 'BOOLEAN') {
+                  <cdtnn-config-select [value]="constantValue() || 'FALSE'" [options]="booleanOptions" [showClear]="false"
+                    (valueChange)="constantValue.set($event ?? '')" [inputId]="'doc-field-expression-dialog-1168'" />
+                } @else {
+                  <input cmmInputText [fluid]="true" [type]="constantType() === 'NUMBER' ? 'number' : 'text'"
+                    [value]="constantValue()" (input)="constantValue.set($any($event.target).value)" [attr.aria-label]="'docType.expressionBuilder.constantValue' | translate" [id]="'doc-field-expression-dialog-1168'" />
+                }
+              </div>
+            }
+          </div>
+        }
+        @case ('field') {
+          <div>
+            <label [for]="'doc-field-expression-dialog-1169'" >{{ 'docType.expressionBuilder.copyFromField' | translate }}</label>
+            <cdtnn-config-select [value]="sourceFieldKey()" [options]="fieldOptions" [showClear]="true"
+              (valueChange)="sourceFieldKey.set($event ?? '')" [inputId]="'doc-field-expression-dialog-1169'" />
+          </div>
+        }
+        @case ('source') {
+          <div class="expression-builder__empty compact">{{ 'docType.expressionBuilder.sourceDefaultHelp' | translate }}</div>
+        }
+        @case ('aggregate') {
+          <div class="expression-builder__aggregate-grid">
+            <div>
+              <label [for]="'doc-field-expression-dialog-1170'" >{{ 'docType.expressionBuilder.aggregateFunction' | translate }}</label>
+              <cdtnn-config-select [value]="aggregateFunction()" [options]="aggregateFunctionOptions" [showClear]="false"
+                (valueChange)="aggregateFunction.set($event ?? 'SUM')" [inputId]="'doc-field-expression-dialog-1170'" />
+            </div>
+            <div>
+              <label [for]="'doc-field-expression-dialog-1171'" >{{ 'docType.expressionBuilder.grid' | translate }}</label>
+              <cdtnn-config-select [value]="aggregateGridKey()" [options]="gridOptions" [showClear]="true"
+                (valueChange)="onAggregateGridChanged($event ?? '')" [inputId]="'doc-field-expression-dialog-1171'" />
+            </div>
+            @if (aggregateFunction() !== 'ROW_COUNT') {
+              <div>
+                <label [for]="'doc-field-expression-dialog-1172'" >{{ 'docType.expressionBuilder.gridColumn' | translate }}</label>
+                <cdtnn-config-select [value]="aggregateFieldKey()" [options]="aggregateColumnOptions()" [showClear]="true"
+                  (valueChange)="aggregateFieldKey.set($event ?? '')" [inputId]="'doc-field-expression-dialog-1172'" />
+              </div>
+            }
+          </div>
+        }
+        @case ('raw') {
+          <ng-container *ngTemplateOutlet="rawEditor"></ng-container>
+        }
+      }
+    </div>
+  }
+
+  <div class="expression-builder__preview">
+    <div class="expression-builder__preview-header">
+      <span>{{ 'docType.expressionBuilder.preview' | translate }}</span>
+      @if (!validationError()) {
+        <span class="is-valid"><i class="pi pi-check-circle"></i> {{ 'docType.expressionBuilder.valid' | translate }}</span>
+      } @else {
+        <span class="is-invalid"><i class="pi pi-times-circle"></i> {{ validationError() }}</span>
+      }
+    </div>
+    <code>{{ preview() }}</code>
+  </div>
+
+  <div class="expression-builder__footer">
+    <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate"
+      (onClick)="handleCancel()" />
+    <cmm-button type="button" [disabled]="!!validationError()" [label]="'common.save' | translate"
+      (onClick)="handleSave()" />
+  </div>
+</div>
+
+<ng-template #rawEditor>
+  <div class="expression-builder__raw">
+    <label [for]="'doc-field-expression-dialog-1173'" >{{ 'docType.expressionBuilder.rawExpression' | translate }}</label>
+    <textarea cmmTextarea [fluid]="true" rows="5" maxlength="500" [value]="rawExpression()"
+      [placeholder]="rawPlaceholder"
+      (input)="rawChanged($any($event.target).value)" [attr.aria-label]="'docType.expressionBuilder.rawExpression' | translate" [id]="'doc-field-expression-dialog-1173'" ></textarea>
+    <div class="expression-builder__suggestions">
+      <span>{{ 'docType.expressionBuilder.suggestions' | translate }}:</span>
+      @for (field of fieldOptions; track field.value) {
+        <button type="button" (click)="rawChanged((rawExpression() + ' ' + field.value).trim())">{{ field.value }}</button>
+      }
+      @if (kind === 'defaultExpr') {
+        <button type="button" (click)="rawChanged('ROW_COUNT(GRID)')">ROW_COUNT</button>
+        <button type="button" (click)="rawChanged('SUM(GRID.FIELD)')">SUM</button>
+        <button type="button" (click)="rawChanged('COUNT_DISTINCT(GRID.FIELD)')">COUNT_DISTINCT</button>
+        <button type="button" (click)="rawChanged('FIRST_ROW(GRID.FIELD)')">FIRST_ROW</button>
+        <button type="button" (click)="rawChanged('COUNT_IF(GRID1|GRID2.FIELD, 0)')">COUNT_IF</button>
+        <button type="button" (click)="rawChanged('COUNT_FILLED(GRID1|GRID2.FIELD1|FIELD2)')">COUNT_FILLED</button>
+        <button type="button" (click)="rawChanged(textTemplateSample)">TEXT</button>
+      } @else {
+        <button type="button" (click)="rawChanged((rawExpression() + ' AND ').trimStart())">AND</button>
+        <button type="button" (click)="rawChanged((rawExpression() + ' OR ').trimStart())">OR</button>
+        <button type="button" (click)="rawChanged((rawExpression() + ' NOT ').trimStart())">NOT</button>
+      }
+    </div>
+  </div>
+</ng-template>

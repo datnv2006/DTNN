@@ -1,0 +1,42 @@
+# ---- Variables ----
+variables:
+  INVENTORY_MODULE: "inventory-service"
+  INVENTORY_IMAGE: "$INVENTORY_MODULE"
+  INVENTORY_SERVICE: "$INVENTORY_MODULE"
+
+# Điều kiện chạy — build và deploy DÙNG CHUNG anchor này (xem api-gateway.gitlab-ci.yml để
+# biết vì sao không được tách). Ngoài thư mục module phải bắt cả code dùng chung: jar nhúng
+# code library/ + common/ lúc build, sửa chúng mà không rebuild thì container chạy code cũ
+# trong khi CI vẫn báo xanh.
+.inventory_service_rules: &inventory_service_rules
+  - changes:
+      - inventory-service/**/*
+      - common/**/*
+      - library/**/*
+      - build.gradle.kts
+      - settings.gradle.kts
+      - libs.versions.toml
+      - lombok.config
+      - gradle/**/*
+      - gradlew
+      - .gitlab-ci.yml
+
+# ---- Jobs ----
+build_inventory_service:
+  extends: .build_template
+  rules: *inventory_service_rules
+  variables:
+    MODULE_DIR: "$INVENTORY_MODULE"
+    GRADLE_PROJECT: "$INVENTORY_MODULE"
+    GRADLE_TASK: "build -x test"
+    IMAGE_NAME: "$INVENTORY_IMAGE"
+    SERVICE_NAME: "$INVENTORY_SERVICE"
+
+deploy_inventory_service:
+  extends: .deploy_template
+  rules: *inventory_service_rules
+  variables:
+    IMAGE_NAME: "$INVENTORY_IMAGE"
+    SERVICE_NAME: "$INVENTORY_SERVICE"
+    MODULE_DIR: "$INVENTORY_MODULE"
+  needs: ["build_inventory_service"]

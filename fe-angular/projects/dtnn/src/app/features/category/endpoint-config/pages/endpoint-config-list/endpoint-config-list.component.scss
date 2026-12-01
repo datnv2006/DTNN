@@ -1,0 +1,128 @@
+.endpoint-config-list {
+  width: 100%;
+  box-sizing: border-box;
+
+  // Ghi chú nghiệp vụ đầu màn — khung vàng (0-tong-quan.md §3.1).
+  &__note {
+    margin-bottom: 16px;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--p-yellow-300, #fde047);
+    border-left-width: 3px;
+    border-radius: 6px;
+    background: var(--p-yellow-50, #fefce8);
+    color: var(--p-yellow-900, #713f12);
+  }
+
+  &__filter {
+    width: 100%;
+    margin-bottom: 20px;
+  }
+
+  &__filter-fields {
+    width: 100%;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: nowrap;
+  }
+
+  &__filter-field {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    label {
+      display: block;
+      margin: 0;
+      line-height: 20px;
+    }
+
+    input,
+    cmm-select {
+      width: 100%;
+    }
+  }
+
+  &__filter-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: 16px;
+  }
+
+  &__row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+
+  &__muted {
+    color: var(--p-text-muted-color);
+  }
+
+  &__name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  // Dòng phụ METHOD + địa chỉ: chữ đơn cách cho dễ soi từng ký tự đường dẫn, dài thì cắt "…",
+  // rê chuột vào xem đủ (title).
+  &__request {
+    font-family: var(--p-font-family-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Chip của lưới — màu chép từ prototype (config-field/shared/proto.css: .cf-chip--live/--on/--lock), tô thẳng
+  // thay vì dùng severity của cmm-tag vì theme dtnn_v1 đổi màu severity (vd `info` thành đỏ). Nhãn dài (Loại
+  // mang nhãn đầy đủ §1) xuống dòng trong chip thay vì bị cột cắt mất chữ. Riêng chữ của --live/--lock lấy token
+  // đậm hơn prototype vì #4e9a2e / #b76a00 trên nền chip chưa đạt tương phản 4.5:1 (WCAG AA).
+  &__chip ::ng-deep .p-tag {
+    border: 1px solid transparent;
+    white-space: normal;
+    text-align: left;
+  }
+
+  &__chip--live ::ng-deep .p-tag {
+    background: #f0f9eb;
+    border-color: #c2e7b0;
+    color: var(--p-green-700, #15803d);
+  }
+
+  &__chip--on ::ng-deep .p-tag {
+    background: var(--p-primary-50, #fff4f7);
+    border-color: var(--p-primary-200, #fed7df);
+    color: var(--p-primary-color, #c61f1b);
+  }
+
+  &__chip--lock ::ng-deep .p-tag {
+    background: #fff7e6;
+    border-color: #ffd591;
+    color: var(--p-orange-700, #c2410c);
+  }
+
+  &__wrap {
+    white-space: normal;
+  }
+
+  &__summary {
+    margin-top: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  // Dòng Hết hiệu lực hiện mờ (diem-ket-noi.md §3.2). Bảng dùng chung không nhận class theo dòng nên
+  // đánh dấu ở ô Thao tác rồi làm mờ cả <tr> chứa nó; ng-deep vì <tr> nằm trong cdtnn-table.
+  ::ng-deep tr:has(.endpoint-config-list__row-actions--inactive) > td {
+    opacity: 0.55;
+  }
+}

@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Chuỗi ký 4 bước của báo cáo — dùng cho 7/23 biểu mẫu:
+      Người lập biểu → Người kiểm tra biểu → Trưởng phòng KH&amp;QLHDT → Thủ trưởng đơn vị
+
+  TUẦN TỰ, mỗi bước một người ("đến bước của ai người đó duyệt", hanx chốt 2026-08-24).
+  Người ký khai ở WF_APPROVER_ASSIGNMENT, không khai trong file này — xem bc-ky-3-ktbq.bpmn20.xml.
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://fis.com.vn/dtnn/report">
+
+    <process id="bc-ky-4-khqlhdt" name="Duyệt báo cáo — 4 bước (KH&amp;QLHDT)" isExecutable="true">
+
+        <startEvent id="start" name="Gửi duyệt"/>
+
+        <userTask id="nguoiLap" name="Người lập biểu"/>
+        <userTask id="nguoiKiemTra" name="Người kiểm tra biểu"/>
+        <userTask id="truongPhongKHQLHDT" name="Trưởng phòng KH&amp;QLHDT"/>
+        <userTask id="thuTruongDonVi" name="Thủ trưởng đơn vị"/>
+
+        <sequenceFlow id="f0" sourceRef="start" targetRef="nguoiLap"/>
+
+        <sequenceFlow id="f1" sourceRef="nguoiLap" targetRef="g1"/>
+        <exclusiveGateway id="g1" name="Ký?"/>
+        <sequenceFlow id="f1y" sourceRef="g1" targetRef="nguoiKiemTra">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f1n" sourceRef="g1" targetRef="endRejected"/>
+
+        <sequenceFlow id="f2" sourceRef="nguoiKiemTra" targetRef="g2"/>
+        <exclusiveGateway id="g2" name="Ký?"/>
+        <sequenceFlow id="f2y" sourceRef="g2" targetRef="truongPhongKHQLHDT">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f2n" sourceRef="g2" targetRef="endRejected"/>
+
+        <sequenceFlow id="f3" sourceRef="truongPhongKHQLHDT" targetRef="g3"/>
+        <exclusiveGateway id="g3" name="Ký?"/>
+        <sequenceFlow id="f3y" sourceRef="g3" targetRef="thuTruongDonVi">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f3n" sourceRef="g3" targetRef="endRejected"/>
+
+        <sequenceFlow id="f4" sourceRef="thuTruongDonVi" targetRef="g4"/>
+        <exclusiveGateway id="g4" name="Ký?"/>
+        <sequenceFlow id="f4y" sourceRef="g4" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f4n" sourceRef="g4" targetRef="endRejected"/>
+
+
+        <endEvent id="endApproved" name="Đã duyệt"/>
+        <endEvent id="endRejected" name="Từ chối"/>
+
+    </process>
+</definitions>

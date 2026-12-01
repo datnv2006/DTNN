@@ -1,0 +1,230 @@
+@if (param.hidden !== 1) {
+  <div class="dynamic-param" [class.dynamic-param--checkbox]="param.elementType === elementTypes.CHECKBOX">
+    @if (showLabel) {
+      <label [attr.for]="controlId">
+        <span cmmText size="small">{{ param.name }}</span>
+        @if (isRequired) {
+          <span cmmText size="small" class="text-red-500">*</span>
+        }
+      </label>
+    }
+
+    @switch (param.elementType) {
+      @case (elementTypes.TEXTAREA) {
+        <textarea
+          [id]="controlId"
+          cmmTextarea
+          rows="2"
+          class="w-full"
+          [formControlName]="param.hiddenName"
+          [readOnly]="isDisabled"
+          [placeholder]="param.description || ''"
+        ></textarea>
+      }
+
+      @case (elementTypes.CHECKBOX) {
+        <cmm-checkbox
+          [inputId]="controlId"
+          [formControlName]="param.hiddenName"
+          [binary]="true"
+          [disabled]="isDisabled"
+        ></cmm-checkbox>
+      }
+
+      <!-- Lịch dùng cmm-datepicker của core: panel gắn vào body nên không bị khung popup Lập báo cáo cắt
+           (p-datepicker trần đặt panel trong dialog có thanh cuộn ⇒ phải cuộn mới chọn được). -->
+      @case (elementTypes.DATE_PICKER) {
+        <cmm-datepicker
+          [formControlName]="param.hiddenName"
+          [disabled]="isDisabled"
+          [props]="{ inputId: controlId, dateFormat: dateFormat, showIcon: true, placeholder: datePlaceholder, maxDate: maxDate, styleClass: 'w-full' }"
+        ></cmm-datepicker>
+      }
+
+      @case (elementTypes.MONTH_PICKER) {
+        @if (isQuarter) {
+          <div class="flex gap-2">
+            <cmm-select [ngModel]="quarterValue" (ngModelChange)="changeQuarter($event)" [ngModelOptions]="{ standalone: true }"
+              [props]="{ options: quarterOptions, optionLabel: 'label', optionValue: 'value', fluid: true, disabled: isDisabled }"></cmm-select>
+            <cmm-datepicker [ngModel]="quarterYear" (ngModelChange)="changeQuarterYear($event)" [ngModelOptions]="{ standalone: true }"
+              [disabled]="isDisabled" [props]="{ dateFormat: 'yy', viewMode: 'year', showIcon: true, styleClass: 'w-full' }"></cmm-datepicker>
+          </div>
+        } @else {
+        <cmm-datepicker
+          [formControlName]="param.hiddenName"
+          [disabled]="isDisabled"
+          [props]="{ inputId: controlId, dateFormat: monthFormat, viewMode: 'month', showIcon: true, showButtonBar: false, styleClass: 'w-full' }"
+        ></cmm-datepicker>
+        }
+      }
+
+      @case (elementTypes.YEAR_PICKER) {
+        <cmm-datepicker
+          [formControlName]="param.hiddenName"
+          [disabled]="isDisabled"
+          [props]="{ inputId: controlId, dateFormat: 'yy', viewMode: 'year', showIcon: true, showButtonBar: false, styleClass: 'w-full' }"
+        ></cmm-datepicker>
+      }
+
+      <!-- Selectbox / MultiSelect / RadioButton đều lấy option từ nguồn API; khác nhau ở
+           chỗ có chọn nhiều hay không. Dùng chung cmm-select cho nhất quán giao diện. -->
+      @case (elementTypes.SELECTBOX) {
+        <cmm-select
+          [formControlName]="param.hiddenName"
+          cmmValidation
+          [fieldName]="param.name"
+          [props]="{
+            inputId: controlId,
+            options: selectOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: !isRequired,
+            filter: true,
+            disabled: isDisabled,
+            fluid: true,
+            scrollHeight: isOrgUnitParam ? '320px' : undefined,
+            filterBy: gridFilterBy,
+            panelStyleClass: gridPanelClass,
+            checkmark: gridColumns.length ? true : undefined,
+            placeholder: 'reportViewer.field.selectPlaceholder' | translate
+          }"
+        >
+          @if (gridColumns.length) {
+            <ng-template #header><ng-container [ngTemplateOutlet]="gridHead" [ngTemplateOutletContext]="{ $implicit: false }" /></ng-template>
+            <ng-template #item let-option>
+              <ng-container [ngTemplateOutlet]="gridRow" [ngTemplateOutletContext]="{ $implicit: option }" />
+            </ng-template>
+          }
+        </cmm-select>
+      }
+
+      @case (elementTypes.TREE_SELECT) {
+        <cmm-treeselect
+          [inputId]="controlId"
+          [options]="treeOptions"
+          [value]="treeValue"
+          (valueChange)="handleTreeChange($event)"
+          [filter]="!treeSearchIgnoreAccents"
+          [fluid]="true"
+          [showClear]="!isRequired"
+          [disabled]="isDisabled"
+          scrollHeight="320px"
+          [placeholder]="treePlaceholder || ('reportViewer.field.selectPlaceholder' | translate)"
+          (onHide)="treeSearch = ''"
+        >
+          @if (treeSearchIgnoreAccents) {
+            <ng-template #header>
+              <div class="p-2">
+                <input cmmInputText type="search" class="w-full" placeholder="Tìm kiếm" aria-label="Tìm tên hàng" [value]="treeSearch" (input)="handleTreeSearch($event)" />
+              </div>
+            </ng-template>
+          }
+        </cmm-treeselect>
+      }
+
+      @case (elementTypes.RADIO_BUTTON) {
+        <cmm-select
+          [formControlName]="param.hiddenName"
+          cmmValidation
+          [fieldName]="param.name"
+          [props]="{
+            inputId: controlId,
+            options: selectOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: !isRequired,
+            disabled: isDisabled,
+            fluid: true,
+            placeholder: 'reportViewer.field.selectPlaceholder' | translate
+          }"
+        ></cmm-select>
+      }
+
+      @case (elementTypes.MULTI_SELECT) {
+        <cmm-multiselect
+          [formControlName]="param.hiddenName"
+          [props]="{
+            options: selectOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            disabled: isDisabled,
+            styleClass: 'w-full',
+            filterBy: gridFilterBy,
+            panelStyleClass: gridPanelClass,
+            placeholder: 'reportViewer.field.multiSelectPlaceholder' | translate
+          }"
+        >
+          @if (gridColumns.length) {
+            <ng-template #header><ng-container [ngTemplateOutlet]="gridHead" [ngTemplateOutletContext]="{ $implicit: true }" /></ng-template>
+            <ng-template #item let-option>
+              <ng-container [ngTemplateOutlet]="gridRow" [ngTemplateOutletContext]="{ $implicit: option }" />
+            </ng-template>
+          }
+        </cmm-multiselect>
+      }
+
+      @default {
+        @if (staticOptions; as options) {
+          <cmm-select
+            [formControlName]="param.hiddenName"
+            cmmValidation
+            [fieldName]="param.name"
+            [props]="{
+              inputId: controlId,
+              options,
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: !isRequired,
+              disabled: isDisabled,
+              fluid: true,
+              placeholder: 'reportViewer.field.selectPlaceholder' | translate
+            }"
+          ></cmm-select>
+        } @else {
+          <input
+            [id]="controlId"
+            type="text"
+            cmmInputText
+            cmmValidation
+            [fieldName]="param.name"
+            [fluid]="true"
+            [formControlName]="param.hiddenName"
+            [readOnly]="isDisabled"
+            [placeholder]="param.description || ''"
+            [attr.maxlength]="maxLength"
+          />
+        }
+      }
+    }
+  </div>
+}
+
+<!-- Dropdown dạng lưới (COLUMNS_SHOW / HEADERS_SHOW / SIZE_COLUMNS_SHOW) cho Selectbox + MultiSelect.
+     Chỉ thay danh sách thả xuống; ô đã chọn vẫn hiện BINDING_LABEL.
+     Dòng tiêu đề mượn ĐÚNG class danh sách/option của PrimeNG (+ ô giữ chỗ icon tích / ô tích) để theme tự áp
+     cùng padding với dòng dữ liệu ⇒ thẳng cột ở mọi preset, không đặt cứng số px. Selectbox lưới luôn bật
+     `checkmark` (mặc định của cmm-select đổi theo preset) để ô giữ chỗ icon tích luôn có thật ở dòng dữ liệu. -->
+<ng-template #gridHead let-multi>
+  <div [class]="(multi ? 'p-multiselect-list' : 'p-select-list') + ' param-grid-head'" aria-hidden="true">
+    <div [class]="multi ? 'p-multiselect-option' : 'p-select-option'">
+      @if (multi) {
+        <span class="p-checkbox"></span>
+      } @else {
+        <span class="p-icon p-select-option-blank-icon"></span>
+      }
+      <div class="param-grid-row">
+        @for (column of gridColumns; track $index) {
+          <span [style.flex]="gridFlex(column)" [title]="column.header">{{ column.header }}</span>
+        }
+      </div>
+    </div>
+  </div>
+</ng-template>
+<ng-template #gridRow let-option>
+  <div class="param-grid-row">
+    @for (cell of option.cells; track $index) {
+      <span [style.flex]="gridFlex(gridColumns[$index])" [title]="cell">{{ cell }}</span>
+    }
+  </div>
+</ng-template>

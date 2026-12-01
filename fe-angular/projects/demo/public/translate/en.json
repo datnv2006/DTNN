@@ -1,0 +1,6 @@
+{
+    "PAGINATOR.ALL_RECORDS": "All records: {{count}}",
+    "PAGINATOR.SHOW": "Show",
+    "PAGINATOR.PAGE": "{{page}} records",
+    "VALIDATION.required": "{{field}} is required"
+}

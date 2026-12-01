@@ -1,0 +1,112 @@
+<div class="goods-attribute-import-dialog">
+  <!-- HEADER -->
+  <div class="dialog-header">
+    <h4 cmmHeading class="m-0">{{ 'goodsAttribute.import.title' | translate }}</h4>
+    <cmm-button
+      type="button"
+      [text]="true"
+      icon="pi pi-times"
+      [ariaLabel]="'common.close' | translate"
+      (onClick)="handleCancel()"
+    ></cmm-button>
+  </div>
+
+  <!-- BODY -->
+  <div class="dialog-body">
+    <!-- Chưa có kết quả import thì hiện vùng tải — [DTNN] PM-293: component dùng chung theo Figma upload-base. -->
+    @if (!importSummary()) {
+      <cdtnn-file-upload
+        accept=".xlsx,.xls,.csv"
+        [maxSizeMb]="maxSizeMb"
+        [maxFiles]="1"
+        [showTemplate]="true"
+        [disabled]="importing()"
+        [files]="files()"
+        (filesChange)="onFilesChange($event)"
+        (templateDownload)="downloadTemplate()"
+      ></cdtnn-file-upload>
+    }
+
+    <!-- KẾT QUẢ IMPORT -->
+    @if (importSummary(); as result) {
+      <div class="result-card">
+        <div class="result-stats">
+          <div class="stat-badge stat-total">
+            <span class="stat-label">{{ 'goodsAttribute.import.totalRows' | translate }}</span>
+            <span class="stat-value">{{ result.totalRows }}</span>
+          </div>
+          <div class="stat-badge stat-success">
+            <span class="stat-label">{{ 'goodsAttribute.import.success' | translate }}</span>
+            <span class="stat-value">{{ result.successCount }}</span>
+          </div>
+          <div class="stat-badge stat-error">
+            <span class="stat-label">{{ 'goodsAttribute.import.error' | translate }}</span>
+            <span class="stat-value">{{ result.errorCount }}</span>
+          </div>
+        </div>
+
+        @if (result.errorCount > 0 && result.errorDetails && result.errorDetails.length > 0) {
+          <div class="error-details-box mt-3">
+            <div class="error-details-header">
+              <i class="pi pi-exclamation-triangle"></i>
+              <span>{{ 'goodsAttribute.import.errorDetailsTitle' | translate }}</span>
+            </div>
+            <ul class="error-list">
+              @for (err of result.errorDetails; track $index) {
+                <li>{{ err }}</li>
+              }
+            </ul>
+          </div>
+        }
+
+        <div class="log-info-box mt-3">
+          <i class="pi pi-info-circle"></i>
+          <span>{{ 'goodsAttribute.import.autoLogDownloadedHint' | translate }}</span>
+        </div>
+      </div>
+    }
+
+    <!-- Thông báo lỗi nếu có -->
+    @if (errorMessage()) {
+      <div class="error-box mt-3">
+        <i class="pi pi-exclamation-triangle"></i>
+        <span>{{ errorMessage() }}</span>
+      </div>
+    }
+  </div>
+
+  <!-- FOOTER -->
+  <div class="dialog-footer">
+    @if (!importSummary()) {
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        [label]="'goodsAttribute.import.btnImport' | translate"
+        icon="pi pi-check"
+        [disabled]="!selectedFile() || importing()"
+        [loading]="importing()"
+        (onClick)="handleImport()"
+      ></cmm-button>
+    } @else {
+      <cmm-button
+        type="button"
+        [label]="'goodsAttribute.import.btnChooseOther' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="clearFile()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        [label]="'common.close' | translate"
+        severity="primary"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+    }
+  </div>
+</div>

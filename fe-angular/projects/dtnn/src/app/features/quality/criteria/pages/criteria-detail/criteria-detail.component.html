@@ -1,0 +1,92 @@
+<div class="criteria-detail p-4">
+  <dtnn-quality-page-header
+    [title]="(warehouseScope ? 'qualityCriteria.warehouseForm.viewTitle' : 'qualityCriteria.form.viewTitle') | translate"
+    (back)="back.emit()">
+    <!-- Hết hiệu lực: chỉ xem — ẩn cả [Xóa] và [Chỉnh sửa], đúng prototype -->
+    @if (editable()) {
+    <cmm-button type="button" size="small" [label]="'common.delete' | translate" severity="danger" [outlined]="true"
+      icon="pi pi-trash" (onClick)="deleteRequested.emit()"></cmm-button>
+    <cmm-button type="button" size="small" [label]="'qualityCriteria.action.editDetail' | translate" icon="pi pi-pencil"
+      (onClick)="editRequested.emit()"></cmm-button>
+    }
+  </dtnn-quality-page-header>
+
+  <h5 class="criteria-detail__section">{{ 'qualityCriteria.section.info' | translate }}</h5>
+  <div class="criteria-detail__grid">
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.criteriaCode' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayCode() }}</span>
+    </div>
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.criteriaSetName' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayText(record?.criteriaSetName) }}</span>
+    </div>
+
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.goodsCategory' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayText(record?.goodsCategoryName) }}</span>
+    </div>
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.goodsName' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayText(record?.goodsName) }}</span>
+    </div>
+
+    @if (warehouseScope) {
+    <div class="criteria-detail__field criteria-detail__field--full">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.preservationMethods' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayMethods(record?.preservationMethods) }}</span>
+    </div>
+    }
+
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.effectiveDate' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayDate(record?.effectiveDate) }}</span>
+    </div>
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.expiryDate' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayDate(record?.expiryDate) }}</span>
+    </div>
+
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.status' | translate }}</span>
+      <span class="criteria-detail__value">
+        <span cmmStatusBadge [status]="record?.status === activeStatus ? 'active' : 'disabled'"
+          [statusText]="(record?.status === activeStatus ? 'common.active' : 'common.inactive') | translate"></span>
+      </span>
+    </div>
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.applyScope' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayApplyScope(record?.applyScope) }}</span>
+    </div>
+
+    @if (showRiceType()) {
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.riceType' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayText(record?.riceType) }}</span>
+    </div>
+    }
+    @if (showBrokenRate()) {
+    <div class="criteria-detail__field">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.brokenRate' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayText(record?.brokenRate) }}</span>
+    </div>
+    }
+
+    <div class="criteria-detail__field criteria-detail__field--full">
+      <span class="criteria-detail__label">{{ 'qualityCriteria.field.legalDoc' | translate }}</span>
+      <span class="criteria-detail__value">{{ displayText(record?.legalDoc) }}</span>
+    </div>
+  </div>
+
+  <h5 class="criteria-detail__section">
+    {{ (warehouseScope ? 'qualityCriteria.section.warehouseItems' : 'qualityCriteria.section.items') | translate }}
+  </h5>
+  <cdtnn-table [columns]="itemColumns" [dataSources]="items()" [props]="{
+      isShowOrder: true,
+      scrollable: true,
+      loading: itemsLoading(),
+      paginator: false,
+      emptyMessage: (warehouseScope ? 'qualityCriteria.items.warehouseEmpty' : 'qualityCriteria.items.empty') | translate
+    }">
+  </cdtnn-table>
+</div>

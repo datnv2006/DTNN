@@ -1,0 +1,10 @@
+<cdtnn-shell-frame [items]="items()" [notificationCount]="notifications.unreadCount()">
+  <router-outlet></router-outlet>
+</cdtnn-shell-frame>
+<!-- Hộp thư (kênh WEB) của RIÊNG app này — mở khi bấm chuông trên header của shell-frame. Khung neo cố định ở
+     mép trên để panel (định vị absolute top 100%) rơi đúng dưới header. -->
+@if (notificationOpen()) {
+  <div class="inbox-anchor">
+    <app-inbox-notification (notificationClosed)="notificationOpen.set(false)"></app-inbox-notification>
+  </div>
+}

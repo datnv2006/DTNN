@@ -1,0 +1,186 @@
+<div class="endpoint-config-list p-4">
+  <h4 cmmHeading class="mb-4">{{ 'endpointConfig.title' | translate }}</h4>
+
+  <!-- Ghi chú nghiệp vụ (khung vàng) — bố cục §3: Breadcrumb → ghi chú → thanh công cụ → lưới → chân lưới. -->
+  <div class="endpoint-config-list__note" role="note">
+    <span cmmText size="small">{{ 'endpointConfig.note.noSql' | translate }}</span>
+  </div>
+
+  <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="endpoint-config-list__filter">
+    <div class="endpoint-config-list__filter-fields">
+      <div class="endpoint-config-list__filter-field">
+        <label for="endpoint-config-filter-keyword"><span cmmText size="small">{{ 'endpointConfig.field.keyword' | translate }}</span></label>
+        <input id="endpoint-config-filter-keyword" type="text" cmmInputText [fluid]="true" formControlName="keyword"
+          [placeholder]="'endpointConfig.field.keywordPlaceholder' | translate" />
+      </div>
+
+      <div class="endpoint-config-list__filter-field">
+        <label for="endpoint-config-filter-type"><span cmmText size="small">{{ 'endpointConfig.field.endpointType' | translate }}</span></label>
+        <cmm-select
+          formControlName="endpointType"
+          [props]="{
+            inputId: 'endpoint-config-filter-type',
+            options: typeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            fluid: true,
+            placeholder: 'common.all' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="endpoint-config-list__filter-field">
+        <label for="endpoint-config-filter-active"><span cmmText size="small">{{ 'endpointConfig.field.active' | translate }}</span></label>
+        <cmm-select
+          formControlName="active"
+          [props]="{
+            inputId: 'endpoint-config-filter-active',
+            options: activeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            fluid: true,
+            placeholder: 'common.all' | translate
+          }"
+        ></cmm-select>
+      </div>
+    </div>
+
+    <div class="endpoint-config-list__filter-actions">
+      <cmm-button type="button" size="small" [label]="'common.reset' | translate" severity="secondary"
+        [outlined]="true" (onClick)="handleReset()"></cmm-button>
+      <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+      <cmm-button type="button" size="small" [label]="'common.addNew' | translate" icon="pi pi-plus"
+        (onClick)="handleAdd()"></cmm-button>
+    </div>
+  </form>
+
+  <cdtnn-table
+    [columns]="columns"
+    [currentPage]="facade.currentPage()"
+    [itemPerPage]="facade.pageSize()"
+    [dataSources]="facade.list()"
+    [props]="{ isShowOrder: true, colOrderName: 'common.order' | translate, loading: facade.loading(), paginator: false, emptyMessage: 'EMPTY_RECORD' | translate }"
+  >
+    <ng-template #nameColTemplate let-name let-rowData="rowData">
+      <div class="endpoint-config-list__name">
+        @if (name) {
+          <span cmmText size="small">{{ name }}</span>
+        }
+        <span class="endpoint-config-list__request" [title]="requestLine(rowData)">{{ requestLine(rowData) }}</span>
+      </div>
+    </ng-template>
+
+    <!-- Màu chip theo prototype (config-field/diem-ket-noi.js + shared/proto.css): Loại nội bộ xanh lá, bên thứ 3
+         màu chủ đạo; Xác thực có kiểu = cam; Cache = xanh lá; Dùng ở = màu chủ đạo. Ô trống hiện chữ thường như
+         prototype. Chip/ chữ dài xuống dòng thay vì bị cột cắt (xem .scss). -->
+    <ng-template #typeColTemplate let-endpointType>
+      <cmm-tag
+        class="endpoint-config-list__chip"
+        [class.endpoint-config-list__chip--live]="isInternalType(endpointType)"
+        [class.endpoint-config-list__chip--on]="!isInternalType(endpointType)"
+        [rounded]="true"
+        [value]="typeLabel(endpointType) | translate"
+      ></cmm-tag>
+    </ng-template>
+
+    <!-- Không khai xác thực riêng (trống/NONE): điểm nội bộ = đi theo phiên đăng nhập, điểm bên thứ 3 = không
+         xác thực; nói rõ để không ai tưởng là thiếu cấu hình. -->
+    <ng-template #authColTemplate let-authType let-rowData="rowData">
+      @if (hasOwnAuth(authType)) {
+        <cmm-tag class="endpoint-config-list__chip endpoint-config-list__chip--lock" [rounded]="true" [value]="authLabel(rowData) | translate"></cmm-tag>
+      } @else {
+        <span cmmText size="small" class="endpoint-config-list__muted endpoint-config-list__wrap">
+          {{ authLabel(rowData) | translate }}
+        </span>
+      }
+    </ng-template>
+
+    <ng-template #cacheColTemplate let-cacheTtlSec>
+      @if (cacheTtlSec) {
+        <cmm-tag class="endpoint-config-list__chip endpoint-config-list__chip--live" [rounded]="true" [value]="cacheTtlSec + 's'"></cmm-tag>
+      } @else {
+        <span cmmText size="small" class="endpoint-config-list__muted">—</span>
+      }
+    </ng-template>
+
+    <!-- Không có khóa ngoại nào giữ tham chiếu này, nên số 0 phải đọc ra "chưa dùng" cho rõ. -->
+    <ng-template #usedByColTemplate let-usedByCount>
+      @if (usedByCount) {
+        <cmm-tag
+          class="endpoint-config-list__chip endpoint-config-list__chip--on"
+          [rounded]="true"
+          [value]="'endpointConfig.usedBy.count' | translate: { count: usedByCount }"
+        ></cmm-tag>
+      } @else {
+        <span cmmText size="small" class="endpoint-config-list__muted">
+          {{ 'endpointConfig.usedBy.none' | translate }}
+        </span>
+      }
+    </ng-template>
+
+    <ng-template #statusColTemplate let-active>
+      <span
+        cmmStatusBadge
+        [status]="active === activeValue ? 'active' : 'disabled'"
+        [statusText]="(active === activeValue ? 'endpointConfig.status.active' : 'endpointConfig.status.inactive') | translate"
+      ></span>
+    </ng-template>
+
+    <!-- Hết hiệu lực chỉ còn Xem (diem-ket-noi.md §3.2); lớp --inactive để cả dòng hiện mờ (xem .scss). -->
+    <ng-template #actionColTemplate let-value let-rowData="rowData">
+      <div
+        class="endpoint-config-list__row-actions"
+        [class.endpoint-config-list__row-actions--inactive]="rowData.active !== activeValue"
+      >
+        <cmm-button
+          type="button"
+          [text]="true"
+          icon="pi pi-eye"
+          [ariaLabel]="'common.view' | translate"
+          (onClick)="handleView(rowData)"
+        ></cmm-button>
+        @if (rowData.active === activeValue) {
+          <cmm-button
+            type="button"
+            [text]="true"
+            icon="pi pi-pencil"
+            [ariaLabel]="'common.update' | translate"
+            (onClick)="handleEdit(rowData)"
+          ></cmm-button>
+          <cmm-button
+            type="button"
+            [text]="true"
+            severity="danger"
+            icon="pi pi-trash"
+            [ariaLabel]="'endpointConfig.action.deactivate' | translate"
+            (onClick)="handleDeactivate(rowData)"
+          ></cmm-button>
+        }
+      </div>
+    </ng-template>
+  </cdtnn-table>
+
+  <!-- Đếm CẢ danh mục, không theo bộ lọc — như prototype; khác với "Tất cả danh sách" của thanh phân trang. -->
+  @if (facade.summary(); as summary) {
+    <div class="endpoint-config-list__summary">
+      <span cmmText size="small">
+        {{ 'endpointConfig.summary.total' | translate }} <strong>{{ summary.total }}</strong>
+        {{ 'endpointConfig.summary.detail' | translate: { internal: summary.internal, external: summary.external } }}
+      </span>
+    </div>
+  }
+
+  <div class="mt-4">
+    <cdtnn-paginator
+      [props]="{
+        totalRecords: facade.totalRecords(),
+        recordPerPage: facade.pageSize(),
+        currentPage: facade.currentPage() + 1,
+        rowsPerPageOptions: pageSizeOptions
+      }"
+      (onPageChange)="handlePageChange($event)"
+    ></cdtnn-paginator>
+  </div>
+</div>

@@ -1,0 +1,193 @@
+### Server Configuration ###
+server:
+  port: 8095
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    context-path: /api
+  shutdown: graceful
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      min-spare: 20
+      max: 200
+    max-connections: 10000
+    accept-count: 1000
+    max-keep-alive-requests: 1000
+
+### Spring Configuration ###
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_business}
+    password: ${DB_PASSWORD:ENC(v2:x2IDp8NkWpcETgnKWSOzvQHUCGJKN8Vxwe1ogWfVVbdf5ZSAVLxGmfsjFjXFkDmo)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # Pool THỨ 5 trên cùng schema dtnn_business (xem CLAUDE.md §1b điểm 3). Đặt nhỏ hơn 4 service
+      # kia vì service này còn nuôi pool CSDL ĐỘNG riêng cho từng REPORT_CONNECTION.
+      pool-name: ReportServiceDBPool
+      minimum-idle: 3
+      maximum-pool-size: 10
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 60000
+      connection-test-query: SELECT 1 FROM DUAL
+      leak-detection-threshold: 0
+      validation-timeout: 15000
+      read-only: false
+      allow-pool-suspension: true
+  data:
+    jdbc:
+      repositories:
+        enabled: false
+    # Cùng URI với 4 service kia (Mongo `admin_log` dùng chung). Bản port từ report-tool KHÔNG có
+    # khối này, nên Spring rơi về mặc định localhost:27017 -> MongoHealthIndicator timeout 30s ->
+    # /actuator/health trả 503 -> container `health=unhealthy` -> job deploy FAIL, dù ứng dụng
+    # khởi động hoàn toàn bình thường (đo thật trên CI 2026-08-28, pipeline #590322).
+    #
+    # KHÔNG bật auto-index-creation ở đây: chỉ service GHI Mongo (category-service) mới cần.
+    mongodb:
+      uri: ${MONGODB_URI:ENC(v2:Cd9pWVnIaXGHc8rz+6AAtCykHOHagvdehJqXAYB6BzfOuZjEfHcoq8StUcWX2wEBk+IgJgnzqTNxySZlt+gMKv7kYb32Weu2GE76uTlm3j2b3Y8llR5gR2PIIR7Xj0WWkj/sgPzt5Q6L6/uaJ8OHLA==)}
+  sql:
+    init:
+      continue-on-error: true
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        highlight_sql: true
+        jdbc:
+          batch_size: 100
+          fetch_size: 500
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 100
+        generate_statistics: false
+
+  ### Other Spring Configurations ###
+  application:
+    name: report-service
+  banner.location: default
+  jackson:
+    time-zone: GMT+7
+  freemarker:
+    check-template-location: false
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  task:
+    scheduling:
+      # >1 để heartbeat lease của hàng đợi xuất offline không bị đói luồng khi @Scheduled khác chạy.
+      pool:
+        size: ${SCHEDULING_POOL_SIZE:5}
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+
+### MyBatis (không dùng, khai để tắt tường minh như các service khác) ###
+mybatis:
+  enabled: false
+
+### Actuators ###
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  show-actuator: true
+
+### JasperReports (engine classpath — luồng phụ, template chính lấy từ kho lưu trữ) ###
+jasper:
+  reports:
+    path: classpath:reports/
+    compile-on-startup: false
+    cache-templates: true
+
+### Cấu hình phân hệ báo cáo động ###
+report:
+  # Khóa mã hóa/giải mã password trong REPORT_CONNECTION (PasswordEncrypter: AES-256-GCM, khóa AES =
+  # SHA-256 của chuỗi này). Tối thiểu 24 ký tự; ngắn hơn thì fail-fast lúc khởi động. Default bọc
+  # ENC(v2:...) (jasypt) để không để chữ rõ trong repo — GIÁ TRỊ không đổi so với trước.
+  #
+  # Có default ở đây cho khớp cách làm của các cấu hình khác trong file này (DB/Mongo/MinIO/
+  # Keycloak đều có default) — job deploy chỉ ghi ra .env những biến ĐƯỢC đặt trong GitLab, biến
+  # không đặt thì rơi về default này.
+  #
+  # ⚠️ HAI ĐIỀU PHẢI BIẾT:
+  # 1. Default (dù bọc ENC) vẫn giải được bởi ai có MASTER_PASSWORD + mã nguồn. Chấp nhận được ở
+  #    DEV; lên môi trường thật thì đặt biến
+  #    REPORT_KEY_ENCRYPT (đã khai sẵn trong danh sách của job deploy ở .gitlab-ci.yml).
+  # 2. ĐỔI KHÓA LÀ MẤT DỮ LIỆU MỀM: mọi password đã mã hóa bằng khóa cũ không giải được nữa,
+  #    báo cáo không kết nối được CSDL nguồn và thông báo lỗi không chỉ ra nguyên nhân.
+  key-encrypt: ${REPORT_KEY_ENCRYPT:ENC(v2:YrWjofNFzuqn4zYpJ3qOSZTX7rT44EncicWug+l6QxaL4wFLMLQO3yT7kGPhlMvmXvVkGU62MnjI4cvITvlysxa0PSL/VZ0XfxlXTTIH/kM=)}
+  # Thực thi báo cáo (tối ưu RAM — xem benchmark ExportBenchmark)
+  execution:
+    virtualizer:
+      # Đẩy trang đã render ra file swap để giảm RAM giai đoạn fill (cần gạt lớn nhất).
+      enabled: ${REPORT_VIRTUALIZER_ENABLED:true}
+      # Số trang giữ trong RAM trước khi swap ra đĩa.
+      max-pages-in-memory: ${REPORT_VIRTUALIZER_MAX_PAGES:100}
+      # Thư mục swap; rỗng = java.io.tmpdir.
+      swap-dir: ${REPORT_VIRTUALIZER_DIR:}
+    # Giới hạn số lần xuất NẶNG chạy song song (RAM = RAM_1_báo_cáo × số này).
+    max-concurrent: ${REPORT_MAX_CONCURRENT_EXPORT:4}
+    # Chờ tối đa (ms) để giành suất xuất; hết thì trả lỗi bận.
+    acquire-timeout-ms: ${REPORT_EXPORT_ACQUIRE_TIMEOUT_MS:120000}
+  # Pool CSDL động (mỗi REPORT_CONNECTION = 1 HikariDataSource) — xem DynamicDataSourceManager.
+  # Từng property trong REPORT_CONNECTION (dạng "key==value") vẫn ghi đè giá trị mặc định dưới đây.
+  dynamic-pool:
+    maximum-pool-size: ${REPORT_DYN_POOL_MAX:10}
+    minimum-idle: ${REPORT_DYN_POOL_MIN_IDLE:0}
+    connection-timeout-ms: ${REPORT_DYN_POOL_CONN_TIMEOUT_MS:30000}
+    # Idle quá lâu -> Hikari đóng connection (chỉ tác dụng khi minimum-idle < maximum-pool-size).
+    idle-timeout-ms: ${REPORT_DYN_POOL_IDLE_TIMEOUT_MS:600000}
+    # Tuổi thọ tối đa 1 connection; nên thấp hơn timeout cắt kết nối của DB/firewall tầng dưới.
+    max-lifetime-ms: ${REPORT_DYN_POOL_MAX_LIFETIME_MS:1800000}
+    # Chu kỳ quét + ngưỡng tuổi: pool sống lâu hơn khoảng này sẽ được gỡ để dựng lại theo cấu hình
+    # mới (hội tụ eventual cross-node <= ~2x giá trị này). Cần schedule.enabled=true.
+    refresh-interval-ms: ${REPORT_DYN_POOL_REFRESH_MS:600000}
+  # Hàng đợi xuất offline
+  offline:
+    claim-batch-size: ${REPORT_OFFLINE_CLAIM_BATCH:50}
+    core-pool-size: ${REPORT_POOL_CORE:5}
+    max-pool-size: ${REPORT_POOL_MAX:10}
+    queue-capacity: ${REPORT_POOL_CAPACITY:2000}
+    # Lease + heartbeat (an toàn active-active): node xử lý gia hạn lease mỗi heartbeat-ms;
+    # lease-ms phải > vài lần heartbeat-ms để job đang chạy không bị reclaim nhầm.
+    lease-ms: ${REPORT_OFFLINE_LEASE_MS:120000}
+    heartbeat-ms: ${REPORT_OFFLINE_HEARTBEAT_MS:30000}
+
+### Scheduler ###
+schedule:
+  # Tắt toàn bộ @Scheduled (dispatch offline + làm mới pool CSDL động) — xem SchedulingConfig.
+  enabled: ${SCHEDULE_ENABLED:true}
+  # Chu kỳ quét hàng đợi xuất offline (đẩy job sang executor).
+  offline-dispatch-delay-ms: ${SCHEDULE_OFFLINE_DELAY_MS:5000}
+
+### Logging ###
+logging:
+  level:
+    com.fis: debug
+    com.business.common: debug
+    net.sf.jasperreports: warn
+    org.hibernate.SQL: info
+    org.hibernate.orm.jdbc.bind: info
+    org.hibernate.orm.connections.pooling: warn
+    com.zaxxer.hikari: info
+    org.hibernate.dialect.Dialect: error
+    org.springdoc.core.events: error
+    org.springframework.security: info

@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Chuỗi ký 4 bước của Sổ theo dõi bảo quản (M05-HD) — trang bìa:
+      Thủ kho (1) → Trưởng điểm kho (2) → Trưởng phòng KTBQ (3) → Chi cục trưởng (4)
+  TUẦN TỰ, mỗi bước một người. Đủ 4 chân ký mới Đã duyệt (So-bao-quan.md:155 → QLCL 0-Tong-quan.md §5).
+
+  Người ký = signRole × scopeLevel (fis-approval, cùng khuôn BPMN nhập/xuất); mã vai lấy AP_DOMAIN TYPE=SIGN_ROLE.
+  Leo cây kho từ PRESERVATION_BOOK.WAREHOUSE_ID (nút Ngăn/Lô) lên SITE / BRANCH.
+  Bước Thủ kho: mặc định thủ kho của ĐIỂM KHO (KEEPER@SITE), chọn lại được người ký qua signer-plan / signers
+  (WF_APPROVER_ASSIGNMENT riêng hồ sơ) — hanx 17/10. Ký từng DÒNG nhật ký là người kiểm tra lần đó, KHÔNG qua quy trình này.
+
+  ⚠ name của userTask = CHỮ NEO đặt chữ ký trên PDF (ApprovalEngine truyền stepName làm anchorText; bên ký lấy
+  lần xuất hiện CUỐI, không phân biệt hoa thường). Phải trùng tiêu đề 4 cột ký của mẫu so-theo-doi-bao-quan-m05-hd.docx.
+-->
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xmlns:flowable="http://flowable.org/bpmn"
+             targetNamespace="http://fis.com.vn/dtnn/quality">
+    <process id="so-bq-ky-4-buoc" name="Ký duyệt Sổ theo dõi bảo quản — 4 bước" isExecutable="true">
+        <startEvent id="start" name="Gửi duyệt"/>
+
+        <userTask id="thuKho" name="Thủ kho">
+            <extensionElements><flowable:properties>
+                <flowable:property name="signRole" value="KEEPER"/>
+                <flowable:property name="scopeLevel" value="SITE"/>
+            </flowable:properties></extensionElements>
+        </userTask>
+        <userTask id="truongDiemKho" name="Trưởng điểm kho">
+            <extensionElements><flowable:properties>
+                <flowable:property name="signRole" value="SITE_HEAD"/>
+                <flowable:property name="scopeLevel" value="SITE"/>
+            </flowable:properties></extensionElements>
+        </userTask>
+        <userTask id="truongPhongKtbq" name="Trưởng phòng KTBQ">
+            <extensionElements><flowable:properties>
+                <flowable:property name="signRole" value="QUALITY_HEAD"/>
+                <flowable:property name="scopeLevel" value="BRANCH"/>
+            </flowable:properties></extensionElements>
+        </userTask>
+        <userTask id="ktChiCucTruong" name="Chi cục trưởng">
+            <extensionElements><flowable:properties>
+                <flowable:property name="signRole" value="BRANCH_LEADER"/>
+                <flowable:property name="scopeLevel" value="BRANCH"/>
+            </flowable:properties></extensionElements>
+        </userTask>
+
+        <!-- Bước 1: Thủ kho -->
+        <sequenceFlow id="f0" sourceRef="start" targetRef="thuKho"/>
+        <sequenceFlow id="f1" sourceRef="thuKho" targetRef="g1"/>
+        <exclusiveGateway id="g1" name="Thủ kho ký?"/>
+        <sequenceFlow id="f1y" sourceRef="g1" targetRef="truongDiemKho">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f1n" sourceRef="g1" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- Bước 2: Trưởng điểm kho -->
+        <sequenceFlow id="f2" sourceRef="truongDiemKho" targetRef="g2"/>
+        <exclusiveGateway id="g2" name="Trưởng điểm kho ký?"/>
+        <sequenceFlow id="f2y" sourceRef="g2" targetRef="truongPhongKtbq">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f2n" sourceRef="g2" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- Bước 3: Trưởng phòng KTBQ -->
+        <sequenceFlow id="f3" sourceRef="truongPhongKtbq" targetRef="g3"/>
+        <exclusiveGateway id="g3" name="Trưởng phòng KTBQ ký?"/>
+        <sequenceFlow id="f3y" sourceRef="g3" targetRef="ktChiCucTruong">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f3n" sourceRef="g3" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <!-- Bước 4: Chi cục trưởng (đổi tên 28/10 từ "KT.Chi cục trưởng": mẫu M05-HD in "CHI CỤC TRƯỞNG" theo
+             So-bao-quan.md — tên bước là chữ neo khung ký nên phải trùng; id giữ nguyên) -->
+        <sequenceFlow id="f4" sourceRef="ktChiCucTruong" targetRef="g4"/>
+        <exclusiveGateway id="g4" name="Chi cục trưởng ký?"/>
+        <sequenceFlow id="f4y" sourceRef="g4" targetRef="endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="f4n" sourceRef="g4" targetRef="endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+        </sequenceFlow>
+
+        <endEvent id="endApproved" name="Đã duyệt"/>
+        <endEvent id="endRejected" name="Từ chối"/>
+    </process>
+</definitions>

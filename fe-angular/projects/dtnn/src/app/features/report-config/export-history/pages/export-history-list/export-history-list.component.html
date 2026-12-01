@@ -1,0 +1,153 @@
+<!-- Không tự thêm padding bao ngoài: khung shell đã lo lề theo Figma (pad 12/20, gap 4 dưới breadcrumb) -->
+<div class="report-list">
+  <!--
+    Figma khung `First page` (24/09): MỘT card (nền surface/default, viền border/subtle, bo 12,
+    pad 20, gap 12) chứa cả header + lọc + bảng; đường kẻ ngăn phần lọc với bảng.
+  -->
+  <section class="report-list__card">
+    <div class="report-list__header">
+      <h4 cmmHeading fontSize="24px" weight="bold" class="report-list__title">{{ 'exportHistory.title' | translate }}</h4>
+
+      <!-- Figma: nút cấp trang (Làm mới…) dồn bên phải hàng tiêu đề, không còn nằm chung hàng Đặt lại/Tìm kiếm -->
+      <div class="report-list__header-actions">
+        <cmm-button
+          type="button"
+          size="small"
+          [label]="'exportHistory.action.refresh' | translate"
+          icon="pi pi-refresh"
+          severity="secondary"
+          [outlined]="true"
+          (onClick)="handleRefresh()"
+        ></cmm-button>
+      </div>
+    </div>
+
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="report-list__filter">
+      <div class="report-list__filter-fields">
+        <div class="report-list__filter-field">
+          <label for="export-history-list-reportCode"><span cmmText size="small">{{ 'exportHistory.field.reportCode' | translate }}</span></label>
+          <input id="export-history-list-reportCode"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="reportCode"
+            [maxlength]="maxLength.REPORT_CODE"
+            [placeholder]="'exportHistory.field.reportCodePlaceholder' | translate"
+          />
+        </div>
+        <div class="report-list__filter-field">
+          <label for="export-history-list-reportName"><span cmmText size="small">{{ 'exportHistory.field.reportName' | translate }}</span></label>
+          <input id="export-history-list-reportName"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="reportName"
+            [maxlength]="maxLength.REPORT_NAME"
+            [placeholder]="'exportHistory.field.reportNamePlaceholder' | translate"
+          />
+        </div>
+        <div class="report-list__filter-field">
+          <label for="export-history-list-note"><span cmmText size="small">{{ 'exportHistory.field.note' | translate }}</span></label>
+          <input id="export-history-list-note"
+            type="text"
+            cmmInputText
+            [fluid]="true"
+            formControlName="note"
+            [maxlength]="maxLength.NOTE"
+            [placeholder]="'exportHistory.field.notePlaceholder' | translate"
+          />
+        </div>
+        <div class="report-list__filter-field">
+          <label for="export-history-list-status"><span cmmText size="small">{{ 'exportHistory.field.status' | translate }}</span></label>
+          <cmm-select
+            formControlName="status"
+            [props]="{
+              inputId: 'export-history-list-status',
+              options: statusOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              showClear: true,
+              fluid: true,
+              placeholder: 'exportHistory.field.statusPlaceholder' | translate
+            }"
+          ></cmm-select>
+        </div>
+      </div>
+
+      <!-- Figma: Đặt lại (outlined) TRƯỚC — Tìm kiếm (primary) SAU, căn phải -->
+      <div class="report-list__filter-actions">
+        <cmm-button
+          type="button"
+          size="small"
+          severity="secondary"
+          [outlined]="true"
+          icon="pi pi-replay"
+          [label]="'common.resetFilter' | translate"
+          (onClick)="handleReset()"
+        ></cmm-button>
+        <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+      </div>
+    </form>
+
+    <hr class="report-list__divider" />
+
+    <cdtnn-table
+      [columns]="columns"
+      [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()"
+      [dataSources]="facade.list()"
+      [props]="{
+        isShowOrder: true,
+        colOrderName: 'STT',
+        scrollable: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }"
+    >
+      <ng-template #statusColTemplate let-status let-rowData="rowData">
+        <span
+          cmmStatusBadge
+          [status]="statusBadge(status)"
+          [statusText]="statusLabel(status)"
+          [pTooltip]="rowData.errorMessage || ''"
+        ></span>
+      </ng-template>
+
+      <ng-template #sizeColTemplate let-value>
+        <span class="report-list__numeric">{{ displaySize(value) }}</span>
+      </ng-template>
+
+      <ng-template #dateColTemplate let-value>{{ displayDate(value) }}</ng-template>
+
+      <ng-template #actionColTemplate let-value let-rowData="rowData">
+        <cmm-button
+          type="button"
+          [text]="true"
+          icon="pi pi-download"
+          [disabled]="!facade.canDownload(rowData)"
+          [loading]="facade.downloadingId() === rowData.reportExportHistoryId"
+          [pTooltip]="
+            facade.canDownload(rowData)
+              ? ('exportHistory.action.download' | translate)
+              : ('exportHistory.action.downloadDisabled' | translate)
+          "
+          [ariaLabel]="'exportHistory.action.download' | translate"
+          (onClick)="handleDownload(rowData)"
+        ></cmm-button>
+      </ng-template>
+    </cdtnn-table>
+
+    <div>
+      <cdtnn-paginator
+        [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }"
+        (onPageChange)="handlePageChange($event)"
+      ></cdtnn-paginator>
+    </div>
+  </section>
+</div>

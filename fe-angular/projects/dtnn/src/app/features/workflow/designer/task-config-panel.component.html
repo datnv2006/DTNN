@@ -1,0 +1,126 @@
+<div class="task-config">
+  <div class="task-config__header">
+    <span class="task-config__title">
+      <i class="pi pi-cog"></i>
+      {{ 'workflow.taskConfig.title' | translate }}
+    </span>
+    <span class="task-config__step">
+      {{ isEditable() ? stepLabel() : ('workflow.taskConfig.hint' | translate) }}
+    </span>
+  </div>
+
+  @if (isEditable()) {
+    <div class="task-config__body" [formGroup]="form">
+
+      <!-- Nhóm 1: ai thực hiện — chỉ userTask, nhóm gom không có người thực hiện -->
+      @if (isUserTask()) {
+        <div class="task-config__field">
+          <label for="task-config-panel-signRole"><span cmmText size="small">{{ 'workflow.taskConfig.signRole' | translate }}</span></label>
+          <cmm-select
+            formControlName="signRole"
+            [props]="{
+              inputId: 'task-config-panel-signRole',
+              options: signRoleOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true,
+              disabled: readOnly
+            }"
+          ></cmm-select>
+        </div>
+
+        <div class="task-config__field">
+          <label for="task-config-panel-scopeLevel"><span cmmText size="small">{{ 'workflow.taskConfig.scopeLevel' | translate }}</span></label>
+          <cmm-select
+            formControlName="scopeLevel"
+            [props]="{
+              inputId: 'task-config-panel-scopeLevel',
+              options: scopeLevelOptions(),
+              optionLabel: 'label',
+              optionValue: 'value',
+              fluid: true,
+              disabled: readOnly
+            }"
+          ></cmm-select>
+        </div>
+
+        <cdtnn-warehouse-sign-role-table
+          [rows]="warehouseRows()"
+          [roleOptions]="warehouseRoleOptions()"
+          [scopeOptions]="scopeLevelOptions()"
+          [warehouseRoots]="warehouseTree()"
+          [readOnly]="readOnly"
+          (rowsChange)="onWarehouseRowsChange($event)"
+        />
+
+        <div class="task-config__field task-config__field--due">
+          <div class="task-config__due-value">
+            <label for="task-config-panel-dueValue"><span cmmText size="small">{{ 'workflow.taskConfig.dueTime' | translate }}</span></label>
+            <input id="task-config-panel-dueValue"
+              type="number"
+              min="1"
+              step="1"
+              inputmode="numeric"
+              cmmInputText
+              [fluid]="true"
+              formControlName="dueValue"
+              (blur)="onDueBlur()"
+              [placeholder]="'workflow.taskConfig.dueTimePlaceholder' | translate"
+            />
+          </div>
+          <div class="task-config__due-unit">
+            <label for="task-config-panel-dueUnit"><span cmmText size="small">{{ 'workflow.taskConfig.dueUnit' | translate }}</span></label>
+            <cmm-select
+              formControlName="dueUnit"
+              [props]="{
+                inputId: 'task-config-panel-dueUnit',
+                options: unitOptions(),
+                optionLabel: 'label',
+                optionValue: 'value',
+                fluid: true,
+                disabled: readOnly
+              }"
+            ></cmm-select>
+          </div>
+        </div>
+
+        <p class="task-config__hint">{{ 'workflow.taskConfig.roleScopeHint' | translate }}</p>
+      }
+
+      <!-- Nhóm 2: bước nghiệp vụ — CHỈ 2 field runtime đọc (document-dynamic). Field khác giữ nguyên trong XML. -->
+      <p class="task-config__section">{{ 'workflow.taskConfig.businessGroup' | translate }}</p>
+
+      <!-- Bước VÀ nhóm: docType của nhóm là mã mà rẽ nhánh `${docTypeCode == '…'}` định tuyến tới -->
+      <div class="task-config__field">
+        <label for="task-config-panel-docType"><span cmmText size="small">{{ 'workflow.taskConfig.docType' | translate }}</span></label>
+        <cmm-select
+          formControlName="docType"
+          [props]="{
+            inputId: 'task-config-panel-docType',
+            options: docTypeOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            filter: true,
+            fluid: true,
+            disabled: readOnly,
+            placeholder: 'workflow.taskConfig.docTypePlaceholder' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="task-config__field">
+        <label for="task-config-panel-treeLabel"><span cmmText size="small">{{ 'workflow.taskConfig.treeLabel' | translate }}</span></label>
+        <input
+          id="task-config-panel-treeLabel"
+          cmmInputText
+          [fluid]="true"
+          formControlName="treeLabel"
+          [readOnly]="readOnly"
+          [placeholder]="'workflow.taskConfig.treeLabelPlaceholder' | translate"
+        />
+      </div>
+
+      <p class="task-config__hint">{{ 'workflow.taskConfig.emptyMeansAll' | translate }}</p>
+    </div>
+  }
+</div>

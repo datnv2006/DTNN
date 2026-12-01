@@ -1,0 +1,466 @@
+stages:
+  - build
+  - deploy
+
+# Cổng duy nhất quyết định pipeline có chạy hay không.
+#   - CHỈ chạy trên main/master. Nhánh khác, merge request, tag: không chạy.
+#   - auto_cancel: có commit mới thì pipeline cũ bị huỷ ngay, tránh cảnh pipeline cũ chạy chậm
+#     hơn rồi deploy đè image cũ lên image mới (runner chạy nối tiếp nên rất dễ xảy ra).
+#
+# Khuôn này chép từ CodeDEV/backend/.gitlab-ci.yml để 2 repo hành xử giống nhau.
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH =~ /^(main|master)$/'
+    - when: never
+  auto_cancel:
+    on_new_commit: interruptible
+
+# Deploy app DTNN (projects/dtnn) — KHÔNG deploy app chính của đối tác (repo-web-cdtnn).
+#
+# Runner SSH sang 10.15.24.72, checkout đúng commit, docker build tại chỗ, push image lên
+# registry local rồi docker compose up.
+#
+# Node 10.15.24.72 phải được chuẩn bị TRƯỚC (một lần) — phần lớn đã có sẵn do backend dùng chung:
+#   - docker + docker compose plugin
+#   - registry: docker run -d --name registry --restart=always -p 5000:5000 registry:2
+#   - /etc/docker/daemon.json: {"insecure-registries":["10.15.24.72:5000"]}
+#   - docker network create dtnn-net            (đã tồn tại)
+#   - git clone <repo> /opt/dtnn/fe-angular     (remote URL nhúng deploy token — CI chỉ fetch,
+#     không set-url, để token không bị ghi vào .git/config theo từng job)
+#   - Nexus 10.15.24.36:8081 phải tới được từ .72 (scope @cdtnn-core trong .npmrc)
+variables:
+  DEPLOY_HOST: "10.15.24.72"
+  DEPLOY_USER: "root"
+  DOCKER_REGISTRY: "10.15.24.72:5000"
+  REMOTE_DIR: "/opt/dtnn/fe-angular"
+  IMAGE_NAME: "dtnn-fe"
+  MODULE_DIR: "projects/dtnn"
+  GIT_DEPTH: "1"
+
+# Mật khẩu SSH lấy từ biến CI/CD `DEPLOY_SSH_PASSWORD` (Settings > CI/CD > Variables, bật
+# Masked + Protected). TUYỆT ĐỐI không hardcode vào file này — file này nằm trong git.
+.ssh_setup: &ssh_setup
+  # mirror Alpine thỉnh thoảng lỗi tạm thời -> thử lại 3 lần thay vì hỏng cả job
+  - |
+    for i in 1 2 3; do
+      apk add --no-cache openssh-client sshpass && break
+      echo "apk lần $i thất bại, thử lại sau 5s"; sleep 5
+    done
+    command -v sshpass >/dev/null || { echo 'Không cài được sshpass'; exit 1; }
+  - |
+    if [ -z "$DEPLOY_SSH_PASSWORD" ]; then
+      echo 'Thiếu biến CI/CD DEPLOY_SSH_PASSWORD (Settings > CI/CD > Variables, Masked+Protected)'
+      exit 1
+    fi
+  - mkdir -p ~/.ssh && chmod 700 ~/.ssh
+  - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+  # ConnectTimeout + ServerAlive: sshd không phản hồi thì job fail sau ~3 phút thay vì treo tới
+  # hết job timeout (mặc định 1h).
+  - |
+    remote() {
+      sshpass -p "$DEPLOY_SSH_PASSWORD" ssh \
+        -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=20 \
+        -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+        "$DEPLOY_USER@$DEPLOY_HOST" "set -e; $1"
+    }
+  # remote_put <duong-dan-dich> : noi dung lay tu stdin, di qua kenh SSH.
+  # Dung de day script tu RUNNER sang host thay vi doc ban co san trong clone cua host — clone do
+  # co the dang o commit CU neu pipeline khong co job build nao khop `changes:`.
+  # `umask 077`: file tam nam tren host dung chung, khong de world-readable.
+  # Khuon chep tu CodeDEV/backend/.gitlab-ci.yml de 2 repo hanh xu giong nhau.
+  - |
+    remote_put() {
+      sshpass -p "$DEPLOY_SSH_PASSWORD" ssh \
+        -o StrictHostKeyChecking=no \
+        -o ConnectTimeout=20 \
+        -o ServerAliveInterval=30 -o ServerAliveCountMax=6 \
+        "$DEPLOY_USER@$DEPLOY_HOST" "set -e; umask 077; cat > '$1'"
+    }
+
+# Chỉ chạy khi thứ ẢNH HƯỞNG tới app DTNN thay đổi.
+#
+# Vì sao phải bắt cả file ở gốc repo, không chỉ projects/dtnn:
+#   - package.json / pnpm-lock.yaml : dependency của app này nằm trong đó
+#   - angular.json                  : khai project `dtnn` (build target, styles, assets)
+#   - tsconfig.json                 : resolveJsonModule — thiếu là import .json vỡ
+#   - biome.json                    : phạm vi lint; Dockerfile chạy `pnpm lint`
+#   - .npmrc / pnpm-workspace.yaml  : registry Nexus + minimumReleaseAge cho bước install
+#
+# KHÔNG bắt `src/**`: app DTNN đã cắt sạch phụ thuộc vào đó (kiểm bằng
+# projects/dtnn/scripts/_check-isolation.py — 0 file đối tác trong bundle; script đó là công cụ
+# chạy tay của DEV, KHÔNG có trên git nên tìm trong repo sẽ không thấy). Base code đối tác
+# đổi thì pipeline này KHÔNG chạy, đúng như thiết kế.
+# ⚠️ IMAGE_NAME / MODULE_DIR / *_FE_PORT là biến GLOBAL ở khối `variables:` đầu file — chúng chỉ
+# đúng cho app `dtnn`. Mọi job của app KHÁC phải OVERRIDE chúng ở CẤP JOB (khối `variables:` riêng),
+# không thì 2 app build ra cùng image name và deploy đè cổng nhau.
+.log_rules: &log_rules
+  - changes:
+      - projects/log/**/*
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - angular.json
+      - tsconfig.json
+      - biome.json
+      - .npmrc
+      - .gitlab-ci.yml
+
+build_log_fe:
+  stage: build
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  rules: *log_rules
+  interruptible: true
+  variables:
+    IMAGE_NAME: "log-fe"
+    MODULE_DIR: "projects/log"
+  before_script: *ssh_setup
+  script:
+    - echo "Đồng bộ mã nguồn về $DEPLOY_HOST:$REMOTE_DIR @ $CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR         && git fetch --all --prune         && git checkout -f $CI_COMMIT_SHA"
+    # Xem giải thích ở build_dtnn_fe: chặn trước khi build, để lỗi nói đúng nguyên nhân thay vì
+    # "project log không tồn tại" hoặc lint bỏ qua ~90 file trong im lặng.
+    - echo "Kiểm 4 file cấu hình còn khai báo app LOG"
+    - remote "cd $REMOTE_DIR && node projects/log/reapply.mjs --check"
+    - echo "Building image $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR         && docker build -f $MODULE_DIR/Dockerfile -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA .         && docker tag $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA $DOCKER_REGISTRY/$IMAGE_NAME:latest         && docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA         && docker push $DOCKER_REGISTRY/$IMAGE_NAME:latest"
+
+deploy_log_fe:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  rules: *log_rules
+  interruptible: false
+  dependencies: []
+  needs: ["build_log_fe"]
+  variables:
+    IMAGE_NAME: "log-fe"
+    MODULE_DIR: "projects/log"
+  before_script: *ssh_setup
+  script:
+    - echo "Deploy $IMAGE_NAME trên $DEPLOY_HOST cổng ${LOG_FE_PORT:-8101}"
+    - |
+      remote "cd $REMOTE_DIR/$MODULE_DIR         && export DOCKER_REGISTRY=$DOCKER_REGISTRY IMAGE_NAME=$IMAGE_NAME LOG_FE_PORT=${LOG_FE_PORT:-8101}         && docker compose pull         && docker compose up -d --force-recreate         && docker image prune -f"
+    # Mốc "app này đang chạy commit nào" — `ci/check-deploy-drift.sh` đọc file này.
+    # Ghi SAU khi `docker compose up` thành công, KHÔNG ghi trước: ghi trước là mốc nói dối khi
+    # deploy vỡ giữa đường, và lần drift check sau sẽ báo OK cho một app đang chạy bản cũ.
+    # File bị .gitignore (mốc runtime của host, không phải mã nguồn).
+    - remote "printf '%s' '$CI_COMMIT_SHA' > $REMOTE_DIR/$MODULE_DIR/.deployed-sha"
+    # Cùng lý do như .deploy_template của backend: `docker compose up -d` trả 0 ngay cả khi
+    # container chết sau đó (vd nginx.conf sai cú pháp). Đợi HEALTHCHECK, và kiểm RestartCount —
+    # healthy MỘT LẦN chưa đủ, container có thể healthy rồi chết mà CI vẫn xanh.
+    - |
+      remote "
+        name='$IMAGE_NAME-web'
+        ok=0
+        for i in \$(seq 1 30); do
+          sleep 5
+          st=\$(docker inspect -f '{{.State.Status}}' \"\$name\" 2>/dev/null || echo missing)
+          hs=\$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \"\$name\" 2>/dev/null || echo none)
+          if [ \"\$st\" != running ]; then break; fi
+          if [ \"\$hs\" = healthy ]; then ok=1; break; fi
+          if [ \"\$hs\" = none ] && [ \"\$i\" -ge 6 ]; then ok=1; break; fi
+        done
+        echo \"\$name: status=\$st health=\$hs\"
+        if [ \"\$ok\" != 1 ]; then docker logs --tail 60 \"\$name\" 2>&1 | tail -60; exit 1; fi
+        sleep 20
+        rc=\$(docker inspect -f '{{.RestartCount}}' \"\$name\")
+        echo \"RestartCount=\$rc\"
+        if [ \"\$rc\" != 0 ]; then echo 'Container da restart -> crash-loop'; docker logs --tail 60 \"\$name\"; exit 1; fi
+        code=\$(docker exec \"\$name\" wget -qO /dev/null -S http://127.0.0.1/ 2>&1 | awk '/HTTP\// {print \$2; exit}')
+        echo \"GET / -> \$code\"
+        [ \"\$code\" = 200 ] || exit 1
+      "
+
+.notify_rules: &notify_rules
+  - changes:
+      - projects/notify/**/*
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - angular.json
+      - tsconfig.json
+      - biome.json
+      - .npmrc
+      - .gitlab-ci.yml
+
+build_notify_fe:
+  stage: build
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  rules: *notify_rules
+  interruptible: true
+  # ⚠️ OVERRIDE bắt buộc: IMAGE_NAME/MODULE_DIR ở khối `variables:` đầu file là của app `dtnn`.
+  # Bỏ khối này thì job build ra image `dtnn-fe` và deploy đè lên app kia.
+  variables:
+    IMAGE_NAME: "notify-fe"
+    MODULE_DIR: "projects/notify"
+  before_script: *ssh_setup
+  script:
+    - echo "Đồng bộ mã nguồn về $DEPLOY_HOST:$REMOTE_DIR @ $CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR \
+        && git fetch --all --prune \
+        && git checkout -f $CI_COMMIT_SHA"
+    # Xem giải thích ở build_dtnn_fe: chặn TRƯỚC khi build để lỗi nói đúng nguyên nhân, thay vì
+    # "project notify không tồn tại" hoặc lint bỏ qua cả app trong im lặng.
+    - echo "Kiểm 4 file cấu hình còn khai báo app NOTIFY"
+    - remote "cd $REMOTE_DIR && node projects/notify/reapply.mjs --check"
+    - echo "Building image $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR \
+        && docker build -f $MODULE_DIR/Dockerfile -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA . \
+        && docker tag $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA $DOCKER_REGISTRY/$IMAGE_NAME:latest \
+        && docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA \
+        && docker push $DOCKER_REGISTRY/$IMAGE_NAME:latest"
+
+deploy_notify_fe:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  rules: *notify_rules
+  interruptible: false
+  dependencies: []
+  needs: ["build_notify_fe"]
+  variables:
+    IMAGE_NAME: "notify-fe"
+    MODULE_DIR: "projects/notify"
+  before_script: *ssh_setup
+  script:
+    # NOTIFY_FE_PORT riêng, KHÔNG dùng chung DTNN_FE_PORT/LOG_FE_PORT: 3 app cùng host .72.
+    - echo "Deploy $IMAGE_NAME trên $DEPLOY_HOST cổng ${NOTIFY_FE_PORT:-8100}"
+    - |
+      remote "cd $REMOTE_DIR/$MODULE_DIR \
+        && export DOCKER_REGISTRY=$DOCKER_REGISTRY IMAGE_NAME=$IMAGE_NAME NOTIFY_FE_PORT=${NOTIFY_FE_PORT:-8100} \
+        && docker compose pull \
+        && docker compose up -d --force-recreate \
+        && docker image prune -f"
+    # Mốc "app này đang chạy commit nào" — `ci/check-deploy-drift.sh` đọc file này.
+    # Ghi SAU khi `docker compose up` thành công, KHÔNG ghi trước: ghi trước là mốc nói dối khi
+    # deploy vỡ giữa đường, và lần drift check sau sẽ báo OK cho một app đang chạy bản cũ.
+    # File bị .gitignore (mốc runtime của host, không phải mã nguồn).
+    - remote "printf '%s' '$CI_COMMIT_SHA' > $REMOTE_DIR/$MODULE_DIR/.deployed-sha"
+    # `docker compose up -d` trả 0 NGAY CẢ KHI container chết sau đó (vd nginx.conf sai cú pháp).
+    # Đợi HEALTHCHECK rồi kiểm RestartCount — healthy MỘT LẦN chưa đủ, container có thể healthy
+    # rồi chết mà CI vẫn xanh (đã dính thật ở log-service).
+    - |
+      remote "
+        name='$IMAGE_NAME-web'
+        ok=0; st=''; hs=''
+        for i in \$(seq 1 30); do
+          sleep 5
+          st=\$(docker inspect -f '{{.State.Status}}' \"\$name\" 2>/dev/null || echo missing)
+          hs=\$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \"\$name\" 2>/dev/null || echo none)
+          if [ \"\$st\" != running ]; then break; fi
+          if [ \"\$hs\" = healthy ]; then ok=1; break; fi
+          if [ \"\$hs\" = none ] && [ \"\$i\" -ge 6 ]; then ok=1; break; fi
+        done
+        echo \"\$name: status=\$st health=\$hs\"
+        if [ \"\$ok\" != 1 ]; then docker logs --tail 60 \"\$name\" 2>&1 | tail -60; exit 1; fi
+        sleep 20
+        rc=\$(docker inspect -f '{{.RestartCount}}' \"\$name\")
+        echo \"RestartCount=\$rc\"
+        if [ \"\$rc\" != 0 ]; then echo 'Container da restart -> crash-loop'; docker logs --tail 60 \"\$name\"; exit 1; fi
+      "
+    # Kiểm bằng CHÍNH SẢN PHẨM. Màn cấu hình template gọi HAI context path khác nhau
+    # (`/notify/api/` và `/category/api/`) nên phải thử CẢ HAI: thiếu khối `/category/api/`
+    # trong nginx.conf thì 4 dropdown rỗng mà nginx vẫn trả 200 (rơi vào SPA fallback,
+    # nhận index.html) — container healthy, pipeline xanh, màn hình dùng không được.
+    - |
+      remote "
+        name='$IMAGE_NAME-web'
+        code=\$(docker exec \"\$name\" wget -qO /dev/null -S http://127.0.0.1/ 2>&1 | awk '/HTTP\// {print \$2; exit}')
+        echo \"GET / -> \$code\"
+        [ \"\$code\" = 200 ] || exit 1
+        ntf=\$(docker exec \"\$name\" wget -qO- --post-data='{\"filter\":{},\"pagination\":{\"page\":1,\"size\":1}}' --header='Content-Type: application/json' 'http://127.0.0.1/notify/api/notify-template/search' 2>/dev/null | head -c 80)
+        echo \"proxy /notify/api -> \${ntf:-(rỗng)}\"
+        cat=\$(docker exec \"\$name\" wget -qO- 'http://127.0.0.1/category/api/ap-domain/by-type-active?type=NOTIFY_ORG_UNIT' 2>/dev/null | head -c 80)
+        echo \"proxy /category/api -> \${cat:-(rỗng)}\"
+        # Không có token nên 401 là KẾT QUẢ ĐÚNG — điều cần chứng minh là request tới được
+        # gateway, không phải rơi vào SPA fallback. Nhận '<!doctype' tức là fallback đã ăn.
+        for r in \"\$ntf\" \"\$cat\"; do
+          case \"\$r\" in *'<!doctype'*|*'<!DOCTYPE'*)
+            echo 'LỖI: lời gọi API rơi vào SPA fallback -> thiếu location tương ứng trong nginx.conf'
+            exit 1 ;;
+          esac
+        done
+        echo 'Cả 2 context path đều tới được gateway'
+      "
+
+.dtnn_rules: &dtnn_rules
+  - changes:
+      - projects/dtnn/**/*
+      - package.json
+      - pnpm-lock.yaml
+      - pnpm-workspace.yaml
+      - angular.json
+      - tsconfig.json
+      - biome.json
+      - .npmrc
+      - .gitlab-ci.yml
+
+build_dtnn_fe:
+  stage: build
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  rules: *dtnn_rules
+  # Build huỷ giữa chừng được: chỉ tốn công build lại, không để lại trạng thái dở.
+  interruptible: true
+  before_script: *ssh_setup
+  script:
+    - echo "Đồng bộ mã nguồn về $DEPLOY_HOST:$REMOTE_DIR @ $CI_COMMIT_SHA"
+    - |
+      remote "cd $REMOTE_DIR \
+        && git fetch --all --prune \
+        && git checkout -f $CI_COMMIT_SHA"
+    # `reapply.mjs --check` chặn trước khi build: nếu ai đó copy base code mới của đối tác đè lên
+    # 4 file cấu hình (angular.json/package.json/tsconfig.json/biome.json) mà quên chèn lại khai
+    # báo của app này, thì build sẽ hỏng với thông báo khó hiểu ("project dtnn không tồn tại",
+    # hoặc lint bỏ qua 90 file trong im lặng). Chặn ở đây để lỗi nói đúng nguyên nhân.
+    - echo "Kiểm 4 file cấu hình còn khai báo app DTNN"
+    - remote "cd $REMOTE_DIR && node projects/dtnn/reapply.mjs --check"
+    - echo "Building image $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA"
+    # build từ GỐC repo với -f: workspace Angular cần cả angular.json/tsconfig/package.json.
+    - |
+      remote "cd $REMOTE_DIR \
+        && docker build -f $MODULE_DIR/Dockerfile -t $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA . \
+        && docker tag $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA $DOCKER_REGISTRY/$IMAGE_NAME:latest \
+        && docker push $DOCKER_REGISTRY/$IMAGE_NAME:$CI_COMMIT_SHA \
+        && docker push $DOCKER_REGISTRY/$IMAGE_NAME:latest"
+
+deploy_dtnn_fe:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  rules: *dtnn_rules
+  # KHÔNG cho huỷ giữa chừng: cắt ngang `docker compose up` có thể để container ở trạng thái dở.
+  interruptible: false
+  dependencies: []
+  needs: ["build_dtnn_fe"]
+  before_script: *ssh_setup
+  script:
+    - echo "Deploy $IMAGE_NAME trên $DEPLOY_HOST cổng ${DTNN_FE_PORT:-8095}"
+    - |
+      remote "cd $REMOTE_DIR/$MODULE_DIR \
+        && export DOCKER_REGISTRY=$DOCKER_REGISTRY IMAGE_NAME=$IMAGE_NAME DTNN_FE_PORT=${DTNN_FE_PORT:-8095} \
+        && docker compose pull \
+        && docker compose up -d --force-recreate \
+        && docker image prune -f"
+    # Mốc "app này đang chạy commit nào" — `ci/check-deploy-drift.sh` đọc file này.
+    # Ghi SAU khi `docker compose up` thành công, KHÔNG ghi trước: ghi trước là mốc nói dối khi
+    # deploy vỡ giữa đường, và lần drift check sau sẽ báo OK cho một app đang chạy bản cũ.
+    # File bị .gitignore (mốc runtime của host, không phải mã nguồn).
+    - remote "printf '%s' '$CI_COMMIT_SHA' > $REMOTE_DIR/$MODULE_DIR/.deployed-sha"
+    # `docker compose up -d` trả 0 NGAY CẢ KHI container chết sau đó (vd nginx.conf sai cú pháp).
+    # Image có HEALTHCHECK nên đợi tới lúc healthy; đọc .State.Status là không đủ.
+    - |
+      remote "
+        name='$IMAGE_NAME-web'
+        ok=0; st=''; hs=''
+        for i in \$(seq 1 24); do
+          sleep 5
+          st=\$(docker inspect -f '{{.State.Status}}' \"\$name\" 2>/dev/null || echo missing)
+          hs=\$(docker inspect -f '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' \"\$name\" 2>/dev/null || echo none)
+          if [ \"\$st\" != running ]; then break; fi
+          if [ \"\$hs\" = healthy ]; then ok=1; break; fi
+          if [ \"\$hs\" = none ] && [ \"\$i\" -ge 4 ]; then ok=1; break; fi
+        done
+        echo \"\$name: status=\$st health=\$hs (sau \$((i*5))s)\"
+        if [ \"\$ok\" != 1 ]; then
+          echo '--- 60 dòng log cuối ---'
+          docker logs --tail 60 \"\$name\" 2>&1 | tail -60
+          exit 1
+        fi
+      "
+    # Kiểm bằng CHÍNH SẢN PHẨM: trang tải được, và API đi qua nginx tới được gateway.
+    # Container healthy chỉ nói nginx sống, không nói proxy API có thông.
+    - |
+      remote "
+        code=\$(docker exec $IMAGE_NAME-web wget -qO /dev/null -S http://127.0.0.1/ 2>&1 | awk '/HTTP\// {print \$2; exit}')
+        echo \"GET / -> \$code\"
+        [ \"\$code\" = 200 ] || exit 1
+        api=\$(docker exec $IMAGE_NAME-web wget -qO- 'http://127.0.0.1/category/api/ap-domain/by-type-active?type=WF_DRAFT_STATUS' 2>/dev/null | head -c 80)
+        echo \"proxy API -> \${api:-(rỗng)}\"
+        case \"\$api\" in *'\"status\":200'*) echo 'proxy API OK' ;; *)
+          echo 'CẢNH BÁO: proxy API không trả 200 — kiểm api-gateway-api có trên network dtnn-net' ;;
+        esac
+      "
+
+# Bảo trì thủ công: gỡ tag khỏi registry local. Mỗi commit push thêm 1 tag <sha> nên danh sách
+# tag phình dần.
+#
+# Chạy: Pipelines > Run pipeline, thêm biến UNTAG (cách nhau bằng dấu cách), ví dụ
+#   UNTAG = "dtnn-fe:abc1234 dtnn-fe:def5678"
+# Phát hiện app FE bị BỎ DEPLOY — code đã vào main mà container vẫn chạy bundle cũ.
+#
+# ĐÃ SẬP THẬT 2026-09-10: MR !28 (màn tra log gửi, app `notify`) merge vào main; pipeline 596316
+# của đúng commit đó FAIL ở `build_notify_fe` vì đĩa host đầy 100%, nên `deploy_notify_fe` bị
+# `skipped`. Sau đó KHÔNG pipeline nào build lại `notify-fe` — các commit tiếp theo không chạm
+# `projects/notify` nên `rules: changes:` không khớp. Màn hình đã merge nằm đó HÀNG GIỜ mà không
+# lên DEV, và pipeline mới nhất vẫn xanh. Phát hiện được chỉ vì có người grep bundle của container.
+#
+# Repo backend đã có cơ chế này (đã sập 2 lần ở đó); repo này dùng CÙNG khuôn CI nhưng trước giờ
+# KHÔNG có. Port sang.
+#
+# `needs: []` BẮT BUỘC — KHÔNG dùng phụ thuộc stage, cũng KHÔNG dùng `when: always`.
+# Đo thật ở backend (pipeline 596328): cùng stage, job có `needs: []` chạy được (`pending`) trong
+# khi job chỉ có `when: always` bị `skipped`. `when: always` nghĩa "chạy dù stage trước FAIL",
+# KHÔNG phải "chạy dù stage trước bị CANCEL" — mà `auto_cancel` thì huỷ, không phải fail.
+# Job này chỉ ĐỌC trạng thái có TRƯỚC pipeline nên không cần chờ ai.
+check_deploy_drift:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  needs: []
+  before_script: *ssh_setup
+  script:
+    # Đẩy script từ RUNNER sang host, KHÔNG đọc bản có sẵn trong clone của host:
+    #   - clone của host chỉ ở commit mà job build cuối cùng checkout. Pipeline không có job build
+    #     nào (vì `changes:` không khớp gì) thì clone đó đang ở commit CŨ -> chạy bản script cũ,
+    #     và danh sách app trong script cũng cũ theo.
+    #   - clone của runner thì GIT_DEPTH=1 nên KHÔNG đủ lịch sử để `git diff <sha cũ> <sha mới>`.
+    # Vì vậy: script lấy từ runner (đúng phiên bản của pipeline), chạy trong clone của host
+    # (đủ lịch sử).
+    - remote_put /tmp/fe-check-deploy-drift.sh < ci/check-deploy-drift.sh
+    - remote "cd $REMOTE_DIR && sh /tmp/fe-check-deploy-drift.sh '$CI_COMMIT_SHA'"
+
+untag_registry:
+  stage: deploy
+  image: alpine:3.20
+  tags:
+    - ims-runner
+  interruptible: false
+  dependencies: []
+  needs: []
+  when: manual
+  before_script: *ssh_setup
+  script:
+    - |
+      if [ -z "$UNTAG" ]; then
+        echo 'Thiếu biến UNTAG. Ví dụ UNTAG="dtnn-fe:abc1234"'
+        exit 1
+      fi
+    - |
+      for item in $UNTAG; do
+        repo="${item%%:*}"; tag="${item##*:}"
+        echo "Gỡ tag $repo:$tag"
+        remote "rm -rf /u01/registry/docker/registry/v2/repositories/$repo/_manifests/tags/$tag"
+        remote "docker rmi $DOCKER_REGISTRY/$repo:$tag 2>/dev/null || true"
+      done
+    - |
+      for item in $UNTAG; do
+        repo="${item%%:*}"
+        echo -n "$repo còn lại: "; wget -qO- "http://$DEPLOY_HOST:5000/v2/$repo/tags/list" || true; echo
+      done

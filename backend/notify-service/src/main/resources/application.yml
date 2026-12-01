@@ -1,0 +1,146 @@
+### Server Configuration ###
+server:
+  port: 8097
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    context-path: /api
+  shutdown: graceful
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      min-spare: 10
+      max: 100
+    max-connections: 5000
+    accept-count: 500
+    max-keep-alive-requests: 1000
+
+### Spring Configuration ###
+spring:
+  # Oracle giữ CẤU HÌNH: NTF_TEMPLATE (1 bảng duy nhất của service này) và ITG_ENDPOINT
+  # (fis-integration, dùng cho kênh SMS). Log gửi / device token / hộp thư ở Mongo — hanx chốt
+  # 2026-09-07. Ngoài ra fis-audit và :common đều kéo JPA nên không có datasource là không boot.
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_business}
+    password: ${DB_PASSWORD:ENC(v2:1GdRbuJReY311I//uqYcuwBArW1eV4f5AOMA1i9/fR9KkbQ0XpLe41tfSmGgZ1PY)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      # PHẢI khác mọi service khác — pool-name trùng thì metric/JMX của 2 service đè nhau.
+      pool-name: NotifyServiceDBPool
+      # Đọc/ghi NTF_TEMPLATE (cấu hình, đọc nhiều ghi ít) và đọc ITG_ENDPOINT + AP_DOMAIN.
+      minimum-idle: 3
+      maximum-pool-size: 15
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 60000
+      connection-test-query: SELECT 1 FROM DUAL
+      leak-detection-threshold: 0
+      validation-timeout: 15000
+      read-only: false
+      allow-pool-suspension: true
+  data:
+    jdbc:
+      repositories:
+        enabled: false
+    mongodb:
+      uri: ${MONGODB_URI:ENC(v2:383zX0PzHgTtWnHJ37WgGT81FpGkucmJ2j8jnHIMhbyBFuGzoPdfIjnDCZAyUopnzrKtwVCmeu1mY009X1+7T+D/nwxJdLW3yWd2/bLJMqfIuIqgfoaR+jBFpGFM/Xf6/Xd/3ZU8PlurlC/SeKqphA==)}
+      # BẮT BUỘC: service này GHI Mongo (notify_send_log, notify_device_token, notify_inbox).
+      # Spring Data Mongo 3.0+ mặc định TẮT -> để mặc định thì mọi @Indexed/@CompoundIndex bị bỏ qua
+      # IM LẶNG (collection chỉ có _id_), tra log gửi thành quét toàn collection.
+      # Kiểm sau deploy: db.notify_send_log.getIndexes() phải có 4 index.
+      auto-index-creation: true
+  sql:
+    init:
+      continue-on-error: true
+  # Kenh EMAIL khi notify.mail.provider=SMTP. Mac dinh tro Gmail de THU TAM khi chua co Microsoft Graph:
+  # tai khoan Gmail phai bat xac minh 2 buoc va dung APP PASSWORD (16 ky tu), khong dung mat khau dang
+  # nhap. Gmail gioi han ~500 nguoi nhan/ngay — khong dung cho production.
+  # Khai host thi EmailServiceImpl + JavaMailSender luon tao bean, ke ca khi provider=GRAPH (vo hai,
+  # EmailNotifySender chon theo provider). KHONG ket noi SMTP luc khoi dong (health mail da tat duoi).
+  mail:
+    host: ${NOTIFY_SMTP_HOST:smtp.gmail.com}
+    port: ${NOTIFY_SMTP_PORT:587}
+    username: ${NOTIFY_SMTP_USERNAME:}
+    password: ${NOTIFY_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: true
+      mail.smtp.starttls.enable: true
+      mail.smtp.starttls.required: true
+      mail.smtp.connectiontimeout: 10000
+      mail.smtp.timeout: 20000
+      mail.smtp.writetimeout: 20000
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        show_sql: false
+        format_sql: true
+        highlight_sql: true
+        jdbc:
+          batch_size: 100
+          fetch_size: 500
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 100
+        generate_statistics: false
+        current_session_context_class: org.hibernate.context.internal.ThreadLocalSessionContext
+
+  ### Other Spring Configurations ###
+  application:
+    name: notify-service
+  banner.location: default
+  jackson:
+    time-zone: GMT+7
+  freemarker:
+    check-template-location: false
+  main:
+    allow-bean-definition-overriding: true
+  task:
+    scheduling:
+      pool:
+        size: 5
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+
+### MyBatis ###
+mybatis:
+  enabled: false
+
+### Actuators ###
+management:
+  health:
+    mail:
+      # MailHealthIndicator mo ket noi SMTP moi lan healthcheck -> chua khai tai khoan (provider=GRAPH)
+      # la /actuator/health DOWN, container unhealthy, CI deploy fail.
+      enabled: false
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  show-actuator: true
+
+### Logging ###
+logging:
+  level:
+    com.fis: info
+    com.fis.notify: debug
+    com.fis.integration: debug
+    com.business.common: info
+    org.hibernate.SQL: info
+    org.hibernate.orm.jdbc.bind: info
+    org.hibernate.orm.connections.pooling: warn
+    com.zaxxer.hikari: info
+    org.hibernate.dialect.Dialect: error
+    org.springdoc.core.events: error
+    org.springframework.security: info

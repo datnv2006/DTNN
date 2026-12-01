@@ -1,0 +1,132 @@
+:host {
+    display: block;
+    min-height: 100%;
+}
+
+.warehouse-page {
+    min-height: 100%;
+    padding: 1rem;
+    background: var(--p-surface-50);
+}
+
+.warehouse-page__breadcrumb {
+    display: flex;
+    min-height: 3.25rem;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    background: var(--p-content-background);
+}
+
+.warehouse-page__breadcrumb-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--p-text-color, #111827);
+    line-height: 1.5;
+}
+
+.warehouse-layout {
+    display: grid;
+    min-height: calc(100vh - 10.625rem);
+    grid-template-columns: minmax(21.25rem, 26.25rem) minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--p-content-border-color);
+    border-radius: var(--p-content-border-radius);
+    background: var(--p-content-background);
+}
+
+.warehouse-tree-panel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    border-right: 1px solid var(--p-content-border-color);
+    background: var(--p-content-background);
+}
+
+.warehouse-tree-panel__header {
+    padding: 1rem;
+    border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.warehouse-tree-toolbar {
+    display: grid;
+    align-items: center;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.5rem;
+}
+
+/* Nút Thêm gọn, căn sát mép phải để dành thêm chiều rộng cho ô tìm kiếm. */
+.warehouse-tree-toolbar__add {
+    display: block;
+    width: 6rem;
+    min-width: 0;
+    justify-self: end;
+}
+
+/* Ô nhập chiếm toàn bộ phần còn lại sau nút Thêm và khoảng cách giữa hai cột. */
+.warehouse-search {
+    min-width: 0;
+}
+
+.warehouse-io-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.warehouse-io-toolbar cmm-button {
+    display: block;
+    min-width: 0;
+}
+
+.warehouse-show-inactive {
+    display: flex;
+    width: fit-content;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    cursor: pointer;
+}
+
+.warehouse-tree-panel__body {
+    flex: 1;
+    overflow-y: auto;
+    padding: 0.5rem 0 1rem;
+}
+
+.warehouse-detail-panel {
+    display: flex;
+    min-width: 0;
+    flex-direction: column;
+    overflow-y: auto;
+    background: var(--p-content-background);
+}
+
+@media (max-width: 60rem) {
+    .warehouse-layout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .warehouse-tree-panel {
+        max-height: 45vh;
+        border-right: 0;
+        border-bottom: 1px solid var(--p-content-border-color);
+    }
+}
+
+@media (max-width: 36rem) {
+    .warehouse-page {
+        padding: 0.5rem;
+    }
+
+}
+
+@media (max-width: 24rem) {
+    .warehouse-io-toolbar {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

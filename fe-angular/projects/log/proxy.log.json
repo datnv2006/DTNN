@@ -1,0 +1,17 @@
+{
+  "//": "ng serve --configuration development doc file nay (khai o angular.json).",
+  "//prefix": "PREFIX PHAI KET THUC BANG '/'. De '/log/api' (khong slash) la no prefix-match luon",
+  "//prefix2": "route Angular '/log/api-...' va proxy CA TRANG sang gateway — bay da tra gia o dtnn.",
+  "/log/api/": {
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true,
+    "logLevel": "debug"
+  },
+  "/manager-service/": {
+    "//": "Luong dang nhap SSO — controller nam o category-service (module common).",
+    "target": "http://10.15.24.72:8001",
+    "secure": false,
+    "changeOrigin": true
+  }
+}

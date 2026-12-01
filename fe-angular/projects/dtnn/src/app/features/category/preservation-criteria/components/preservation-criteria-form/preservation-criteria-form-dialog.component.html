@@ -1,0 +1,281 @@
+<div class="preservation-criteria-form-dialog">
+    <div class="preservation-criteria-form-dialog__header">
+        <h4 cmmHeading class="m-0">{{ title() | translate }}</h4>
+        <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()">
+        </cmm-button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="preservation-criteria-form-dialog__body">
+        <div class="preservation-criteria-form-dialog__grid">
+
+            <!-- Hàng 1: Mã chỉ tiêu + Tên chỉ tiêu -->
+            <div class="field">
+                <label for="maChiTieu">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.maChiTieu' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                </label>
+                <input id="maChiTieu" type="text" cmmInputText [cmmAutoFocus]="mode() === 'add'" cmmValidation
+                    [fieldName]="'preservationCriteria.field.maChiTieu' | translate"
+                    [customMessages]="maxBytesMessages(('preservationCriteria.field.maChiTieu' | translate), maxLength.maChiTieu)"
+                    [fluid]="true" formControlName="maChiTieu"
+                    [maxlength]="maxLength.maChiTieu"
+                    placeholder="{{ 'preservationCriteria.field.maChiTieuPlaceHolder' | translate }}" />
+            </div>
+
+            <div class="field">
+                <label for="tenChiTieu">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.tenChiTieu' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                </label>
+                <input id="tenChiTieu" type="text" cmmInputText cmmValidation
+                    [fieldName]="'preservationCriteria.field.tenChiTieu' | translate"
+                    [customMessages]="maxBytesMessages(('preservationCriteria.field.tenChiTieu' | translate), maxLength.tenChiTieu)"
+                    [fluid]="true" formControlName="tenChiTieu"
+                    [maxlength]="maxLength.tenChiTieu"
+                    placeholder="{{ 'preservationCriteria.field.tenChiTieuPlaceHolder' | translate }}" />
+            </div>
+
+            <!-- Hàng 2: Loại hàng + Tên hàng -->
+            <div class="field">
+                <label for="loaiHang">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.loaiHang' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                </label>
+                <cmm-select formControlName="loaiHang" cmmValidation
+                    [fieldName]="'preservationCriteria.field.loaiHang' | translate"
+                    [customMessages]="requiredMessages(('preservationCriteria.field.loaiHang' | translate))" [props]="{
+                    inputId: 'loaiHang',
+                    options: loaiHangOptions(),
+                    loading: loadingLoaiHang(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: true,
+                    filter: true,
+                    filterBy: 'label,search',
+                    filterPlaceholder: 'Tìm kiếm',
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: '— Chọn —'
+                }">
+                </cmm-select>
+            </div>
+
+            <div class="field">
+                <label for="tenHang">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.tenHang' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                </label>
+                <cmm-select formControlName="tenHang" cmmValidation
+                    [fieldName]="'preservationCriteria.field.tenHang' | translate"
+                    [customMessages]="requiredMessages(('preservationCriteria.field.tenHang' | translate))" [props]="{
+                    inputId: 'tenHang',
+                    options: tenHangOptions(),
+                    loading: loadingTenHang(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: true,
+                    filter: true,
+                    filterBy: 'label,search',
+                    filterPlaceholder: 'Tìm kiếm',
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: '— Chọn —'
+                }">
+                </cmm-select>
+            </div>
+
+            <!-- Hàng 3: Loại kiểm tra + Loại chỉ tiêu (thứ tự theo prototype / chi_tieu_so_bq.md) -->
+            <div class="field">
+                <label for="loaiKiemTra">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.loaiKiemTra' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                </label>
+                <cmm-select formControlName="loaiKiemTra" cmmValidation
+                    [fieldName]="'preservationCriteria.field.loaiKiemTra' | translate"
+                    [customMessages]="requiredMessages(('preservationCriteria.field.loaiKiemTra' | translate))" [props]="{
+                    inputId: 'loaiKiemTra',
+                    options: loaiKiemTraOptions(),
+                    loading: loadingDomains(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: false,
+                    filter: true,
+                    filterBy: 'label,search',
+                    filterPlaceholder: 'Tìm kiếm',
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: '— Chọn —'
+                }">
+                </cmm-select>
+            </div>
+
+            <div class="field">
+                <label for="loaiChiTieu">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.loaiChiTieu' | translate }}</span>
+                </label>
+                <cmm-select formControlName="loaiChiTieu" [props]="{
+                    inputId: 'loaiChiTieu',
+                    options: loaiChiTieuOptions(),
+                    loading: loadingDomains(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: true,
+                    filter: true,
+                    filterBy: 'label,search',
+                    filterPlaceholder: 'Tìm kiếm',
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: '— Chọn —'
+                }">
+                </cmm-select>
+            </div>
+
+            <!-- Hàng 4: Văn bản pháp lý (TỰ ĐIỀN theo Tên hàng, readonly) + Kiểu dữ liệu -->
+            <div class="field">
+                <label for="qcvnTcvn">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.qcvnTcvn' | translate }}</span>
+                </label>
+                <input id="qcvnTcvn" type="text" cmmInputText [fluid]="true" formControlName="qcvnTcvn"
+                    placeholder="{{ 'preservationCriteria.field.qcvnTcvnHint' | translate }}" />
+            </div>
+
+            <div class="field">
+                <label for="kieuDuLieu">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.kieuDuLieu' | translate }}</span>
+                    <span cmmText size="small" class="text-red-500">*</span>
+                </label>
+                <cmm-select formControlName="kieuDuLieu" cmmValidation
+                    [fieldName]="'preservationCriteria.field.kieuDuLieu' | translate"
+                    [customMessages]="requiredMessages(('preservationCriteria.field.kieuDuLieu' | translate))" [props]="{
+                    inputId: 'kieuDuLieu',
+                    options: dataTypeOptions,
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: false,
+                    filter: true,
+                    filterBy: 'label',
+                    filterPlaceholder: 'Tìm kiếm',
+                    fluid: true,
+                    placeholder: '— Chọn —'
+                }">
+                </cmm-select>
+            </div>
+
+            <!-- Bảng Giá trị (chỉ hiện khi Kiểu dữ liệu là danh sách) -->
+            @if (isValuelist()) {
+            <div class="field preservation-criteria-form-dialog__field--full">
+                <span class="mb-2 block font-medium">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.giaTri' | translate }}</span>
+                </span>
+
+                <cdtnn-table
+                    [columns]="valueColumns()"
+                    [dataSources]="valuelistRows()"
+                    [currentPage]="0"
+                    [itemPerPage]="1000"
+                    [props]="valueTableProps()"></cdtnn-table>
+
+                <div class="mt-3">
+                    <cmm-button type="button" icon="pi pi-plus" [outlined]="true" size="small"
+                        [label]="'preservationCriteria.valuelist.add' | translate" (onClick)="addValueRow()"></cmm-button>
+                </div>
+            </div>
+            }
+
+            <!-- Hàng 5: Đơn vị đo + Trạng thái (readonly) -->
+            <div class="field">
+                <label for="donViDo">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.donViDo' | translate }}</span>
+                </label>
+                <cmm-select formControlName="donViDo" [props]="{
+                    inputId: 'donViDo',
+                    options: donViDoOptions(),
+                    loading: loadingDomains(),
+                    optionLabel: 'label',
+                    optionValue: 'value',
+                    showClear: true,
+                    filter: true,
+                    filterBy: 'label,search',
+                    filterPlaceholder: 'Tìm kiếm',
+                    appendTo: 'body',
+                    fluid: true,
+                    placeholder: '— Chọn —'
+                }">
+                </cmm-select>
+            </div>
+
+            <div class="field">
+                <label for="trangThaiHl">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.trangThaiHl' | translate }}</span>
+                </label>
+                <input id="trangThaiHl" type="text" cmmInputText [fluid]="true"
+                    [value]="isActive() ? ('common.active' | translate) : ('common.inactive' | translate)"
+                    disabled />
+            </div>
+
+            <!-- Mô tả (full width, textarea) -->
+            <div class="field preservation-criteria-form-dialog__field--full">
+                <label for="moTa">
+                    <span cmmText size="small">{{ 'preservationCriteria.field.moTa' | translate }}</span>
+                </label>
+                <textarea id="moTa" cmmTextarea cmmValidation [fieldName]="'preservationCriteria.field.moTa' | translate"
+                    [customMessages]="maxBytesMessages(('preservationCriteria.field.moTa' | translate), maxLength.moTa)"
+                    formControlName="moTa" [fluid]="true" [maxlength]="maxLength.moTa"
+                    [rows]="3" placeholder="{{ 'preservationCriteria.field.moTa' | translate }}"></textarea>
+            </div>
+
+            <!-- Checkbox: Bắt buộc + Chỉ tiêu hệ thống -->
+            <div class="field preservation-criteria-form-dialog__field--full checkbox-grid">
+                <div class="checkbox-col">
+                    <label class="custom-checkbox-item" for="batBuoc">
+                        <span cmmText size="small">{{ 'preservationCriteria.field.batBuoc' | translate }}</span>
+                        <cmm-checkbox formControlName="batBuoc" [binary]="true" [inputId]="'batBuoc'" />
+                    </label>
+                </div>
+
+                <div class="checkbox-col">
+                    <label class="custom-checkbox-item" for="chiTieuHeThong">
+                        <span cmmText size="small">{{ 'preservationCriteria.field.chiTieuHeThong' | translate }}</span>
+                        <cmm-checkbox formControlName="chiTieuHeThong" [binary]="true" [inputId]="'chiTieuHeThong'" />
+                    </label>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer buttons -->
+        <div class="preservation-criteria-form-dialog__footer">
+            <cmm-button type="button" [label]="'common.cancel' | translate" severity="secondary"
+                (onClick)="handleCancel()">
+            </cmm-button>
+            <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+        </div>
+    </form>
+</div>
+
+<!-- Ô của bảng Giá trị (cdtnn-table). Đặt ngoài @if để ViewChild static lấy được. -->
+<ng-template #valueActionCol let-rowData="rowData">
+    @let idx = rowIndexOf(rowData);
+    <div class="flex items-center gap-1 whitespace-nowrap">
+        <cmm-button type="button" icon="pi pi-arrow-up" [text]="true" severity="secondary"
+            [disabled]="idx === 0" ariaLabel="Lên" (onClick)="moveValueRow(idx, -1)"></cmm-button>
+        <cmm-button type="button" icon="pi pi-arrow-down" [text]="true" severity="secondary"
+            [disabled]="idx === valuelistRows().length - 1" ariaLabel="Xuống" (onClick)="moveValueRow(idx, 1)"></cmm-button>
+        <cmm-button type="button" icon="pi pi-trash" [text]="true" severity="secondary"
+            (onClick)="removeValueRow(idx)"></cmm-button>
+    </div>
+</ng-template>
+
+<ng-template #valueCodeCol let-rowData="rowData">
+    <input type="text" cmmInputText [fluid]="true" [value]="rowData.maGiaTri"
+        [attr.aria-label]="'preservationCriteria.valuelist.code' | translate"
+        [attr.maxlength]="maxLength.giaTriCell"
+        (input)="updateValueCode(rowIndexOf(rowData), $any($event.target).value)" />
+</ng-template>
+
+<ng-template #valueLabelCol let-rowData="rowData">
+    <input type="text" cmmInputText [fluid]="true" [value]="rowData.giaTri"
+        [attr.aria-label]="'preservationCriteria.valuelist.label' | translate"
+        [attr.maxlength]="maxLength.giaTriCell"
+        (input)="updateValueLabel(rowIndexOf(rowData), $any($event.target).value)" />
+</ng-template>

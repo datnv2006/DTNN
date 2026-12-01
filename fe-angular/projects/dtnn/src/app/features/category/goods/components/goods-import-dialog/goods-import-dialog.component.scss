@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+.goods-import-container {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--p-content-background);
+}
+
+.goods-import-head,
+.goods-import-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--p-content-border-color);
+}
+
+.goods-import-title {
+  color: var(--p-text-color);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.goods-import-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.goods-import-template {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--p-primary-color);
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.goods-import-template:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.goods-import-close {
+  border: 0;
+  background: transparent;
+  color: var(--p-text-muted-color);
+  cursor: pointer;
+}
+
+.goods-import-close {
+  padding: 4px;
+}
+
+:host ::ng-deep .goods-import-template-button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--p-primary-color);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:host ::ng-deep .goods-import-close-button {
+  padding: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--p-text-muted-color);
+}
+
+.goods-import-body {
+  padding: 18px;
+}
+
+.goods-import-error {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 8px;
+  color: var(--p-primary-color);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.goods-import-foot {
+  justify-content: flex-end;
+  border-top: 1px solid var(--p-content-border-color);
+  border-bottom: 0;
+}

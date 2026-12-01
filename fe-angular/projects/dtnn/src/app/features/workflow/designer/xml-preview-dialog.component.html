@@ -1,0 +1,29 @@
+<div class="xml-preview">
+  <div class="xml-preview__header">
+    <h5 cmmHeading>{{ 'workflow.xml.title' | translate }}</h5>
+    <div class="xml-preview__actions">
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        [icon]="copied() ? 'pi pi-check' : 'pi pi-copy'"
+        [label]="(copied() ? 'workflow.xml.copied' : 'workflow.xml.copy') | translate"
+        (onClick)="handleCopy()"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        severity="secondary"
+        [outlined]="true"
+        icon="pi pi-download"
+        [label]="'workflow.xml.download' | translate"
+        (onClick)="handleDownload()"
+      ></cmm-button>
+    </div>
+  </div>
+
+  <div class="xml-preview__body">
+    <pre class="xml-preview__code">{{ xml }}</pre>
+  </div>
+</div>

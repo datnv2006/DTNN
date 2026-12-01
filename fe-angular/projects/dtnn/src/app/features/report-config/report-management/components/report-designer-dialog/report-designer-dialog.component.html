@@ -1,0 +1,344 @@
+<div class="report-form-dialog">
+  <div class="report-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="report-form-dialog__body">
+    <cmm-tabs [value]="activeTab()" (valueChange)="setActiveTab($event)">
+      <cmm-tablist>
+        <cmm-tab value="general">{{ 'reportConfig.tab.general' | translate }}</cmm-tab>
+        <cmm-tab value="template">{{ 'reportConfig.tab.template' | translate }}</cmm-tab>
+        <cmm-tab value="variant" [disabled]="!variantReportId">{{ 'reportConfig.tab.variant' | translate }}</cmm-tab>
+      </cmm-tablist>
+
+      <cmm-tabpanels>
+        <cmm-tabpanel value="general">
+          <div class="report-form-dialog__grid">
+            <div class="field">
+              <label for="rc-code">
+                <span cmmText size="small">{{ 'reportConfig.field.code' | translate }}</span>
+                <span cmmText size="small" class="text-red-500">*</span>
+              </label>
+              <input
+                id="rc-code"
+                type="text"
+                cmmInputText
+                cmmValidation
+                [customMessages]="{ pattern: ('reportConfig.field.codePatternInvalid' | translate) }"
+                [fieldName]="'reportConfig.field.code' | translate"
+                [fluid]="true"
+                formControlName="code"
+                [maxlength]="maxLength.CODE"
+                (input)="handleCodeInput($event)"
+                [placeholder]="'reportConfig.field.codePlaceholder' | translate"
+              />
+            </div>
+
+            <div class="field">
+              <label for="rc-name">
+                <span cmmText size="small">{{ 'reportConfig.field.name' | translate }}</span>
+                <span cmmText size="small" class="text-red-500">*</span>
+              </label>
+              <input
+                id="rc-name"
+                type="text"
+                cmmInputText
+                cmmValidation
+                [fieldName]="'reportConfig.field.name' | translate"
+                [fluid]="true"
+                formControlName="name"
+                [maxlength]="maxLength.NAME"
+                [placeholder]="'reportConfig.field.namePlaceholder' | translate"
+              />
+            </div>
+
+            <div class="field">
+              <label for="rc-group"><span cmmText size="small">{{ 'reportConfig.field.group' | translate }}</span></label>
+              <cmm-select
+                formControlName="reportGroupId"
+                [props]="{
+                  inputId: 'rc-group',
+                  options: groupOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: true,
+                  filter: true,
+                  fluid: true,
+                  placeholder: 'reportConfig.field.groupPlaceholder' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="field">
+              <label for="rc-connection">
+                <span cmmText size="small">{{ 'reportConfig.field.connection' | translate }}</span>
+              </label>
+              <cmm-select
+                formControlName="reportConnectionId"
+                [props]="{
+                  inputId: 'rc-connection',
+                  options: connectionOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: true,
+                  filter: true,
+                  fluid: true,
+                  placeholder: 'reportConfig.field.connectionPlaceholder' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="field">
+              <label for="rc-label-width">
+                <span cmmText size="small">{{ 'reportConfig.field.labelWidth' | translate }}</span>
+              </label>
+              <input
+                id="rc-label-width"
+                type="text"
+                cmmInputText
+                [fluid]="true"
+                formControlName="labelWidth"
+                [maxlength]="maxLength.LABEL_WIDTH"
+                [placeholder]="'reportConfig.field.labelWidthPlaceholder' | translate"
+              />
+            </div>
+
+            <div class="field">
+              <label for="rc-status">
+                <span cmmText size="small">{{ 'common.status' | translate }}</span>
+                <span cmmText size="small" class="text-red-500">*</span>
+              </label>
+              <cmm-select
+                formControlName="status"
+                cmmValidation
+                [fieldName]="'common.status' | translate"
+                [props]="{
+                  inputId: 'rc-status',
+                  options: statusOptions,
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  fluid: true,
+                  placeholder: 'common.statusPlaceholder' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="field">
+              <label for="rc-code-pattern">
+                <span cmmText size="small">{{ 'reportConfig.field.codePattern' | translate }}</span>
+              </label>
+              <input
+                id="rc-code-pattern"
+                cmmInputText
+                type="text"
+                class="w-full"
+                formControlName="codePattern"
+                maxlength="200"
+                [placeholder]="'reportConfig.field.codePatternPlaceholder' | translate"
+              />
+              <span cmmText size="small">{{ 'reportConfig.field.codePatternHint' | translate: { tokens: codePatternTokens } }}</span>
+            </div>
+
+            <div class="field">
+              <label for="rc-code-scope">
+                <span cmmText size="small">{{ 'reportConfig.field.codeSeqScope' | translate }}</span>
+              </label>
+              <cmm-select
+                formControlName="codeSeqScope"
+                [props]="{
+                  inputId: 'rc-code-scope',
+                  options: codeSeqScopeOptions,
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: true,
+                  fluid: true,
+                  placeholder: 'reportConfig.field.codeSeqScopePlaceholder' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="field">
+              <label for="rc-lowest-level">
+                <span cmmText size="small">{{ 'reportConfig.field.lowestOrgLevel' | translate }}</span>
+              </label>
+              <cmm-select
+                formControlName="lowestOrgLevel"
+                [props]="{
+                  inputId: 'rc-lowest-level',
+                  options: orgLevelOptions(),
+                  optionLabel: 'label',
+                  optionValue: 'value',
+                  showClear: true,
+                  fluid: true,
+                  placeholder: 'reportConfig.field.lowestOrgLevelPlaceholder' | translate
+                }"
+              ></cmm-select>
+            </div>
+
+            <div class="field report-form-dialog__field--full">
+              <label for="rc-description">
+                <span cmmText size="small">{{ 'reportConfig.field.description' | translate }}</span>
+              </label>
+              <textarea
+                id="rc-description"
+                cmmTextarea
+                rows="2"
+                class="w-full"
+                formControlName="description"
+                [maxlength]="maxLength.DESCRIPTION"
+                [placeholder]="'reportConfig.field.descriptionPlaceholder' | translate"
+              ></textarea>
+            </div>
+
+            <div class="field report-form-dialog__field--full">
+              <span class="field-caption"><span cmmText size="small">{{ 'reportConfig.field.exportFlags' | translate }}</span></span>
+              <div class="report-designer__flags">
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-view" formControlName="viewExport" [binary]="true"></cmm-checkbox>
+                  <label for="rc-view">
+                    <span cmmText size="small">{{ 'reportConfig.flag.viewExport' | translate }}</span>
+                  </label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-online" formControlName="exportOnline" [binary]="true"></cmm-checkbox>
+                  <label for="rc-online">
+                    <span cmmText size="small">{{ 'reportConfig.flag.exportOnline' | translate }}</span>
+                  </label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-offline" formControlName="exportOffline" [binary]="true"></cmm-checkbox>
+                  <label for="rc-offline">
+                    <span cmmText size="small">{{ 'reportConfig.flag.exportOffline' | translate }}</span>
+                  </label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-pdf" formControlName="exportPdf" [binary]="true"></cmm-checkbox>
+                  <label for="rc-pdf"><span cmmText size="small">PDF</span></label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-xlsx" formControlName="exportExcel" [binary]="true"></cmm-checkbox>
+                  <label for="rc-xlsx"><span cmmText size="small">XLSX</span></label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-xls" formControlName="exportXls" [binary]="true"></cmm-checkbox>
+                  <label for="rc-xls"><span cmmText size="small">XLS</span></label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-docx" formControlName="exportDoc" [binary]="true"></cmm-checkbox>
+                  <label for="rc-docx"><span cmmText size="small">DOCX</span></label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-csv" formControlName="exportCsv" [binary]="true"></cmm-checkbox>
+                  <label for="rc-csv"><span cmmText size="small">CSV</span></label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-api" formControlName="apiCallable" [binary]="true"></cmm-checkbox>
+                  <label for="rc-api">
+                    <span cmmText size="small">{{ 'reportConfig.flag.apiCallable' | translate }}</span>
+                  </label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-stream" formControlName="dataExportMode" [binary]="true"></cmm-checkbox>
+                  <label for="rc-stream">
+                    <span cmmText size="small">{{ 'reportConfig.flag.dataExportMode' | translate }}</span>
+                  </label>
+                </div>
+                <div class="report-designer__flag">
+                  <cmm-checkbox inputId="rc-check-duplicate" formControlName="checkDuplicate" [binary]="true"></cmm-checkbox>
+                  <label for="rc-check-duplicate">
+                    <span cmmText size="small">{{ 'reportConfig.flag.checkDuplicate' | translate }}</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </cmm-tabpanel>
+
+        <cmm-tabpanel value="template">
+          <div class="field">
+            <div class="report-designer__template-actions">
+              <input
+                #templateFileInput
+                type="file"
+                aria-label="{{ 'reportConfig.action.uploadTemplate' | translate }}"
+                class="report-designer__hidden-input"
+                [accept]="fileAccept"
+                (change)="handleTemplateFile($event)"
+              />
+              <cmm-button
+                type="button"
+                icon="pi pi-upload"
+                severity="secondary"
+                [outlined]="true"
+                [label]="'reportConfig.action.uploadTemplate' | translate"
+                (onClick)="templateFileInput.click()"
+              ></cmm-button>
+              <cmm-button
+                type="button"
+                icon="pi pi-download"
+                severity="secondary"
+                [outlined]="true"
+                [disabled]="!form.controls.designTemplate.value"
+                [label]="'reportConfig.action.downloadTemplate' | translate"
+                (onClick)="handleDownloadTemplate()"
+              ></cmm-button>
+              @if (templateFileName()) {
+                <span cmmText size="small">{{ templateFileName() }}</span>
+              }
+            </div>
+            <span cmmText size="small">{{ 'reportConfig.field.templateHint' | translate }}</span>
+          </div>
+
+          <div class="field">
+            <label for="rc-template">
+              <span cmmText size="small">{{ 'reportConfig.field.designTemplate' | translate }}</span>
+            </label>
+            <textarea
+              id="rc-template"
+              cmmTextarea
+              rows="16"
+              class="report-designer__xml"
+              formControlName="designTemplate"
+              [placeholder]="'reportConfig.field.designTemplatePlaceholder' | translate"
+            ></textarea>
+          </div>
+
+          <div class="field">
+            <label for="rc-script-validate">
+              <span cmmText size="small">{{ 'reportConfig.field.scriptValidate' | translate }}</span>
+            </label>
+            <textarea
+              id="rc-script-validate"
+              cmmTextarea
+              rows="3"
+              class="report-designer__script-validate w-full"
+              formControlName="scriptValidate"
+              [attr.maxlength]="maxLength.SCRIPT"
+              [placeholder]="'reportConfig.field.scriptValidatePlaceholder' | translate"
+            ></textarea>
+          </div>
+        </cmm-tabpanel>
+
+        <cmm-tabpanel value="variant">
+          @if (variantReportId) {
+            <cdtnn-template-variant-section [reportConfigId]="variantReportId"></cdtnn-template-variant-section>
+          } @else {
+            <span cmmText size="small">{{ 'reportTemplate.message.saveReportFirst' | translate }}</span>
+          }
+        </cmm-tabpanel>
+      </cmm-tabpanels>
+    </cmm-tabs>
+
+    <div class="report-form-dialog__footer">
+      <cmm-button
+        type="button"
+        [label]="'common.cancel' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleCancel()"
+      ></cmm-button>
+      <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+    </div>
+  </form>
+</div>

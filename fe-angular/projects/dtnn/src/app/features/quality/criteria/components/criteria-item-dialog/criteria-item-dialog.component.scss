@@ -1,0 +1,21 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+.criteria-item-dialog {
+  @include quality-dialog;
+
+  // Dải ngữ cảnh "đang thêm chỉ tiêu cho bộ nào" — nền nhạt, xếp ngang, tự xuống dòng khi hẹp.
+  &__context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    padding: 0.75rem;
+    margin-bottom: 1rem;
+    border-radius: var(--p-content-border-radius);
+    background: var(--p-content-hover-background, rgba(0, 0, 0, 0.03));
+
+    strong {
+      margin-left: 0.25rem;
+      color: var(--p-text-color);
+    }
+  }
+}

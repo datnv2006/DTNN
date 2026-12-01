@@ -1,0 +1,177 @@
+<div class="ministry-form-dialog" [class.cdtnn-dialog--view]="isView">
+  <div class="ministry-form-dialog__header">
+    <h4 cmmHeading class="m-0">{{ title | translate }}</h4>
+    <cmm-button type="button" [text]="true" icon="pi pi-times" ariaLabel="close" (onClick)="handleCancel()"></cmm-button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="handleSubmit()" class="ministry-form-dialog__body">
+    <div class="ministry-form-dialog__grid">
+      <div class="field">
+        <label for="mf-ministry">
+          <span cmmText size="small">{{ i18n + '.field.ministry' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="ministryCode"
+          cmmValidation
+          [fieldName]="i18n + '.field.ministry' | translate"
+          [props]="{ inputId: 'mf-ministry', options: ministryOptions(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="mf-date">
+          <span cmmText size="small">{{ i18n + '.field.date' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-datepicker
+          formControlName="date"
+          cmmValidation
+          [fieldName]="i18n + '.field.date' | translate"
+          [props]="{ inputId: 'mf-date', dateFormat: 'dd/mm/yy', showIcon: true, minDate: dateRange().min, maxDate: dateRange().max, styleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"
+        ></cmm-datepicker>
+      </div>
+
+      <div class="field">
+        <label for="mf-method">
+          <span cmmText size="small">{{ i18n + '.field.method' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="method"
+          cmmValidation
+          [fieldName]="i18n + '.field.method' | translate"
+          [props]="{ inputId: 'mf-method', options: methodOptions(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="mf-category">
+          <span cmmText size="small">{{ i18n + '.field.category' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="goodsCategoryId"
+          cmmValidation
+          [fieldName]="i18n + '.field.category' | translate"
+          [props]="{ inputId: 'mf-category', options: cascade.categories(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="mf-goods">
+          <span cmmText size="small">{{ i18n + '.field.goods' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-select
+          formControlName="goodsId"
+          cmmValidation
+          [fieldName]="i18n + '.field.goods' | translate"
+          [props]="{ inputId: 'mf-goods', options: cascade.goods(), optionLabel: 'label', optionValue: 'value', filter: true, fluid: true }"
+        ></cmm-select>
+      </div>
+
+      <div class="field">
+        <label for="mf-uom"><span cmmText size="small">{{ i18n + '.field.uom' | translate }}</span></label>
+        <input id="mf-uom" type="text" cmmInputText [fluid]="true" formControlName="uom" [readonly]="true" />
+      </div>
+
+      <div class="field">
+        <label for="mf-qty">
+          <span cmmText size="small">{{ i18n + '.field.qty' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-inputnumber
+          inputId="mf-qty"
+          formControlName="qty"
+          cmmValidation
+          locale="vi-VN"
+          [fieldName]="i18n + '.field.qty' | translate"
+          [fluid]="true"
+          [min]="0"
+          [max]="numberMax"
+          [maxFractionDigits]="0"
+        ></cmm-inputnumber>
+      </div>
+
+      <div class="field">
+        <label for="mf-price">
+          <span cmmText size="small">{{ i18n + '.field.unitPrice' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <cmm-inputnumber
+          inputId="mf-price"
+          formControlName="unitPrice"
+          cmmValidation
+          locale="vi-VN"
+          [fieldName]="i18n + '.field.unitPrice' | translate"
+          [fluid]="true"
+          [min]="0"
+          [max]="numberMax"
+          [maxFractionDigits]="0"
+        ></cmm-inputnumber>
+      </div>
+
+      <div class="field">
+        <label for="mf-amount"><span cmmText size="small">{{ i18n + '.field.amount' | translate }}</span></label>
+        <input id="mf-amount" type="text" cmmInputText [fluid]="true" [readonly]="true" [disabled]="true" [value]="amountText()" />
+      </div>
+
+      <div class="field">
+        <label for="mf-warehouse">
+          <span cmmText size="small">{{ i18n + '.field.warehouse' | translate }}</span>
+          @if (!isView) { <span cmmText size="small" class="text-red-500">*</span> }
+        </label>
+        <!-- Ô chọn cây (md): chọn được nút ở mọi cấp. Không phải form control nên buộc qua [value]/(valueChange). -->
+        <cmm-treeselect
+          inputId="mf-warehouse"
+          [attr.formcontrolname]="'warehouseId'"
+          selectionMode="single"
+          [options]="cascade.warehouseTree()"
+          [value]="warehouseNode()"
+          [disabled]="form.controls.warehouseId.disabled"
+          [filter]="true"
+          filterMode="lenient"
+          [showClear]="!isView"
+          [fluid]="true"
+          appendTo="body"
+          scrollHeight="320px"
+          [emptyMessage]="'EMPTY_RECORD' | translate"
+          (valueChange)="handleWarehouseSelected($any($event))"
+        ></cmm-treeselect>
+        @if (form.controls.warehouseId.touched && form.controls.warehouseId.hasError('required')) {
+          <small class="ministry-form-dialog__error">{{ 'VALIDATION.required' | translate: { '0': i18n + '.field.warehouse' | translate } }}</small>
+        }
+      </div>
+
+      <div class="field ministry-form-dialog__field--full">
+        <label for="mf-note"><span cmmText size="small">{{ i18n + '.field.note' | translate }}</span></label>
+        <textarea id="mf-note" cmmTextarea cmmValidation [fieldName]="i18n + '.field.note' | translate" [fluid]="true" formControlName="note" [maxlength]="noteMax" rows="3"></textarea>
+      </div>
+
+      <div class="field ministry-form-dialog__field--full">
+        <span cmmText size="small">{{ i18n + '.field.attachments' | translate }}</span>
+        <cdtnn-ministry-attachment-table
+          [rows]="fileRows"
+          [readonly]="isView"
+          [i18n]="i18n"
+          [uploadingRow]="uploadingRow()"
+          (add)="addFileRow()"
+          (remove)="removeFileRow($event)"
+          (fileSelected)="handleFileSelected($event)"
+          (download)="downloadFile($event)"
+        ></cdtnn-ministry-attachment-table>
+      </div>
+    </div>
+
+    <!-- Rule §11.11: nổi bật tăng dần trái → phải; xem chỉ có [Đóng]. -->
+    <div class="ministry-form-dialog__footer">
+      @if (isView) {
+        <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.close' | translate" (onClick)="handleCancel()"></cmm-button>
+      } @else {
+        <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate" (onClick)="handleCancel()"></cmm-button>
+        <cmm-button type="submit" [label]="'common.save' | translate" [loading]="submitting()"></cmm-button>
+      }
+    </div>
+  </form>
+</div>

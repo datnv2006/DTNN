@@ -1,0 +1,159 @@
+<div class="stock-card-list p-4">
+  <!-- Danh sách và trang chi tiết là 2 VÙNG THAY NHAU, không phải popup — bám prototype. -->
+  @if (facade.viewMode() === 'list') {
+
+  <!-- Khung LOẠI HÀNG đầu trang (prototype `showNhapHangLoaiHangShell`): chỉ hàng Loại hàng, không có Hình thức. -->
+  <app-process-context-bar class="block mb-4" [direction]="'import'" [showMethod]="false"
+    [goodsOptions]="goodsOptions()" [goods]="goodsValue()" (goodsChange)="handleGoodsCategoryChange($event)" />
+
+  <section class="stock-card-list__block">
+    <div class="stock-card-list__header">
+      <h4 cmmHeading class="stock-card-list__title">{{ screenTitle }}</h4>
+
+      <div class="stock-card-list__search-quick-container">
+        <form [formGroup]="quickForm" (ngSubmit)="handleSearch()" class="stock-card-list__quick">
+          <!-- Có nút × xóa nhanh khi đã nhập; xóa xong tìm lại để danh sách trở về đủ bản ghi. -->
+          <cmm-search-input
+            formControlName="keyword"
+            [showClear]="true"
+            [maxlength]="maxLength.search"
+            [placeholder]="label.quickPlaceholder"
+            [clearAriaLabel]="'common.reset' | translate"
+            [searchAriaLabel]="'common.search' | translate"
+            (onClear)="handleSearch()"
+            (onSearch)="handleSearch()"
+          />
+        </form>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-filter"
+          [label]="advancedFilterVisible() ? label.hideAdvanced : label.showAdvanced"
+          (onClick)="toggleAdvancedFilter()"></cmm-button>
+      </div>
+    </div>
+
+    @if (advancedFilterVisible()) {
+    <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="stock-card-list__filter">
+      <div class="stock-card-list__filter-fields">
+        <div class="stock-card-list__filter-field">
+          <label for="goodsName"><span cmmText size="small">{{ label.goodsName }}</span></label>
+          <input id="goodsName" type="text" cmmInputText [attr.aria-label]="label.goodsName" formControlName="goodsName" [fluid]="true"
+            [maxLength]="maxLength.goodsName" [placeholder]="label.goodsNamePlaceholder" />
+        </div>
+
+        <div class="stock-card-list__filter-field">
+          <label for="siteId"><span cmmText size="small">{{ label.site }}</span></label>
+          <cmm-select formControlName="siteId" [props]="{ inputId: 'siteId',
+              options: siteOptions(), optionLabel: 'label', optionValue: 'value',
+              showClear: true, filter: true, fluid: true, placeholder: allPlaceHolder
+            }"></cmm-select>
+        </div>
+
+        <div class="stock-card-list__filter-field">
+          <label for="buildingId"><span cmmText size="small">{{ label.building }}</span></label>
+          <cmm-select formControlName="buildingId" [props]="{ inputId: 'buildingId',
+              options: buildingOptions(), optionLabel: 'label', optionValue: 'value',
+              showClear: true, filter: true, fluid: true,
+              placeholder: buildingOptions().length ? allPlaceHolder : label.selectSiteFirst
+            }"></cmm-select>
+        </div>
+
+        <div class="stock-card-list__filter-field">
+          <label for="approvalStatus"><span cmmText size="small">{{ 'common.status' | translate }}</span></label>
+          <cmm-select formControlName="approvalStatus" [props]="{ inputId: 'approvalStatus',
+              options: statusOptions, optionLabel: 'label', optionValue: 'value',
+              showClear: true, fluid: true, placeholder: allPlaceHolder
+            }"></cmm-select>
+        </div>
+
+        <div class="stock-card-list__filter-break"></div>
+
+        <div class="stock-card-list__filter-field stock-card-list__filter-field--date">
+          <label for="cutoffFrom"><span cmmText size="small">{{ label.cutoffFrom }}</span></label>
+          <cmm-datepicker formControlName="cutoffFrom" [props]="{ inputId: 'cutoffFrom', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"></cmm-datepicker>
+        </div>
+
+        <div class="stock-card-list__filter-field stock-card-list__filter-field--date">
+          <label for="cutoffTo"><span cmmText size="small">{{ label.cutoffTo }}</span></label>
+          <cmm-datepicker formControlName="cutoffTo" [props]="{ inputId: 'cutoffTo', dateFormat: 'dd/mm/yy', showIcon: true, showClear: true, styleClass: 'w-full', inputStyleClass: 'w-full', placeholder: 'dd/mm/yyyy' }"></cmm-datepicker>
+        </div>
+      </div>
+
+      <div class="stock-card-list__filter-actions">
+        <cmm-button type="submit" size="small" [label]="'common.search' | translate" icon="pi pi-search"></cmm-button>
+        <cmm-button type="button" size="small" severity="secondary" [outlined]="true" icon="pi pi-refresh"
+          [ariaLabel]="'common.reset' | translate" (onClick)="handleReset()"></cmm-button>
+      </div>
+    </form>
+    }
+  </section>
+
+  <section class="stock-card-list__block">
+    <div class="stock-card-list__table-toolbar">
+      <cmm-button class="ml-auto" type="button" size="small" severity="secondary" [outlined]="true"
+        [label]="'common.exportFile' | translate" icon="pi pi-download" (onClick)="handleExport()"></cmm-button>
+      <cmm-button type="button" size="small" [label]="'common.addNew' | translate" icon="pi pi-plus"
+        [disabled]="!facade.goodsCategoryId()" (onClick)="handleAdd()"></cmm-button>
+    </div>
+
+    <cdtnn-bulk-action-bar [selectedCount]="facade.selectedIds().length" [actions]="bulkActions"
+      (action)="handleBulkAction($event)" (clearSelection)="handleClearSelection()"></cdtnn-bulk-action-bar>
+
+    <cdtnn-table [columns]="columns" [dataSources]="rows()" [selection]="selectedRows"
+      (selectionChange)="handleSelectionChange($event)" [currentPage]="facade.currentPage()"
+      [itemPerPage]="facade.pageSize()" [props]="{
+        isShowOrder: true,
+        isShowCheckBox: true,
+        selectionMode: 'multiple',
+        dataKey: 'id',
+        scrollable: true,
+        rowHover: true,
+        loading: facade.loading(),
+        paginator: false,
+        emptyMessage: 'EMPTY_RECORD' | translate
+      }">
+    </cdtnn-table>
+
+    <div class="mt-4">
+      <cdtnn-paginator [props]="{
+          totalRecords: facade.totalRecords(),
+          recordPerPage: facade.pageSize(),
+          currentPage: facade.currentPage() + 1,
+          rowsPerPageOptions: pageSizeOptions
+        }" (onPageChange)="handlePageChange($event)"></cdtnn-paginator>
+    </div>
+  </section>
+  } @else {
+  <dtnn-stock-card-detail
+    [data]="formData()"
+    (saved)="handleFormSaved($event)"
+    (cancelled)="facade.backToList()"
+    (editRequested)="facade.switchToEdit()"
+    (deleteRequested)="handleDelete($event)"
+    (submitRequested)="facade.openSubmitDialog($event)"
+    (approveRequested)="facade.openApproveDialog($event)"
+    (rejectRequested)="facade.openRejectDialog($event)"
+    (cancelApprovedRequested)="facade.openCancelDialog($event)"
+  ></dtnn-stock-card-detail>
+  }
+
+  <!-- Template cột — PHẢI nằm ngoài @if: `@ViewChild(..., { static: true })` không phân giải được
+       template bên trong khối điều kiện. -->
+  <ng-template #linkColTemplate let-value let-rowData="rowData">
+    <a href="javascript:void(0)" class="stock-card-list__link" (click)="handleView(rowData)">
+      {{ displayDateTime(value) || '—' }}
+    </a>
+  </ng-template>
+
+  <ng-template #dateColTemplate let-value>{{ displayDate(value) || '—' }}</ng-template>
+
+  <ng-template #qtyColTemplate let-value>{{ displayQty(value) || '—' }}</ng-template>
+
+  <ng-template #statusColTemplate let-value>
+    <span dtnnApprovalBadge [approvalStatus]="value" [statusText]="approvalLabel(value) || '—'"></span>
+  </ng-template>
+
+  <ng-template #actionColTemplate let-value let-rowData="rowData">
+    <cdtnn-row-actions [showView]="true" [showEdit]="canEdit(rowData)" [showDelete]="canDelete(rowData)"
+      [menuItems]="rowMenu(rowData)" (view)="handleView(rowData)" (edit)="handleEdit(rowData)"
+      (remove)="handleDelete(rowData)" (menuAction)="handleRowMenuAction($event, rowData)"></cdtnn-row-actions>
+  </ng-template>
+</div>

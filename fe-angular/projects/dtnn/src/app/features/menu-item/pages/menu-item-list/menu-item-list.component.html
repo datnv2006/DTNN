@@ -1,0 +1,217 @@
+<div class="menu-item-list p-4">
+  <h4 cmmHeading class="mb-4">{{ 'menuItem.title' | translate }}</h4>
+
+  <div class="menu-item-list__note mb-4" role="note">
+    <span cmmText size="small">{{ 'menuItem.note' | translate }}</span>
+  </div>
+
+  <form [formGroup]="filterForm" (ngSubmit)="handleSearch()" class="menu-item-list__filter">
+    <div class="menu-item-list__filter-fields">
+      <div class="menu-item-list__filter-field">
+        <label for="menu-item-filter-keyword"><span cmmText size="small">{{ 'menuItem.field.keyword' | translate }}</span></label>
+        <input
+          id="menu-item-filter-keyword"
+          type="text"
+          cmmInputText
+          [fluid]="true"
+          formControlName="keyword"
+          [placeholder]="'menuItem.field.keywordPlaceholder' | translate"
+        />
+      </div>
+
+      <div class="menu-item-list__filter-field">
+        <label for="menu-item-filter-module"><span cmmText size="small">{{ 'menuItem.field.module' | translate }}</span></label>
+        <cmm-select
+          id="menu-item-filter-module"
+          formControlName="moduleCode"
+          [props]="{
+            inputId: 'menu-item-filter-module',
+            options: facade.moduleOptions(),
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            fluid: true,
+            placeholder: 'common.all' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="menu-item-list__filter-field">
+        <label for="menu-item-filter-parent"><span cmmText size="small">{{ 'menuItem.field.parent' | translate }}</span></label>
+        <cmm-select
+          id="menu-item-filter-parent"
+          formControlName="parentCode"
+          [props]="{
+            inputId: 'menu-item-filter-parent',
+            options: parentFilterOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            fluid: true,
+            placeholder: 'common.all' | translate
+          }"
+        ></cmm-select>
+      </div>
+
+      <div class="menu-item-list__filter-field">
+        <label for="menu-item-filter-status"><span cmmText size="small">{{ 'menuItem.field.status' | translate }}</span></label>
+        <cmm-select
+          id="menu-item-filter-status"
+          formControlName="status"
+          [props]="{
+            inputId: 'menu-item-filter-status',
+            options: facade.statusOptions,
+            optionLabel: 'label',
+            optionValue: 'value',
+            showClear: true,
+            fluid: true,
+            placeholder: 'common.all' | translate
+          }"
+        ></cmm-select>
+      </div>
+    </div>
+
+    <div class="menu-item-list__filter-actions">
+      <cmm-button
+        type="button"
+        size="small"
+        [label]="'common.reset' | translate"
+        severity="secondary"
+        [outlined]="true"
+        (onClick)="handleReset()"
+      ></cmm-button>
+      <cmm-button
+        type="submit"
+        size="small"
+        [label]="'common.search' | translate"
+        icon="pi pi-search"
+      ></cmm-button>
+      <cmm-button
+        type="button"
+        size="small"
+        [label]="'menuItem.button.add' | translate"
+        icon="pi pi-plus"
+        (onClick)="handleAdd()"
+      ></cmm-button>
+    </div>
+  </form>
+
+  <cdtnn-table
+    [columns]="columns"
+    [currentPage]="facade.currentPage()"
+    [itemPerPage]="facade.pageSize()"
+    [dataSources]="facade.list()"
+    [props]="{ isShowOrder: true, loading: facade.loading(), paginator: false, emptyMessage: 'EMPTY_RECORD' | translate }"
+  >
+    <ng-template #codeColTemplate let-code>
+      <span cmmText size="small">{{ code }}</span>
+    </ng-template>
+
+    <ng-template #labelColTemplate let-label let-row="rowData">
+      <div
+        class="menu-item-list__tree-cell"
+        [style.padding-left.px]="(row.level || 0) * 20"
+      >
+        @if ((row.level || 0) > 0 || row.parentCode) {
+          <span class="menu-item-list__tree-indent font-mono">└</span>
+        }
+        @if (row.icon) {
+          <i [class]="formatIconClass(row.icon)"></i>
+        }
+        <span cmmText size="small" [class.font-semibold]="(row.level || 0) === 0 && !row.parentCode">{{ label }}</span>
+      </div>
+    </ng-template>
+
+    <ng-template #parentColTemplate let-parentCode>
+      @if (parentCode) {
+        <span cmmText size="small">{{ parentCode }}</span>
+      } @else {
+        <span class="menu-item-list__chip menu-item-list__chip--primary">
+          {{ 'menuItem.badge.rootGroup' | translate }}
+        </span>
+      }
+    </ng-template>
+
+    <ng-template #moduleColTemplate let-moduleCode>
+      <span cmmText size="small">{{ moduleLabel(moduleCode) }}</span>
+    </ng-template>
+
+    <ng-template #targetColTemplate let-row="rowData">
+      @if (row.procs && row.procs.length > 0) {
+        <div class="flex flex-col gap-0.5">
+          <div class="flex items-center gap-1.5">
+            <span class="menu-item-list__chip menu-item-list__chip--success">
+              {{ 'menuItem.badge.processCount' | translate: { count: row.procs.length } }}
+            </span>
+          </div>
+          <span cmmText size="small" class="menu-item-list__muted text-xs">
+            {{ processBreakdown(row.code, row.procs) }}
+          </span>
+        </div>
+      } @else if (row.docTypeCode) {
+        <div class="flex items-center gap-2">
+          <span class="menu-item-list__chip menu-item-list__chip--primary">
+            {{ 'menuItem.badge.docType' | translate }}
+          </span>
+          <span cmmText size="small">{{ row.docTypeCode }}</span>
+        </div>
+      } @else if (row.route) {
+        <div class="flex items-center gap-2">
+          <span class="menu-item-list__chip menu-item-list__chip--neutral">
+            {{ 'menuItem.badge.route' | translate }}
+          </span>
+          <span cmmText size="small" class="font-mono text-xs">{{ row.route }}</span>
+        </div>
+      } @else {
+        <span cmmText size="small" class="menu-item-list__muted italic">— {{ 'menuItem.target.group' | translate }} —</span>
+      }
+    </ng-template>
+
+    <ng-template #statusColTemplate let-status>
+      <span
+        cmmStatusBadge
+        [status]="status === activeValue ? 'active' : 'disabled'"
+        [statusText]="(status === activeValue ? 'menuItem.status.active' : 'menuItem.status.inactive') | translate"
+      ></span>
+    </ng-template>
+
+    <ng-template #actionColTemplate let-row="rowData">
+      <cdtnn-row-actions
+        [showView]="true"
+        [showEdit]="row.status === activeValue"
+        [showDelete]="row.status === activeValue"
+        (view)="handleView(row)"
+        (edit)="handleEdit(row)"
+        (remove)="handleDelete(row)"
+      ></cdtnn-row-actions>
+    </ng-template>
+  </cdtnn-table>
+
+  @if (facade.summary(); as sum) {
+    <div class="menu-item-list__summary mt-3">
+      <span
+        cmmText
+        size="small"
+        class="menu-item-list__muted"
+        [innerHTML]="'menuItem.summary' | translate: {
+          totalItems: sum.totalItems,
+          totalRoots: sum.totalRoots,
+          totalProcessItems: sum.totalProcessItems,
+          totalProcesses: sum.totalProcesses
+        }"
+      ></span>
+    </div>
+  }
+
+  <div class="mt-4">
+    <cdtnn-paginator
+      [props]="{
+        totalRecords: facade.totalRecords(),
+        recordPerPage: facade.pageSize(),
+        currentPage: facade.currentPage() + 1,
+        rowsPerPageOptions: pageSizeOptions
+      }"
+      (onPageChange)="onPageChange($event)"
+    ></cdtnn-paginator>
+  </div>
+</div>

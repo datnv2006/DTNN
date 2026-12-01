@@ -1,0 +1,2744 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:flowable="http://flowable.org/bpmn" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" targetNamespace="http://dtnn.fis.com.vn/workflow">
+  <process id="NHAP_LTM_DCNB" name="Nhập lương thực, muối — Điều chuyển nội bộ" isExecutable="true">
+    <extensionElements>
+      <flowable:properties>
+        <flowable:property name="direction" value="IMPORT" />
+        <flowable:property name="method" value="NHAP_DCNB" />
+      </flowable:properties>
+    </extensionElements>
+    <startEvent id="ROOT_start" />
+    <endEvent id="ROOT_end" name="Kết thúc" />
+    <subProcess id="grp_CUC" name="Quyết định/công văn nhập hàng">
+      <documentation>QĐ điều chuyển giữa các Chi cục — cấp Cục, KHÔNG bắt buộc (0-thiet-ke-tong-quan.md:207-216). Có thì là QĐ sinh nhánh (lưới Chi cục); không có thì QĐ điều chuyển nội bộ Chi cục tự phát sinh đứng gốc (qd-nhap-hang.md:64). Không có luồng trình ký (qd-nhap-hang.md:166).</documentation>
+      <extensionElements>
+        <flowable:properties>
+          <flowable:property name="docType" value="QDNH" />
+          <flowable:property name="treeLabel" value="Quyết định/công văn nhập hàng" />
+          <flowable:property name="repeatSource" value="CHILDREN" />
+        </flowable:properties>
+      </extensionElements>
+      <startEvent id="CUC_start" />
+      <exclusiveGateway id="CUC_gw" name="Loại chứng từ?" />
+      <subProcess id="grp_KHU_VUC" name="Khu vực">
+        <documentation>Nhánh Chi cục: QĐ điều chuyển nội bộ Chi cục → QĐ giao nhiệm vụ điểm kho → chứng từ (0-thiet-ke-tong-quan.md:210-216). Chi cục chưa ra QĐ riêng thì chứng từ dùng QĐ cấp Cục (branchHeadOptional, §4.4.1). Không có luồng trình ký (qd-nhap-hang.md:166).</documentation>
+        <extensionElements>
+          <flowable:properties>
+            <flowable:property name="docType" value="QDNH" />
+            <flowable:property name="treeLabel" value="Quyết định/công văn nhập hàng" />
+            <flowable:property name="repeatSource" value="GRID:QDNH.ALLOCATION.BRANCH_UNIT_ID" />
+            <flowable:property name="branchHeadOptional" value="true" />
+          </flowable:properties>
+        </extensionElements>
+        <startEvent id="KHU_VUC_start" />
+        <exclusiveGateway id="KHU_VUC_gw" name="Loại chứng từ?" />
+        <sequenceFlow id="KHU_VUC_f_start" sourceRef="KHU_VUC_start" targetRef="KHU_VUC_gw" />
+        <endEvent id="KHU_VUC_end" name="Kết thúc" />
+        <endEvent id="KHU_VUC_HEAD_endApproved" name="Đã duyệt" />
+        <sequenceFlow id="KHU_VUC_HEAD_ok" sourceRef="KHU_VUC_gw" targetRef="KHU_VUC_HEAD_endApproved">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'QDNH'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_HEAD_done" sourceRef="KHU_VUC_HEAD_endApproved" targetRef="KHU_VUC_end" />
+        <subProcess id="sp_LNK" name="Lệnh nhập kho">
+          <documentation>Áp dụng điều chuyển nội bộ (gồm điều chuyển giữa các Chi cục) (lenh-nhap-kho.md:3). 5 khối chữ ký: Người viết lệnh · Tài chính–Kế toán · KH&amp;QL hàng dự trữ · Kỹ thuật bảo quản · Thủ trưởng đơn vị (lenh-nhap-kho.md:109). Biểu mẫu dùng chung mọi hình thức (:149-154).</documentation>
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="docType" value="LNK" />
+              <flowable:property name="treeLabel" value="Lệnh nhập kho" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="LNK_start" />
+          <endEvent id="LNK_endApproved" name="Đã duyệt" />
+          <userTask id="LNK_k1" name="Người viết">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="CREATOR" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="LNK_k1_in" sourceRef="LNK_start" targetRef="LNK_k1" />
+          <exclusiveGateway id="LNK_g1" name="Người viết ký?" />
+          <sequenceFlow id="LNK_g1_in" sourceRef="LNK_k1" targetRef="LNK_g1" />
+          <sequenceFlow id="LNK_g1_n" sourceRef="LNK_g1" targetRef="LNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="LNK_k2" name="Phòng TCKT">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="CHIEF_ACCOUNTANT" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="LNK_k2_in" sourceRef="LNK_g1" targetRef="LNK_k2">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="LNK_g2" name="Phòng TCKT ký?" />
+          <sequenceFlow id="LNK_g2_in" sourceRef="LNK_k2" targetRef="LNK_g2" />
+          <sequenceFlow id="LNK_g2_n" sourceRef="LNK_g2" targetRef="LNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="LNK_k3" name="KH&#38;QLHDT">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="GOODS_MGMT_HEAD" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="LNK_k3_in" sourceRef="LNK_g2" targetRef="LNK_k3">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="LNK_g3" name="KH&#38;QLHDT ký?" />
+          <sequenceFlow id="LNK_g3_in" sourceRef="LNK_k3" targetRef="LNK_g3" />
+          <sequenceFlow id="LNK_g3_n" sourceRef="LNK_g3" targetRef="LNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="LNK_k4" name="Phòng KTBQ">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="QUALITY_HEAD" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="LNK_k4_in" sourceRef="LNK_g3" targetRef="LNK_k4">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="LNK_g4" name="Phòng KTBQ ký?" />
+          <sequenceFlow id="LNK_g4_in" sourceRef="LNK_k4" targetRef="LNK_g4" />
+          <sequenceFlow id="LNK_g4_n" sourceRef="LNK_g4" targetRef="LNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="LNK_k5" name="Thủ trưởng">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="BRANCH_LEADER" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="LNK_k5_in" sourceRef="LNK_g4" targetRef="LNK_k5">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="LNK_g5" name="Thủ trưởng ký?" />
+          <sequenceFlow id="LNK_g5_in" sourceRef="LNK_k5" targetRef="LNK_g5" />
+          <sequenceFlow id="LNK_g5_n" sourceRef="LNK_g5" targetRef="LNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <endEvent id="LNK_endRejected" name="Từ chối" />
+          <sequenceFlow id="LNK_ok" sourceRef="LNK_g5" targetRef="LNK_endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_LNK" sourceRef="KHU_VUC_gw" targetRef="sp_LNK">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'LNK'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_LNK" sourceRef="sp_LNK" targetRef="KHU_VUC_end" />
+        <subProcess id="grp_KTK" name="Kiểm tra kho">
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="treeLabel" value="Kiểm tra kho" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="KTK_start" />
+          <exclusiveGateway id="KTK_gw" name="Loại chứng từ?" />
+          <sequenceFlow id="KTK_f_start" sourceRef="KTK_start" targetRef="KTK_gw" />
+          <endEvent id="KTK_end" name="Kết thúc" />
+          <subProcess id="sp_BBBGK" name="Biên bản bàn giao kho">
+            <documentation>Bên giao (TP KTBQ) · Bên nhận (Thủ kho) (Bien-ban-ban-giao-kho.md:80-81,164).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBBGK" />
+                <flowable:property name="treeLabel" value="Biên bản bàn giao kho" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBBGK_start" />
+            <endEvent id="BBBGK_endApproved" name="Đã duyệt" />
+            <userTask id="BBBGK_k1" name="BÊN GIAO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="QUALITY_HEAD" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBBGK_k1_in" sourceRef="BBBGK_start" targetRef="BBBGK_k1" />
+            <exclusiveGateway id="BBBGK_g1" name="BÊN GIAO ký?" />
+            <sequenceFlow id="BBBGK_g1_in" sourceRef="BBBGK_k1" targetRef="BBBGK_g1" />
+            <sequenceFlow id="BBBGK_g1_n" sourceRef="BBBGK_g1" targetRef="BBBGK_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBBGK_k2" name="BÊN NHẬN">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBBGK_k2_in" sourceRef="BBBGK_g1" targetRef="BBBGK_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBBGK_g2" name="BÊN NHẬN ký?" />
+            <sequenceFlow id="BBBGK_g2_in" sourceRef="BBBGK_k2" targetRef="BBBGK_g2" />
+            <sequenceFlow id="BBBGK_g2_n" sourceRef="BBBGK_g2" targetRef="BBBGK_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBBGK_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBBGK_ok" sourceRef="BBBGK_g2" targetRef="BBBGK_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTK_to_BBBGK" sourceRef="KTK_gw" targetRef="sp_BBBGK">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBBGK'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTK_from_BBBGK" sourceRef="sp_BBBGK" targetRef="KTK_end" />
+          <subProcess id="sp_BBNTBQ" name="Biên bản nghiệm thu bảo quản lần đầu">
+            <documentation>Mỗi dòng Thành phần nghiệm thu = 1 chân ký, ký theo thứ tự dòng: Thủ kho (người lập) · KTV bảo quản · Trưởng điểm kho · Kế toán trưởng · Phó Chi cục trưởng (BB_NTBQ.md:87,154,168).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBNTBQ" />
+                <flowable:property name="treeLabel" value="Biên bản nghiệm thu bảo quản lần đầu" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBNTBQ_start" />
+            <endEvent id="BBNTBQ_endApproved" name="Đã duyệt" />
+            <userTask id="BBNTBQ_k1" name="Thủ kho phụ trách">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNTBQ_k1_in" sourceRef="BBNTBQ_start" targetRef="BBNTBQ_k1" />
+            <exclusiveGateway id="BBNTBQ_g1" name="Thủ kho phụ trách ký?" />
+            <sequenceFlow id="BBNTBQ_g1_in" sourceRef="BBNTBQ_k1" targetRef="BBNTBQ_g1" />
+            <sequenceFlow id="BBNTBQ_g1_n" sourceRef="BBNTBQ_g1" targetRef="BBNTBQ_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBNTBQ_k2" name="KTV bảo quản">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNTBQ_k2_in" sourceRef="BBNTBQ_g1" targetRef="BBNTBQ_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBNTBQ_g2" name="KTV bảo quản ký?" />
+            <sequenceFlow id="BBNTBQ_g2_in" sourceRef="BBNTBQ_k2" targetRef="BBNTBQ_g2" />
+            <sequenceFlow id="BBNTBQ_g2_n" sourceRef="BBNTBQ_g2" targetRef="BBNTBQ_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBNTBQ_k3" name="Trưởng điểm kho">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="SITE_HEAD" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNTBQ_k3_in" sourceRef="BBNTBQ_g2" targetRef="BBNTBQ_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBNTBQ_g3" name="Trưởng điểm kho ký?" />
+            <sequenceFlow id="BBNTBQ_g3_in" sourceRef="BBNTBQ_k3" targetRef="BBNTBQ_g3" />
+            <sequenceFlow id="BBNTBQ_g3_n" sourceRef="BBNTBQ_g3" targetRef="BBNTBQ_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBNTBQ_k4" name="Kế toán trưởng">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="CHIEF_ACCOUNTANT" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNTBQ_k4_in" sourceRef="BBNTBQ_g3" targetRef="BBNTBQ_k4">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBNTBQ_g4" name="Kế toán trưởng ký?" />
+            <sequenceFlow id="BBNTBQ_g4_in" sourceRef="BBNTBQ_k4" targetRef="BBNTBQ_g4" />
+            <sequenceFlow id="BBNTBQ_g4_n" sourceRef="BBNTBQ_g4" targetRef="BBNTBQ_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBNTBQ_k5" name="Phó Chi cục trưởng">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="BRANCH_LEADER" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNTBQ_k5_in" sourceRef="BBNTBQ_g4" targetRef="BBNTBQ_k5">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBNTBQ_g5" name="Phó Chi cục trưởng ký?" />
+            <sequenceFlow id="BBNTBQ_g5_in" sourceRef="BBNTBQ_k5" targetRef="BBNTBQ_g5" />
+            <sequenceFlow id="BBNTBQ_g5_n" sourceRef="BBNTBQ_g5" targetRef="BBNTBQ_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBNTBQ_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBNTBQ_ok" sourceRef="BBNTBQ_g5" targetRef="BBNTBQ_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTK_to_BBNTBQ" sourceRef="KTK_gw" targetRef="sp_BBNTBQ">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBNTBQ'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTK_from_BBNTBQ" sourceRef="sp_BBNTBQ" targetRef="KTK_end" />
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_KTK" sourceRef="KHU_VUC_gw" targetRef="grp_KTK">
+          <conditionExpression xsi:type="tFormalExpression">${(docTypeCode eq 'BBBGK' || docTypeCode eq 'BBNTBQ')}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_KTK" sourceRef="grp_KTK" targetRef="KHU_VUC_end" />
+        <subProcess id="grp_KTCL_TRUOC" name="KTCL trước khi nhập kho">
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="treeLabel" value="KTCL trước khi nhập kho" />
+              <flowable:property name="appliesWhen" value="INSPECTION_KIND=0" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="KTCL_TRUOC_start" />
+          <exclusiveGateway id="KTCL_TRUOC_gw" name="Loại chứng từ?" />
+          <sequenceFlow id="KTCL_TRUOC_f_start" sourceRef="KTCL_TRUOC_start" targetRef="KTCL_TRUOC_gw" />
+          <endEvent id="KTCL_TRUOC_end" name="Kết thúc" />
+          <subProcess id="sp_BBBGHSO" name="Biên bản bàn giao hồ sơ">
+            <documentation>4 khung chữ ký: P.KTBQ · ĐD lãnh đạo Chi cục · ĐD bên cung cấp hàng · Phòng Quản lý hàng (01-bien-ban-ban-giao-ho-so.md:147). Bên giao nhập tay, ngoài hệ thống (:78) → không thành bước ký.</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBBGHSO" />
+                <flowable:property name="treeLabel" value="Biên bản bàn giao hồ sơ" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBBGHSO_start" />
+            <endEvent id="BBBGHSO_endApproved" name="Đã duyệt" />
+            <userTask id="BBBGHSO_k1" name="P.KTBQ">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="QUALITY_HEAD" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBBGHSO_k1_in" sourceRef="BBBGHSO_start" targetRef="BBBGHSO_k1" />
+            <exclusiveGateway id="BBBGHSO_g1" name="P.KTBQ ký?" />
+            <sequenceFlow id="BBBGHSO_g1_in" sourceRef="BBBGHSO_k1" targetRef="BBBGHSO_g1" />
+            <sequenceFlow id="BBBGHSO_g1_n" sourceRef="BBBGHSO_g1" targetRef="BBBGHSO_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBBGHSO_k2" name="ĐẠI DIỆN LÃNH ĐẠO CHI CỤC">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="BRANCH_LEADER" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBBGHSO_k2_in" sourceRef="BBBGHSO_g1" targetRef="BBBGHSO_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBBGHSO_g2" name="ĐẠI DIỆN LÃNH ĐẠO CHI CỤC ký?" />
+            <sequenceFlow id="BBBGHSO_g2_in" sourceRef="BBBGHSO_k2" targetRef="BBBGHSO_g2" />
+            <sequenceFlow id="BBBGHSO_g2_n" sourceRef="BBBGHSO_g2" targetRef="BBBGHSO_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBBGHSO_k3" name="PHÒNG QUẢN LÝ HÀNG">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="GOODS_MGMT_HEAD" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBBGHSO_k3_in" sourceRef="BBBGHSO_g2" targetRef="BBBGHSO_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBBGHSO_g3" name="PHÒNG QUẢN LÝ HÀNG ký?" />
+            <sequenceFlow id="BBBGHSO_g3_in" sourceRef="BBBGHSO_k3" targetRef="BBBGHSO_g3" />
+            <sequenceFlow id="BBBGHSO_g3_n" sourceRef="BBBGHSO_g3" targetRef="BBBGHSO_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBBGHSO_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBBGHSO_ok" sourceRef="BBBGHSO_g3" targetRef="BBBGHSO_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_TRUOC_to_BBBGHSO" sourceRef="KTCL_TRUOC_gw" targetRef="sp_BBBGHSO">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBBGHSO'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_TRUOC_from_BBBGHSO" sourceRef="sp_BBBGHSO" targetRef="KTCL_TRUOC_end" />
+          <subProcess id="sp_PKTCL" name="Phiếu kiểm tra chất lượng">
+            <documentation>Trước khi nhập kho: Người giao hàng · KTV bảo quản · Thủ kho · Trưởng điểm kho (LUONG_THUC/02-phieu-kiem-tra-chat-luong.md:54-61). Người giao hàng ngoài hệ thống. [Inference, 2026-10-13] Trường "Loại kiểm tra" có 5 giá trị nhưng trong luồng nhập/điều chuyển sp_PKTCL CHỈ xảy ra ở "Trước khi nhập kho" (KT2) — 4 giá trị còn lại thuộc luồng khác, ngoài phạm vi process này (QL-chat-luong/0-Thiet-ke-tong-quan.md:124,129,270). Do đó KHÔNG cần gateway BPMN; chuỗi ký bên dưới GIỮ NGUYÊN như bản gộp là đúng, không phải placeholder. Xem NHAP_LT_DCGCC-plan.md §4.1, §6#3 (chưa có BA ký xác nhận).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="PKTCL" />
+                <flowable:property name="treeLabel" value="Phiếu kiểm tra chất lượng" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="PKTCL_start" />
+            <endEvent id="PKTCL_endApproved" name="Đã duyệt" />
+            <userTask id="PKTCL_k1" name="KỸ THUẬT VIÊN BẢO QUẢN">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="PKTCL_k1_in" sourceRef="PKTCL_start" targetRef="PKTCL_k1" />
+            <exclusiveGateway id="PKTCL_g1" name="KỸ THUẬT VIÊN BẢO QUẢN ký?" />
+            <sequenceFlow id="PKTCL_g1_in" sourceRef="PKTCL_k1" targetRef="PKTCL_g1" />
+            <sequenceFlow id="PKTCL_g1_n" sourceRef="PKTCL_g1" targetRef="PKTCL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="PKTCL_k2" name="THỦ KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="PKTCL_k2_in" sourceRef="PKTCL_g1" targetRef="PKTCL_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="PKTCL_g2" name="THỦ KHO ký?" />
+            <sequenceFlow id="PKTCL_g2_in" sourceRef="PKTCL_k2" targetRef="PKTCL_g2" />
+            <sequenceFlow id="PKTCL_g2_n" sourceRef="PKTCL_g2" targetRef="PKTCL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="PKTCL_k3" name="TRƯỞNG ĐIỂM KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="SITE_HEAD" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="PKTCL_k3_in" sourceRef="PKTCL_g2" targetRef="PKTCL_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="PKTCL_g3" name="TRƯỞNG ĐIỂM KHO ký?" />
+            <sequenceFlow id="PKTCL_g3_in" sourceRef="PKTCL_k3" targetRef="PKTCL_g3" />
+            <sequenceFlow id="PKTCL_g3_n" sourceRef="PKTCL_g3" targetRef="PKTCL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="PKTCL_endRejected" name="Từ chối" />
+            <sequenceFlow id="PKTCL_ok" sourceRef="PKTCL_g3" targetRef="PKTCL_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_TRUOC_to_PKTCL" sourceRef="KTCL_TRUOC_gw" targetRef="sp_PKTCL">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'PKTCL'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_TRUOC_from_PKTCL" sourceRef="sp_PKTCL" targetRef="KTCL_TRUOC_end" />
+          <subProcess id="sp_BBLM" name="Biên bản lấy mẫu">
+            <documentation>Chữ ký: ĐD Phòng KTBQ – Chi cục + từng ĐD Điểm kho (04-bien-ban-lay-mau.md:58-59,87).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBLM" />
+                <flowable:property name="treeLabel" value="Biên bản lấy mẫu" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBLM_start" />
+            <endEvent id="BBLM_endApproved" name="Đã duyệt" />
+            <userTask id="BBLM_k1" name="ĐẠI DIỆN PHÒNG KTBQ">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="QUALITY_HEAD" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBLM_k1_in" sourceRef="BBLM_start" targetRef="BBLM_k1" />
+            <exclusiveGateway id="BBLM_g1" name="ĐẠI DIỆN PHÒNG KTBQ ký?" />
+            <sequenceFlow id="BBLM_g1_in" sourceRef="BBLM_k1" targetRef="BBLM_g1" />
+            <sequenceFlow id="BBLM_g1_n" sourceRef="BBLM_g1" targetRef="BBLM_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBLM_k2" name="ĐẠI DIỆN ĐIỂM KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBLM_k2_in" sourceRef="BBLM_g1" targetRef="BBLM_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBLM_g2" name="ĐẠI DIỆN ĐIỂM KHO ký?" />
+            <sequenceFlow id="BBLM_g2_in" sourceRef="BBLM_k2" targetRef="BBLM_g2" />
+            <sequenceFlow id="BBLM_g2_n" sourceRef="BBLM_g2" targetRef="BBLM_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBLM_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBLM_ok" sourceRef="BBLM_g2" targetRef="BBLM_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_TRUOC_to_BBLM" sourceRef="KTCL_TRUOC_gw" targetRef="sp_BBLM">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBLM'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_TRUOC_from_BBLM" sourceRef="sp_BBLM" targetRef="KTCL_TRUOC_end" />
+          <subProcess id="sp_BBBGM" name="Biên bản bàn giao mẫu">
+            <documentation>Chữ ký: Người giao mẫu · Cơ quan thử nghiệm mẫu (05-bien-ban-ban-giao-mau.md:63-64,107). Bên thử nghiệm nhập tay, ngoài hệ thống.</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBBGM" />
+                <flowable:property name="treeLabel" value="Biên bản bàn giao mẫu" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBBGM_start" />
+            <endEvent id="BBBGM_endApproved" name="Đã duyệt" />
+            <userTask id="BBBGM_k1" name="NGƯỜI GIAO MẪU">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBBGM_k1_in" sourceRef="BBBGM_start" targetRef="BBBGM_k1" />
+            <exclusiveGateway id="BBBGM_g1" name="NGƯỜI GIAO MẪU ký?" />
+            <sequenceFlow id="BBBGM_g1_in" sourceRef="BBBGM_k1" targetRef="BBBGM_g1" />
+            <sequenceFlow id="BBBGM_g1_n" sourceRef="BBBGM_g1" targetRef="BBBGM_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBBGM_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBBGM_ok" sourceRef="BBBGM_g1" targetRef="BBBGM_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_TRUOC_to_BBBGM" sourceRef="KTCL_TRUOC_gw" targetRef="sp_BBBGM">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBBGM'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_TRUOC_from_BBBGM" sourceRef="sp_BBBGM" targetRef="KTCL_TRUOC_end" />
+          <subProcess id="sp_BBTLDKT" name="Biên bản thành lập đoàn kiểm tra">
+            <documentation>Chân ký: ĐD cơ sở được kiểm tra · Trưởng đoàn · Thành viên đoàn (06-bien-ban-thanh-lap-doan-kiem-tra.md:90).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBTLDKT" />
+                <flowable:property name="treeLabel" value="Biên bản thành lập đoàn kiểm tra" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBTLDKT_start" />
+            <endEvent id="BBTLDKT_endApproved" name="Đã duyệt" />
+            <userTask id="BBTLDKT_k1" name="ĐẠI DIỆN CƠ SỞ ĐƯỢC KIỂM TRA">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="SITE_HEAD" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBTLDKT_k1_in" sourceRef="BBTLDKT_start" targetRef="BBTLDKT_k1" />
+            <exclusiveGateway id="BBTLDKT_g1" name="ĐẠI DIỆN CƠ SỞ ĐƯỢC KIỂM TRA ký?" />
+            <sequenceFlow id="BBTLDKT_g1_in" sourceRef="BBTLDKT_k1" targetRef="BBTLDKT_g1" />
+            <sequenceFlow id="BBTLDKT_g1_n" sourceRef="BBTLDKT_g1" targetRef="BBTLDKT_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBTLDKT_k2" name="TRƯỞNG ĐOÀN KIỂM TRA">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="TEAM_LEAD" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBTLDKT_k2_in" sourceRef="BBTLDKT_g1" targetRef="BBTLDKT_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBTLDKT_g2" name="TRƯỞNG ĐOÀN KIỂM TRA ký?" />
+            <sequenceFlow id="BBTLDKT_g2_in" sourceRef="BBTLDKT_k2" targetRef="BBTLDKT_g2" />
+            <sequenceFlow id="BBTLDKT_g2_n" sourceRef="BBTLDKT_g2" targetRef="BBTLDKT_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBTLDKT_k3" name="THÀNH VIÊN ĐOÀN KIỂM TRA">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="TEAM_MEMBER" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBTLDKT_k3_in" sourceRef="BBTLDKT_g2" targetRef="BBTLDKT_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBTLDKT_g3" name="THÀNH VIÊN ĐOÀN KIỂM TRA ký?" />
+            <sequenceFlow id="BBTLDKT_g3_in" sourceRef="BBTLDKT_k3" targetRef="BBTLDKT_g3" />
+            <sequenceFlow id="BBTLDKT_g3_n" sourceRef="BBTLDKT_g3" targetRef="BBTLDKT_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBTLDKT_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBTLDKT_ok" sourceRef="BBTLDKT_g3" targetRef="BBTLDKT_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_TRUOC_to_BBTLDKT" sourceRef="KTCL_TRUOC_gw" targetRef="sp_BBTLDKT">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBTLDKT'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_TRUOC_from_BBTLDKT" sourceRef="sp_BBTLDKT" targetRef="KTCL_TRUOC_end" />
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_KTCL_TRUOC" sourceRef="KHU_VUC_gw" targetRef="grp_KTCL_TRUOC">
+          <conditionExpression xsi:type="tFormalExpression">${((docTypeCode eq 'BBBGHSO' || docTypeCode eq 'PKTCL' || docTypeCode eq 'BBTLDKT')) || ((docTypeCode eq 'BBLM' || docTypeCode eq 'BBBGM') &amp;&amp; (execution.getVariable('inspectionKind') == null || execution.getVariable('inspectionKind') == '0'))}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_KTCL_TRUOC" sourceRef="grp_KTCL_TRUOC" targetRef="KHU_VUC_end" />
+        <subProcess id="sp_BKCH" name="Bảng kê cân hàng">
+          <documentation>Áp dụng điều chuyển nội bộ (gồm điều chuyển giữa các Chi cục) (bang-ke-can-hang.md:3). 3 khối chữ ký: Người giao · Giám sát · Thủ kho (:158). Người giao ngoài hệ thống.</documentation>
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="docType" value="BKCH" />
+              <flowable:property name="treeLabel" value="Bảng kê cân hàng" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="BKCH_start" />
+          <endEvent id="BKCH_endApproved" name="Đã duyệt" />
+          <userTask id="BKCH_k1" name="GIÁM SÁT">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="SUPERVISOR" />
+                <flowable:property name="scopeLevel" value="SITE" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="BKCH_k1_in" sourceRef="BKCH_start" targetRef="BKCH_k1" />
+          <exclusiveGateway id="BKCH_g1" name="GIÁM SÁT ký?" />
+          <sequenceFlow id="BKCH_g1_in" sourceRef="BKCH_k1" targetRef="BKCH_g1" />
+          <sequenceFlow id="BKCH_g1_n" sourceRef="BKCH_g1" targetRef="BKCH_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="BKCH_k2" name="THỦ KHO">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="KEEPER" />
+                <flowable:property name="scopeLevel" value="SITE" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="BKCH_k2_in" sourceRef="BKCH_g1" targetRef="BKCH_k2">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="BKCH_g2" name="THỦ KHO ký?" />
+          <sequenceFlow id="BKCH_g2_in" sourceRef="BKCH_k2" targetRef="BKCH_g2" />
+          <sequenceFlow id="BKCH_g2_n" sourceRef="BKCH_g2" targetRef="BKCH_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <endEvent id="BKCH_endRejected" name="Từ chối" />
+          <sequenceFlow id="BKCH_ok" sourceRef="BKCH_g2" targetRef="BKCH_endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_BKCH" sourceRef="KHU_VUC_gw" targetRef="sp_BKCH">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BKCH'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_BKCH" sourceRef="sp_BKCH" targetRef="KHU_VUC_end" />
+        <subProcess id="sp_PNK" name="Phiếu nhập kho">
+          <documentation>Người lập phiếu · Thủ kho · Phụ trách điểm kho · Kế toán trưởng · Thủ trưởng — ký tuần tự, đủ 5 bước mới Đã duyệt (chốt nghiệp vụ 12/10; DDD Nhập hàng chỉ liệt kê người lập · thủ kho · KTT · LĐ Chi cục).</documentation>
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="docType" value="PNK" />
+              <flowable:property name="treeLabel" value="Phiếu nhập kho" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="PNK_start" />
+          <endEvent id="PNK_endApproved" name="Đã duyệt" />
+          <userTask id="PNK_k1" name="NGƯỜI LẬP">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="CREATOR" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="PNK_k1_in" sourceRef="PNK_start" targetRef="PNK_k1" />
+          <exclusiveGateway id="PNK_g1" name="NGƯỜI LẬP ký?" />
+          <sequenceFlow id="PNK_g1_in" sourceRef="PNK_k1" targetRef="PNK_g1" />
+          <sequenceFlow id="PNK_g1_n" sourceRef="PNK_g1" targetRef="PNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="PNK_k2" name="THỦ KHO">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="KEEPER" />
+                <flowable:property name="scopeLevel" value="SITE" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="PNK_k2_in" sourceRef="PNK_g1" targetRef="PNK_k2">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="PNK_g2" name="THỦ KHO ký?" />
+          <sequenceFlow id="PNK_g2_in" sourceRef="PNK_k2" targetRef="PNK_g2" />
+          <sequenceFlow id="PNK_g2_n" sourceRef="PNK_g2" targetRef="PNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="PNK_k3" name="PHỤ TRÁCH ĐIỂM KHO">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="SITE_HEAD" />
+                <flowable:property name="scopeLevel" value="SITE" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="PNK_k3_in" sourceRef="PNK_g2" targetRef="PNK_k3">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="PNK_g3" name="PHỤ TRÁCH ĐIỂM KHO ký?" />
+          <sequenceFlow id="PNK_g3_in" sourceRef="PNK_k3" targetRef="PNK_g3" />
+          <sequenceFlow id="PNK_g3_n" sourceRef="PNK_g3" targetRef="PNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="PNK_k4" name="KẾ TOÁN TRƯỞNG">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="CHIEF_ACCOUNTANT" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="PNK_k4_in" sourceRef="PNK_g3" targetRef="PNK_k4">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="PNK_g4" name="KẾ TOÁN TRƯỞNG ký?" />
+          <sequenceFlow id="PNK_g4_in" sourceRef="PNK_k4" targetRef="PNK_g4" />
+          <sequenceFlow id="PNK_g4_n" sourceRef="PNK_g4" targetRef="PNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <userTask id="PNK_k5" name="THỦ TRƯỞNG">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="BRANCH_LEADER" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="PNK_k5_in" sourceRef="PNK_g4" targetRef="PNK_k5">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+          <exclusiveGateway id="PNK_g5" name="THỦ TRƯỞNG ký?" />
+          <sequenceFlow id="PNK_g5_in" sourceRef="PNK_k5" targetRef="PNK_g5" />
+          <sequenceFlow id="PNK_g5_n" sourceRef="PNK_g5" targetRef="PNK_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <endEvent id="PNK_endRejected" name="Từ chối" />
+          <sequenceFlow id="PNK_ok" sourceRef="PNK_g5" targetRef="PNK_endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_PNK" sourceRef="KHU_VUC_gw" targetRef="sp_PNK">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'PNK'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_PNK" sourceRef="sp_PNK" targetRef="KHU_VUC_end" />
+        <subProcess id="grp_KTCL_SAU" name="KNCL sau khi nhập kho">
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="treeLabel" value="KNCL sau khi nhập kho" />
+              <flowable:property name="appliesWhen" value="INSPECTION_KIND=1" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="KTCL_SAU_start" />
+          <exclusiveGateway id="KTCL_SAU_gw" name="Loại chứng từ?" />
+          <sequenceFlow id="KTCL_SAU_f_start" sourceRef="KTCL_SAU_start" targetRef="KTCL_SAU_gw" />
+          <endEvent id="KTCL_SAU_end" name="Kết thúc" />
+          <subProcess id="sp_BBKTDK" name="Biên bản kiểm tra độ kín lô hàng">
+            <documentation>Ký tuần tự: Người kiểm nghiệm → Trưởng phòng KTKBQ → Chi cục trưởng (LUONG_THUC/03-phieu-kiem-nghiem-chat-luong.md:102,107).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBKTDK" />
+                <flowable:property name="treeLabel" value="Biên bản kiểm tra độ kín lô hàng" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBKTDK_start" />
+            <endEvent id="BBKTDK_endApproved" name="Đã duyệt" />
+            <userTask id="BBKTDK_k1" name="THỦ KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBKTDK_k1_in" sourceRef="BBKTDK_start" targetRef="BBKTDK_k1" />
+            <exclusiveGateway id="BBKTDK_g1" name="THỦ KHO ký?" />
+            <sequenceFlow id="BBKTDK_g1_in" sourceRef="BBKTDK_k1" targetRef="BBKTDK_g1" />
+            <sequenceFlow id="BBKTDK_g1_n" sourceRef="BBKTDK_g1" targetRef="BBKTDK_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBKTDK_k2" name="KỸ THUẬT VIÊN BẢO QUẢN (ĐK)">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBKTDK_k2_in" sourceRef="BBKTDK_g1" targetRef="BBKTDK_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBKTDK_g2" name="KỸ THUẬT VIÊN BẢO QUẢN (ĐK) ký?" />
+            <sequenceFlow id="BBKTDK_g2_in" sourceRef="BBKTDK_k2" targetRef="BBKTDK_g2" />
+            <sequenceFlow id="BBKTDK_g2_n" sourceRef="BBKTDK_g2" targetRef="BBKTDK_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBKTDK_k3" name="TRƯỞNG/PHÓ TRƯỞNG ĐIỂM KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="SITE_HEAD" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBKTDK_k3_in" sourceRef="BBKTDK_g2" targetRef="BBKTDK_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBKTDK_g3" name="TRƯỞNG/PHÓ TRƯỞNG ĐIỂM KHO ký?" />
+            <sequenceFlow id="BBKTDK_g3_in" sourceRef="BBKTDK_k3" targetRef="BBKTDK_g3" />
+            <sequenceFlow id="BBKTDK_g3_n" sourceRef="BBKTDK_g3" targetRef="BBKTDK_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBKTDK_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBKTDK_ok" sourceRef="BBKTDK_g3" targetRef="BBKTDK_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <subProcess id="sp_PKNCL" name="Phiếu kiểm nghiệm chất lượng">
+            <documentation>Ký tuần tự: Người kiểm nghiệm → Trưởng phòng KTKBQ → Chi cục trưởng (LUONG_THUC/03-phieu-kiem-nghiem-chat-luong.md:102,107).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="PKNCL" />
+                <flowable:property name="treeLabel" value="Phiếu kiểm nghiệm chất lượng" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="PKNCL_start" />
+            <endEvent id="PKNCL_endApproved" name="Đã duyệt" />
+            <userTask id="PKNCL_k1" name="NGƯỜI KIỂM NGHIỆM">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="LAB_TECH" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="PKNCL_k1_in" sourceRef="PKNCL_start" targetRef="PKNCL_k1" />
+            <exclusiveGateway id="PKNCL_g1" name="NGƯỜI KIỂM NGHIỆM ký?" />
+            <sequenceFlow id="PKNCL_g1_in" sourceRef="PKNCL_k1" targetRef="PKNCL_g1" />
+            <sequenceFlow id="PKNCL_g1_n" sourceRef="PKNCL_g1" targetRef="PKNCL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="PKNCL_k2" name="TRƯỞNG PHÒNG">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="QUALITY_HEAD" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="PKNCL_k2_in" sourceRef="PKNCL_g1" targetRef="PKNCL_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="PKNCL_g2" name="TRƯỞNG PHÒNG ký?" />
+            <sequenceFlow id="PKNCL_g2_in" sourceRef="PKNCL_k2" targetRef="PKNCL_g2" />
+            <sequenceFlow id="PKNCL_g2_n" sourceRef="PKNCL_g2" targetRef="PKNCL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="PKNCL_k3" name="CHI CỤC TRƯỞNG">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="BRANCH_LEADER" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="PKNCL_k3_in" sourceRef="PKNCL_g2" targetRef="PKNCL_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="PKNCL_g3" name="CHI CỤC TRƯỞNG ký?" />
+            <sequenceFlow id="PKNCL_g3_in" sourceRef="PKNCL_k3" targetRef="PKNCL_g3" />
+            <sequenceFlow id="PKNCL_g3_n" sourceRef="PKNCL_g3" targetRef="PKNCL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="PKNCL_endRejected" name="Từ chối" />
+            <sequenceFlow id="PKNCL_ok" sourceRef="PKNCL_g3" targetRef="PKNCL_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_SAU_to_BBKTDK" sourceRef="KTCL_SAU_gw" targetRef="sp_BBKTDK">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBKTDK'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_SAU_to_PKNCL" sourceRef="KTCL_SAU_gw" targetRef="sp_PKNCL">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'PKNCL'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_SAU_from_BBKTDK" sourceRef="sp_BBKTDK" targetRef="KTCL_SAU_end" />
+          <sequenceFlow id="KTCL_SAU_from_PKNCL" sourceRef="sp_PKNCL" targetRef="KTCL_SAU_end" />
+          <subProcess id="sp_SAU_BBLM" name="Biên bản lấy mẫu">
+            <documentation>Như BB lấy mẫu trước nhập: ĐD Phòng KTBQ + ĐD Điểm kho (04-bien-ban-lay-mau.md:87).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBLM" />
+                <flowable:property name="treeLabel" value="Biên bản lấy mẫu" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="SAU_BBLM_start" />
+            <endEvent id="SAU_BBLM_endApproved" name="Đã duyệt" />
+            <userTask id="SAU_BBLM_k1" name="ĐẠI DIỆN PHÒNG KTBQ">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="QUALITY_HEAD" />
+                  <flowable:property name="scopeLevel" value="BRANCH" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="SAU_BBLM_k1_in" sourceRef="SAU_BBLM_start" targetRef="SAU_BBLM_k1" />
+            <exclusiveGateway id="SAU_BBLM_g1" name="ĐẠI DIỆN PHÒNG KTBQ ký?" />
+            <sequenceFlow id="SAU_BBLM_g1_in" sourceRef="SAU_BBLM_k1" targetRef="SAU_BBLM_g1" />
+            <sequenceFlow id="SAU_BBLM_g1_n" sourceRef="SAU_BBLM_g1" targetRef="SAU_BBLM_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="SAU_BBLM_k2" name="ĐẠI DIỆN ĐIỂM KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="SAU_BBLM_k2_in" sourceRef="SAU_BBLM_g1" targetRef="SAU_BBLM_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="SAU_BBLM_g2" name="ĐẠI DIỆN ĐIỂM KHO ký?" />
+            <sequenceFlow id="SAU_BBLM_g2_in" sourceRef="SAU_BBLM_k2" targetRef="SAU_BBLM_g2" />
+            <sequenceFlow id="SAU_BBLM_g2_n" sourceRef="SAU_BBLM_g2" targetRef="SAU_BBLM_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="SAU_BBLM_endRejected" name="Từ chối" />
+            <sequenceFlow id="SAU_BBLM_ok" sourceRef="SAU_BBLM_g2" targetRef="SAU_BBLM_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_SAU_to_SAU_BBLM" sourceRef="KTCL_SAU_gw" targetRef="sp_SAU_BBLM">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBLM'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_SAU_from_SAU_BBLM" sourceRef="sp_SAU_BBLM" targetRef="KTCL_SAU_end" />
+          <subProcess id="sp_SAU_BBBGM" name="Biên bản bàn giao mẫu">
+            <documentation>Như BB bàn giao mẫu trước nhập: Người giao mẫu · Cơ quan thử nghiệm (05-bien-ban-ban-giao-mau.md:107).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBBGM" />
+                <flowable:property name="treeLabel" value="Biên bản bàn giao mẫu" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="SAU_BBBGM_start" />
+            <endEvent id="SAU_BBBGM_endApproved" name="Đã duyệt" />
+            <userTask id="SAU_BBBGM_k1" name="NGƯỜI GIAO MẪU">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="SAU_BBBGM_k1_in" sourceRef="SAU_BBBGM_start" targetRef="SAU_BBBGM_k1" />
+            <exclusiveGateway id="SAU_BBBGM_g1" name="NGƯỜI GIAO MẪU ký?" />
+            <sequenceFlow id="SAU_BBBGM_g1_in" sourceRef="SAU_BBBGM_k1" targetRef="SAU_BBBGM_g1" />
+            <sequenceFlow id="SAU_BBBGM_g1_n" sourceRef="SAU_BBBGM_g1" targetRef="SAU_BBBGM_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="SAU_BBBGM_endRejected" name="Từ chối" />
+            <sequenceFlow id="SAU_BBBGM_ok" sourceRef="SAU_BBBGM_g1" targetRef="SAU_BBBGM_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_SAU_to_SAU_BBBGM" sourceRef="KTCL_SAU_gw" targetRef="sp_SAU_BBBGM">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBBGM'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_SAU_from_SAU_BBBGM" sourceRef="sp_SAU_BBBGM" targetRef="KTCL_SAU_end" />
+          <subProcess id="sp_BBNDK_CL" name="Biên bản nhập đầy kho">
+            <documentation>Thứ tự: Thủ kho → KTV bảo quản → Trưởng điểm kho (LUONG_THUC/07-bien-ban-nhap-day-kho.md:91,95).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBNDK_CL" />
+                <flowable:property name="treeLabel" value="Biên bản nhập đầy kho" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBNDK_CL_start" />
+            <endEvent id="BBNDK_CL_endApproved" name="Đã duyệt" />
+            <userTask id="BBNDK_CL_k1" name="THỦ KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNDK_CL_k1_in" sourceRef="BBNDK_CL_start" targetRef="BBNDK_CL_k1" />
+            <exclusiveGateway id="BBNDK_CL_g1" name="THỦ KHO ký?" />
+            <sequenceFlow id="BBNDK_CL_g1_in" sourceRef="BBNDK_CL_k1" targetRef="BBNDK_CL_g1" />
+            <sequenceFlow id="BBNDK_CL_g1_n" sourceRef="BBNDK_CL_g1" targetRef="BBNDK_CL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBNDK_CL_k2" name="KTV BẢO QUẢN">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNDK_CL_k2_in" sourceRef="BBNDK_CL_g1" targetRef="BBNDK_CL_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBNDK_CL_g2" name="KTV BẢO QUẢN ký?" />
+            <sequenceFlow id="BBNDK_CL_g2_in" sourceRef="BBNDK_CL_k2" targetRef="BBNDK_CL_g2" />
+            <sequenceFlow id="BBNDK_CL_g2_n" sourceRef="BBNDK_CL_g2" targetRef="BBNDK_CL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBNDK_CL_k3" name="TRƯỞNG ĐIỂM KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="SITE_HEAD" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBNDK_CL_k3_in" sourceRef="BBNDK_CL_g2" targetRef="BBNDK_CL_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBNDK_CL_g3" name="TRƯỞNG ĐIỂM KHO ký?" />
+            <sequenceFlow id="BBNDK_CL_g3_in" sourceRef="BBNDK_CL_k3" targetRef="BBNDK_CL_g3" />
+            <sequenceFlow id="BBNDK_CL_g3_n" sourceRef="BBNDK_CL_g3" targetRef="BBNDK_CL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBNDK_CL_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBNDK_CL_ok" sourceRef="BBNDK_CL_g3" targetRef="BBNDK_CL_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_SAU_to_BBNDK_CL" sourceRef="KTCL_SAU_gw" targetRef="sp_BBNDK_CL">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBNDK_CL'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_SAU_from_BBNDK_CL" sourceRef="sp_BBNDK_CL" targetRef="KTCL_SAU_end" />
+          <subProcess id="sp_BBKTNK_CL" name="Biên bản kết thúc nhập kho">
+            <documentation>Chân ký: Thủ kho · KTV bảo quản · Trưởng điểm kho (08-bien-ban-ket-thuc-nhap-kho.md:158,166).</documentation>
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="docType" value="BBKTNK_CL" />
+                <flowable:property name="treeLabel" value="Biên bản kết thúc nhập kho" />
+              </flowable:properties>
+            </extensionElements>
+            <startEvent id="BBKTNK_CL_start" />
+            <endEvent id="BBKTNK_CL_endApproved" name="Đã duyệt" />
+            <userTask id="BBKTNK_CL_k1" name="THỦ KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="KEEPER" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBKTNK_CL_k1_in" sourceRef="BBKTNK_CL_start" targetRef="BBKTNK_CL_k1" />
+            <exclusiveGateway id="BBKTNK_CL_g1" name="THỦ KHO ký?" />
+            <sequenceFlow id="BBKTNK_CL_g1_in" sourceRef="BBKTNK_CL_k1" targetRef="BBKTNK_CL_g1" />
+            <sequenceFlow id="BBKTNK_CL_g1_n" sourceRef="BBKTNK_CL_g1" targetRef="BBKTNK_CL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBKTNK_CL_k2" name="KTV BẢO QUẢN">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="PRESERV_TECH" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBKTNK_CL_k2_in" sourceRef="BBKTNK_CL_g1" targetRef="BBKTNK_CL_k2">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBKTNK_CL_g2" name="KTV BẢO QUẢN ký?" />
+            <sequenceFlow id="BBKTNK_CL_g2_in" sourceRef="BBKTNK_CL_k2" targetRef="BBKTNK_CL_g2" />
+            <sequenceFlow id="BBKTNK_CL_g2_n" sourceRef="BBKTNK_CL_g2" targetRef="BBKTNK_CL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <userTask id="BBKTNK_CL_k3" name="TRƯỞNG ĐIỂM KHO">
+              <extensionElements>
+                <flowable:properties>
+                  <flowable:property name="signRole" value="SITE_HEAD" />
+                  <flowable:property name="scopeLevel" value="SITE" />
+                </flowable:properties>
+              </extensionElements>
+            </userTask>
+            <sequenceFlow id="BBKTNK_CL_k3_in" sourceRef="BBKTNK_CL_g2" targetRef="BBKTNK_CL_k3">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+            <exclusiveGateway id="BBKTNK_CL_g3" name="TRƯỞNG ĐIỂM KHO ký?" />
+            <sequenceFlow id="BBKTNK_CL_g3_in" sourceRef="BBKTNK_CL_k3" targetRef="BBKTNK_CL_g3" />
+            <sequenceFlow id="BBKTNK_CL_g3_n" sourceRef="BBKTNK_CL_g3" targetRef="BBKTNK_CL_endRejected">
+              <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+            </sequenceFlow>
+            <endEvent id="BBKTNK_CL_endRejected" name="Từ chối" />
+            <sequenceFlow id="BBKTNK_CL_ok" sourceRef="BBKTNK_CL_g3" targetRef="BBKTNK_CL_endApproved">
+              <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+            </sequenceFlow>
+          </subProcess>
+          <sequenceFlow id="KTCL_SAU_to_BBKTNK_CL" sourceRef="KTCL_SAU_gw" targetRef="sp_BBKTNK_CL">
+            <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBKTNK_CL'}</conditionExpression>
+          </sequenceFlow>
+          <sequenceFlow id="KTCL_SAU_from_BBKTNK_CL" sourceRef="sp_BBKTNK_CL" targetRef="KTCL_SAU_end" />
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_KTCL_SAU" sourceRef="KHU_VUC_gw" targetRef="grp_KTCL_SAU">
+          <conditionExpression xsi:type="tFormalExpression">${((docTypeCode eq 'PKNCL' || docTypeCode eq 'BBKTDK' || docTypeCode eq 'BBNDK_CL' || docTypeCode eq 'BBKTNK_CL')) || ((docTypeCode eq 'BBLM' || docTypeCode eq 'BBBGM') &amp;&amp; execution.getVariable('inspectionKind') == '1')}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_KTCL_SAU" sourceRef="grp_KTCL_SAU" targetRef="KHU_VUC_end" />
+        <subProcess id="sp_BBDC" name="Biên bản đối chiếu">
+          <documentation>Hai khối: ĐD bên nhận (chức danh điểm kho) · ĐD bên giao (nhà cung cấp) (bien-ban-doi-chieu.md:173). Bên giao ngoài hệ thống.</documentation>
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="docType" value="BBDC" />
+              <flowable:property name="treeLabel" value="BB đối chiếu" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="BBDC_start" />
+          <endEvent id="BBDC_endApproved" name="Đã duyệt" />
+          <userTask id="BBDC_k1" name="TRƯỞNG ĐIỂM KHO">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="SITE_HEAD" />
+                <flowable:property name="scopeLevel" value="SITE" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="BBDC_k1_in" sourceRef="BBDC_start" targetRef="BBDC_k1" />
+          <exclusiveGateway id="BBDC_g1" name="TRƯỞNG ĐIỂM KHO ký?" />
+          <sequenceFlow id="BBDC_g1_in" sourceRef="BBDC_k1" targetRef="BBDC_g1" />
+          <sequenceFlow id="BBDC_g1_n" sourceRef="BBDC_g1" targetRef="BBDC_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <endEvent id="BBDC_endRejected" name="Từ chối" />
+          <sequenceFlow id="BBDC_ok" sourceRef="BBDC_g1" targetRef="BBDC_endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_BBDC" sourceRef="KHU_VUC_gw" targetRef="sp_BBDC">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBDC'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_BBDC" sourceRef="sp_BBDC" targetRef="KHU_VUC_end" />
+        <subProcess id="sp_BBXNKL" name="Biên bản xác nhận khối lượng công việc hoàn thành">
+          <documentation>ĐD bên B (nhà thầu, ngoài hệ thống) · ĐD bên A (Phụ trách điểm kho) · Xác nhận Chi cục = 1 trong 2: Chi cục trưởng hoặc Trưởng phòng TC, HC&amp;KT (bien-ban-xac-nhan-klcvht.md:149; chốt nghiệp vụ 12/10). Bước xác nhận mặc định vai BRANCH_LEADER; chọn TP TC, HC&amp;KT qua cấu hình người ký của hồ sơ.</documentation>
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="docType" value="BBXNKL" />
+              <flowable:property name="treeLabel" value="BB xác nhận KL CVHT" />
+            </flowable:properties>
+          </extensionElements>
+          <startEvent id="BBXNKL_start" />
+          <endEvent id="BBXNKL_endApproved" name="Đã duyệt" />
+          <userTask id="BBXNKL_k1" name="ĐẠI DIỆN CHỦ ĐẦU TƯ (BÊN A)">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="BRANCH_LEADER" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="BBXNKL_k1_in" sourceRef="BBXNKL_start" targetRef="BBXNKL_k1" />
+          <exclusiveGateway id="BBXNKL_g1" name="ĐẠI DIỆN CHỦ ĐẦU TƯ (BÊN A) ký?" />
+          <sequenceFlow id="BBXNKL_g1_in" sourceRef="BBXNKL_k1" targetRef="BBXNKL_g1" />
+          <sequenceFlow id="BBXNKL_g1_n" sourceRef="BBXNKL_g1" targetRef="BBXNKL_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <endEvent id="BBXNKL_endRejected" name="Từ chối" />
+          <sequenceFlow id="BBXNKL_ok" sourceRef="BBXNKL_g1" targetRef="BBXNKL_endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_BBXNKL" sourceRef="KHU_VUC_gw" targetRef="sp_BBXNKL">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'BBXNKL'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_BBXNKL" sourceRef="sp_BBXNKL" targetRef="KHU_VUC_end" />
+        <subProcess id="sp_BCKQ" name="Báo cáo kết quả">
+          <extensionElements>
+            <flowable:properties>
+              <flowable:property name="docType" value="BCKQ" />
+              <flowable:property name="treeLabel" value="Báo cáo kết quả" />
+            <flowable:property name="appliesWhen" value="BRANCH_FINISHED=true" />
+        </flowable:properties>
+          </extensionElements>
+          <startEvent id="BCKQ_start" />
+          <endEvent id="BCKQ_endApproved" name="Đã duyệt" />
+          <userTask id="BCKQ_k1" name="CHI CỤC TRƯỞNG">
+            <extensionElements>
+              <flowable:properties>
+                <flowable:property name="signRole" value="BRANCH_LEADER" />
+                <flowable:property name="scopeLevel" value="BRANCH" />
+              </flowable:properties>
+            </extensionElements>
+          </userTask>
+          <sequenceFlow id="BCKQ_k1_in" sourceRef="BCKQ_start" targetRef="BCKQ_k1" />
+          <exclusiveGateway id="BCKQ_g1" name="CHI CỤC TRƯỞNG ký?" />
+          <sequenceFlow id="BCKQ_g1_in" sourceRef="BCKQ_k1" targetRef="BCKQ_g1" />
+          <sequenceFlow id="BCKQ_g1_n" sourceRef="BCKQ_g1" targetRef="BCKQ_endRejected">
+            <conditionExpression xsi:type="tFormalExpression">${approved == false}</conditionExpression>
+          </sequenceFlow>
+          <endEvent id="BCKQ_endRejected" name="Từ chối" />
+          <sequenceFlow id="BCKQ_ok" sourceRef="BCKQ_g1" targetRef="BCKQ_endApproved">
+            <conditionExpression xsi:type="tFormalExpression">${approved == true}</conditionExpression>
+          </sequenceFlow>
+        </subProcess>
+        <sequenceFlow id="KHU_VUC_to_BCKQ" sourceRef="KHU_VUC_gw" targetRef="sp_BCKQ">
+          <conditionExpression xsi:type="tFormalExpression">${docTypeCode eq 'BCKQ'}</conditionExpression>
+        </sequenceFlow>
+        <sequenceFlow id="KHU_VUC_from_BCKQ" sourceRef="sp_BCKQ" targetRef="KHU_VUC_end" />
+      </subProcess>
+      <endEvent id="CUC_HEAD_endApproved" name="Đã duyệt" />
+      <endEvent id="CUC_end" name="Kết thúc" />
+      <sequenceFlow id="CUC_start_out" sourceRef="CUC_start" targetRef="CUC_gw" />
+      <sequenceFlow id="CUC_HEAD_ok" sourceRef="CUC_gw" targetRef="CUC_HEAD_endApproved">
+        <conditionExpression xsi:type="tFormalExpression">${docTypeCode == 'QDNH'}</conditionExpression>
+      </sequenceFlow>
+      <sequenceFlow id="CUC_to_KHU_VUC" sourceRef="CUC_gw" targetRef="grp_KHU_VUC">
+        <conditionExpression xsi:type="tFormalExpression">${docTypeCode != 'QDNH'}</conditionExpression>
+      </sequenceFlow>
+      <sequenceFlow id="CUC_HEAD_done" sourceRef="CUC_HEAD_endApproved" targetRef="CUC_end" />
+      <sequenceFlow id="CUC_from_KHU_VUC" sourceRef="grp_KHU_VUC" targetRef="CUC_end" />
+    </subProcess>
+    <sequenceFlow id="ROOT_to_CUC" sourceRef="ROOT_start" targetRef="grp_CUC" />
+    <sequenceFlow id="ROOT_from_CUC" sourceRef="grp_CUC" targetRef="ROOT_end" />
+  </process>
+  <bpmndi:BPMNDiagram id="di_diagram">
+    <bpmndi:BPMNPlane id="di_plane" bpmnElement="NHAP_LTM_DCNB">
+      <bpmndi:BPMNShape id="di_ROOT_start" bpmnElement="ROOT_start">
+        <dc:Bounds x="100" y="1961" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_ROOT_end" bpmnElement="ROOT_end">
+        <dc:Bounds x="2494" y="1961" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_grp_CUC" bpmnElement="grp_CUC" isExpanded="true">
+        <dc:Bounds x="200" y="44" width="2230" height="3940" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_CUC_start" bpmnElement="CUC_start">
+        <dc:Bounds x="230" y="1961" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_CUC_gw" bpmnElement="CUC_gw" isMarkerVisible="true">
+        <dc:Bounds x="310" y="1954" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_grp_KHU_VUC" bpmnElement="grp_KHU_VUC" isExpanded="true">
+        <dc:Bounds x="470" y="184" width="1820" height="3776" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KHU_VUC_start" bpmnElement="KHU_VUC_start">
+        <dc:Bounds x="494" y="1961" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KHU_VUC_gw" bpmnElement="KHU_VUC_gw" isMarkerVisible="true">
+        <dc:Bounds x="570" y="1954" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KHU_VUC_end" bpmnElement="KHU_VUC_end">
+        <dc:Bounds x="2230" y="1961" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KHU_VUC_HEAD_endApproved" bpmnElement="KHU_VUC_HEAD_endApproved">
+        <dc:Bounds x="670" y="270" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_sp_LNK" bpmnElement="sp_LNK" isExpanded="true">
+        <dc:Bounds x="660" y="378" width="1240" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_start" bpmnElement="LNK_start">
+        <dc:Bounds x="684" y="420" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_endApproved" bpmnElement="LNK_endApproved">
+        <dc:Bounds x="1800" y="420" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_k1" bpmnElement="LNK_k1">
+        <dc:Bounds x="750" y="398" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_g1" bpmnElement="LNK_g1" isMarkerVisible="true">
+        <dc:Bounds x="880" y="413" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_k2" bpmnElement="LNK_k2">
+        <dc:Bounds x="960" y="398" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_g2" bpmnElement="LNK_g2" isMarkerVisible="true">
+        <dc:Bounds x="1090" y="413" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_k3" bpmnElement="LNK_k3">
+        <dc:Bounds x="1170" y="398" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_g3" bpmnElement="LNK_g3" isMarkerVisible="true">
+        <dc:Bounds x="1300" y="413" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_k4" bpmnElement="LNK_k4">
+        <dc:Bounds x="1380" y="398" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_g4" bpmnElement="LNK_g4" isMarkerVisible="true">
+        <dc:Bounds x="1510" y="413" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_k5" bpmnElement="LNK_k5">
+        <dc:Bounds x="1590" y="398" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_g5" bpmnElement="LNK_g5" isMarkerVisible="true">
+        <dc:Bounds x="1720" y="413" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_LNK_endRejected" bpmnElement="LNK_endRejected">
+        <dc:Bounds x="1727" y="468" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_LNK_k1_in" bpmnElement="LNK_k1_in">
+        <di:waypoint x="720" y="438" />
+        <di:waypoint x="750" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g1_in" bpmnElement="LNK_g1_in">
+        <di:waypoint x="850" y="438" />
+        <di:waypoint x="880" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g1_n" bpmnElement="LNK_g1_n">
+        <di:waypoint x="905" y="463" />
+        <di:waypoint x="905" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_k2_in" bpmnElement="LNK_k2_in">
+        <di:waypoint x="930" y="438" />
+        <di:waypoint x="960" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g2_in" bpmnElement="LNK_g2_in">
+        <di:waypoint x="1060" y="438" />
+        <di:waypoint x="1090" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g2_n" bpmnElement="LNK_g2_n">
+        <di:waypoint x="1115" y="463" />
+        <di:waypoint x="1115" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_k3_in" bpmnElement="LNK_k3_in">
+        <di:waypoint x="1140" y="438" />
+        <di:waypoint x="1170" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g3_in" bpmnElement="LNK_g3_in">
+        <di:waypoint x="1270" y="438" />
+        <di:waypoint x="1300" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g3_n" bpmnElement="LNK_g3_n">
+        <di:waypoint x="1325" y="463" />
+        <di:waypoint x="1325" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_k4_in" bpmnElement="LNK_k4_in">
+        <di:waypoint x="1350" y="438" />
+        <di:waypoint x="1380" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g4_in" bpmnElement="LNK_g4_in">
+        <di:waypoint x="1480" y="438" />
+        <di:waypoint x="1510" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g4_n" bpmnElement="LNK_g4_n">
+        <di:waypoint x="1535" y="463" />
+        <di:waypoint x="1535" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_k5_in" bpmnElement="LNK_k5_in">
+        <di:waypoint x="1560" y="438" />
+        <di:waypoint x="1590" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g5_in" bpmnElement="LNK_g5_in">
+        <di:waypoint x="1690" y="438" />
+        <di:waypoint x="1720" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_g5_n" bpmnElement="LNK_g5_n">
+        <di:waypoint x="1745" y="463" />
+        <di:waypoint x="1745" y="468" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_LNK_ok" bpmnElement="LNK_ok">
+        <di:waypoint x="1770" y="438" />
+        <di:waypoint x="1800" y="438" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_grp_KTK" bpmnElement="grp_KTK" isExpanded="true">
+        <dc:Bounds x="660" y="552" width="1530" height="412" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTK_start" bpmnElement="KTK_start">
+        <dc:Bounds x="684" y="740" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTK_gw" bpmnElement="KTK_gw" isMarkerVisible="true">
+        <dc:Bounds x="760" y="733" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTK_end" bpmnElement="KTK_end">
+        <dc:Bounds x="2130" y="740" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_sp_BBBGK" bpmnElement="sp_BBBGK" isExpanded="true">
+        <dc:Bounds x="850" y="616" width="610" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_start" bpmnElement="BBBGK_start">
+        <dc:Bounds x="874" y="658" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_endApproved" bpmnElement="BBBGK_endApproved">
+        <dc:Bounds x="1360" y="658" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_k1" bpmnElement="BBBGK_k1">
+        <dc:Bounds x="940" y="636" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_g1" bpmnElement="BBBGK_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="651" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_k2" bpmnElement="BBBGK_k2">
+        <dc:Bounds x="1150" y="636" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_g2" bpmnElement="BBBGK_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="651" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGK_endRejected" bpmnElement="BBBGK_endRejected">
+        <dc:Bounds x="1287" y="706" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBBGK_k1_in" bpmnElement="BBBGK_k1_in">
+        <di:waypoint x="910" y="676" />
+        <di:waypoint x="940" y="676" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGK_g1_in" bpmnElement="BBBGK_g1_in">
+        <di:waypoint x="1040" y="676" />
+        <di:waypoint x="1070" y="676" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGK_g1_n" bpmnElement="BBBGK_g1_n">
+        <di:waypoint x="1095" y="701" />
+        <di:waypoint x="1095" y="706" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGK_k2_in" bpmnElement="BBBGK_k2_in">
+        <di:waypoint x="1120" y="676" />
+        <di:waypoint x="1150" y="676" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGK_g2_in" bpmnElement="BBBGK_g2_in">
+        <di:waypoint x="1250" y="676" />
+        <di:waypoint x="1280" y="676" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGK_g2_n" bpmnElement="BBBGK_g2_n">
+        <di:waypoint x="1305" y="701" />
+        <di:waypoint x="1305" y="706" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGK_ok" bpmnElement="BBBGK_ok">
+        <di:waypoint x="1330" y="676" />
+        <di:waypoint x="1360" y="676" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBNTBQ" bpmnElement="sp_BBNTBQ" isExpanded="true">
+        <dc:Bounds x="850" y="790" width="1240" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_start" bpmnElement="BBNTBQ_start">
+        <dc:Bounds x="874" y="832" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_endApproved" bpmnElement="BBNTBQ_endApproved">
+        <dc:Bounds x="1990" y="832" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_k1" bpmnElement="BBNTBQ_k1">
+        <dc:Bounds x="940" y="810" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_g1" bpmnElement="BBNTBQ_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="825" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_k2" bpmnElement="BBNTBQ_k2">
+        <dc:Bounds x="1150" y="810" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_g2" bpmnElement="BBNTBQ_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="825" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_k3" bpmnElement="BBNTBQ_k3">
+        <dc:Bounds x="1360" y="810" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_g3" bpmnElement="BBNTBQ_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="825" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_k4" bpmnElement="BBNTBQ_k4">
+        <dc:Bounds x="1570" y="810" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_g4" bpmnElement="BBNTBQ_g4" isMarkerVisible="true">
+        <dc:Bounds x="1700" y="825" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_k5" bpmnElement="BBNTBQ_k5">
+        <dc:Bounds x="1780" y="810" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_g5" bpmnElement="BBNTBQ_g5" isMarkerVisible="true">
+        <dc:Bounds x="1910" y="825" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNTBQ_endRejected" bpmnElement="BBNTBQ_endRejected">
+        <dc:Bounds x="1917" y="880" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_k1_in" bpmnElement="BBNTBQ_k1_in">
+        <di:waypoint x="910" y="850" />
+        <di:waypoint x="940" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g1_in" bpmnElement="BBNTBQ_g1_in">
+        <di:waypoint x="1040" y="850" />
+        <di:waypoint x="1070" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g1_n" bpmnElement="BBNTBQ_g1_n">
+        <di:waypoint x="1095" y="875" />
+        <di:waypoint x="1095" y="880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_k2_in" bpmnElement="BBNTBQ_k2_in">
+        <di:waypoint x="1120" y="850" />
+        <di:waypoint x="1150" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g2_in" bpmnElement="BBNTBQ_g2_in">
+        <di:waypoint x="1250" y="850" />
+        <di:waypoint x="1280" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g2_n" bpmnElement="BBNTBQ_g2_n">
+        <di:waypoint x="1305" y="875" />
+        <di:waypoint x="1305" y="880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_k3_in" bpmnElement="BBNTBQ_k3_in">
+        <di:waypoint x="1330" y="850" />
+        <di:waypoint x="1360" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g3_in" bpmnElement="BBNTBQ_g3_in">
+        <di:waypoint x="1460" y="850" />
+        <di:waypoint x="1490" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g3_n" bpmnElement="BBNTBQ_g3_n">
+        <di:waypoint x="1515" y="875" />
+        <di:waypoint x="1515" y="880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_k4_in" bpmnElement="BBNTBQ_k4_in">
+        <di:waypoint x="1540" y="850" />
+        <di:waypoint x="1570" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g4_in" bpmnElement="BBNTBQ_g4_in">
+        <di:waypoint x="1670" y="850" />
+        <di:waypoint x="1700" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g4_n" bpmnElement="BBNTBQ_g4_n">
+        <di:waypoint x="1725" y="875" />
+        <di:waypoint x="1725" y="880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_k5_in" bpmnElement="BBNTBQ_k5_in">
+        <di:waypoint x="1750" y="850" />
+        <di:waypoint x="1780" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g5_in" bpmnElement="BBNTBQ_g5_in">
+        <di:waypoint x="1880" y="850" />
+        <di:waypoint x="1910" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_g5_n" bpmnElement="BBNTBQ_g5_n">
+        <di:waypoint x="1935" y="875" />
+        <di:waypoint x="1935" y="880" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNTBQ_ok" bpmnElement="BBNTBQ_ok">
+        <di:waypoint x="1960" y="850" />
+        <di:waypoint x="1990" y="850" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTK_f_start" bpmnElement="KTK_f_start">
+        <di:waypoint x="720" y="758" />
+        <di:waypoint x="760" y="758" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTK_to_BBBGK" bpmnElement="KTK_to_BBBGK">
+        <di:waypoint x="785" y="758" />
+        <di:waypoint x="785" y="691" />
+        <di:waypoint x="850" y="691" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTK_from_BBBGK" bpmnElement="KTK_from_BBBGK">
+        <di:waypoint x="1460" y="691" />
+        <di:waypoint x="2148" y="691" />
+        <di:waypoint x="2148" y="758" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTK_to_BBNTBQ" bpmnElement="KTK_to_BBNTBQ">
+        <di:waypoint x="785" y="758" />
+        <di:waypoint x="785" y="865" />
+        <di:waypoint x="850" y="865" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTK_from_BBNTBQ" bpmnElement="KTK_from_BBNTBQ">
+        <di:waypoint x="2090" y="865" />
+        <di:waypoint x="2148" y="865" />
+        <di:waypoint x="2148" y="758" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_grp_KTCL_TRUOC" bpmnElement="grp_KTCL_TRUOC" isExpanded="true">
+        <dc:Bounds x="660" y="988" width="1110" height="934" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTCL_TRUOC_start" bpmnElement="KTCL_TRUOC_start">
+        <dc:Bounds x="684" y="1437" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTCL_TRUOC_gw" bpmnElement="KTCL_TRUOC_gw" isMarkerVisible="true">
+        <dc:Bounds x="760" y="1430" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTCL_TRUOC_end" bpmnElement="KTCL_TRUOC_end">
+        <dc:Bounds x="1710" y="1437" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_sp_BBBGHSO" bpmnElement="sp_BBBGHSO" isExpanded="true">
+        <dc:Bounds x="850" y="1052" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_start" bpmnElement="BBBGHSO_start">
+        <dc:Bounds x="874" y="1094" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_endApproved" bpmnElement="BBBGHSO_endApproved">
+        <dc:Bounds x="1570" y="1094" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_k1" bpmnElement="BBBGHSO_k1">
+        <dc:Bounds x="940" y="1072" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_g1" bpmnElement="BBBGHSO_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="1087" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_k2" bpmnElement="BBBGHSO_k2">
+        <dc:Bounds x="1150" y="1072" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_g2" bpmnElement="BBBGHSO_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="1087" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_k3" bpmnElement="BBBGHSO_k3">
+        <dc:Bounds x="1360" y="1072" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_g3" bpmnElement="BBBGHSO_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="1087" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGHSO_endRejected" bpmnElement="BBBGHSO_endRejected">
+        <dc:Bounds x="1497" y="1142" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_k1_in" bpmnElement="BBBGHSO_k1_in">
+        <di:waypoint x="910" y="1112" />
+        <di:waypoint x="940" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_g1_in" bpmnElement="BBBGHSO_g1_in">
+        <di:waypoint x="1040" y="1112" />
+        <di:waypoint x="1070" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_g1_n" bpmnElement="BBBGHSO_g1_n">
+        <di:waypoint x="1095" y="1137" />
+        <di:waypoint x="1095" y="1142" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_k2_in" bpmnElement="BBBGHSO_k2_in">
+        <di:waypoint x="1120" y="1112" />
+        <di:waypoint x="1150" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_g2_in" bpmnElement="BBBGHSO_g2_in">
+        <di:waypoint x="1250" y="1112" />
+        <di:waypoint x="1280" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_g2_n" bpmnElement="BBBGHSO_g2_n">
+        <di:waypoint x="1305" y="1137" />
+        <di:waypoint x="1305" y="1142" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_k3_in" bpmnElement="BBBGHSO_k3_in">
+        <di:waypoint x="1330" y="1112" />
+        <di:waypoint x="1360" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_g3_in" bpmnElement="BBBGHSO_g3_in">
+        <di:waypoint x="1460" y="1112" />
+        <di:waypoint x="1490" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_g3_n" bpmnElement="BBBGHSO_g3_n">
+        <di:waypoint x="1515" y="1137" />
+        <di:waypoint x="1515" y="1142" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGHSO_ok" bpmnElement="BBBGHSO_ok">
+        <di:waypoint x="1540" y="1112" />
+        <di:waypoint x="1570" y="1112" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_PKTCL" bpmnElement="sp_PKTCL" isExpanded="true">
+        <dc:Bounds x="850" y="1226" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_start" bpmnElement="PKTCL_start">
+        <dc:Bounds x="874" y="1268" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_endApproved" bpmnElement="PKTCL_endApproved">
+        <dc:Bounds x="1570" y="1268" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_k1" bpmnElement="PKTCL_k1">
+        <dc:Bounds x="940" y="1246" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_g1" bpmnElement="PKTCL_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="1261" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_k2" bpmnElement="PKTCL_k2">
+        <dc:Bounds x="1150" y="1246" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_g2" bpmnElement="PKTCL_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="1261" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_k3" bpmnElement="PKTCL_k3">
+        <dc:Bounds x="1360" y="1246" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_g3" bpmnElement="PKTCL_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="1261" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKTCL_endRejected" bpmnElement="PKTCL_endRejected">
+        <dc:Bounds x="1497" y="1316" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_PKTCL_k1_in" bpmnElement="PKTCL_k1_in">
+        <di:waypoint x="910" y="1286" />
+        <di:waypoint x="940" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_g1_in" bpmnElement="PKTCL_g1_in">
+        <di:waypoint x="1040" y="1286" />
+        <di:waypoint x="1070" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_g1_n" bpmnElement="PKTCL_g1_n">
+        <di:waypoint x="1095" y="1311" />
+        <di:waypoint x="1095" y="1316" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_k2_in" bpmnElement="PKTCL_k2_in">
+        <di:waypoint x="1120" y="1286" />
+        <di:waypoint x="1150" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_g2_in" bpmnElement="PKTCL_g2_in">
+        <di:waypoint x="1250" y="1286" />
+        <di:waypoint x="1280" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_g2_n" bpmnElement="PKTCL_g2_n">
+        <di:waypoint x="1305" y="1311" />
+        <di:waypoint x="1305" y="1316" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_k3_in" bpmnElement="PKTCL_k3_in">
+        <di:waypoint x="1330" y="1286" />
+        <di:waypoint x="1360" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_g3_in" bpmnElement="PKTCL_g3_in">
+        <di:waypoint x="1460" y="1286" />
+        <di:waypoint x="1490" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_g3_n" bpmnElement="PKTCL_g3_n">
+        <di:waypoint x="1515" y="1311" />
+        <di:waypoint x="1515" y="1316" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKTCL_ok" bpmnElement="PKTCL_ok">
+        <di:waypoint x="1540" y="1286" />
+        <di:waypoint x="1570" y="1286" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBLM" bpmnElement="sp_BBLM" isExpanded="true">
+        <dc:Bounds x="850" y="1400" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_start" bpmnElement="BBLM_start">
+        <dc:Bounds x="874" y="1442" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_endApproved" bpmnElement="BBLM_endApproved">
+        <dc:Bounds x="1360" y="1442" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_k1" bpmnElement="BBLM_k1">
+        <dc:Bounds x="940" y="1420" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_g1" bpmnElement="BBLM_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="1435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_k2" bpmnElement="BBLM_k2">
+        <dc:Bounds x="1150" y="1420" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_g2" bpmnElement="BBLM_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="1435" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBLM_endRejected" bpmnElement="BBLM_endRejected">
+        <dc:Bounds x="1287" y="1490" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBLM_k1_in" bpmnElement="BBLM_k1_in">
+        <di:waypoint x="910" y="1460" />
+        <di:waypoint x="940" y="1460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBLM_g1_in" bpmnElement="BBLM_g1_in">
+        <di:waypoint x="1040" y="1460" />
+        <di:waypoint x="1070" y="1460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBLM_g1_n" bpmnElement="BBLM_g1_n">
+        <di:waypoint x="1095" y="1485" />
+        <di:waypoint x="1095" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBLM_k2_in" bpmnElement="BBLM_k2_in">
+        <di:waypoint x="1120" y="1460" />
+        <di:waypoint x="1150" y="1460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBLM_g2_in" bpmnElement="BBLM_g2_in">
+        <di:waypoint x="1250" y="1460" />
+        <di:waypoint x="1280" y="1460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBLM_g2_n" bpmnElement="BBLM_g2_n">
+        <di:waypoint x="1305" y="1485" />
+        <di:waypoint x="1305" y="1490" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBLM_ok" bpmnElement="BBLM_ok">
+        <di:waypoint x="1330" y="1460" />
+        <di:waypoint x="1360" y="1460" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBBGM" bpmnElement="sp_BBBGM" isExpanded="true">
+        <dc:Bounds x="850" y="1574" width="400" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGM_start" bpmnElement="BBBGM_start">
+        <dc:Bounds x="874" y="1616" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGM_endApproved" bpmnElement="BBBGM_endApproved">
+        <dc:Bounds x="1150" y="1616" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGM_k1" bpmnElement="BBBGM_k1">
+        <dc:Bounds x="940" y="1594" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGM_g1" bpmnElement="BBBGM_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="1609" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBBGM_endRejected" bpmnElement="BBBGM_endRejected">
+        <dc:Bounds x="1077" y="1664" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBBGM_k1_in" bpmnElement="BBBGM_k1_in">
+        <di:waypoint x="910" y="1634" />
+        <di:waypoint x="940" y="1634" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGM_g1_in" bpmnElement="BBBGM_g1_in">
+        <di:waypoint x="1040" y="1634" />
+        <di:waypoint x="1070" y="1634" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGM_g1_n" bpmnElement="BBBGM_g1_n">
+        <di:waypoint x="1095" y="1659" />
+        <di:waypoint x="1095" y="1664" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBBGM_ok" bpmnElement="BBBGM_ok">
+        <di:waypoint x="1120" y="1634" />
+        <di:waypoint x="1150" y="1634" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBTLDKT" bpmnElement="sp_BBTLDKT" isExpanded="true">
+        <dc:Bounds x="850" y="1748" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_start" bpmnElement="BBTLDKT_start">
+        <dc:Bounds x="874" y="1790" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_endApproved" bpmnElement="BBTLDKT_endApproved">
+        <dc:Bounds x="1570" y="1790" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_k1" bpmnElement="BBTLDKT_k1">
+        <dc:Bounds x="940" y="1768" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_g1" bpmnElement="BBTLDKT_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="1783" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_k2" bpmnElement="BBTLDKT_k2">
+        <dc:Bounds x="1150" y="1768" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_g2" bpmnElement="BBTLDKT_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="1783" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_k3" bpmnElement="BBTLDKT_k3">
+        <dc:Bounds x="1360" y="1768" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_g3" bpmnElement="BBTLDKT_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="1783" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBTLDKT_endRejected" bpmnElement="BBTLDKT_endRejected">
+        <dc:Bounds x="1497" y="1838" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_k1_in" bpmnElement="BBTLDKT_k1_in">
+        <di:waypoint x="910" y="1808" />
+        <di:waypoint x="940" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_g1_in" bpmnElement="BBTLDKT_g1_in">
+        <di:waypoint x="1040" y="1808" />
+        <di:waypoint x="1070" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_g1_n" bpmnElement="BBTLDKT_g1_n">
+        <di:waypoint x="1095" y="1833" />
+        <di:waypoint x="1095" y="1838" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_k2_in" bpmnElement="BBTLDKT_k2_in">
+        <di:waypoint x="1120" y="1808" />
+        <di:waypoint x="1150" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_g2_in" bpmnElement="BBTLDKT_g2_in">
+        <di:waypoint x="1250" y="1808" />
+        <di:waypoint x="1280" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_g2_n" bpmnElement="BBTLDKT_g2_n">
+        <di:waypoint x="1305" y="1833" />
+        <di:waypoint x="1305" y="1838" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_k3_in" bpmnElement="BBTLDKT_k3_in">
+        <di:waypoint x="1330" y="1808" />
+        <di:waypoint x="1360" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_g3_in" bpmnElement="BBTLDKT_g3_in">
+        <di:waypoint x="1460" y="1808" />
+        <di:waypoint x="1490" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_g3_n" bpmnElement="BBTLDKT_g3_n">
+        <di:waypoint x="1515" y="1833" />
+        <di:waypoint x="1515" y="1838" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBTLDKT_ok" bpmnElement="BBTLDKT_ok">
+        <di:waypoint x="1540" y="1808" />
+        <di:waypoint x="1570" y="1808" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_f_start" bpmnElement="KTCL_TRUOC_f_start">
+        <di:waypoint x="720" y="1455" />
+        <di:waypoint x="760" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_to_BBBGHSO" bpmnElement="KTCL_TRUOC_to_BBBGHSO">
+        <di:waypoint x="785" y="1455" />
+        <di:waypoint x="785" y="1127" />
+        <di:waypoint x="850" y="1127" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_from_BBBGHSO" bpmnElement="KTCL_TRUOC_from_BBBGHSO">
+        <di:waypoint x="1670" y="1127" />
+        <di:waypoint x="1728" y="1127" />
+        <di:waypoint x="1728" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_to_PKTCL" bpmnElement="KTCL_TRUOC_to_PKTCL">
+        <di:waypoint x="785" y="1455" />
+        <di:waypoint x="785" y="1301" />
+        <di:waypoint x="850" y="1301" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_from_PKTCL" bpmnElement="KTCL_TRUOC_from_PKTCL">
+        <di:waypoint x="1670" y="1301" />
+        <di:waypoint x="1728" y="1301" />
+        <di:waypoint x="1728" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_to_BBLM" bpmnElement="KTCL_TRUOC_to_BBLM">
+        <di:waypoint x="785" y="1455" />
+        <di:waypoint x="785" y="1475" />
+        <di:waypoint x="850" y="1475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_from_BBLM" bpmnElement="KTCL_TRUOC_from_BBLM">
+        <di:waypoint x="1670" y="1475" />
+        <di:waypoint x="1728" y="1475" />
+        <di:waypoint x="1728" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_to_BBBGM" bpmnElement="KTCL_TRUOC_to_BBBGM">
+        <di:waypoint x="785" y="1455" />
+        <di:waypoint x="785" y="1649" />
+        <di:waypoint x="850" y="1649" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_from_BBBGM" bpmnElement="KTCL_TRUOC_from_BBBGM">
+        <di:waypoint x="1250" y="1649" />
+        <di:waypoint x="1728" y="1649" />
+        <di:waypoint x="1728" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_to_BBTLDKT" bpmnElement="KTCL_TRUOC_to_BBTLDKT">
+        <di:waypoint x="785" y="1455" />
+        <di:waypoint x="785" y="1823" />
+        <di:waypoint x="850" y="1823" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_TRUOC_from_BBTLDKT" bpmnElement="KTCL_TRUOC_from_BBTLDKT">
+        <di:waypoint x="1670" y="1823" />
+        <di:waypoint x="1728" y="1823" />
+        <di:waypoint x="1728" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BKCH" bpmnElement="sp_BKCH" isExpanded="true">
+        <dc:Bounds x="660" y="1946" width="610" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_start" bpmnElement="BKCH_start">
+        <dc:Bounds x="684" y="1988" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_endApproved" bpmnElement="BKCH_endApproved">
+        <dc:Bounds x="1170" y="1988" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_k1" bpmnElement="BKCH_k1">
+        <dc:Bounds x="750" y="1966" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_g1" bpmnElement="BKCH_g1" isMarkerVisible="true">
+        <dc:Bounds x="880" y="1981" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_k2" bpmnElement="BKCH_k2">
+        <dc:Bounds x="960" y="1966" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_g2" bpmnElement="BKCH_g2" isMarkerVisible="true">
+        <dc:Bounds x="1090" y="1981" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BKCH_endRejected" bpmnElement="BKCH_endRejected">
+        <dc:Bounds x="1097" y="2036" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BKCH_k1_in" bpmnElement="BKCH_k1_in">
+        <di:waypoint x="720" y="2006" />
+        <di:waypoint x="750" y="2006" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BKCH_g1_in" bpmnElement="BKCH_g1_in">
+        <di:waypoint x="850" y="2006" />
+        <di:waypoint x="880" y="2006" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BKCH_g1_n" bpmnElement="BKCH_g1_n">
+        <di:waypoint x="905" y="2031" />
+        <di:waypoint x="905" y="2036" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BKCH_k2_in" bpmnElement="BKCH_k2_in">
+        <di:waypoint x="930" y="2006" />
+        <di:waypoint x="960" y="2006" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BKCH_g2_in" bpmnElement="BKCH_g2_in">
+        <di:waypoint x="1060" y="2006" />
+        <di:waypoint x="1090" y="2006" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BKCH_g2_n" bpmnElement="BKCH_g2_n">
+        <di:waypoint x="1115" y="2031" />
+        <di:waypoint x="1115" y="2036" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BKCH_ok" bpmnElement="BKCH_ok">
+        <di:waypoint x="1140" y="2006" />
+        <di:waypoint x="1170" y="2006" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_PNK" bpmnElement="sp_PNK" isExpanded="true">
+        <dc:Bounds x="660" y="2120" width="1240" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_start" bpmnElement="PNK_start">
+        <dc:Bounds x="684" y="2162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_endApproved" bpmnElement="PNK_endApproved">
+        <dc:Bounds x="1800" y="2162" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_k1" bpmnElement="PNK_k1">
+        <dc:Bounds x="750" y="2140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_g1" bpmnElement="PNK_g1" isMarkerVisible="true">
+        <dc:Bounds x="880" y="2155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_k2" bpmnElement="PNK_k2">
+        <dc:Bounds x="960" y="2140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_g2" bpmnElement="PNK_g2" isMarkerVisible="true">
+        <dc:Bounds x="1090" y="2155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_k3" bpmnElement="PNK_k3">
+        <dc:Bounds x="1170" y="2140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_g3" bpmnElement="PNK_g3" isMarkerVisible="true">
+        <dc:Bounds x="1300" y="2155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_k4" bpmnElement="PNK_k4">
+        <dc:Bounds x="1380" y="2140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_g4" bpmnElement="PNK_g4" isMarkerVisible="true">
+        <dc:Bounds x="1510" y="2155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_k5" bpmnElement="PNK_k5">
+        <dc:Bounds x="1590" y="2140" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_g5" bpmnElement="PNK_g5" isMarkerVisible="true">
+        <dc:Bounds x="1720" y="2155" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PNK_endRejected" bpmnElement="PNK_endRejected">
+        <dc:Bounds x="1727" y="2210" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_PNK_k1_in" bpmnElement="PNK_k1_in">
+        <di:waypoint x="720" y="2180" />
+        <di:waypoint x="750" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g1_in" bpmnElement="PNK_g1_in">
+        <di:waypoint x="850" y="2180" />
+        <di:waypoint x="880" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g1_n" bpmnElement="PNK_g1_n">
+        <di:waypoint x="905" y="2205" />
+        <di:waypoint x="905" y="2210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_k2_in" bpmnElement="PNK_k2_in">
+        <di:waypoint x="930" y="2180" />
+        <di:waypoint x="960" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g2_in" bpmnElement="PNK_g2_in">
+        <di:waypoint x="1060" y="2180" />
+        <di:waypoint x="1090" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g2_n" bpmnElement="PNK_g2_n">
+        <di:waypoint x="1115" y="2205" />
+        <di:waypoint x="1115" y="2210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_k3_in" bpmnElement="PNK_k3_in">
+        <di:waypoint x="1140" y="2180" />
+        <di:waypoint x="1170" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g3_in" bpmnElement="PNK_g3_in">
+        <di:waypoint x="1270" y="2180" />
+        <di:waypoint x="1300" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g3_n" bpmnElement="PNK_g3_n">
+        <di:waypoint x="1325" y="2205" />
+        <di:waypoint x="1325" y="2210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_k4_in" bpmnElement="PNK_k4_in">
+        <di:waypoint x="1350" y="2180" />
+        <di:waypoint x="1380" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g4_in" bpmnElement="PNK_g4_in">
+        <di:waypoint x="1480" y="2180" />
+        <di:waypoint x="1510" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g4_n" bpmnElement="PNK_g4_n">
+        <di:waypoint x="1535" y="2205" />
+        <di:waypoint x="1535" y="2210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_k5_in" bpmnElement="PNK_k5_in">
+        <di:waypoint x="1560" y="2180" />
+        <di:waypoint x="1590" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g5_in" bpmnElement="PNK_g5_in">
+        <di:waypoint x="1690" y="2180" />
+        <di:waypoint x="1720" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_g5_n" bpmnElement="PNK_g5_n">
+        <di:waypoint x="1745" y="2205" />
+        <di:waypoint x="1745" y="2210" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PNK_ok" bpmnElement="PNK_ok">
+        <di:waypoint x="1770" y="2180" />
+        <di:waypoint x="1800" y="2180" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_grp_KTCL_SAU" bpmnElement="grp_KTCL_SAU" isExpanded="true">
+        <dc:Bounds x="660" y="2294" width="1110" height="934" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTCL_SAU_start" bpmnElement="KTCL_SAU_start">
+        <dc:Bounds x="684" y="2743" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTCL_SAU_gw" bpmnElement="KTCL_SAU_gw" isMarkerVisible="true">
+        <dc:Bounds x="760" y="2736" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_KTCL_SAU_end" bpmnElement="KTCL_SAU_end">
+        <dc:Bounds x="1710" y="2743" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_sp_BBKTDK" bpmnElement="sp_BBKTDK" isExpanded="true">
+        <dc:Bounds x="850" y="3934" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_start" bpmnElement="BBKTDK_start">
+        <dc:Bounds x="874" y="3976" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_endApproved" bpmnElement="BBKTDK_endApproved">
+        <dc:Bounds x="1570" y="3976" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_k1" bpmnElement="BBKTDK_k1">
+        <dc:Bounds x="940" y="3954" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_g1" bpmnElement="BBKTDK_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="3969" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_k2" bpmnElement="BBKTDK_k2">
+        <dc:Bounds x="1150" y="3954" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_g2" bpmnElement="BBKTDK_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="3969" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_k3" bpmnElement="BBKTDK_k3">
+        <dc:Bounds x="1360" y="3954" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_g3" bpmnElement="BBKTDK_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="3969" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTDK_endRejected" bpmnElement="BBKTDK_endRejected">
+        <dc:Bounds x="1497" y="4024" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBKTDK_k1_in" bpmnElement="BBKTDK_k1_in">
+        <di:waypoint x="910" y="3994" />
+        <di:waypoint x="940" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_g1_in" bpmnElement="BBKTDK_g1_in">
+        <di:waypoint x="1040" y="3994" />
+        <di:waypoint x="1070" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_g1_n" bpmnElement="BBKTDK_g1_n">
+        <di:waypoint x="1095" y="4019" />
+        <di:waypoint x="1095" y="4024" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_k2_in" bpmnElement="BBKTDK_k2_in">
+        <di:waypoint x="1120" y="3994" />
+        <di:waypoint x="1150" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_g2_in" bpmnElement="BBKTDK_g2_in">
+        <di:waypoint x="1250" y="3994" />
+        <di:waypoint x="1280" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_g2_n" bpmnElement="BBKTDK_g2_n">
+        <di:waypoint x="1305" y="4019" />
+        <di:waypoint x="1305" y="4024" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_k3_in" bpmnElement="BBKTDK_k3_in">
+        <di:waypoint x="1330" y="3994" />
+        <di:waypoint x="1360" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_g3_in" bpmnElement="BBKTDK_g3_in">
+        <di:waypoint x="1460" y="3994" />
+        <di:waypoint x="1490" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_g3_n" bpmnElement="BBKTDK_g3_n">
+        <di:waypoint x="1515" y="4019" />
+        <di:waypoint x="1515" y="4024" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTDK_ok" bpmnElement="BBKTDK_ok">
+        <di:waypoint x="1540" y="3994" />
+        <di:waypoint x="1570" y="3994" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_PKNCL" bpmnElement="sp_PKNCL" isExpanded="true">
+        <dc:Bounds x="850" y="2358" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_start" bpmnElement="PKNCL_start">
+        <dc:Bounds x="874" y="2400" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_endApproved" bpmnElement="PKNCL_endApproved">
+        <dc:Bounds x="1570" y="2400" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_k1" bpmnElement="PKNCL_k1">
+        <dc:Bounds x="940" y="2378" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_g1" bpmnElement="PKNCL_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="2393" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_k2" bpmnElement="PKNCL_k2">
+        <dc:Bounds x="1150" y="2378" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_g2" bpmnElement="PKNCL_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="2393" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_k3" bpmnElement="PKNCL_k3">
+        <dc:Bounds x="1360" y="2378" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_g3" bpmnElement="PKNCL_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="2393" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_PKNCL_endRejected" bpmnElement="PKNCL_endRejected">
+        <dc:Bounds x="1497" y="2448" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_PKNCL_k1_in" bpmnElement="PKNCL_k1_in">
+        <di:waypoint x="910" y="2418" />
+        <di:waypoint x="940" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_g1_in" bpmnElement="PKNCL_g1_in">
+        <di:waypoint x="1040" y="2418" />
+        <di:waypoint x="1070" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_g1_n" bpmnElement="PKNCL_g1_n">
+        <di:waypoint x="1095" y="2443" />
+        <di:waypoint x="1095" y="2448" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_k2_in" bpmnElement="PKNCL_k2_in">
+        <di:waypoint x="1120" y="2418" />
+        <di:waypoint x="1150" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_g2_in" bpmnElement="PKNCL_g2_in">
+        <di:waypoint x="1250" y="2418" />
+        <di:waypoint x="1280" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_g2_n" bpmnElement="PKNCL_g2_n">
+        <di:waypoint x="1305" y="2443" />
+        <di:waypoint x="1305" y="2448" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_k3_in" bpmnElement="PKNCL_k3_in">
+        <di:waypoint x="1330" y="2418" />
+        <di:waypoint x="1360" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_g3_in" bpmnElement="PKNCL_g3_in">
+        <di:waypoint x="1460" y="2418" />
+        <di:waypoint x="1490" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_g3_n" bpmnElement="PKNCL_g3_n">
+        <di:waypoint x="1515" y="2443" />
+        <di:waypoint x="1515" y="2448" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_PKNCL_ok" bpmnElement="PKNCL_ok">
+        <di:waypoint x="1540" y="2418" />
+        <di:waypoint x="1570" y="2418" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_SAU_BBLM" bpmnElement="sp_SAU_BBLM" isExpanded="true">
+        <dc:Bounds x="850" y="2532" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_start" bpmnElement="SAU_BBLM_start">
+        <dc:Bounds x="874" y="2574" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_endApproved" bpmnElement="SAU_BBLM_endApproved">
+        <dc:Bounds x="1360" y="2574" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_k1" bpmnElement="SAU_BBLM_k1">
+        <dc:Bounds x="940" y="2552" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_g1" bpmnElement="SAU_BBLM_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="2567" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_k2" bpmnElement="SAU_BBLM_k2">
+        <dc:Bounds x="1150" y="2552" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_g2" bpmnElement="SAU_BBLM_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="2567" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBLM_endRejected" bpmnElement="SAU_BBLM_endRejected">
+        <dc:Bounds x="1287" y="2622" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_k1_in" bpmnElement="SAU_BBLM_k1_in">
+        <di:waypoint x="910" y="2592" />
+        <di:waypoint x="940" y="2592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_g1_in" bpmnElement="SAU_BBLM_g1_in">
+        <di:waypoint x="1040" y="2592" />
+        <di:waypoint x="1070" y="2592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_g1_n" bpmnElement="SAU_BBLM_g1_n">
+        <di:waypoint x="1095" y="2617" />
+        <di:waypoint x="1095" y="2622" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_k2_in" bpmnElement="SAU_BBLM_k2_in">
+        <di:waypoint x="1120" y="2592" />
+        <di:waypoint x="1150" y="2592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_g2_in" bpmnElement="SAU_BBLM_g2_in">
+        <di:waypoint x="1250" y="2592" />
+        <di:waypoint x="1280" y="2592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_g2_n" bpmnElement="SAU_BBLM_g2_n">
+        <di:waypoint x="1305" y="2617" />
+        <di:waypoint x="1305" y="2622" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBLM_ok" bpmnElement="SAU_BBLM_ok">
+        <di:waypoint x="1330" y="2592" />
+        <di:waypoint x="1360" y="2592" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_SAU_BBBGM" bpmnElement="sp_SAU_BBBGM" isExpanded="true">
+        <dc:Bounds x="850" y="2706" width="400" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBBGM_start" bpmnElement="SAU_BBBGM_start">
+        <dc:Bounds x="874" y="2748" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBBGM_endApproved" bpmnElement="SAU_BBBGM_endApproved">
+        <dc:Bounds x="1150" y="2748" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBBGM_k1" bpmnElement="SAU_BBBGM_k1">
+        <dc:Bounds x="940" y="2726" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBBGM_g1" bpmnElement="SAU_BBBGM_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="2741" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_SAU_BBBGM_endRejected" bpmnElement="SAU_BBBGM_endRejected">
+        <dc:Bounds x="1077" y="2796" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_SAU_BBBGM_k1_in" bpmnElement="SAU_BBBGM_k1_in">
+        <di:waypoint x="910" y="2766" />
+        <di:waypoint x="940" y="2766" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBBGM_g1_in" bpmnElement="SAU_BBBGM_g1_in">
+        <di:waypoint x="1040" y="2766" />
+        <di:waypoint x="1070" y="2766" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBBGM_g1_n" bpmnElement="SAU_BBBGM_g1_n">
+        <di:waypoint x="1095" y="2791" />
+        <di:waypoint x="1095" y="2796" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_SAU_BBBGM_ok" bpmnElement="SAU_BBBGM_ok">
+        <di:waypoint x="1120" y="2766" />
+        <di:waypoint x="1150" y="2766" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBNDK_CL" bpmnElement="sp_BBNDK_CL" isExpanded="true">
+        <dc:Bounds x="850" y="2880" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_start" bpmnElement="BBNDK_CL_start">
+        <dc:Bounds x="874" y="2922" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_endApproved" bpmnElement="BBNDK_CL_endApproved">
+        <dc:Bounds x="1570" y="2922" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_k1" bpmnElement="BBNDK_CL_k1">
+        <dc:Bounds x="940" y="2900" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_g1" bpmnElement="BBNDK_CL_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="2915" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_k2" bpmnElement="BBNDK_CL_k2">
+        <dc:Bounds x="1150" y="2900" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_g2" bpmnElement="BBNDK_CL_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="2915" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_k3" bpmnElement="BBNDK_CL_k3">
+        <dc:Bounds x="1360" y="2900" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_g3" bpmnElement="BBNDK_CL_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="2915" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBNDK_CL_endRejected" bpmnElement="BBNDK_CL_endRejected">
+        <dc:Bounds x="1497" y="2970" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_k1_in" bpmnElement="BBNDK_CL_k1_in">
+        <di:waypoint x="910" y="2940" />
+        <di:waypoint x="940" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_g1_in" bpmnElement="BBNDK_CL_g1_in">
+        <di:waypoint x="1040" y="2940" />
+        <di:waypoint x="1070" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_g1_n" bpmnElement="BBNDK_CL_g1_n">
+        <di:waypoint x="1095" y="2965" />
+        <di:waypoint x="1095" y="2970" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_k2_in" bpmnElement="BBNDK_CL_k2_in">
+        <di:waypoint x="1120" y="2940" />
+        <di:waypoint x="1150" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_g2_in" bpmnElement="BBNDK_CL_g2_in">
+        <di:waypoint x="1250" y="2940" />
+        <di:waypoint x="1280" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_g2_n" bpmnElement="BBNDK_CL_g2_n">
+        <di:waypoint x="1305" y="2965" />
+        <di:waypoint x="1305" y="2970" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_k3_in" bpmnElement="BBNDK_CL_k3_in">
+        <di:waypoint x="1330" y="2940" />
+        <di:waypoint x="1360" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_g3_in" bpmnElement="BBNDK_CL_g3_in">
+        <di:waypoint x="1460" y="2940" />
+        <di:waypoint x="1490" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_g3_n" bpmnElement="BBNDK_CL_g3_n">
+        <di:waypoint x="1515" y="2965" />
+        <di:waypoint x="1515" y="2970" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBNDK_CL_ok" bpmnElement="BBNDK_CL_ok">
+        <di:waypoint x="1540" y="2940" />
+        <di:waypoint x="1570" y="2940" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBKTNK_CL" bpmnElement="sp_BBKTNK_CL" isExpanded="true">
+        <dc:Bounds x="850" y="3054" width="820" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_start" bpmnElement="BBKTNK_CL_start">
+        <dc:Bounds x="874" y="3096" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_endApproved" bpmnElement="BBKTNK_CL_endApproved">
+        <dc:Bounds x="1570" y="3096" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_k1" bpmnElement="BBKTNK_CL_k1">
+        <dc:Bounds x="940" y="3074" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_g1" bpmnElement="BBKTNK_CL_g1" isMarkerVisible="true">
+        <dc:Bounds x="1070" y="3089" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_k2" bpmnElement="BBKTNK_CL_k2">
+        <dc:Bounds x="1150" y="3074" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_g2" bpmnElement="BBKTNK_CL_g2" isMarkerVisible="true">
+        <dc:Bounds x="1280" y="3089" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_k3" bpmnElement="BBKTNK_CL_k3">
+        <dc:Bounds x="1360" y="3074" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_g3" bpmnElement="BBKTNK_CL_g3" isMarkerVisible="true">
+        <dc:Bounds x="1490" y="3089" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBKTNK_CL_endRejected" bpmnElement="BBKTNK_CL_endRejected">
+        <dc:Bounds x="1497" y="3144" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_k1_in" bpmnElement="BBKTNK_CL_k1_in">
+        <di:waypoint x="910" y="3114" />
+        <di:waypoint x="940" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_g1_in" bpmnElement="BBKTNK_CL_g1_in">
+        <di:waypoint x="1040" y="3114" />
+        <di:waypoint x="1070" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_g1_n" bpmnElement="BBKTNK_CL_g1_n">
+        <di:waypoint x="1095" y="3139" />
+        <di:waypoint x="1095" y="3144" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_k2_in" bpmnElement="BBKTNK_CL_k2_in">
+        <di:waypoint x="1120" y="3114" />
+        <di:waypoint x="1150" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_g2_in" bpmnElement="BBKTNK_CL_g2_in">
+        <di:waypoint x="1250" y="3114" />
+        <di:waypoint x="1280" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_g2_n" bpmnElement="BBKTNK_CL_g2_n">
+        <di:waypoint x="1305" y="3139" />
+        <di:waypoint x="1305" y="3144" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_k3_in" bpmnElement="BBKTNK_CL_k3_in">
+        <di:waypoint x="1330" y="3114" />
+        <di:waypoint x="1360" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_g3_in" bpmnElement="BBKTNK_CL_g3_in">
+        <di:waypoint x="1460" y="3114" />
+        <di:waypoint x="1490" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_g3_n" bpmnElement="BBKTNK_CL_g3_n">
+        <di:waypoint x="1515" y="3139" />
+        <di:waypoint x="1515" y="3144" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBKTNK_CL_ok" bpmnElement="BBKTNK_CL_ok">
+        <di:waypoint x="1540" y="3114" />
+        <di:waypoint x="1570" y="3114" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_f_start" bpmnElement="KTCL_SAU_f_start">
+        <di:waypoint x="720" y="2761" />
+        <di:waypoint x="760" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_to_BBKTDK" bpmnElement="KTCL_SAU_to_BBKTDK">
+        <di:waypoint x="785" y="4337" />
+        <di:waypoint x="785" y="4009" />
+        <di:waypoint x="850" y="4009" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_to_PKNCL" bpmnElement="KTCL_SAU_to_PKNCL">
+        <di:waypoint x="785" y="2761" />
+        <di:waypoint x="785" y="2433" />
+        <di:waypoint x="850" y="2433" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_from_BBKTDK" bpmnElement="KTCL_SAU_from_BBKTDK">
+        <di:waypoint x="1670" y="4009" />
+        <di:waypoint x="1728" y="4009" />
+        <di:waypoint x="1728" y="4337" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_from_PKNCL" bpmnElement="KTCL_SAU_from_PKNCL">
+        <di:waypoint x="1670" y="2433" />
+        <di:waypoint x="1728" y="2433" />
+        <di:waypoint x="1728" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_to_SAU_BBLM" bpmnElement="KTCL_SAU_to_SAU_BBLM">
+        <di:waypoint x="785" y="2761" />
+        <di:waypoint x="785" y="2607" />
+        <di:waypoint x="850" y="2607" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_from_SAU_BBLM" bpmnElement="KTCL_SAU_from_SAU_BBLM">
+        <di:waypoint x="1670" y="2607" />
+        <di:waypoint x="1728" y="2607" />
+        <di:waypoint x="1728" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_to_SAU_BBBGM" bpmnElement="KTCL_SAU_to_SAU_BBBGM">
+        <di:waypoint x="785" y="2761" />
+        <di:waypoint x="785" y="2781" />
+        <di:waypoint x="850" y="2781" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_from_SAU_BBBGM" bpmnElement="KTCL_SAU_from_SAU_BBBGM">
+        <di:waypoint x="1250" y="2781" />
+        <di:waypoint x="1728" y="2781" />
+        <di:waypoint x="1728" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_to_BBNDK_CL" bpmnElement="KTCL_SAU_to_BBNDK_CL">
+        <di:waypoint x="785" y="2761" />
+        <di:waypoint x="785" y="2955" />
+        <di:waypoint x="850" y="2955" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_from_BBNDK_CL" bpmnElement="KTCL_SAU_from_BBNDK_CL">
+        <di:waypoint x="1670" y="2955" />
+        <di:waypoint x="1728" y="2955" />
+        <di:waypoint x="1728" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_to_BBKTNK_CL" bpmnElement="KTCL_SAU_to_BBKTNK_CL">
+        <di:waypoint x="785" y="2761" />
+        <di:waypoint x="785" y="3129" />
+        <di:waypoint x="850" y="3129" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KTCL_SAU_from_BBKTNK_CL" bpmnElement="KTCL_SAU_from_BBKTNK_CL">
+        <di:waypoint x="1670" y="3129" />
+        <di:waypoint x="1728" y="3129" />
+        <di:waypoint x="1728" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBDC" bpmnElement="sp_BBDC" isExpanded="true">
+        <dc:Bounds x="660" y="3252" width="400" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBDC_start" bpmnElement="BBDC_start">
+        <dc:Bounds x="684" y="3294" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBDC_endApproved" bpmnElement="BBDC_endApproved">
+        <dc:Bounds x="960" y="3294" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBDC_k1" bpmnElement="BBDC_k1">
+        <dc:Bounds x="750" y="3272" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBDC_g1" bpmnElement="BBDC_g1" isMarkerVisible="true">
+        <dc:Bounds x="880" y="3287" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBDC_endRejected" bpmnElement="BBDC_endRejected">
+        <dc:Bounds x="887" y="3342" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBDC_k1_in" bpmnElement="BBDC_k1_in">
+        <di:waypoint x="720" y="3312" />
+        <di:waypoint x="750" y="3312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBDC_g1_in" bpmnElement="BBDC_g1_in">
+        <di:waypoint x="850" y="3312" />
+        <di:waypoint x="880" y="3312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBDC_g1_n" bpmnElement="BBDC_g1_n">
+        <di:waypoint x="905" y="3337" />
+        <di:waypoint x="905" y="3342" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBDC_ok" bpmnElement="BBDC_ok">
+        <di:waypoint x="930" y="3312" />
+        <di:waypoint x="960" y="3312" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BBXNKL" bpmnElement="sp_BBXNKL" isExpanded="true">
+        <dc:Bounds x="660" y="3600" width="610" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBXNKL_start" bpmnElement="BBXNKL_start">
+        <dc:Bounds x="684" y="3642" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBXNKL_endApproved" bpmnElement="BBXNKL_endApproved">
+        <dc:Bounds x="1170" y="3642" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBXNKL_k1" bpmnElement="BBXNKL_k1">
+        <dc:Bounds x="750" y="3620" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBXNKL_g1" bpmnElement="BBXNKL_g1" isMarkerVisible="true">
+        <dc:Bounds x="880" y="3635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BBXNKL_endRejected" bpmnElement="BBXNKL_endRejected">
+        <dc:Bounds x="1097" y="3690" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BBXNKL_k1_in" bpmnElement="BBXNKL_k1_in">
+        <di:waypoint x="720" y="3660" />
+        <di:waypoint x="750" y="3660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBXNKL_g1_in" bpmnElement="BBXNKL_g1_in">
+        <di:waypoint x="850" y="3660" />
+        <di:waypoint x="880" y="3660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBXNKL_g1_n" bpmnElement="BBXNKL_g1_n">
+        <di:waypoint x="905" y="3685" />
+        <di:waypoint x="905" y="3690" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BBXNKL_ok" bpmnElement="BBXNKL_ok">
+        <di:waypoint x="930" y="3660" />
+        <di:waypoint x="1170" y="3660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_sp_BCKQ" bpmnElement="sp_BCKQ" isExpanded="true">
+        <dc:Bounds x="660" y="3786" width="400" height="150" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BCKQ_start" bpmnElement="BCKQ_start">
+        <dc:Bounds x="684" y="3828" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BCKQ_endApproved" bpmnElement="BCKQ_endApproved">
+        <dc:Bounds x="960" y="3828" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BCKQ_k1" bpmnElement="BCKQ_k1">
+        <dc:Bounds x="750" y="3806" width="100" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BCKQ_g1" bpmnElement="BCKQ_g1" isMarkerVisible="true">
+        <dc:Bounds x="880" y="3821" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_BCKQ_endRejected" bpmnElement="BCKQ_endRejected">
+        <dc:Bounds x="887" y="3876" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_BCKQ_k1_in" bpmnElement="BCKQ_k1_in">
+        <di:waypoint x="720" y="3846" />
+        <di:waypoint x="750" y="3846" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BCKQ_g1_in" bpmnElement="BCKQ_g1_in">
+        <di:waypoint x="850" y="3846" />
+        <di:waypoint x="880" y="3846" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BCKQ_g1_n" bpmnElement="BCKQ_g1_n">
+        <di:waypoint x="905" y="3871" />
+        <di:waypoint x="905" y="3876" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_BCKQ_ok" bpmnElement="BCKQ_ok">
+        <di:waypoint x="930" y="3846" />
+        <di:waypoint x="960" y="3846" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_f_start" bpmnElement="KHU_VUC_f_start">
+        <di:waypoint x="530" y="1979" />
+        <di:waypoint x="570" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_HEAD_ok" bpmnElement="KHU_VUC_HEAD_ok">
+        <di:waypoint x="640" y="288" />
+        <di:waypoint x="670" y="288" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_HEAD_done" bpmnElement="KHU_VUC_HEAD_done">
+        <di:waypoint x="2230" y="288" />
+        <di:waypoint x="2230" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_LNK" bpmnElement="KHU_VUC_to_LNK">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="453" />
+        <di:waypoint x="660" y="453" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_LNK" bpmnElement="KHU_VUC_from_LNK">
+        <di:waypoint x="1900" y="453" />
+        <di:waypoint x="2248" y="453" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_KTK" bpmnElement="KHU_VUC_to_KTK">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="758" />
+        <di:waypoint x="660" y="758" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_KTK" bpmnElement="KHU_VUC_from_KTK">
+        <di:waypoint x="2190" y="758" />
+        <di:waypoint x="2248" y="758" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_KTCL_TRUOC" bpmnElement="KHU_VUC_to_KTCL_TRUOC">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="1455" />
+        <di:waypoint x="660" y="1455" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_KTCL_TRUOC" bpmnElement="KHU_VUC_from_KTCL_TRUOC">
+        <di:waypoint x="1770" y="1455" />
+        <di:waypoint x="2248" y="1455" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_BKCH" bpmnElement="KHU_VUC_to_BKCH">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="2021" />
+        <di:waypoint x="660" y="2021" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_BKCH" bpmnElement="KHU_VUC_from_BKCH">
+        <di:waypoint x="1270" y="2021" />
+        <di:waypoint x="2248" y="2021" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_PNK" bpmnElement="KHU_VUC_to_PNK">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="2195" />
+        <di:waypoint x="660" y="2195" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_PNK" bpmnElement="KHU_VUC_from_PNK">
+        <di:waypoint x="1900" y="2195" />
+        <di:waypoint x="2248" y="2195" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_KTCL_SAU" bpmnElement="KHU_VUC_to_KTCL_SAU">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="2761" />
+        <di:waypoint x="660" y="2761" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_KTCL_SAU" bpmnElement="KHU_VUC_from_KTCL_SAU">
+        <di:waypoint x="1770" y="2761" />
+        <di:waypoint x="2248" y="2761" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_BBDC" bpmnElement="KHU_VUC_to_BBDC">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="3327" />
+        <di:waypoint x="660" y="3327" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_BBDC" bpmnElement="KHU_VUC_from_BBDC">
+        <di:waypoint x="1060" y="3327" />
+        <di:waypoint x="2248" y="3327" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_BBXNKL" bpmnElement="KHU_VUC_to_BBXNKL">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="3675" />
+        <di:waypoint x="660" y="3675" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_BBXNKL" bpmnElement="KHU_VUC_from_BBXNKL">
+        <di:waypoint x="1270" y="3675" />
+        <di:waypoint x="2248" y="3675" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_to_BCKQ" bpmnElement="KHU_VUC_to_BCKQ">
+        <di:waypoint x="595" y="1979" />
+        <di:waypoint x="595" y="3861" />
+        <di:waypoint x="660" y="3861" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_KHU_VUC_from_BCKQ" bpmnElement="KHU_VUC_from_BCKQ">
+        <di:waypoint x="1060" y="3861" />
+        <di:waypoint x="2248" y="3861" />
+        <di:waypoint x="2248" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNShape id="di_CUC_HEAD_endApproved" bpmnElement="CUC_HEAD_endApproved">
+        <dc:Bounds x="430" y="84" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="di_CUC_end" bpmnElement="CUC_end">
+        <dc:Bounds x="2340" y="1961" width="36" height="36" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="di_CUC_start_out" bpmnElement="CUC_start_out">
+        <di:waypoint x="266" y="1979" />
+        <di:waypoint x="310" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_CUC_HEAD_ok" bpmnElement="CUC_HEAD_ok">
+        <di:waypoint x="335" y="1954" />
+        <di:waypoint x="335" y="102" />
+        <di:waypoint x="430" y="102" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_CUC_to_KHU_VUC" bpmnElement="CUC_to_KHU_VUC">
+        <di:waypoint x="360" y="1979" />
+        <di:waypoint x="470" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_CUC_HEAD_done" bpmnElement="CUC_HEAD_done">
+        <di:waypoint x="466" y="102" />
+        <di:waypoint x="2358" y="102" />
+        <di:waypoint x="2358" y="1961" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_CUC_from_KHU_VUC" bpmnElement="CUC_from_KHU_VUC">
+        <di:waypoint x="2290" y="1979" />
+        <di:waypoint x="2340" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_ROOT_to_CUC" bpmnElement="ROOT_to_CUC">
+        <di:waypoint x="136" y="1979" />
+        <di:waypoint x="200" y="1979" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="di_ROOT_from_CUC" bpmnElement="ROOT_from_CUC">
+        <di:waypoint x="2430" y="1979" />
+        <di:waypoint x="2494" y="1979" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>

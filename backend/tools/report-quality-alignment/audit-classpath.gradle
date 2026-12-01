@@ -1,0 +1,10 @@
+gradle.projectsEvaluated {
+    def p = rootProject.project(':report-service')
+    p.tasks.register('writeReportAuditClasspath') {
+        doLast {
+            def output = new File(System.getenv('REPORT_AUDIT_CLASSPATH'))
+            output.parentFile.mkdirs()
+            output.text = p.sourceSets.main.runtimeClasspath.asPath
+        }
+    }
+}

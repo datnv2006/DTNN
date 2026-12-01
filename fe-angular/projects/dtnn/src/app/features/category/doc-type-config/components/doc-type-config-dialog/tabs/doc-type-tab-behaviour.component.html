@@ -1,0 +1,76 @@
+<strong class="tab-hint">{{ 'docType.behaviour.stockSection' | translate }}</strong>
+<div class="tab-section-grid">
+  <div class="tab-section-field">
+    <label [for]="'doc-type-tab-behaviour-1198'" >{{ 'docType.column.stockEffect' | translate }}</label>
+    @if (isView()) {
+      <span class="tab-static-text">{{ optionLabel(stockEffectOptions, draft().stockEffect) }}</span>
+    } @else {
+      <cdtnn-config-select [value]="draft().stockEffect" (valueChange)="patch({ stockEffect: $event })"
+        [options]="stockEffectSelectOptions" [inputId]="'doc-type-tab-behaviour-1198'" ></cdtnn-config-select>
+    }
+  </div>
+  <div class="tab-section-field">
+    <label [for]="'doc-type-tab-behaviour-1199'" >{{ 'docType.column.stockPostOn' | translate }}</label>
+    @if (isView()) {
+      <span class="tab-static-text">{{ optionLabel(stockPostOnOptions, draft().stockPostOn) }}</span>
+    } @else {
+      <cdtnn-config-select [value]="draft().stockPostOn" (valueChange)="patch({ stockPostOn: $event })"
+        [options]="stockPostOnSelectOptions" [inputId]="'doc-type-tab-behaviour-1199'" ></cdtnn-config-select>
+    }
+  </div>
+</div>
+
+@if (draft().stockEffect !== 'NONE') {
+  <div class="tab-note">
+    <i class="pi pi-info-circle"></i>
+    {{ 'docType.behaviour.stockNote' | translate }}
+  </div>
+  @if ((draft().stockPostOn || 'APPROVED') === 'APPROVED') {
+    <div class="tab-hint">{{ 'docType.behaviour.approvedNote' | translate }}</div>
+  }
+}
+
+<strong class="tab-hint">{{ 'docType.behaviour.approvalSection' | translate }}</strong>
+<div class="tab-section-grid">
+  <div class="tab-section-field">
+    @if (isView()) {
+      <span class="tab-static-text">
+        {{ 'docType.column.requireApproval' | translate }}:
+        {{ (draft().requireApproval ? 'common.yes' : 'common.no') | translate }}
+      </span>
+    } @else {
+      <label class="tab-checkbox-label" [for]="'doc-type-tab-behaviour-1200'" >
+        <cmm-checkbox [value]="!!draft().requireApproval" [binary]="true"
+          (valueChange)="patch({ requireApproval: $event ? 1 : 0 })" [inputId]="'doc-type-tab-behaviour-1200'" ></cmm-checkbox>
+        {{ 'docType.column.requireApproval' | translate }}
+      </label>
+    }
+  </div>
+</div>
+
+@if (draft().requireApproval) {
+  <div class="tab-section-grid">
+    <div class="tab-section-field">
+      <span class="field-caption">{{ 'docType.behaviour.extSign' | translate }}</span>
+      @if (isView()) {
+        <span class="tab-static-text">
+          {{ draft().extSignEndpoint ? optionLabel(extSignOptions(), draft().extSignEndpoint) : ('docType.behaviour.extSignPlaceholder' | translate) }}
+        </span>
+      } @else {
+        <cdtnn-config-select [value]="draft().extSignEndpoint" (valueChange)="patch({ extSignEndpoint: $any($event) || null })"
+          [options]="extSignOptions()" [showClear]="true"
+          [placeholder]="'docType.behaviour.extSignPlaceholder' | translate"
+        ></cdtnn-config-select>
+      }
+    </div>
+  </div>
+  <div class="tab-note">
+    @if (draft().extSignEndpoint) {
+      {{ 'docType.behaviour.extSignNote' | translate }}
+    } @else {
+      {{ 'docType.behaviour.approvalNote' | translate }}
+    }
+  </div>
+} @else {
+  <div class="tab-hint">{{ 'docType.behaviour.noApprovalHint' | translate }}</div>
+}

@@ -1,0 +1,45 @@
+// Cây Loại hàng → Tên hàng: viền + header màu chủ đạo, node đang chọn tô nền chủ đạo (prototype `chi-tieu-so-bq-tree.js`).
+// Dùng token PrimeNG thay cho mã màu cứng của prototype.
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.preservation-criteria-tree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  max-height: calc(100vh - 210px); // chỉ cây cuộn, bảng hiển thị đủ
+  overflow: auto;
+  border: 1px solid var(--p-primary-color);
+  border-radius: var(--p-content-border-radius, 8px);
+  background: var(--p-content-background);
+  scrollbar-width: thin;
+
+  &__head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 0.625rem 0.875rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0.2px;
+    color: var(--p-primary-contrast-color, #fff);
+    background: var(--p-primary-color);
+  }
+
+  &__search {
+    padding: 0.5rem 0.5rem 0.25rem;
+  }
+
+  &__body {
+    padding: 0.5rem 0.375rem;
+  }
+
+}
+
+@media (max-width: 1024px) {
+  .preservation-criteria-tree {
+    max-height: none;
+  }
+}

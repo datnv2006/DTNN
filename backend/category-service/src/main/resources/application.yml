@@ -1,0 +1,135 @@
+### Server Configuration ###
+server:
+  port: 8091
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+    context-path: /api
+  shutdown: graceful
+  forward-headers-strategy: native
+  tomcat:
+    threads:
+      min-spare: 30
+      max: 300
+    max-connections: 10000
+    accept-count: 1000
+    max-keep-alive-requests: 1000
+
+### Spring Configuration ###
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:oracle:thin:@10.15.24.105:1521/orcl}
+    username: ${DB_USERNAME:dtnn_business}
+    password: ${DB_PASSWORD:ENC(v2:YRf11grmwm7ykz1i7o4T4L3s35gdw5DwfXYdQgAIDs/xE3OT7NqS19vTUex/Srfi)}
+    driver-class-name: oracle.jdbc.OracleDriver
+    type: com.zaxxer.hikari.HikariDataSource
+    hikari:
+      pool-name: CategoryServiceDBPool
+      minimum-idle: 3
+      maximum-pool-size: 30
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      connection-timeout: 60000
+      connection-test-query: SELECT 1 FROM DUAL
+      leak-detection-threshold: 0
+      validation-timeout: 15000
+      read-only: false
+      allow-pool-suspension: true
+  data:
+    jdbc:
+      repositories:
+        enabled: false
+    mongodb:
+      uri: ${MONGODB_URI:ENC(v2:QQ4HPzph2+64otfHEoY6UTxgGE9OiS61A94mCQmjWgFWVomuf+uVb4Z5Apmpz4w8mYvHQ9EQXPIhcu0d6Gm/xF+M1v5wvyv2PfD08BJBkf7j0W6vTvqLqDiNnJhrg/OF5cWFup3s+Dx14k6iqRcqzQ==)}
+      # KHÔNG bật auto-index-creation ở đây nữa (2026-09-07): vai trò GHI Mongo đã chuyển sang
+      # log-service, cờ này đặt ở log-service/src/main/resources/application.yml.
+      # Bối cảnh vì sao cờ này quan trọng: Spring Data Mongo 3.0+ mặc định TẮT, nên trước
+      # 2026-08-11 mọi @Indexed/@CompoundIndex của http log + audit log KHÔNG tạo được index nào
+      # (kiểm thực tế: collection chỉ có _id_) -> tra theo requestId là quét toàn collection.
+  sql:
+    init:
+      continue-on-error: true
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        show_sql: true
+        format_sql: true
+        highlight_sql: true
+        jdbc:
+          batch_size: 100
+          fetch_size: 500
+          batch_versioned_data: true
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 100
+        generate_statistics: false
+        current_session_context_class: org.hibernate.context.internal.ThreadLocalSessionContext
+        #session_factory.interceptor: com.fis.core.interceptor.CustomHibernateInterceptor
+
+  ### Other Spring Configurations ###
+  application:
+    name: category-service
+  banner.location: default
+  jackson:
+    time-zone: GMT+7
+  freemarker:
+    check-template-location: false
+  main:
+    allow-bean-definition-overriding: true
+  servlet:
+    multipart:
+      max-file-size: 100MB
+      max-request-size: 100MB
+  task:
+    scheduling:
+      pool:
+        size: 10
+
+  ### Additional Config Files ###
+  config.import:
+    - classpath:backend.yml
+
+### MyBatis ###
+mybatis:
+  enabled: false
+  mapper-locations: classpath:mapper/**/*.xml
+  type-handlers-package: com.fis.data.mybatis.type
+  configuration:
+    map-underscore-to-camel-case: true
+    call-setters-on-nulls: true
+    jdbc-type-for-null: null
+    default-fetch-size: 500
+
+### Actuators ###
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "health,prometheus,info"
+  metrics:
+    tags:
+      application: ${spring.application.name}
+springdoc:
+  show-actuator: true
+
+sms:
+  whitelist: 0932888333
+
+### Logging ###
+logging:
+  level:
+    com.fis: debug
+    com.business.common: debug
+    org.springframework.jdbc.core.JdbcTemplate: debug
+    org.springframework.jdbc.core.StatementCreatorUtils: trace
+    org.hibernate.SQL: info
+    org.hibernate.orm.jdbc.bind: info
+    org.hibernate.orm.connections.pooling: warn
+    com.zaxxer.hikari: debug
+    org.hibernate.dialect.Dialect: error
+    org.springdoc.core.events: error
+    org.mybatis.spring.mapper.ClassPathMapperScanner: error
+    org.springframework.security: info

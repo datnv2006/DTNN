@@ -1,0 +1,127 @@
+// Host và khung gốc là flex item co được trong khung cây của màn (khung có `max-height` + `overflow: hidden`): chỉ
+// vùng danh sách cuộn, tiêu đề + ô tìm đứng yên. Không dùng `height: 100%` vì khung cha chỉ có `max-height` nên phần
+// trăm không có chiều cao tham chiếu.
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: 0;
+}
+
+.doc-register-tree {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+
+  &__head {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--p-content-border-color);
+    background: var(--p-surface-50);
+    font-size: 13px;
+    font-weight: 600;
+
+    .pi {
+      color: var(--p-primary-color);
+    }
+  }
+
+  // Ô tìm trải hết bề ngang khung cây; `fluid` không đủ vì ô nằm trong hàng flex cùng nút ×.
+  &__search {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+
+    input {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
+  &__list {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    padding: 0.25rem 0.5rem 0.75rem;
+  }
+
+  // Nội dung 1 nút của cmm-tree: tên + huy hiệu số đếm dàn hết bề ngang nút.
+  &__node {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+  }
+
+  &__icon {
+    flex: 0 0 auto;
+    width: 20px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--p-text-muted-color);
+  }
+
+  &__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // Số chứng thư của nút — huy hiệu tròn; nút đang chọn đổi sang màu chính (prototype `.ct-badge`).
+  &__count {
+    flex: 0 0 auto;
+    min-width: 20px;
+    padding: 1px 7px;
+    border-radius: 10px;
+    background: var(--p-surface-200);
+    color: var(--p-text-color);
+    font-size: 11px;
+    font-weight: 500;
+    text-align: center;
+  }
+
+  // Lớp của p-tree nằm trong component con ⇒ cần ::ng-deep (giới hạn trong khung cây này).
+  &__list ::ng-deep {
+    // Nút đang chọn (PrimeNG gắn `p-tree-node-selected`): huy hiệu đổi sang màu chính (prototype `.ct-badge`).
+    .p-tree-node-selected .doc-register-tree__count {
+      background: var(--p-primary-color);
+      color: var(--p-primary-contrast-color);
+    }
+
+    .p-tree {
+      padding: 0;
+    }
+
+    // cmm-tree bọc nội dung nút bằng <span> trong nhãn — giãn hết bề ngang để huy hiệu sát phải.
+    .p-tree-node-label {
+      flex: 1;
+      min-width: 0;
+
+      > span {
+        display: flex;
+      }
+    }
+  }
+
+  &__empty {
+    padding: 1.5rem 0.75rem;
+    text-align: center;
+    color: var(--p-text-muted-color);
+
+    // "Chưa có tên hàng" dưới Loại hàng chưa khai Tên hàng: nhỏ, nghiêng (cây tự thụt cấp).
+    &--leaf {
+      padding: 0;
+      text-align: left;
+      font-size: 12px;
+      font-style: italic;
+    }
+  }
+}

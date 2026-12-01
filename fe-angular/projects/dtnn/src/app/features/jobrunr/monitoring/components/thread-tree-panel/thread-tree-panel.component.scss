@@ -1,0 +1,99 @@
+// Panel cây tiến trình. Màu lấy từ biến theme (Rule §10) — KHÔNG hardcode hex. Bảng, nút thu/mở,
+// popup chọn cột và phân trang do `cdtnn-table` (chế độ cây) vẽ; file này chỉ còn LAYOUT của card
+// và kiểu cho nội dung ô tự vẽ qua `customTemplate` (icon loại node, trạng thái, lần chạy kế tiếp).
+:host {
+  display: block;
+  height: 100%;
+}
+
+// Card theo khuôn chung của app (Figma `First page`): nền surface/default, viền border/subtle,
+// bo 12, pad 20, gap 12 — giống card Lịch sử hoạt động bên phải.
+.thread-tree-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  height: 100%;
+  min-height: 0;
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: 12px;
+  padding: 20px;
+  box-sizing: border-box;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  // cmmHeading đặt size/weight inline; line-height directive không set nên khai ở đây.
+  &__title {
+    margin: 0;
+    color: var(--p-text-color);
+    line-height: 24px;
+  }
+}
+
+/* Vùng bảng — KHÔNG vẽ khung lồng thứ 2 (card ngoài đã có viền) */
+.thread-tree-inner-box {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.thread-node-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.thread-node-icon {
+  font-size: 13px;
+  margin-right: 4px;
+
+  &--app {
+    color: var(--p-text-color);
+  }
+
+  &--group {
+    color: var(--p-text-muted-color);
+  }
+
+  &--thread {
+    color: var(--p-text-color);
+  }
+}
+
+.thread-text {
+  color: var(--p-text-color);
+  font-weight: 500;
+}
+
+.status-icon {
+  font-size: 15px;
+
+  &--active {
+    color: var(--p-green-500);
+  }
+
+  &--inactive {
+    color: var(--p-red-500);
+  }
+}
+
+.next-run-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.775rem;
+  color: var(--p-amber-500);
+
+  i {
+    font-size: 0.75rem;
+  }
+}
+
+.next-run-empty {
+  color: var(--p-text-muted-color);
+}

@@ -1,0 +1,98 @@
+@use '../../../shared/styles/quality-dialog' as *;
+
+// TRANG chi tiết M05-HD (prototype `#viewSoTheoDoiDetail`), không phải popup — cùng khung với các
+// trang chi tiết khác của phân hệ để 7 màn nhìn như một.
+.preservation-book-form {
+  @include quality-form-page;
+
+  background: var(--p-content-background);
+  border: 1px solid var(--p-content-border-color);
+  border-radius: var(--p-content-border-radius);
+  padding: 1rem;
+
+  // Tiêu đề khối có nút thao tác bên phải (CHI TIẾT SỔ BẢO QUẢN + Thêm ghi chép).
+  &__section--with-action {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  // Dải lý do từ chối. Dùng token severity của theme, không đặt mã màu cứng.
+  &__reject {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--p-content-border-color);
+    border-left: 3px solid var(--p-red-500, var(--p-primary-color));
+    border-radius: var(--p-content-border-radius);
+    background: var(--p-content-hover-background);
+    font-size: 13px;
+    line-height: 1.5;
+  }
+
+  // Dải lỗi đầu form khi Lưu (md "Validate") — cmm-message của core, chỉ chừa khoảng cách.
+  &__alert {
+    display: block;
+    margin-bottom: 1rem;
+  }
+
+  &__muted {
+    color: var(--p-text-muted-color);
+  }
+
+  // Nút "Bỏ chọn" dưới ô Đơn vị / vị trí lưu kho (md dòng 95).
+  &__field-action {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 2px;
+  }
+
+  // Cảnh báo dưới ô thủ kho khi Nhà kho chưa khai thủ kho (lỗi validate báo ở dải đầu form — md dòng 134).
+  &__error {
+    display: block;
+    margin-top: 4px;
+    color: var(--p-red-500);
+    font-size: 12px;
+  }
+
+  &__row-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.125rem;
+  }
+}
+
+// Dòng nhật ký đã ký số — "✓ Đã ký số: <họ tên>" dưới người thực hiện (đặc tả dòng 87, 153).
+.preservation-book-form__signed {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-top: 0.25rem;
+  font-size: 12px;
+  color: var(--p-green-600);
+}
+
+// Badge "Nội dung kiểm tra" theo nhóm chỉ tiêu — xuống dòng khi cột hẹp.
+.preservation-book-form__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+// Ô "Xử lý sự cố" của bảng nhật ký: ô tick + dòng chữ nhỏ tóm tắt đối tượng (chỉ Sổ Vật tư - thiết bị).
+.preservation-book-form__incident-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.preservation-book-form__incident-summary {
+  color: var(--p-text-muted-color);
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

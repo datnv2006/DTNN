@@ -1,0 +1,28 @@
+<div class="ministry-import-dialog">
+  <div class="ministry-import-dialog__header">
+    <h4 cmmHeading class="m-0">{{ facade.config.i18n + '.import.title' | translate }}</h4>
+  </div>
+
+  <cdtnn-file-upload
+    accept=".xlsx"
+    [maxSizeMb]="maxSizeMb"
+    [maxFiles]="1"
+    [showTemplate]="true"
+    [disabled]="facade.importing()"
+    [files]="files()"
+    (filesChange)="onFilesChange($event)"
+    (templateDownload)="facade.downloadTemplate()"
+  ></cdtnn-file-upload>
+
+  <div class="ministry-import-dialog__actions">
+    <cmm-button type="button" severity="secondary" [outlined]="true" [label]="'common.cancel' | translate" (onClick)="handleCancel()"></cmm-button>
+    <cmm-button
+      type="button"
+      icon="pi pi-upload"
+      [label]="'common.importFile' | translate"
+      [disabled]="!selectedFile() || facade.importing()"
+      [loading]="facade.importing()"
+      (onClick)="handleImport()"
+    ></cmm-button>
+  </div>
+</div>

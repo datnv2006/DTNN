@@ -1,0 +1,72 @@
+<div class="bpmn-actions">
+  <!-- w-72 ở bản gốc: tên quy trình thực tế khá dài, ô mặc định hẹp làm cắt mất gần hết
+       nên không đọc được đang sửa quy trình nào. -->
+  <input
+    type="text"
+    cmmInputText
+    aria-label="{{ 'workflow.designer.namePlaceholder' | translate }}"
+    class="bpmn-actions__name"
+    [value]="name"
+    [attr.maxlength]="nameMax"
+    [placeholder]="'workflow.designer.namePlaceholder' | translate"
+    (input)="onNameInput($any($event.target).value)"
+  />
+
+  <cmm-button
+    type="button"
+    size="small"
+    icon="pi pi-save"
+    [label]="'workflow.designer.save' | translate"
+    [disabled]="busy()"
+    (onClick)="handleSave()"
+  ></cmm-button>
+
+  <cmm-button
+    type="button"
+    size="small"
+    severity="secondary"
+    icon="pi pi-cloud-upload"
+    [label]="'workflow.designer.deploy' | translate"
+    [disabled]="busy()"
+    (onClick)="handleDeploy()"
+  ></cmm-button>
+
+  <cmm-button
+    type="button"
+    size="small"
+    severity="secondary"
+    [text]="true"
+    icon="pi pi-code"
+    [label]="'workflow.designer.viewXml' | translate"
+    (onClick)="handleViewXml()"
+  ></cmm-button>
+
+  <cmm-button
+    type="button"
+    size="small"
+    severity="secondary"
+    [text]="true"
+    icon="pi pi-download"
+    [label]="'workflow.designer.export' | translate"
+    (onClick)="handleExport()"
+  ></cmm-button>
+
+  <cmm-button
+    type="button"
+    size="small"
+    severity="secondary"
+    [text]="true"
+    icon="pi pi-upload"
+    [label]="'workflow.designer.import' | translate"
+    (onClick)="fileInput.click()"
+  ></cmm-button>
+
+  <input
+    #fileInput
+    type="file"
+    aria-label="{{ 'workflow.designer.import' | translate }}"
+    accept=".bpmn,.xml"
+    class="bpmn-actions__file"
+    (change)="handleImportFile($event)"
+  />
+</div>

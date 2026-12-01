@@ -1,0 +1,13 @@
+<cdtnn-drag-handle />
+<cdtnn-action-icon-button
+  icon="pi pi-arrow-up"
+  [label]="'common.reorder.moveUp' | translate"
+  [disabled]="index() === 0"
+  (pressed)="moveUp.emit()"
+/>
+<cdtnn-action-icon-button
+  icon="pi pi-arrow-down"
+  [label]="'common.reorder.moveDown' | translate"
+  [disabled]="index() >= count() - 1"
+  (pressed)="moveDown.emit()"
+/>
